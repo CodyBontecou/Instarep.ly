@@ -301,13 +301,51 @@ struct UserUsageStats: Codable {
     let remainingRequests: Int
     let resetAt: Int // Unix timestamp
     let tier: String // "free", "pro", etc.
-    
+
+    // Custom coding keys to support both camelCase and snake_case
+    enum CodingKeys: String, CodingKey {
+        case usageCount = "usageCount"
+        case usageLimit = "usageLimit"
+        case remainingRequests = "remainingRequests"
+        case resetAt = "resetAt"
+        case tier = "tier"
+
+        // Alternative snake_case keys
+        case usageCountSnake = "usage_count"
+        case usageLimitSnake = "usage_limit"
+        case remainingRequestsSnake = "remaining_requests"
+        case resetAtSnake = "reset_at"
+    }
+
     init(usageCount: Int = 0, usageLimit: Int = 50, tier: String = "free", resetAt: Int = 0) {
         self.usageCount = usageCount
         self.usageLimit = usageLimit
         self.remainingRequests = max(0, usageLimit - usageCount)
         self.tier = tier
         self.resetAt = resetAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+
+        // Try camelCase first, then snake_case, then use defaults
+        usageCount = (try? container.decode(Int.self, forKey: .usageCount))
+                  ?? (try? container.decode(Int.self, forKey: .usageCountSnake))
+                  ?? 0
+
+        usageLimit = (try? container.decode(Int.self, forKey: .usageLimit))
+                  ?? (try? container.decode(Int.self, forKey: .usageLimitSnake))
+                  ?? 50
+
+        remainingRequests = (try? container.decode(Int.self, forKey: .remainingRequests))
+                         ?? (try? container.decode(Int.self, forKey: .remainingRequestsSnake))
+                         ?? 50
+
+        resetAt = (try? container.decode(Int.self, forKey: .resetAt))
+               ?? (try? container.decode(Int.self, forKey: .resetAtSnake))
+               ?? 0
+
+        tier = (try? container.decode(String.self, forKey: .tier)) ?? "free"
     }
 }
 

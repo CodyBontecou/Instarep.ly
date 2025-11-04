@@ -263,8 +263,12 @@ struct MainKeyboardView: View {
     private func pasteFromClipboard() {
         debugStatus = "Pasting from clipboard..."
 
-        guard let clipboardText = UIPasteboard.general.string, !clipboardText.isEmpty else {
-            debugStatus = "Clipboard is empty"
+        // Note: Keyboard extensions have restricted pasteboard access unless
+        // "Allow Full Access" is enabled in Settings > Keyboard
+        guard UIPasteboard.general.hasStrings,
+              let clipboardText = UIPasteboard.general.string,
+              !clipboardText.isEmpty else {
+            debugStatus = "Clipboard empty or access restricted"
             return
         }
 

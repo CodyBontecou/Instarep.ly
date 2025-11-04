@@ -258,14 +258,6 @@ struct UserStatsResponse: Codable {
     let usage: UserUsageStats
 }
 
-struct UserUsageStats: Codable {
-    let usageCount: Int
-    let usageLimit: Int
-    let remainingRequests: Int
-    let resetAt: Int
-    let tier: String
-}
-
 // MARK: - Errors
 
 enum AuthError: LocalizedError {

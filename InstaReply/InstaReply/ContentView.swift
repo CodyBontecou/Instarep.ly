@@ -247,6 +247,7 @@ struct StatisticsCard: View {
     private let authService = AuthService.shared
 
     @State private var userStats: UserUsageStats?
+    @State private var statsError: String?
     @State private var isLoading = false
 
     var body: some View {
@@ -261,7 +262,33 @@ struct StatisticsCard: View {
                 }
             }
 
-            if let stats = userStats, !openAI.isAPIKeyRequired {
+            if let error = statsError, !openAI.isAPIKeyRequired {
+                // Show error state
+                VStack(spacing: 12) {
+                    HStack {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundColor(.orange)
+                            .font(.title2)
+                        Text(error)
+                            .foregroundColor(.secondary)
+                    }
+
+                    Button(action: fetchUserStats) {
+                        HStack {
+                            Image(systemName: "arrow.clockwise")
+                            Text("Retry")
+                        }
+                        .font(.caption)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Color.blue.opacity(0.1))
+                        .foregroundColor(.blue)
+                        .cornerRadius(8)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+            } else if let stats = userStats, !openAI.isAPIKeyRequired {
                 // Show backend usage stats
                 VStack(spacing: 16) {
                     HStack {
@@ -342,9 +369,12 @@ struct StatisticsCard: View {
     private func fetchUserStatsAsync() async {
         do {
             userStats = try await authService.getUserStats()
+            statsError = nil
             isLoading = false
         } catch {
             isLoading = false
+            userStats = nil
+            statsError = "Failed to load usage stats"
             print("Failed to fetch user stats: \(error)")
         }
     }
