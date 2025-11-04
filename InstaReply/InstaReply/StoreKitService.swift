@@ -82,7 +82,6 @@ class StoreKitService: ObservableObject {
         @unknown default:
             throw SubscriptionError.purchaseFailed
         }
-        }
     }
     
     // MARK: - Restore Purchases
@@ -142,13 +141,9 @@ class StoreKitService: ObservableObject {
             for await result in Transaction.updates {
                 do {
                     let transaction = try self.checkVerified(result)
-                    
-                    await MainActor.run {
-                        Task {
-                            await self.updateSubscriptionStatus()
-                        }
-                    }
-                    
+
+                    await self.updateSubscriptionStatus()
+
                     await transaction.finish()
                 } catch {
                     print("Transaction verification failed: \(error)")
