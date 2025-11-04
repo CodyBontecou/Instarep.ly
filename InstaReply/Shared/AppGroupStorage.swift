@@ -28,7 +28,6 @@ class AppGroupStorage {
 
     func saveAPIKey(_ apiKey: String) {
         userDefaults?.set(apiKey, forKey: "openai_api_key")
-        userDefaults?.synchronize()
     }
 
     func getAPIKey() -> String? {
@@ -37,7 +36,6 @@ class AppGroupStorage {
 
     func deleteAPIKey() {
         userDefaults?.removeObject(forKey: "openai_api_key")
-        userDefaults?.synchronize()
     }
 
     func hasAPIKey() -> Bool {
@@ -49,7 +47,6 @@ class AppGroupStorage {
     func saveSettings(_ settings: ReplySettings) {
         if let encoded = try? JSONEncoder().encode(settings) {
             userDefaults?.set(encoded, forKey: "reply_settings")
-            userDefaults?.synchronize()
         }
     }
 
@@ -117,7 +114,6 @@ class AppGroupStorage {
     func incrementUsageCount() {
         let current = userDefaults?.integer(forKey: "usage_count") ?? 0
         userDefaults?.set(current + 1, forKey: "usage_count")
-        userDefaults?.synchronize()
     }
 
     func getUsageCount() -> Int {
@@ -135,7 +131,6 @@ class AppGroupStorage {
         // Generate a new UUID for this device
         let newID = UUID().uuidString
         userDefaults?.set(newID, forKey: "device_id")
-        userDefaults?.synchronize()
         return newID
     }
 
@@ -143,7 +138,6 @@ class AppGroupStorage {
 
     func saveAuthToken(_ token: String) {
         userDefaults?.set(token, forKey: "auth_token")
-        userDefaults?.synchronize()
     }
 
     func getAuthToken() -> String? {
@@ -152,7 +146,6 @@ class AppGroupStorage {
 
     func deleteAuthToken() {
         userDefaults?.removeObject(forKey: "auth_token")
-        userDefaults?.synchronize()
     }
 
     func hasAuthToken() -> Bool {
@@ -163,7 +156,6 @@ class AppGroupStorage {
 
     func saveAuthProvider(_ provider: AuthProvider) {
         userDefaults?.set(provider.rawValue, forKey: "auth_provider")
-        userDefaults?.synchronize()
     }
 
     func getAuthProvider() -> AuthProvider? {
@@ -175,7 +167,6 @@ class AppGroupStorage {
 
     func deleteAuthProvider() {
         userDefaults?.removeObject(forKey: "auth_provider")
-        userDefaults?.synchronize()
     }
 
     // MARK: - Last Generated Reply (for history/undo)
@@ -188,7 +179,6 @@ class AppGroupStorage {
         ]
         if let encoded = try? JSONEncoder().encode(lastReply) {
             userDefaults?.set(encoded, forKey: "last_reply")
-            userDefaults?.synchronize()
         }
     }
 

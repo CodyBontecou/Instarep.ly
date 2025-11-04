@@ -99,25 +99,31 @@ class StoreKitService: ObservableObject {
     
     func updateSubscriptionStatus() async {
         var currentEntitlements: [String] = []
-        
-        // Check current entitlements
-        for await result in Transaction.currentEntitlements {
-            do {
-                let transaction = try checkVerified(result)
-                
-                // Check if transaction is for a subscription and not expired
-                if let expirationDate = transaction.expirationDate,
-                   expirationDate > Date() {
-                    currentEntitlements.append(transaction.productID)
-                } else if transaction.expirationDate == nil {
-                    // Non-consumable or active subscription
-                    currentEntitlements.append(transaction.productID)
+
+        do {
+            // Check current entitlements
+            for await result in Transaction.currentEntitlements {
+                do {
+                    let transaction = try checkVerified(result)
+
+                    // Check if transaction is for a subscription and not expired
+                    if let expirationDate = transaction.expirationDate,
+                       expirationDate > Date() {
+                        currentEntitlements.append(transaction.productID)
+                    } else if transaction.expirationDate == nil {
+                        // Non-consumable or active subscription
+                        currentEntitlements.append(transaction.productID)
+                    }
+                } catch {
+                    print("Failed to verify transaction: \(error)")
                 }
-            } catch {
-                print("Failed to verify transaction: \(error)")
             }
+        } catch {
+            // Handle authentication errors gracefully
+            print("Failed to enumerate transactions: \(error)")
+            // Don't crash, just continue with empty entitlements
         }
-        
+
         // Update subscription status
         isSubscribed = !currentEntitlements.isEmpty
     }
@@ -137,17 +143,23 @@ class StoreKitService: ObservableObject {
     
     private func listenForTransactions() -> Task<Void, Error> {
         return Task.detached {
-            // Listen for transaction updates
-            for await result in Transaction.updates {
-                do {
-                    let transaction = try self.checkVerified(result)
+            do {
+                // Listen for transaction updates
+                for await result in Transaction.updates {
+                    do {
+                        let transaction = try self.checkVerified(result)
 
-                    await self.updateSubscriptionStatus()
+                        await self.updateSubscriptionStatus()
 
-                    await transaction.finish()
-                } catch {
-                    print("Transaction verification failed: \(error)")
+                        await transaction.finish()
+                    } catch {
+                        print("Transaction verification failed: \(error)")
+                    }
                 }
+            } catch {
+                // Handle authentication errors gracefully
+                print("Failed to listen for transactions: \(error)")
+                // Task will exit, but app continues to function
             }
         }
     }
