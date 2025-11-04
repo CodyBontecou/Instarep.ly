@@ -163,7 +163,7 @@ struct MainKeyboardView: View {
                         RoundedRectangle(cornerRadius: 8)
                             .stroke(Color(.systemGray4), lineWidth: 1)
                     )
-                    .onChange(of: commentText) { _ in
+                    .onChange(of: commentText) {
                         errorMessage = nil
                         showSuccess = false
                     }

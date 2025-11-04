@@ -132,36 +132,23 @@ class StoreKitService: ObservableObject {
     func updateSubscriptionStatus() async {
         var currentEntitlements: [String] = []
 
-        do {
-            // Check current entitlements
-            for await result in Transaction.currentEntitlements {
-                do {
-                    let transaction = try checkVerified(result)
+        // Check current entitlements
+        for await result in Transaction.currentEntitlements {
+            do {
+                let transaction = try checkVerified(result)
 
-                    // Check if transaction is for a subscription and not expired
-                    if let expirationDate = transaction.expirationDate,
-                       expirationDate > Date() {
-                        currentEntitlements.append(transaction.productID)
-                    } else if transaction.expirationDate == nil {
-                        // Non-consumable or active subscription
-                        currentEntitlements.append(transaction.productID)
-                    }
-                } catch {
-                    // Silently handle verification errors - common in sandbox
-                    continue
+                // Check if transaction is for a subscription and not expired
+                if let expirationDate = transaction.expirationDate,
+                   expirationDate > Date() {
+                    currentEntitlements.append(transaction.productID)
+                } else if transaction.expirationDate == nil {
+                    // Non-consumable or active subscription
+                    currentEntitlements.append(transaction.productID)
                 }
+            } catch {
+                // Silently handle verification errors - common in sandbox
+                continue
             }
-        } catch let error as NSError {
-            // Silently handle authentication errors in sandbox mode
-            // These are expected when StoreKit can't authenticate silently
-            if error.domain == "ASDErrorDomain" || error.domain == "AMSErrorDomain" {
-                // Sandbox authentication error - ignore
-            } else {
-                // Log unexpected errors for debugging
-                print("Unexpected error enumerating transactions: \(error)")
-            }
-        } catch {
-            // Handle any other errors silently
         }
 
         // Update subscription status
@@ -228,31 +215,18 @@ class StoreKitService: ObservableObject {
 
     private func listenForTransactions() -> Task<Void, Error> {
         return Task.detached {
-            do {
-                // Listen for transaction updates
-                for await result in Transaction.updates {
-                    do {
-                        let transaction = try self.checkVerified(result)
+            // Listen for transaction updates
+            for await result in Transaction.updates {
+                do {
+                    let transaction = try self.checkVerified(result)
 
-                        await self.updateSubscriptionStatus()
+                    await self.updateSubscriptionStatus()
 
-                        await transaction.finish()
-                    } catch {
-                        // Silently handle verification errors - common in sandbox
-                        continue
-                    }
+                    await transaction.finish()
+                } catch {
+                    // Silently handle verification errors - common in sandbox
+                    continue
                 }
-            } catch let error as NSError {
-                // Silently handle authentication errors in sandbox mode
-                if error.domain == "ASDErrorDomain" || error.domain == "AMSErrorDomain" {
-                    // Sandbox authentication error - ignore
-                    // Task will exit, but app continues to function
-                } else {
-                    // Log unexpected errors for debugging
-                    print("Unexpected error listening for transactions: \(error)")
-                }
-            } catch {
-                // Handle any other errors silently
             }
         }
     }
