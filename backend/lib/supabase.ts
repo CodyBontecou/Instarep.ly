@@ -1,0 +1,286 @@
+import { createClient } from '@supabase/supabase-js';
+
+// Initialize Supabase client (server-side with service role)
+export const supabase = createClient(
+  process.env.SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!,
+  {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  }
+);
+
+// Database types
+export interface User {
+  id: string;
+  email?: string;
+  created_at: string;
+  last_login_at: string;
+  tier: 'free' | 'premium';
+  apple_user_id?: string;
+  google_user_id?: string;
+  revenuecat_customer_id?: string;
+  subscription_status?: string;
+  subscription_expires_at?: string;
+}
+
+export interface Usage {
+  id: number;
+  user_id: string;
+  request_count: number;
+  year_month: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UsageHistory {
+  id: number;
+  user_id: string;
+  endpoint: string;
+  tokens_used?: number;
+  created_at: string;
+  device_id?: string;
+  ip_address?: string;
+  user_agent?: string;
+  success: boolean;
+  error_message?: string;
+}
+
+// User management functions
+
+/**
+ * Get or create user
+ */
+export async function getOrCreateUser(
+  userId: string,
+  email?: string,
+  provider: 'apple' | 'google' | 'email' = 'apple'
+): Promise<User> {
+  // Try to get existing user
+  const { data: existingUser, error: fetchError } = await supabase
+    .from('users')
+    .select('*')
+    .eq('id', userId)
+    .single();
+
+  if (existingUser) {
+    // Update last login
+    const { data: updatedUser } = await supabase
+      .from('users')
+      .update({ last_login_at: new Date().toISOString() })
+      .eq('id', userId)
+      .select()
+      .single();
+
+    return updatedUser || existingUser;
+  }
+
+  // Create new user
+  const providerField = `${provider}_user_id`;
+  const newUser = {
+    id: userId,
+    email,
+    tier: 'free' as const,
+    [providerField]: userId,
+  };
+
+  const { data, error } = await supabase
+    .from('users')
+    .insert(newUser)
+    .select()
+    .single();
+
+  if (error) {
+    console.error('Error creating user:', error);
+    throw new Error('Failed to create user');
+  }
+
+  return data;
+}
+
+/**
+ * Get user by ID
+ */
+export async function getUser(userId: string): Promise<User | null> {
+  const { data, error } = await supabase
+    .from('users')
+    .select('*')
+    .eq('id', userId)
+    .single();
+
+  if (error) {
+    if (error.code === 'PGRST116') {
+      // Not found
+      return null;
+    }
+    throw error;
+  }
+
+  return data;
+}
+
+/**
+ * Update user tier
+ */
+export async function updateUserTier(
+  userId: string,
+  tier: 'free' | 'premium'
+): Promise<User> {
+  const { data, error } = await supabase
+    .from('users')
+    .update({ tier })
+    .eq('id', userId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+// Usage tracking functions
+
+/**
+ * Increment usage count for current month
+ */
+export async function incrementUserUsage(userId: string): Promise<number> {
+  const yearMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
+
+  const { data, error } = await supabase.rpc('increment_usage', {
+    p_user_id: userId,
+    p_year_month: yearMonth,
+  });
+
+  if (error) {
+    console.error('Error incrementing usage:', error);
+    throw error;
+  }
+
+  return data;
+}
+
+/**
+ * Get current month usage
+ */
+export async function getCurrentUsage(userId: string): Promise<number> {
+  const { data, error } = await supabase.rpc('get_current_usage', {
+    p_user_id: userId,
+  });
+
+  if (error) {
+    console.error('Error getting usage:', error);
+    return 0;
+  }
+
+  return data || 0;
+}
+
+/**
+ * Check if user can make request
+ */
+export async function canUserMakeRequest(userId: string): Promise<{
+  allowed: boolean;
+  usageCount: number;
+  usageLimit: number;
+  remainingRequests: number;
+  resetAt: number;
+}> {
+  const { data, error } = await supabase.rpc('can_user_make_request', {
+    p_user_id: userId,
+  });
+
+  if (error) {
+    console.error('Error checking user limits:', error);
+    throw error;
+  }
+
+  const result = Array.isArray(data) ? data[0] : data;
+
+  return {
+    allowed: result.allowed,
+    usageCount: result.usage_count,
+    usageLimit: result.usage_limit,
+    remainingRequests: result.remaining_requests,
+    resetAt: new Date(result.reset_at).getTime(),
+  };
+}
+
+/**
+ * Log usage to history table (for analytics)
+ */
+export async function logUsageHistory(params: {
+  userId: string;
+  endpoint: string;
+  tokensUsed?: number;
+  deviceId?: string;
+  ipAddress?: string;
+  userAgent?: string;
+  success: boolean;
+  errorMessage?: string;
+}): Promise<void> {
+  const { error } = await supabase.from('usage_history').insert({
+    user_id: params.userId,
+    endpoint: params.endpoint,
+    tokens_used: params.tokensUsed,
+    device_id: params.deviceId,
+    ip_address: params.ipAddress,
+    user_agent: params.userAgent,
+    success: params.success,
+    error_message: params.errorMessage,
+  });
+
+  if (error) {
+    console.error('Error logging usage history:', error);
+    // Don't throw - logging shouldn't break the request
+  }
+}
+
+/**
+ * Get user stats
+ */
+export async function getUserStats(userId: string): Promise<{
+  usageCount: number;
+  usageLimit: number;
+  remainingRequests: number;
+  resetAt: number;
+  tier: string;
+} | null> {
+  const user = await getUser(userId);
+  if (!user) return null;
+
+  const stats = await canUserMakeRequest(userId);
+
+  return {
+    usageCount: stats.usageCount,
+    usageLimit: stats.usageLimit,
+    remainingRequests: stats.remainingRequests,
+    resetAt: stats.resetAt,
+    tier: user.tier,
+  };
+}
+
+/**
+ * Get usage analytics for a user
+ */
+export async function getUserAnalytics(
+  userId: string,
+  months: number = 6
+): Promise<Array<{ month: string; count: number }>> {
+  const { data, error } = await supabase
+    .from('usage')
+    .select('year_month, request_count')
+    .eq('user_id', userId)
+    .order('year_month', { ascending: false })
+    .limit(months);
+
+  if (error) {
+    console.error('Error fetching analytics:', error);
+    return [];
+  }
+
+  return data.map((item) => ({
+    month: item.year_month,
+    count: item.request_count,
+  }));
+}

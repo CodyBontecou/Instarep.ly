@@ -1,0 +1,74 @@
+import jwt from 'jsonwebtoken';
+import { jwtVerify, createRemoteJWKSet } from 'jose';
+import {
+  getOrCreateUser as supabaseGetOrCreateUser,
+  canUserMakeRequest as supabaseCanUserMakeRequest,
+  incrementUserUsage as supabaseIncrementUsage,
+  getUserStats as supabaseGetUserStats,
+} from './supabase';
+
+// JWT secret - MUST be set as environment variable in production
+const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
+const JWT_EXPIRATION = '30d'; // Tokens expire after 30 days
+
+// Apple's public key endpoint for verifying Sign in with Apple tokens
+const APPLE_JWKS_URI = 'https://appleid.apple.com/auth/keys';
+
+// Usage limits (now managed by Supabase)
+export const USAGE_LIMITS = {
+  free: 50, // 50 requests per month
+  premium: 1000, // 1000 requests per month
+};
+
+// Verify Apple Sign In identity token
+export async function verifyAppleToken(identityToken: string): Promise<{
+  userId: string;
+  email?: string;
+}> {
+  try {
+    const JWKS = createRemoteJWKSet(new URL(APPLE_JWKS_URI));
+
+    const { payload } = await jwtVerify(identityToken, JWKS, {
+      issuer: 'https://appleid.apple.com',
+      audience: process.env.APPLE_CLIENT_ID || 'your-app-bundle-id',
+    });
+
+    // Extract user info from Apple's token
+    const userId = payload.sub as string;
+    const email = payload.email as string | undefined;
+
+    return { userId, email };
+  } catch (error) {
+    throw new Error('Invalid Apple Sign In token');
+  }
+}
+
+// Generate JWT token for authenticated user
+export function generateJWT(userId: string): string {
+  return jwt.sign(
+    {
+      userId,
+      type: 'access',
+    },
+    JWT_SECRET,
+    {
+      expiresIn: JWT_EXPIRATION,
+    }
+  );
+}
+
+// Verify JWT token
+export function verifyJWT(token: string): { userId: string } {
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as { userId: string };
+    return { userId: decoded.userId };
+  } catch (error) {
+    throw new Error('Invalid or expired token');
+  }
+}
+
+// Export Supabase functions (wrapper for consistency with existing API)
+export const getOrCreateUser = supabaseGetOrCreateUser;
+export const canUserMakeRequest = supabaseCanUserMakeRequest;
+export const incrementUserUsage = supabaseIncrementUsage;
+export const getUserStats = supabaseGetUserStats;

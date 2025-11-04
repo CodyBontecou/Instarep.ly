@@ -1,0 +1,177 @@
+//
+//  AuthService.swift
+//  Instarep.ly
+//
+//  Authentication service for handling Sign in with Apple and backend communication
+//
+
+import Foundation
+import AuthenticationServices
+import Combine
+
+@MainActor
+class AuthService: ObservableObject {
+    static let shared = AuthService()
+    
+    @Published private(set) var isAuthenticated = false
+    @Published private(set) var currentUser: AuthUser?
+    @Published private(set) var authToken: String?
+    
+    private let keychain = KeychainHelper()
+    private let storage = AppGroupStorage.shared
+    private let baseURL = "https://instareply-backend.vercel.app"
+    
+    private init() {
+        loadAuthToken()
+    }
+    
+    // MARK: - Public Methods
+    
+    func authenticateWithBackend(identityToken: String) async throws -> AuthResponse {
+        let url = URL(string: "\(baseURL)/api/auth")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        
+        let requestBody = ["identityToken": identityToken]
+        request.httpBody = try JSONEncoder().encode(requestBody)
+        
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw InstaReplyError.networkError("Invalid response")
+        }
+        
+        if httpResponse.statusCode != 200 {
+            if let errorData = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                throw InstaReplyError.networkError(errorData.message ?? errorData.error)
+            } else {
+                throw InstaReplyError.networkError("Authentication failed")
+            }
+        }
+        
+        let authResponse = try JSONDecoder().decode(AuthResponse.self, from: data)
+        
+        // Save authentication state
+        self.authToken = authResponse.token
+        self.currentUser = authResponse.user
+        self.isAuthenticated = true
+        
+        // Store token in keychain for security and in app group storage for keyboard extension
+        keychain.store(key: "auth_token", value: authResponse.token)
+        storage.saveAuthToken(authResponse.token)
+        
+        return authResponse
+    }
+    
+    func signOut() {
+        authToken = nil
+        currentUser = nil
+        isAuthenticated = false
+        keychain.delete(key: "auth_token")
+        storage.deleteAuthToken()
+    }
+    
+    func refreshAuthenticationStatus() {
+        loadAuthToken()
+    }
+    
+    func getUserStats() async throws -> UserUsageStats {
+        guard let token = authToken else {
+            throw InstaReplyError.notAuthenticated
+        }
+        
+        let url = URL(string: "\(baseURL)/api/user-stats")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw InstaReplyError.networkError("Invalid response")
+        }
+        
+        if httpResponse.statusCode == 401 {
+            // Token expired, sign out
+            signOut()
+            throw InstaReplyError.notAuthenticated
+        }
+        
+        if httpResponse.statusCode != 200 {
+            if let errorData = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                throw InstaReplyError.networkError(errorData.message ?? errorData.error)
+            } else {
+                throw InstaReplyError.networkError("Failed to fetch user stats")
+            }
+        }
+        
+        return try JSONDecoder().decode(UserUsageStats.self, from: data)
+    }
+    
+    // MARK: - Private Methods
+    
+    private func loadAuthToken() {
+        // First try to get from keychain (more secure)
+        if let token = keychain.retrieve(key: "auth_token") {
+            authToken = token
+            isAuthenticated = true
+            // TODO: Validate token with backend and load user info if needed
+        } else if let token = storage.getAuthToken() {
+            // Fallback to app group storage
+            authToken = token
+            isAuthenticated = true
+            // Also store in keychain for future use
+            keychain.store(key: "auth_token", value: token)
+        }
+    }
+}
+
+// MARK: - Keychain Helper
+
+private class KeychainHelper {
+    func store(key: String, value: String) {
+        let data = Data(value.utf8)
+        
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrAccount as String: key,
+            kSecValueData as String: data
+        ]
+        
+        // Delete existing item first
+        SecItemDelete(query as CFDictionary)
+        
+        // Add new item
+        SecItemAdd(query as CFDictionary, nil)
+    }
+    
+    func retrieve(key: String) -> String? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrAccount as String: key,
+            kSecReturnData as String: kCFBooleanTrue!,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        
+        var dataTypeRef: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &dataTypeRef)
+        
+        if status == errSecSuccess,
+           let data = dataTypeRef as? Data,
+           let value = String(data: data, encoding: .utf8) {
+            return value
+        }
+        
+        return nil
+    }
+    
+    func delete(key: String) {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrAccount as String: key
+        ]
+        
+        SecItemDelete(query as CFDictionary)
+    }
+}

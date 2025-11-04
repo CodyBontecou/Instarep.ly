@@ -1,0 +1,76 @@
+//
+//  KeyboardViewController.swift
+//  InstaReplyKeyboard
+//
+//  Main controller for the custom keyboard extension
+//
+
+import UIKit
+import SwiftUI
+
+class KeyboardViewController: UIInputViewController {
+
+    private var keyboardView: KeyboardView!
+    private var hostingController: UIHostingController<KeyboardView>!
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        // Create SwiftUI keyboard view
+        keyboardView = KeyboardView(controller: self)
+        hostingController = UIHostingController(rootView: keyboardView)
+
+        // Add as child view controller
+        addChild(hostingController)
+        view.addSubview(hostingController.view)
+        hostingController.didMove(toParent: self)
+
+        // Setup constraints
+        hostingController.view.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            hostingController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            hostingController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            hostingController.view.topAnchor.constraint(equalTo: view.topAnchor),
+            hostingController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+    }
+
+    // MARK: - Keyboard Actions
+
+    func insertText(_ text: String) {
+        textDocumentProxy.insertText(text)
+    }
+
+    func deleteBackward() {
+        textDocumentProxy.deleteBackward()
+    }
+
+    func handleReturn() {
+        textDocumentProxy.insertText("\n")
+    }
+
+    func switchToNextKeyboard() {
+        advanceToNextInputMode()
+    }
+
+    func getText() -> String? {
+        // Try to get text before cursor
+        if let textBefore = textDocumentProxy.documentContextBeforeInput {
+            return textBefore
+        }
+        return nil
+    }
+
+    func clearText() {
+        // Delete all text before cursor
+        while textDocumentProxy.documentContextBeforeInput?.isEmpty == false {
+            textDocumentProxy.deleteBackward()
+        }
+    }
+
+    func getSelectedText() -> String? {
+        // iOS doesn't provide easy access to selected text in keyboard extensions
+        // Users will need to paste the comment they want to reply to
+        return textDocumentProxy.documentContextBeforeInput
+    }
+}

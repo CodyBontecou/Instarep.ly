@@ -1,0 +1,23 @@
+{
+  "name": "instarep.ly-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Instarep.ly keyboard app",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.78.0",
+    "jose": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "openai": "^4.67.3"
+  },
+  "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.5",
+    "@types/node": "^20.10.0",
+    "@vercel/node": "^3.0.11",
+    "typescript": "^5.3.2",
+    "vercel": "^32.5.0"
+  }
+}
