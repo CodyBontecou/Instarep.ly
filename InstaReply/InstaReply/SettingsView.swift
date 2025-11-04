@@ -16,7 +16,8 @@ struct SettingsView: View {
         style: .casual,
         maxLength: 100,
         includeEmojis: true,
-        customPrompt: nil
+        customPrompt: nil,
+        autoGenerateOnPaste: true
     )
     @State private var isValidating = false
     @State private var validationMessage: String?
@@ -153,6 +154,14 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Toggle("Auto-Generate on Paste", isOn: $settings.autoGenerateOnPaste)
+                } header: {
+                    Text("Keyboard Behavior")
+                } footer: {
+                    Text("When enabled, replies will be automatically generated when you paste a comment into the keyboard.")
+                }
+
+                Section {
                     TextEditor(text: Binding(
                         get: { settings.customPrompt ?? "" },
                         set: { settings.customPrompt = $0.isEmpty ? nil : $0 }
@@ -186,7 +195,8 @@ struct SettingsView: View {
                             style: .casual,
                             maxLength: 100,
                             includeEmojis: true,
-                            customPrompt: nil
+                            customPrompt: nil,
+                            autoGenerateOnPaste: true
                         )
                         saveSettings()
                     }

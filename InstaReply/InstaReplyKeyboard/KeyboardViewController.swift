@@ -35,6 +35,17 @@ class KeyboardViewController: UIInputViewController {
         ])
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+
+        // Debug: Log that viewDidAppear was called
+        print("🔑 KeyboardViewController.viewDidAppear() called")
+
+        // Note: We no longer auto-trigger here because iOS requires user interaction
+        // before allowing clipboard access in keyboard extensions. The user will
+        // tap the "Auto-Paste & Generate Reply" banner instead.
+    }
+
     // MARK: - Keyboard Actions
 
     func insertText(_ text: String) {

@@ -78,14 +78,66 @@ struct MainKeyboardView: View {
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
 
+    // Debug states (hidden by default)
+    @State private var debugStatus: String = "Ready"
+    @State private var clipboardPreview: String = ""
+    @State private var showDebug: Bool = false
+
     var body: some View {
         VStack(spacing: 12) {
+            // Debug Panel (hidden by default, long-press title to show)
+            if showDebug {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text("DEBUG")
+                            .font(.caption2)
+                            .fontWeight(.bold)
+                            .foregroundColor(.orange)
+
+                        Spacer()
+
+                        Button(action: {
+                            showDebug = false
+                        }) {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+
+                    Text("Status: \(debugStatus)")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+
+                    if !clipboardPreview.isEmpty {
+                        Text("Clipboard: \(clipboardPreview.prefix(50))...")
+                            .font(.caption2)
+                            .foregroundColor(.blue)
+                    }
+
+                    let settings = storage.getSettings()
+                    Text("Auto-generate: \(settings.autoGenerateOnPaste ? "ON" : "OFF")")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+                .padding(8)
+                .background(Color.orange.opacity(0.1))
+                .cornerRadius(6)
+                .padding(.horizontal, 12)
+                .padding(.top, 8)
+            }
+
             // Comment Input Area
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text("Comment to Reply To:")
                         .font(.caption)
                         .foregroundColor(.secondary)
+                        .onLongPressGesture(minimumDuration: 1.5) {
+                            // Long press to toggle debug mode
+                            showDebug.toggle()
+                            debugStatus = "Debug toggled"
+                        }
 
                     Spacer()
 
@@ -93,6 +145,7 @@ struct MainKeyboardView: View {
                         Button(action: {
                             commentText = ""
                             errorMessage = nil
+                            debugStatus = "Cleared"
                         }) {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.caption)
@@ -213,40 +266,68 @@ struct MainKeyboardView: View {
     }
 
     private func pasteFromClipboard() {
-        if let clipboardText = UIPasteboard.general.string {
-            commentText = clipboardText
+        debugStatus = "Pasting from clipboard..."
+
+        guard let clipboardText = UIPasteboard.general.string, !clipboardText.isEmpty else {
+            debugStatus = "Clipboard is empty"
+            return
+        }
+
+        // Paste the text
+        commentText = clipboardText
+        clipboardPreview = clipboardText
+        debugStatus = "Pasted \(clipboardText.count) chars"
+
+        // Check if auto-generate is enabled
+        let settings = storage.getSettings()
+        if settings.autoGenerateOnPaste {
+            debugStatus = "Auto-generate enabled, starting generation..."
+            // Auto-generate reply after a brief delay to allow UI to update
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                generateReply()
+            }
         }
     }
 
     private func generateReply() {
-        guard !commentText.isEmpty else { return }
+        guard !commentText.isEmpty else {
+            debugStatus = "❌ Cannot generate: comment text is empty"
+            return
+        }
 
+        debugStatus = "🚀 Generating reply..."
         errorMessage = nil
         showSuccess = false
         isGenerating = true
 
         Task {
             do {
+                debugStatus = "📡 Calling OpenAI API..."
                 let reply = try await openAI.generateReply(for: commentText)
 
                 await MainActor.run {
+                    debugStatus = "✓ Got reply! Inserting..."
+
                     // Insert the reply into the text field
                     controller?.insertText(reply)
 
                     // Show success and reset
                     showSuccess = true
                     isGenerating = false
+                    debugStatus = "✅ Success! Reply inserted"
 
                     // Clear comment text after short delay
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                         commentText = ""
                         showSuccess = false
+                        debugStatus = "Ready"
                     }
                 }
             } catch {
                 await MainActor.run {
                     errorMessage = error.localizedDescription
                     isGenerating = false
+                    debugStatus = "❌ Error: \(error.localizedDescription)"
                 }
             }
         }

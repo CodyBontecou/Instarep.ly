@@ -68,7 +68,7 @@ struct ReplySettings: Codable {
     var maxLength: Int
     var includeEmojis: Bool
     var customPrompt: String?
-    var autoPasteOnOpen: Bool
+    var autoGenerateOnPaste: Bool
 
     init(
         tone: ReplyTone = .friendly,
@@ -76,14 +76,14 @@ struct ReplySettings: Codable {
         maxLength: Int = 100,
         includeEmojis: Bool = true,
         customPrompt: String? = nil,
-        autoPasteOnOpen: Bool = true
+        autoGenerateOnPaste: Bool = true
     ) {
         self.tone = tone
         self.style = style
         self.maxLength = maxLength
         self.includeEmojis = includeEmojis
         self.customPrompt = customPrompt
-        self.autoPasteOnOpen = autoPasteOnOpen
+        self.autoGenerateOnPaste = autoGenerateOnPaste
     }
 }
 
