@@ -12,8 +12,7 @@ struct SettingsView: View {
 
     @State private var apiKey: String = ""
     @State private var settings: ReplySettings = ReplySettings(
-        tone: .friendly,
-        style: .casual,
+        preset: .friendlyConversational,
         maxLength: 100,
         includeEmojis: true,
         customPrompt: nil,
@@ -112,34 +111,21 @@ struct SettingsView: View {
                 }
 
                 // Reply Settings Section
-                Section("Reply Tone") {
-                    Picker("Tone", selection: $settings.tone) {
-                        ForEach(ReplyTone.allCases, id: \.self) { tone in
-                            VStack(alignment: .leading) {
-                                Text(tone.rawValue)
-                                Text(tone.description)
+                Section {
+                    NavigationLink(destination: presetPickerView) {
+                        Label {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(settings.preset.rawValue)
+                                    .font(.body)
+                                Text(settings.preset.description)
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
-                            .tag(tone)
+                        } icon: {
+                            Image(systemName: settings.preset.icon)
+                                .foregroundColor(.blue)
                         }
                     }
-                    .pickerStyle(.navigationLink)
-                }
-
-                Section("Reply Style") {
-                    Picker("Style", selection: $settings.style) {
-                        ForEach(ReplyStyle.allCases, id: \.self) { style in
-                            VStack(alignment: .leading) {
-                                Text(style.rawValue)
-                                Text(style.description)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                            .tag(style)
-                        }
-                    }
-                    .pickerStyle(.navigationLink)
 
                     Toggle("Include Emojis", isOn: $settings.includeEmojis)
 
@@ -151,6 +137,10 @@ struct SettingsView: View {
                                 .foregroundColor(.secondary)
                         }
                     }
+                } header: {
+                    Text("Reply Style")
+                } footer: {
+                    Text("Choose how your replies will sound and feel. Each style has a unique personality.")
                 }
 
                 Section {
@@ -191,8 +181,7 @@ struct SettingsView: View {
 
                     Button("Reset Settings", role: .destructive) {
                         settings = ReplySettings(
-                            tone: .friendly,
-                            style: .casual,
+                            preset: .friendlyConversational,
                             maxLength: 100,
                             includeEmojis: true,
                             customPrompt: nil,
@@ -221,6 +210,41 @@ struct SettingsView: View {
                 loadSettings()
             }
         }
+    }
+
+    private var presetPickerView: some View {
+        List {
+            ForEach(ReplyPreset.allCases, id: \.self) { preset in
+                Button(action: {
+                    settings.preset = preset
+                }) {
+                    HStack {
+                        Label {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(preset.rawValue)
+                                    .font(.body)
+                                    .foregroundColor(.primary)
+                                Text(preset.description)
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: preset.icon)
+                                .foregroundColor(.blue)
+                        }
+
+                        Spacer()
+
+                        if settings.preset == preset {
+                            Image(systemName: "checkmark")
+                                .foregroundColor(.blue)
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Reply Style")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func loadSettings() {

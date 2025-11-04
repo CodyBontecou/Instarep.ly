@@ -50,18 +50,61 @@ class AppGroupStorage {
 
     func getSettings() -> ReplySettings {
         guard let data = userDefaults?.data(forKey: "reply_settings"),
-              let settings = try? JSONDecoder().decode(ReplySettings.self, from: data) else {
-            // Return default settings with explicit types
+              var settings = try? JSONDecoder().decode(ReplySettings.self, from: data) else {
+            // Return default settings
             return ReplySettings(
-                tone: .friendly,
-                style: .casual,
+                preset: .friendlyConversational,
                 maxLength: 100,
                 includeEmojis: true,
                 customPrompt: nil,
                 autoGenerateOnPaste: true
             )
         }
+
+        // Migration: If we have legacy tone/style but no preset, migrate to new system
+        if settings.tone != nil && settings.style != nil {
+            settings.preset = migrateToPreset(tone: settings.tone!, style: settings.style!)
+            // Clear legacy fields
+            settings.tone = nil
+            settings.style = nil
+            // Save migrated settings
+            saveSettings(settings)
+        }
+
         return settings
+    }
+
+    // MARK: - Migration Helper
+
+    private func migrateToPreset(tone: ReplyTone, style: ReplyStyle) -> ReplyPreset {
+        // Map old tone/style combinations to new presets
+        switch (tone, style) {
+        case (.professional, .brief):
+            return .professionalBrief
+        case (.professional, .detailed), (.professional, .formal):
+            return .professionalDetailed
+        case (.professional, _):
+            return .professionalBrief
+
+        case (.friendly, .brief):
+            return .friendlyBrief
+        case (.friendly, .conversational), (.friendly, .casual):
+            return .friendlyConversational
+        case (.friendly, _):
+            return .friendlyConversational
+
+        case (.enthusiastic, .detailed):
+            return .enthusiasticEngaging
+        case (.enthusiastic, _):
+            return .enthusiasticEngaging
+
+        case (.witty, .brief), (.casual, .brief):
+            return .casualBrief
+        case (.witty, _):
+            return .casualWitty
+        case (.casual, _):
+            return .casualWitty
+        }
     }
 
     // MARK: - Usage Statistics (Optional)

@@ -79,8 +79,7 @@ class OpenAIService {
             comment: comment,
             deviceId: deviceId,
             settings: BackendReplyRequest.BackendSettings(
-                tone: settings.tone.rawValue,
-                style: settings.style.rawValue,
+                preset: settings.preset.rawValue,
                 maxLength: settings.maxLength,
                 includeEmojis: settings.includeEmojis,
                 customPrompt: settings.customPrompt
@@ -225,29 +224,34 @@ class OpenAIService {
         You are a helpful assistant for a social media creator. Your job is to generate \
         engaging, authentic replies to comments on their posts.
 
-        Reply Guidelines:
-        - Tone: \(settings.tone.rawValue) - \(settings.tone.description)
-        - Style: \(settings.style.rawValue) - \(settings.style.description)
-        - Keep replies under \(settings.maxLength) characters
+        Reply Style: \(settings.preset.rawValue)
         """
 
+        // Add the preset's detailed system prompt
+        prompt += "\n\n\(settings.preset.systemPrompt)"
+
+        // Add emoji guidance
+        prompt += "\n\n"
         if settings.includeEmojis {
-            prompt += "\n- Use emojis naturally when appropriate"
+            prompt += "- Use emojis naturally when appropriate to enhance your reply\n"
         } else {
-            prompt += "\n- Do not use emojis"
+            prompt += "- Do not use emojis in your reply\n"
         }
 
+        // Add character limit
+        prompt += "- Keep replies under \(settings.maxLength) characters\n"
+
+        // Add custom instructions if provided
         if let customPrompt = settings.customPrompt, !customPrompt.isEmpty {
-            prompt += "\n\nAdditional Instructions:\n\(customPrompt)"
+            prompt += "\nAdditional Custom Instructions:\n\(customPrompt)\n"
         }
 
         prompt += """
 
-        \nIMPORTANT:
+        IMPORTANT:
         - Generate ONLY the reply text, no quotes or explanations
         - Be authentic and human-like
         - Match the energy of the comment
-        - Keep it conversational
         """
 
         return prompt
@@ -259,8 +263,7 @@ class OpenAIService {
 
         "\(comment)"
 
-        Remember to keep it \(settings.tone.rawValue.lowercased()) and \(settings.style.rawValue.lowercased()), \
-        under \(settings.maxLength) characters.
+        Reply in the style: \(settings.preset.rawValue), under \(settings.maxLength) characters.
         """
     }
 

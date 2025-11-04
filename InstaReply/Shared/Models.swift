@@ -63,29 +63,140 @@ struct Usage: Codable {
 // MARK: - App Settings
 
 struct ReplySettings: Codable {
-    var tone: ReplyTone
-    var style: ReplyStyle
+    var preset: ReplyPreset
     var maxLength: Int
     var includeEmojis: Bool
     var customPrompt: String?
     var autoGenerateOnPaste: Bool
 
+    // Legacy fields for migration
+    var tone: ReplyTone?
+    var style: ReplyStyle?
+
     init(
-        tone: ReplyTone = .friendly,
-        style: ReplyStyle = .casual,
+        preset: ReplyPreset = .friendlyConversational,
         maxLength: Int = 100,
         includeEmojis: Bool = true,
         customPrompt: String? = nil,
         autoGenerateOnPaste: Bool = true
     ) {
-        self.tone = tone
-        self.style = style
+        self.preset = preset
         self.maxLength = maxLength
         self.includeEmojis = includeEmojis
         self.customPrompt = customPrompt
         self.autoGenerateOnPaste = autoGenerateOnPaste
+        self.tone = nil
+        self.style = nil
     }
 }
+
+enum ReplyPreset: String, Codable, CaseIterable {
+    case professionalBrief = "Professional & Brief"
+    case professionalDetailed = "Professional & Detailed"
+    case friendlyConversational = "Friendly & Conversational"
+    case friendlyBrief = "Friendly & Quick"
+    case enthusiasticEngaging = "Enthusiastic & Engaging"
+    case casualWitty = "Casual & Witty"
+    case casualBrief = "Casual & Quick"
+    case warmSupportive = "Warm & Supportive"
+
+    var description: String {
+        switch self {
+        case .professionalBrief:
+            return "Polished and concise for business interactions"
+        case .professionalDetailed:
+            return "Thorough and articulate for professional discussions"
+        case .friendlyConversational:
+            return "Warm and natural, like chatting with a friend"
+        case .friendlyBrief:
+            return "Warm but quick, perfect for fast engagement"
+        case .enthusiasticEngaging:
+            return "Energetic and detailed, showing genuine excitement"
+        case .casualWitty:
+            return "Relaxed with clever humor and personality"
+        case .casualBrief:
+            return "Laid-back and to the point"
+        case .warmSupportive:
+            return "Empathetic and encouraging, showing care"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .professionalBrief:
+            return "briefcase"
+        case .professionalDetailed:
+            return "doc.text"
+        case .friendlyConversational:
+            return "bubble.left.and.bubble.right"
+        case .friendlyBrief:
+            return "hand.wave"
+        case .enthusiasticEngaging:
+            return "star.fill"
+        case .casualWitty:
+            return "face.smiling"
+        case .casualBrief:
+            return "message"
+        case .warmSupportive:
+            return "heart"
+        }
+    }
+
+    var systemPrompt: String {
+        switch self {
+        case .professionalBrief:
+            return """
+            Write professional, concise replies that respect the reader's time. Be polished and courteous. \
+            Get straight to the point while maintaining warmth. Use clear, direct language. \
+            Acknowledge the comment thoughtfully but keep your response succinct and actionable.
+            """
+        case .professionalDetailed:
+            return """
+            Write thorough, articulate replies that demonstrate expertise and care. Be professional yet approachable. \
+            Provide comprehensive responses that address all aspects of the comment. Use well-structured language. \
+            Show thoughtfulness through detailed acknowledgment and meaningful engagement.
+            """
+        case .friendlyConversational:
+            return """
+            Write as if you're chatting naturally with a friend. Be warm, genuine, and personable. \
+            Use conversational language and show authentic interest in what they said. \
+            Keep it natural and flowing, like you're continuing a real conversation. Build connection through relatability.
+            """
+        case .friendlyBrief:
+            return """
+            Write quick, friendly responses that feel personal despite being brief. Be warm but efficient. \
+            Get to the heart of your reply quickly while maintaining a personable tone. \
+            Show appreciation and connection in a few well-chosen words.
+            """
+        case .enthusiasticEngaging:
+            return """
+            Write with genuine excitement and energy that's infectious. Show authentic enthusiasm for their comment. \
+            Be detailed in expressing your appreciation and engagement. Use energetic language that conveys passion. \
+            Make them feel heard and valued through your spirited response.
+            """
+        case .casualWitty:
+            return """
+            Write with personality, clever humor, and a relaxed vibe. Be playful but genuine. \
+            Add wit and charm when appropriate, but always be authentic. Keep it light and fun. \
+            Show personality through creative, smart responses that make them smile.
+            """
+        case .casualBrief:
+            return """
+            Write short, laid-back responses that feel effortless. Be relaxed and to the point. \
+            Keep it simple and genuine without overthinking. Use casual language that feels natural. \
+            Acknowledge their comment in a chill, straightforward way.
+            """
+        case .warmSupportive:
+            return """
+            Write with empathy, encouragement, and genuine care. Show that you truly see and appreciate them. \
+            Be nurturing and supportive in your tone. Acknowledge emotions and build them up. \
+            Make them feel valued, heard, and supported through compassionate engagement.
+            """
+        }
+    }
+}
+
+// MARK: - Legacy Enums (kept for migration)
 
 enum ReplyTone: String, Codable, CaseIterable {
     case friendly = "Friendly"
@@ -131,11 +242,23 @@ struct BackendReplyRequest: Codable {
     let settings: BackendSettings?
 
     struct BackendSettings: Codable {
-        let tone: String?
-        let style: String?
+        let preset: String?
         let maxLength: Int?
         let includeEmojis: Bool?
         let customPrompt: String?
+
+        // Legacy fields for backward compatibility
+        let tone: String?
+        let style: String?
+
+        init(preset: String? = nil, maxLength: Int? = nil, includeEmojis: Bool? = nil, customPrompt: String? = nil, tone: String? = nil, style: String? = nil) {
+            self.preset = preset
+            self.maxLength = maxLength
+            self.includeEmojis = includeEmojis
+            self.customPrompt = customPrompt
+            self.tone = tone
+            self.style = style
+        }
     }
 }
 

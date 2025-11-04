@@ -22,13 +22,35 @@ interface ReplyRequest {
   comment: string;
   deviceId?: string;
   settings?: {
-    tone?: string;
-    style?: string;
+    preset?: string;
     maxLength?: number;
     includeEmojis?: boolean;
     customPrompt?: string;
+    // Legacy fields for backward compatibility
+    tone?: string;
+    style?: string;
   };
 }
+
+// Preset system prompts that match the iOS app
+const PRESET_PROMPTS: Record<string, string> = {
+  'Professional & Brief':
+    'Write professional, concise replies that respect the reader\'s time. Be polished and courteous. Get straight to the point while maintaining warmth. Use clear, direct language. Acknowledge the comment thoughtfully but keep your response succinct and actionable.',
+  'Professional & Detailed':
+    'Write thorough, articulate replies that demonstrate expertise and care. Be professional yet approachable. Provide comprehensive responses that address all aspects of the comment. Use well-structured language. Show thoughtfulness through detailed acknowledgment and meaningful engagement.',
+  'Friendly & Conversational':
+    'Write as if you\'re chatting naturally with a friend. Be warm, genuine, and personable. Use conversational language and show authentic interest in what they said. Keep it natural and flowing, like you\'re continuing a real conversation. Build connection through relatability.',
+  'Friendly & Quick':
+    'Write quick, friendly responses that feel personal despite being brief. Be warm but efficient. Get to the heart of your reply quickly while maintaining a personable tone. Show appreciation and connection in a few well-chosen words.',
+  'Enthusiastic & Engaging':
+    'Write with genuine excitement and energy that\'s infectious. Show authentic enthusiasm for their comment. Be detailed in expressing your appreciation and engagement. Use energetic language that conveys passion. Make them feel heard and valued through your spirited response.',
+  'Casual & Witty':
+    'Write with personality, clever humor, and a relaxed vibe. Be playful but genuine. Add wit and charm when appropriate, but always be authentic. Keep it light and fun. Show personality through creative, smart responses that make them smile.',
+  'Casual & Quick':
+    'Write short, laid-back responses that feel effortless. Be relaxed and to the point. Keep it simple and genuine without overthinking. Use casual language that feels natural. Acknowledge their comment in a chill, straightforward way.',
+  'Warm & Supportive':
+    'Write with empathy, encouragement, and genuine care. Show that you truly see and appreciate them. Be nurturing and supportive in your tone. Acknowledge emotions and build them up. Make them feel valued, heard, and supported through compassionate engagement.',
+};
 
 // Rate limiting helper
 function checkRateLimit(deviceId: string): { allowed: boolean; retryAfter?: number } {
@@ -55,29 +77,46 @@ function checkRateLimit(deviceId: string): { allowed: boolean; retryAfter?: numb
 
 // Build system prompt based on settings
 function buildSystemPrompt(settings?: ReplyRequest['settings']): string {
-  if (settings?.customPrompt) {
-    return settings.customPrompt;
+  let prompt = 'You are a helpful assistant for a social media creator. Your job is to generate engaging, authentic replies to comments on their posts.\n\n';
+
+  // Use preset if available, otherwise fall back to legacy tone/style
+  if (settings?.preset) {
+    const presetPrompt = PRESET_PROMPTS[settings.preset];
+    if (presetPrompt) {
+      prompt += `Reply Style: ${settings.preset}\n\n${presetPrompt}\n\n`;
+    }
+  } else if (settings?.tone || settings?.style) {
+    // Legacy fallback for old clients
+    if (settings.tone) {
+      prompt += `Use a ${settings.tone} tone. `;
+    }
+    if (settings.style) {
+      prompt += `Write in a ${settings.style} style. `;
+    }
+    prompt += '\n\n';
   }
 
-  let prompt = 'You are a helpful assistant that generates thoughtful, engaging replies to social media comments.';
-
-  if (settings?.tone) {
-    prompt += ` Use a ${settings.tone} tone.`;
-  }
-
-  if (settings?.style) {
-    prompt += ` Write in a ${settings.style} style.`;
-  }
-
+  // Add emoji guidance
   if (settings?.includeEmojis) {
-    prompt += ' You may include relevant emojis to make the reply more engaging.';
+    prompt += '- Use emojis naturally when appropriate to enhance your reply\n';
   } else {
-    prompt += ' Do not use emojis.';
+    prompt += '- Do not use emojis in your reply\n';
   }
 
+  // Add character limit
   if (settings?.maxLength) {
-    prompt += ` Keep the reply under ${settings.maxLength} characters.`;
+    prompt += `- Keep replies under ${settings.maxLength} characters\n`;
   }
+
+  // Add custom instructions if provided
+  if (settings?.customPrompt && settings.customPrompt.trim()) {
+    prompt += `\nAdditional Custom Instructions:\n${settings.customPrompt}\n`;
+  }
+
+  prompt += '\nIMPORTANT:\n';
+  prompt += '- Generate ONLY the reply text, no quotes or explanations\n';
+  prompt += '- Be authentic and human-like\n';
+  prompt += '- Match the energy of the comment';
 
   return prompt;
 }
