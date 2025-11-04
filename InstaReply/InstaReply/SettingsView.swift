@@ -217,6 +217,7 @@ struct SettingsView: View {
             ForEach(ReplyPreset.allCases, id: \.self) { preset in
                 Button(action: {
                     settings.preset = preset
+                    saveSettings() // Save immediately when preset changes
                 }) {
                     HStack {
                         Label {
