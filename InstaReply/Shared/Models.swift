@@ -347,6 +347,15 @@ struct UserUsageStats: Codable {
 
         tier = (try? container.decode(String.self, forKey: .tier)) ?? "free"
     }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(usageCount, forKey: .usageCount)
+        try container.encode(usageLimit, forKey: .usageLimit)
+        try container.encode(remainingRequests, forKey: .remainingRequests)
+        try container.encode(resetAt, forKey: .resetAt)
+        try container.encode(tier, forKey: .tier)
+    }
 }
 
 // MARK: - Authentication Models
