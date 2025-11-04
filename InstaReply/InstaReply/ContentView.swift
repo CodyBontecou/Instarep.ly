@@ -237,6 +237,8 @@ struct StatisticsCard: View {
     private let openAI = OpenAIService.shared
     private let authService = AuthService.shared
 
+    @ObservedObject private var storeKitService = StoreKitService.shared
+
     @State private var userStats: UserUsageStats?
     @State private var statsError: String?
     @State private var isLoading = false
@@ -346,6 +348,16 @@ struct StatisticsCard: View {
         .refreshable {
             if !openAI.isAPIKeyRequired && storage.hasAuthToken() {
                 await fetchUserStatsAsync()
+            }
+        }
+        .onChange(of: storeKitService.isSubscribed) { oldValue, newValue in
+            // Refresh stats when subscription status changes
+            if newValue != oldValue && !openAI.isAPIKeyRequired && storage.hasAuthToken() {
+                Task {
+                    // Add a small delay to allow backend sync to complete
+                    try? await Task.sleep(nanoseconds: 500_000_000) // 0.5 seconds
+                    await fetchUserStatsAsync()
+                }
             }
         }
     }

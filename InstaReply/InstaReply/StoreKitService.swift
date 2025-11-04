@@ -95,20 +95,21 @@ class StoreKitService: ObservableObject {
     
     func purchase(product: Product) async throws -> Transaction {
         let result = try await product.purchase()
-        
+
         switch result {
         case .success(let verification):
             let transaction = try checkVerified(verification)
             await updateSubscriptionStatus()
+            await syncSubscriptionWithBackend()
             await transaction.finish()
             return transaction
-            
+
         case .userCancelled:
             throw SubscriptionError.purchaseCancelled
-            
+
         case .pending:
             throw SubscriptionError.purchasePending
-            
+
         @unknown default:
             throw SubscriptionError.purchaseFailed
         }
@@ -119,7 +120,8 @@ class StoreKitService: ObservableObject {
     func restorePurchases() async throws {
         try await AppStore.sync()
         await updateSubscriptionStatus()
-        
+        await syncSubscriptionWithBackend()
+
         if !isSubscribed {
             throw SubscriptionError.noActiveSubscription
         }
@@ -165,7 +167,52 @@ class StoreKitService: ObservableObject {
         // Update subscription status
         isSubscribed = !currentEntitlements.isEmpty
     }
-    
+
+    /// Syncs the subscription status with the backend immediately after purchase
+    /// This ensures usage stats update without waiting for Apple webhooks
+    func syncSubscriptionWithBackend() async {
+        do {
+            print("🔄 Syncing subscription status with backend...")
+
+            let storage = AppGroupStorage.shared
+            guard let token = storage.getAuthToken() else {
+                print("⚠️ No auth token available for sync")
+                return
+            }
+
+            let backendURL = "https://instareply-backend.vercel.app"
+            guard let url = URL(string: "\(backendURL)/api/sync-subscription") else {
+                print("⚠️ Invalid sync URL")
+                return
+            }
+
+            let requestBody = ["hasActiveSubscription": isSubscribed]
+
+            var urlRequest = URLRequest(url: url)
+            urlRequest.httpMethod = "POST"
+            urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
+            urlRequest.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            urlRequest.httpBody = try JSONEncoder().encode(requestBody)
+
+            let (_, response) = try await URLSession.shared.data(for: urlRequest)
+
+            if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 {
+                print("✅ Subscription synced successfully with backend")
+            } else {
+                print("⚠️ Backend sync returned non-200 status")
+            }
+        } catch {
+            // Log but don't throw - Apple webhooks will eventually sync
+            print("⚠️ Failed to sync subscription with backend: \(error)")
+            print("   Webhooks will update the backend tier asynchronously")
+        }
+    }
+
+    /// Alias for updateSubscriptionStatus() - used by AuthService
+    func refreshSubscriptionStatus() async {
+        await updateSubscriptionStatus()
+    }
+
     // MARK: - Transaction Verification
     
     nonisolated private func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {

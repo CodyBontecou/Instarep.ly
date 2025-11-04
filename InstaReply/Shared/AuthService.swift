@@ -182,6 +182,39 @@ class AuthService: NSObject {
         }
     }
 
+    // MARK: - Sync Subscription
+
+    func syncSubscriptionStatus(hasActiveSubscription: Bool) async throws -> UserUsageStats {
+        guard let token = storage.getAuthToken() else {
+            throw AuthError.notAuthenticated
+        }
+
+        guard let url = URL(string: "\(backendURL)/api/sync-subscription") else {
+            throw AuthError.invalidURL
+        }
+
+        let requestBody = ["hasActiveSubscription": hasActiveSubscription]
+
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "POST"
+        urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        urlRequest.httpBody = try JSONEncoder().encode(requestBody)
+
+        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw AuthError.invalidResponse
+        }
+
+        if httpResponse.statusCode == 200 {
+            let syncResponse = try JSONDecoder().decode(SyncSubscriptionResponse.self, from: data)
+            return syncResponse.stats
+        } else {
+            throw AuthError.requestFailed("Failed to sync subscription status")
+        }
+    }
+
     // MARK: - Sign Out
 
     func signOut() {
@@ -256,6 +289,12 @@ struct AuthResponse: Codable {
 
 struct UserStatsResponse: Codable {
     let usage: UserUsageStats
+}
+
+struct SyncSubscriptionResponse: Codable {
+    let success: Bool
+    let tier: String
+    let stats: UserUsageStats
 }
 
 // MARK: - Errors
