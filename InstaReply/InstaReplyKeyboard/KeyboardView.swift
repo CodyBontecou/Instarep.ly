@@ -178,13 +178,6 @@ struct MainKeyboardView: View {
                         .foregroundColor(.blue)
                         .cornerRadius(6)
                 }
-
-                // Full Access Help Text
-                Text("Tip: Enable \"Allow Full Access\" in Settings → Keyboards → InstaReply to avoid repeated paste permissions")
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 4)
             }
             .padding(.horizontal, 12)
             .padding(.top, 12)
@@ -214,9 +207,11 @@ struct MainKeyboardView: View {
 
                 // Clear Button
                 Button(action: {
+                    commentText = ""
                     controller?.clearText()
                     showSuccess = false
                     errorMessage = nil
+                    debugStatus = "Cleared all"
                 }) {
                     Image(systemName: "trash")
                         .frame(width: 44, height: 44)

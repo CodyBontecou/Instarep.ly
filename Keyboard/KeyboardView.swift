@@ -150,6 +150,7 @@ struct MainKeyboardView: View {
 
                 // Clear Button
                 Button(action: {
+                    commentText = ""
                     controller?.clearText()
                     showSuccess = false
                     errorMessage = nil
