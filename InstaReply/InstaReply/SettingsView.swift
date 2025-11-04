@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @StateObject private var storeKitService = StoreKitService.shared
 
     @State private var apiKey: String = ""
     @State private var settings: ReplySettings = ReplySettings(
@@ -21,6 +22,7 @@ struct SettingsView: View {
     @State private var isValidating = false
     @State private var validationMessage: String?
     @State private var showingAPIKey = false
+    @State private var showingPaywall = false
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
@@ -112,30 +114,89 @@ struct SettingsView: View {
 
                 // Reply Settings Section
                 Section {
-                    NavigationLink(destination: presetPickerView) {
-                        Label {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(settings.preset.rawValue)
-                                    .font(.body)
-                                Text(settings.preset.description)
+                    // Reply Style Preset (Premium)
+                    if storeKitService.isSubscribed {
+                        NavigationLink(destination: presetPickerView) {
+                            Label {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(settings.preset.rawValue)
+                                        .font(.body)
+                                    Text(settings.preset.description)
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                }
+                            } icon: {
+                                Image(systemName: settings.preset.icon)
+                                    .foregroundColor(.blue)
+                            }
+                        }
+                    } else {
+                        Button(action: {
+                            showingPaywall = true
+                        }) {
+                            HStack {
+                                Label {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(settings.preset.rawValue)
+                                            .font(.body)
+                                            .foregroundColor(.primary)
+                                        Text(settings.preset.description)
+                                            .font(.caption)
+                                            .foregroundColor(.secondary)
+                                    }
+                                } icon: {
+                                    Image(systemName: settings.preset.icon)
+                                        .foregroundColor(.blue)
+                                }
+
+                                Spacer()
+
+                                Image(systemName: "lock.fill")
+                                    .font(.caption)
+                                    .foregroundColor(.orange)
+
+                                Image(systemName: "chevron.right")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
-                        } icon: {
-                            Image(systemName: settings.preset.icon)
-                                .foregroundColor(.blue)
                         }
+                        .opacity(0.6)
                     }
 
+                    // Include Emojis (Free)
                     Toggle("Include Emojis", isOn: $settings.includeEmojis)
 
-                    Stepper(value: $settings.maxLength, in: 50...280, step: 10) {
-                        VStack(alignment: .leading) {
-                            Text("Max Length")
-                            Text("\(settings.maxLength) characters")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                    // Max Length (Premium)
+                    if storeKitService.isSubscribed {
+                        Stepper(value: $settings.maxLength, in: 50...280, step: 10) {
+                            VStack(alignment: .leading) {
+                                Text("Max Length")
+                                Text("\(settings.maxLength) characters")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
                         }
+                    } else {
+                        Button(action: {
+                            showingPaywall = true
+                        }) {
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text("Max Length")
+                                        .foregroundColor(.primary)
+                                    Text("\(settings.maxLength) characters")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                }
+
+                                Spacer()
+
+                                Image(systemName: "lock.fill")
+                                    .font(.caption)
+                                    .foregroundColor(.orange)
+                            }
+                        }
+                        .opacity(0.6)
                     }
                 } header: {
                     Text("Reply Style")
@@ -151,16 +212,54 @@ struct SettingsView: View {
                     Text("When enabled, replies will be automatically generated when you paste a comment into the keyboard.")
                 }
 
+                // Custom Instructions Section (Premium)
                 Section {
-                    TextEditor(text: Binding(
-                        get: { settings.customPrompt ?? "" },
-                        set: { settings.customPrompt = $0.isEmpty ? nil : $0 }
-                    ))
-                    .frame(minHeight: 100)
+                    if storeKitService.isSubscribed {
+                        TextEditor(text: Binding(
+                            get: { settings.customPrompt ?? "" },
+                            set: { settings.customPrompt = $0.isEmpty ? nil : $0 }
+                        ))
+                        .frame(minHeight: 100)
+                    } else {
+                        Button(action: {
+                            showingPaywall = true
+                        }) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text("Custom Instructions")
+                                        .font(.subheadline)
+                                        .foregroundColor(.primary)
+                                    Text("Add specific instructions about your brand voice, topics to avoid, or any other preferences.")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                        .multilineTextAlignment(.leading)
+                                }
+
+                                Spacer()
+
+                                Image(systemName: "lock.fill")
+                                    .font(.caption)
+                                    .foregroundColor(.orange)
+                            }
+                            .padding(.vertical, 8)
+                        }
+                        .opacity(0.6)
+                    }
                 } header: {
-                    Text("Custom Instructions (Optional)")
+                    HStack {
+                        Text("Custom Instructions")
+                        if !storeKitService.isSubscribed {
+                            Image(systemName: "star.fill")
+                                .font(.caption2)
+                                .foregroundColor(.orange)
+                        }
+                    }
                 } footer: {
-                    Text("Add specific instructions about your brand voice, topics to avoid, or any other preferences.")
+                    if !storeKitService.isSubscribed {
+                        Text("Upgrade to Premium to personalize AI behavior to match your voice.")
+                    } else {
+                        Text("Add specific instructions about your brand voice, topics to avoid, or any other preferences.")
+                    }
                 }
 
                 // About Section
@@ -208,6 +307,14 @@ struct SettingsView: View {
             }
             .onAppear {
                 loadSettings()
+            }
+            .sheet(isPresented: $showingPaywall) {
+                PaywallView(onSubscribed: {
+                    // Refresh subscription status after successful purchase
+                    Task {
+                        await storeKitService.updateSubscriptionStatus()
+                    }
+                })
             }
         }
     }
