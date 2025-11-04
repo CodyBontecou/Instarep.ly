@@ -73,12 +73,6 @@ struct PaywallView: View {
                             )
 
                             FeatureRow(
-                                icon: "chart.line.uptrend.xyaxis",
-                                title: "Usage Analytics",
-                                description: "Track your engagement metrics"
-                            )
-
-                            FeatureRow(
                                 icon: "person.badge.shield.checkmark.fill",
                                 title: "Priority Support",
                                 description: "Get help when you need it"
