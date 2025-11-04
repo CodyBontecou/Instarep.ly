@@ -84,7 +84,40 @@ struct PaywallView: View {
                         .padding(.horizontal)
 
                         // Subscription products
-                        if !storeKitService.products.isEmpty {
+                        if storeKitService.isLoadingProducts {
+                            ProgressView("Loading subscription options...")
+                                .padding()
+                        } else if let errorMessage = storeKitService.productLoadError {
+                            VStack(spacing: 16) {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .font(.system(size: 40))
+                                    .foregroundColor(.orange)
+
+                                Text("Unable to Load Products")
+                                    .font(.headline)
+
+                                Text(errorMessage)
+                                    .font(.subheadline)
+                                    .foregroundColor(.secondary)
+                                    .multilineTextAlignment(.center)
+                                    .padding(.horizontal)
+
+                                Button(action: {
+                                    Task {
+                                        await loadProducts()
+                                    }
+                                }) {
+                                    Text("Retry")
+                                        .fontWeight(.semibold)
+                                        .padding(.horizontal, 30)
+                                        .padding(.vertical, 10)
+                                        .background(Color.blue)
+                                        .foregroundColor(.white)
+                                        .cornerRadius(8)
+                                }
+                            }
+                            .padding()
+                        } else if !storeKitService.products.isEmpty {
                             VStack(spacing: 12) {
                                 ForEach(storeKitService.products, id: \.id) { product in
                                     ProductCard(
@@ -98,8 +131,26 @@ struct PaywallView: View {
                             }
                             .padding(.horizontal)
                         } else {
-                            ProgressView()
-                                .padding()
+                            VStack(spacing: 16) {
+                                Text("No products available")
+                                    .font(.headline)
+                                    .foregroundColor(.secondary)
+
+                                Button(action: {
+                                    Task {
+                                        await loadProducts()
+                                    }
+                                }) {
+                                    Text("Retry")
+                                        .fontWeight(.semibold)
+                                        .padding(.horizontal, 30)
+                                        .padding(.vertical, 10)
+                                        .background(Color.blue)
+                                        .foregroundColor(.white)
+                                        .cornerRadius(8)
+                                }
+                            }
+                            .padding()
                         }
 
                         // Purchase button

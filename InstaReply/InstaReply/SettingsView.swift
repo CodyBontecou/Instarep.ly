@@ -26,6 +26,9 @@ struct SettingsView: View {
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
+    private let authService = AuthService.shared
+
+    var onSignOut: (() -> Void)? = nil
 
     var body: some View {
         NavigationView {
@@ -287,6 +290,14 @@ struct SettingsView: View {
                             autoGenerateOnPaste: true
                         )
                         saveSettings()
+                    }
+
+                    if !openAI.isAPIKeyRequired {
+                        Button("Log out", role: .destructive) {
+                            authService.signOut()
+                            onSignOut?()
+                            dismiss()
+                        }
                     }
                 }
             }

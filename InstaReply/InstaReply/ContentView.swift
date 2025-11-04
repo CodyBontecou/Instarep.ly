@@ -152,17 +152,6 @@ struct ContentView: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    if !openAI.isAPIKeyRequired && isAuthenticated {
-                        Button(action: {
-                            authService.signOut()
-                            isAuthenticated = false
-                        }) {
-                            Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
-                                .font(.caption)
-                        }
-                    }
-                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: { showingSettings = true }) {
                         Image(systemName: "gearshape.fill")
@@ -170,7 +159,9 @@ struct ContentView: View {
                 }
             }
             .sheet(isPresented: $showingSettings) {
-                SettingsView()
+                SettingsView(onSignOut: {
+                    isAuthenticated = false
+                })
             }
         }
     }

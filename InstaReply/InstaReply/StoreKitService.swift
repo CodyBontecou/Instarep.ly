@@ -12,14 +12,16 @@ import Combine
 @MainActor
 class StoreKitService: ObservableObject {
     static let shared = StoreKitService()
-    
+
     @Published var products: [Product] = []
     @Published var isSubscribed = false
-    
+    @Published var isLoadingProducts = false
+    @Published var productLoadError: String?
+
     private var updateListenerTask: Task<Void, Error>?
     private let productIDs: Set<String> = [
-        "com.instarep.ly.monthly",
-        "com.instarep.ly.yearly"
+        "premium_monthly",
+        "premium_yearly"
     ]
     
     private init() {
@@ -39,11 +41,22 @@ class StoreKitService: ObservableObject {
     }
     
     // MARK: - Product Loading
-    
+
     func loadProducts() async {
+        isLoadingProducts = true
+        productLoadError = nil
+
+        print("🔍 Attempting to load products for IDs: \(productIDs)")
+        print("🔍 Bundle ID: \(Bundle.main.bundleIdentifier ?? "unknown")")
+
         do {
             let storeProducts = try await Product.products(for: productIDs)
-            
+
+            print("✅ StoreKit returned \(storeProducts.count) products")
+            for product in storeProducts {
+                print("   - \(product.id): \(product.displayName) - \(product.displayPrice)")
+            }
+
             // Sort products: monthly first, then yearly
             let sortedProducts = storeProducts.sorted { product1, product2 in
                 if product1.isMonthly && !product2.isMonthly {
@@ -54,10 +67,27 @@ class StoreKitService: ObservableObject {
                     return product1.price < product2.price
                 }
             }
-            
+
             self.products = sortedProducts
+
+            // Check if products are empty (might mean not configured in App Store Connect)
+            if sortedProducts.isEmpty {
+                productLoadError = "No products found. Ensure products 'premium_monthly' and 'premium_yearly' are configured in App Store Connect for bundle ID: \(Bundle.main.bundleIdentifier ?? "unknown")"
+                print("⚠️ No products found for IDs: \(productIDs)")
+                print("⚠️ This usually means:")
+                print("   1. Product IDs don't match App Store Connect")
+                print("   2. Products aren't in 'Ready to Submit' status")
+                print("   3. Bundle ID doesn't match")
+                print("   4. Paid Apps agreement not signed")
+            }
+
+            isLoadingProducts = false
         } catch {
-            print("Failed to load products: \(error)")
+            print("❌ Failed to load products: \(error)")
+            print("❌ Error details: \((error as NSError).domain) - \((error as NSError).code)")
+            print("❌ Description: \(error.localizedDescription)")
+            productLoadError = "Failed to load subscription options: \(error.localizedDescription)"
+            isLoadingProducts = false
         }
     }
     
@@ -96,7 +126,7 @@ class StoreKitService: ObservableObject {
     }
     
     // MARK: - Subscription Status
-    
+
     func updateSubscriptionStatus() async {
         var currentEntitlements: [String] = []
 
@@ -115,13 +145,21 @@ class StoreKitService: ObservableObject {
                         currentEntitlements.append(transaction.productID)
                     }
                 } catch {
-                    print("Failed to verify transaction: \(error)")
+                    // Silently handle verification errors - common in sandbox
+                    continue
                 }
             }
+        } catch let error as NSError {
+            // Silently handle authentication errors in sandbox mode
+            // These are expected when StoreKit can't authenticate silently
+            if error.domain == "ASDErrorDomain" || error.domain == "AMSErrorDomain" {
+                // Sandbox authentication error - ignore
+            } else {
+                // Log unexpected errors for debugging
+                print("Unexpected error enumerating transactions: \(error)")
+            }
         } catch {
-            // Handle authentication errors gracefully
-            print("Failed to enumerate transactions: \(error)")
-            // Don't crash, just continue with empty entitlements
+            // Handle any other errors silently
         }
 
         // Update subscription status
@@ -140,7 +178,7 @@ class StoreKitService: ObservableObject {
     }
     
     // MARK: - Transaction Listener
-    
+
     private func listenForTransactions() -> Task<Void, Error> {
         return Task.detached {
             do {
@@ -153,13 +191,21 @@ class StoreKitService: ObservableObject {
 
                         await transaction.finish()
                     } catch {
-                        print("Transaction verification failed: \(error)")
+                        // Silently handle verification errors - common in sandbox
+                        continue
                     }
                 }
+            } catch let error as NSError {
+                // Silently handle authentication errors in sandbox mode
+                if error.domain == "ASDErrorDomain" || error.domain == "AMSErrorDomain" {
+                    // Sandbox authentication error - ignore
+                    // Task will exit, but app continues to function
+                } else {
+                    // Log unexpected errors for debugging
+                    print("Unexpected error listening for transactions: \(error)")
+                }
             } catch {
-                // Handle authentication errors gracefully
-                print("Failed to listen for transactions: \(error)")
-                // Task will exit, but app continues to function
+                // Handle any other errors silently
             }
         }
     }
