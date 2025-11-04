@@ -14,6 +14,9 @@ const JWT_EXPIRATION = '30d'; // Tokens expire after 30 days
 // Apple's public key endpoint for verifying Sign in with Apple tokens
 const APPLE_JWKS_URI = 'https://appleid.apple.com/auth/keys';
 
+// Google's public key endpoint for verifying Google Sign-In tokens
+const GOOGLE_JWKS_URI = 'https://www.googleapis.com/oauth2/v3/certs';
+
 // Usage limits (now managed by Supabase)
 export const USAGE_LIMITS = {
   free: 50, // 50 requests per month
@@ -40,6 +43,30 @@ export async function verifyAppleToken(identityToken: string): Promise<{
     return { userId, email };
   } catch (error) {
     throw new Error('Invalid Apple Sign In token');
+  }
+}
+
+// Verify Google Sign In identity token
+export async function verifyGoogleToken(identityToken: string): Promise<{
+  userId: string;
+  email?: string;
+}> {
+  try {
+    const JWKS = createRemoteJWKSet(new URL(GOOGLE_JWKS_URI));
+
+    const { payload } = await jwtVerify(identityToken, JWKS, {
+      issuer: ['https://accounts.google.com', 'accounts.google.com'],
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    // Extract user info from Google's token
+    const userId = payload.sub as string;
+    const email = payload.email as string | undefined;
+
+    return { userId, email };
+  } catch (error) {
+    console.error('Google token verification error:', error);
+    throw new Error('Invalid Google Sign In token');
   }
 }
 

@@ -43,11 +43,12 @@ export function getTierLimit(tier: 'free' | 'premium'): number {
 }
 
 export function getTierByProductId(productId: string): 'free' | 'premium' {
-  // Map RevenueCat product IDs to tiers
+  // Map Apple product IDs to tiers
+  // These must match the product IDs defined in StoreKitService.swift
   if (
-    productId.includes('premium') ||
-    productId === 'com.bontecou.InstaReply.premium.monthly' ||
-    productId === 'com.bontecou.InstaReply.premium.yearly'
+    productId === 'premium_monthly' ||
+    productId === 'premium_yearly' ||
+    productId.includes('premium')
   ) {
     return 'premium';
   }

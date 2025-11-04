@@ -66,7 +66,7 @@ struct ReplySettings: Codable {
     var preset: ReplyPreset
     var maxLength: Int
     var includeEmojis: Bool
-    var customPrompt: String?
+    var customPrompt: String? // Premium feature: personalized AI instructions
     var autoGenerateOnPaste: Bool
 
     // Legacy fields for migration
@@ -87,6 +87,20 @@ struct ReplySettings: Codable {
         self.autoGenerateOnPaste = autoGenerateOnPaste
         self.tone = nil
         self.style = nil
+    }
+
+    // Get max length based on tier
+    func getMaxLength(for tier: String) -> Int {
+        if tier == "premium" {
+            return min(maxLength, 2000) // Premium: up to 2000 chars
+        } else {
+            return min(maxLength, 280) // Free: up to 280 chars
+        }
+    }
+
+    // Check if custom prompt is available for tier
+    func canUseCustomPrompt(for tier: String) -> Bool {
+        return tier == "premium"
     }
 }
 

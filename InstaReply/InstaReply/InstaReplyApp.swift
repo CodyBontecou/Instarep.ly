@@ -11,6 +11,13 @@ import SwiftUI
 struct InstaReplyApp: App {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
+    init() {
+        // Configure StoreKit service on app launch
+        Task {
+            await StoreKitService.shared.configure()
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             if hasCompletedOnboarding {

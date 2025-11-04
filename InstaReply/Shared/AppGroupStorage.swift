@@ -7,6 +7,11 @@
 
 import Foundation
 
+enum AuthProvider: String, Codable {
+    case apple = "apple"
+    case google = "google"
+}
+
 class AppGroupStorage {
     static let shared = AppGroupStorage()
 
@@ -152,6 +157,25 @@ class AppGroupStorage {
 
     func hasAuthToken() -> Bool {
         return getAuthToken() != nil && !getAuthToken()!.isEmpty
+    }
+
+    // MARK: - Authentication Provider Management
+
+    func saveAuthProvider(_ provider: AuthProvider) {
+        userDefaults?.set(provider.rawValue, forKey: "auth_provider")
+        userDefaults?.synchronize()
+    }
+
+    func getAuthProvider() -> AuthProvider? {
+        guard let providerString = userDefaults?.string(forKey: "auth_provider") else {
+            return nil
+        }
+        return AuthProvider(rawValue: providerString)
+    }
+
+    func deleteAuthProvider() {
+        userDefaults?.removeObject(forKey: "auth_provider")
+        userDefaults?.synchronize()
     }
 
     // MARK: - Last Generated Reply (for history/undo)

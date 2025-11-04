@@ -2,11 +2,12 @@
 //  AuthService.swift
 //  Instarep.ly
 //
-//  Service for handling user authentication with Sign in with Apple
+//  Service for handling user authentication with Sign in with Apple and Google
 //
 
 import Foundation
 import AuthenticationServices
+import GoogleSignIn
 
 class AuthService: NSObject {
     static let shared = AuthService()
@@ -20,8 +21,79 @@ class AuthService: NSObject {
         return storage.getAuthToken() != nil
     }
 
+    var currentAuthProvider: AuthProvider? {
+        return storage.getAuthProvider()
+    }
+
+    // Store current user info for StoreKit integration
+    var currentUser: AuthResponse.UserInfo?
+    var currentToken: String?
+
     private override init() {
         super.init()
+        // Load existing auth token and user info if available
+        currentToken = storage.getAuthToken()
+    }
+
+    // MARK: - Sign in with Google
+
+    func signInWithGoogle(presentingViewController: UIViewController, completion: @escaping (Result<AuthResponse, Error>) -> Void) {
+        guard let clientID = getGoogleClientID() else {
+            completion(.failure(AuthError.missingGoogleConfig))
+            return
+        }
+
+        let config = GIDConfiguration(clientID: clientID)
+        GIDSignIn.sharedInstance.configuration = config
+
+        GIDSignIn.sharedInstance.signIn(withPresenting: presentingViewController) { [weak self] result, error in
+            guard let self = self else { return }
+
+            if let error = error {
+                completion(.failure(error))
+                return
+            }
+
+            guard let user = result?.user,
+                  let idToken = user.idToken?.tokenString else {
+                completion(.failure(AuthError.invalidCredential))
+                return
+            }
+
+            // Authenticate with backend
+            Task {
+                do {
+                    let authResponse = try await self.authenticateWithBackend(
+                        identityToken: idToken,
+                        provider: .google
+                    )
+                    await MainActor.run {
+                        self.storage.saveAuthProvider(.google)
+                        completion(.success(authResponse))
+                    }
+                } catch {
+                    await MainActor.run {
+                        completion(.failure(error))
+                    }
+                }
+            }
+        }
+    }
+
+    private func getGoogleClientID() -> String? {
+        // Read from Info.plist (no Firebase/GoogleService-Info.plist needed!)
+        if let clientID = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String {
+            return clientID
+        }
+
+        // Fallback: Try to read from GoogleService-Info.plist (if you want Firebase compatibility)
+        if let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
+           let plist = NSDictionary(contentsOfFile: path),
+           let clientID = plist["CLIENT_ID"] as? String {
+            return clientID
+        }
+
+        return nil
     }
 
     // MARK: - Sign in with Apple
@@ -44,12 +116,12 @@ class AuthService: NSObject {
 
     // MARK: - Backend Authentication
 
-    func authenticateWithBackend(identityToken: String) async throws -> AuthResponse {
+    func authenticateWithBackend(identityToken: String, provider: AuthProvider = .apple) async throws -> AuthResponse {
         guard let url = URL(string: "\(backendURL)/api/auth") else {
             throw AuthError.invalidURL
         }
 
-        let requestBody = AuthRequest(identityToken: identityToken)
+        let requestBody = AuthRequest(identityToken: identityToken, provider: provider.rawValue)
 
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "POST"
@@ -65,8 +137,15 @@ class AuthService: NSObject {
         if httpResponse.statusCode == 200 {
             let authResponse = try JSONDecoder().decode(AuthResponse.self, from: data)
 
-            // Store auth token
+            // Store auth token and user info
             storage.saveAuthToken(authResponse.accessToken)
+            self.currentToken = authResponse.accessToken
+            self.currentUser = authResponse.user
+
+            // Refresh StoreKit subscription status
+            Task {
+                await StoreKitService.shared.refreshSubscriptionStatus()
+            }
 
             return authResponse
         } else {
@@ -106,7 +185,15 @@ class AuthService: NSObject {
     // MARK: - Sign Out
 
     func signOut() {
+        // Sign out from Google if that's the current provider
+        if currentAuthProvider == .google {
+            GIDSignIn.sharedInstance.signOut()
+        }
+
         storage.deleteAuthToken()
+        storage.deleteAuthProvider()
+        currentUser = nil
+        currentToken = nil
     }
 }
 
@@ -124,8 +211,9 @@ extension AuthService: ASAuthorizationControllerDelegate {
         // Authenticate with backend
         Task {
             do {
-                let authResponse = try await authenticateWithBackend(identityToken: identityToken)
+                let authResponse = try await authenticateWithBackend(identityToken: identityToken, provider: .apple)
                 await MainActor.run {
+                    storage.saveAuthProvider(.apple)
                     authCompletionHandler?(.success(authResponse))
                 }
             } catch {
@@ -143,8 +231,14 @@ extension AuthService: ASAuthorizationControllerDelegate {
 
 // MARK: - Models
 
+enum AuthProvider: String, Codable {
+    case apple = "apple"
+    case google = "google"
+}
+
 struct AuthRequest: Codable {
     let identityToken: String
+    let provider: String?
 }
 
 struct AuthResponse: Codable {
@@ -181,6 +275,7 @@ enum AuthError: LocalizedError {
     case notAuthenticated
     case authenticationFailed(String)
     case requestFailed(String)
+    case missingGoogleConfig
 
     var errorDescription: String? {
         switch self {
@@ -189,13 +284,15 @@ enum AuthError: LocalizedError {
         case .invalidResponse:
             return "Invalid server response"
         case .invalidCredential:
-            return "Invalid Sign in with Apple credential"
+            return "Invalid authentication credential"
         case .notAuthenticated:
             return "You must sign in first"
         case .authenticationFailed(let message):
             return "Authentication failed: \(message)"
         case .requestFailed(let message):
             return "Request failed: \(message)"
+        case .missingGoogleConfig:
+            return "Google Sign-In is not configured. Please add GoogleService-Info.plist to the project."
         }
     }
 }

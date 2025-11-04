@@ -170,6 +170,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
+    // Get user tier for premium feature gating
+    const userStats = await getUserStats(userId);
+    const userTier = userStats?.tier || 'free';
+
+    // Validate premium features
+    if (body.settings?.customPrompt && body.settings.customPrompt.trim()) {
+      if (userTier !== 'premium') {
+        return res.status(403).json({
+          error: 'Premium feature required',
+          message: 'Custom prompt instructions are only available for Premium members. Upgrade to unlock this feature.',
+          feature: 'custom_prompt',
+        });
+      }
+    }
+
+    // Enforce character limits based on tier
+    if (body.settings?.maxLength) {
+      const maxAllowed = userTier === 'premium' ? 2000 : 280;
+      if (body.settings.maxLength > maxAllowed) {
+        body.settings.maxLength = maxAllowed;
+      }
+    }
+
     // Get device ID for rate limiting (prevents spam)
     const deviceId = body.deviceId || req.headers['x-forwarded-for'] as string || 'unknown';
 
