@@ -192,4 +192,14 @@ class AppGroupStorage {
         }
         return (original, reply, timestamp)
     }
+
+    // MARK: - Keyboard Ready Toast Tracking
+
+    func hasShownKeyboardReadyToast() -> Bool {
+        return userDefaults?.bool(forKey: "has_shown_keyboard_ready_toast") ?? false
+    }
+
+    func markKeyboardReadyToastAsShown() {
+        userDefaults?.set(true, forKey: "has_shown_keyboard_ready_toast")
+    }
 }

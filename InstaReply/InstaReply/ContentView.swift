@@ -14,12 +14,21 @@ struct ContentView: View {
     @State private var isGenerating = false
     @State private var errorMessage: String?
     @State private var isAuthenticated = false
+    @State private var showKeyboardReadyToast = false
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
     private let authService = AuthService.shared
 
     private var canGenerateReply: Bool {
+        if openAI.isAPIKeyRequired {
+            return storage.hasAPIKey()
+        } else {
+            return storage.hasAuthToken()
+        }
+    }
+
+    private var isKeyboardReady: Bool {
         if openAI.isAPIKeyRequired {
             return storage.hasAPIKey()
         } else {
@@ -42,6 +51,15 @@ struct ContentView: View {
                 isAuthenticated = storage.hasAuthToken()
             } else {
                 isAuthenticated = true // Direct mode doesn't need auth
+            }
+
+            // Show toast if keyboard is ready and hasn't been shown before
+            if isKeyboardReady && !storage.hasShownKeyboardReadyToast() {
+                // Delay slightly to let the view load
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    showKeyboardReadyToast = true
+                    storage.markKeyboardReadyToastAsShown()
+                }
             }
         }
     }
@@ -66,8 +84,13 @@ struct ContentView: View {
                     }
                     .padding(.top, 20)
 
-                    // Status Card
-                    StatusCard()
+                    // Usage Statistics (moved to top)
+                    StatisticsCard()
+
+                    // Status Card (only show when setup is not complete)
+                    if !isKeyboardReady {
+                        StatusCard()
+                    }
 
                     // Test Section
                     VStack(alignment: .leading, spacing: 16) {
@@ -143,9 +166,6 @@ struct ContentView: View {
                     .cornerRadius(12)
                     .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
 
-                    // Statistics
-                    StatisticsCard()
-
                     Spacer()
                 }
                 .padding()
@@ -162,6 +182,14 @@ struct ContentView: View {
                 SettingsView(onSignOut: {
                     isAuthenticated = false
                 })
+            }
+            .toast(isShowing: $showKeyboardReadyToast, message: "Keyboard Ready! Switch to it in any app.", icon: "checkmark.circle.fill", duration: 3.0)
+            .onChange(of: isKeyboardReady) { oldValue, newValue in
+                // Show toast when keyboard becomes ready and hasn't been shown before
+                if newValue && !oldValue && !storage.hasShownKeyboardReadyToast() {
+                    showKeyboardReadyToast = true
+                    storage.markKeyboardReadyToastAsShown()
+                }
             }
         }
     }
@@ -242,6 +270,7 @@ struct StatisticsCard: View {
     @State private var userStats: UserUsageStats?
     @State private var statsError: String?
     @State private var isLoading = false
+    @State private var showPaywall = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -295,13 +324,56 @@ struct StatisticsCard: View {
                         }
                         Spacer()
                         VStack(alignment: .trailing) {
-                            Text("\(stats.remainingRequests)")
-                                .font(.title)
-                                .fontWeight(.bold)
-                                .foregroundColor(.blue)
-                            Text("Remaining")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                            HStack(alignment: .top, spacing: 4) {
+                                Text("\(stats.remainingRequests)")
+                                    .font(.title)
+                                    .fontWeight(.bold)
+                                    .foregroundColor(.blue)
+
+                                // Small golden crown for non-premium users
+                                if !storeKitService.isSubscribed && stats.tier == "free" {
+                                    Image(systemName: "crown.fill")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(
+                                            LinearGradient(
+                                                colors: [
+                                                    Color(red: 1.0, green: 0.84, blue: 0.0),
+                                                    Color(red: 1.0, green: 0.75, blue: 0.0)
+                                                ],
+                                                startPoint: .leading,
+                                                endPoint: .trailing
+                                            )
+                                        )
+                                        .rotationEffect(.degrees(-15))
+                                        .offset(y: -2)
+                                }
+                            }
+
+                            HStack(spacing: 2) {
+                                Text("Remaining")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+
+                                // "Upgrade to Premium" link for non-premium users
+                                if !storeKitService.isSubscribed && stats.tier == "free" {
+                                    Button(action: { showPaywall = true }) {
+                                        Text("· Upgrade")
+                                            .font(.caption)
+                                            .fontWeight(.medium)
+                                            .foregroundStyle(
+                                                LinearGradient(
+                                                    colors: [
+                                                        Color(red: 1.0, green: 0.84, blue: 0.0),
+                                                        Color(red: 1.0, green: 0.75, blue: 0.0)
+                                                    ],
+                                                    startPoint: .leading,
+                                                    endPoint: .trailing
+                                                )
+                                            )
+                                    }
+                                    .buttonStyle(PlainButtonStyle())
+                                }
+                            }
                         }
                     }
 
@@ -322,12 +394,55 @@ struct StatisticsCard: View {
                 // Show local usage count (direct mode)
                 HStack {
                     VStack(alignment: .leading) {
-                        Text("\(storage.getUsageCount())")
-                            .font(.title)
-                            .fontWeight(.bold)
-                        Text("Replies Generated")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                        HStack(alignment: .top, spacing: 4) {
+                            Text("\(storage.getUsageCount())")
+                                .font(.title)
+                                .fontWeight(.bold)
+
+                            // Small golden crown for non-premium users
+                            if !storeKitService.isSubscribed {
+                                Image(systemName: "crown.fill")
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(
+                                        LinearGradient(
+                                            colors: [
+                                                Color(red: 1.0, green: 0.84, blue: 0.0),
+                                                Color(red: 1.0, green: 0.75, blue: 0.0)
+                                            ],
+                                            startPoint: .leading,
+                                            endPoint: .trailing
+                                        )
+                                    )
+                                    .rotationEffect(.degrees(-15))
+                                    .offset(y: -2)
+                            }
+                        }
+
+                        HStack(spacing: 2) {
+                            Text("Replies Generated")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+
+                            // "Upgrade" link for non-premium users
+                            if !storeKitService.isSubscribed {
+                                Button(action: { showPaywall = true }) {
+                                    Text("· Upgrade")
+                                        .font(.caption)
+                                        .fontWeight(.medium)
+                                        .foregroundStyle(
+                                            LinearGradient(
+                                                colors: [
+                                                    Color(red: 1.0, green: 0.84, blue: 0.0),
+                                                    Color(red: 1.0, green: 0.75, blue: 0.0)
+                                                ],
+                                                startPoint: .leading,
+                                                endPoint: .trailing
+                                            )
+                                        )
+                                }
+                                .buttonStyle(PlainButtonStyle())
+                            }
+                        }
                     }
                     Spacer()
                     Image(systemName: "chart.bar.fill")
@@ -340,6 +455,17 @@ struct StatisticsCard: View {
         .background(Color(.systemBackground))
         .cornerRadius(12)
         .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
+        .sheet(isPresented: $showPaywall) {
+            PaywallView(onSubscribed: {
+                // Refresh stats after subscription
+                if !openAI.isAPIKeyRequired && storage.hasAuthToken() {
+                    Task {
+                        try? await Task.sleep(nanoseconds: 500_000_000)
+                        await fetchUserStatsAsync()
+                    }
+                }
+            })
+        }
         .onAppear {
             if !openAI.isAPIKeyRequired && storage.hasAuthToken() {
                 fetchUserStats()
@@ -387,6 +513,97 @@ struct StatisticsCard: View {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
         return formatter.string(from: date)
+    }
+}
+
+// MARK: - Premium CTA Button
+
+struct PremiumCTAButton: View {
+    @Binding var showPaywall: Bool
+
+    var body: some View {
+        Button(action: { showPaywall = true }) {
+            HStack(spacing: 4) {
+                Image(systemName: "crown.fill")
+                    .font(.system(size: 14))
+                    .rotationEffect(.degrees(-15))
+
+                Text("Upgrade to Premium")
+                    .font(.caption)
+                    .fontWeight(.medium)
+            }
+            .foregroundStyle(
+                LinearGradient(
+                    colors: [
+                        Color(red: 1.0, green: 0.84, blue: 0.0),
+                        Color(red: 1.0, green: 0.75, blue: 0.0)
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+}
+
+// MARK: - Toast View
+
+struct ToastView: View {
+    let message: String
+    let icon: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .foregroundColor(.white)
+            Text(message)
+                .foregroundColor(.white)
+                .fontWeight(.medium)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Color.green)
+        .cornerRadius(10)
+        .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 5)
+    }
+}
+
+// MARK: - Toast Modifier
+
+struct ToastModifier: ViewModifier {
+    @Binding var isShowing: Bool
+    let message: String
+    let icon: String
+    let duration: Double
+
+    func body(content: Content) -> some View {
+        ZStack {
+            content
+
+            if isShowing {
+                VStack {
+                    ToastView(message: message, icon: icon)
+                        .padding(.top, 50)
+                    Spacer()
+                }
+                .transition(.move(edge: .top).combined(with: .opacity))
+                .animation(.spring(response: 0.5, dampingFraction: 0.7), value: isShowing)
+                .onAppear {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
+                        withAnimation {
+                            isShowing = false
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+extension View {
+    func toast(isShowing: Binding<Bool>, message: String, icon: String = "checkmark.circle.fill", duration: Double = 3.0) -> some View {
+        self.modifier(ToastModifier(isShowing: isShowing, message: message, icon: icon, duration: duration))
     }
 }
 
