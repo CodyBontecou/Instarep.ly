@@ -157,10 +157,14 @@ class AuthService: NSObject {
 
     func getUserStats() async throws -> UserUsageStats {
         guard let token = storage.getAuthToken() else {
+            print("❌ getUserStats: No auth token found")
             throw AuthError.notAuthenticated
         }
 
+        print("✅ getUserStats: Auth token present (length: \(token.count))")
+
         guard let url = URL(string: "\(backendURL)/api/user-stats") else {
+            print("❌ getUserStats: Invalid URL")
             throw AuthError.invalidURL
         }
 
@@ -168,15 +172,48 @@ class AuthService: NSObject {
         urlRequest.httpMethod = "GET"
         urlRequest.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
 
+        print("📡 Fetching user stats from: \(url.absoluteString)")
+
         let (data, response) = try await URLSession.shared.data(for: urlRequest)
 
         guard let httpResponse = response as? HTTPURLResponse else {
+            print("❌ Invalid HTTP response")
             throw AuthError.invalidResponse
         }
 
+        print("📡 getUserStats HTTP Status: \(httpResponse.statusCode)")
+
+        // Log response data regardless of status code
+        if let jsonString = String(data: data, encoding: .utf8) {
+            print("📊 getUserStats Raw Response: \(jsonString)")
+        } else {
+            print("⚠️ Could not decode response data as UTF-8")
+        }
+
         if httpResponse.statusCode == 200 {
-            let statsResponse = try JSONDecoder().decode(UserStatsResponse.self, from: data)
-            return statsResponse.usage
+
+            do {
+                let statsResponse = try JSONDecoder().decode(UserStatsResponse.self, from: data)
+                print("📊 Decoded stats: usageLimit=\(statsResponse.usage.usageLimit), tier=\(statsResponse.usage.tier), resetAt=\(statsResponse.usage.resetAt)")
+                return statsResponse.usage
+            } catch {
+                print("❌ Failed to decode user stats: \(error)")
+                if let decodingError = error as? DecodingError {
+                    switch decodingError {
+                    case .keyNotFound(let key, let context):
+                        print("   Missing key '\(key.stringValue)' - \(context.debugDescription)")
+                    case .typeMismatch(let type, let context):
+                        print("   Type mismatch for type '\(type)' - \(context.debugDescription)")
+                    case .valueNotFound(let type, let context):
+                        print("   Value not found for type '\(type)' - \(context.debugDescription)")
+                    case .dataCorrupted(let context):
+                        print("   Data corrupted - \(context.debugDescription)")
+                    @unknown default:
+                        print("   Unknown decoding error")
+                    }
+                }
+                throw error
+            }
         } else {
             throw AuthError.requestFailed("Failed to fetch user stats")
         }

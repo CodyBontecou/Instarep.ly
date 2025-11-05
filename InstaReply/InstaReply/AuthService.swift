@@ -78,26 +78,39 @@ class AuthService: ObservableObject {
     
     func getUserStats() async throws -> UserUsageStats {
         guard let token = authToken else {
+            print("❌ getUserStats: No auth token")
             throw InstaReplyError.notAuthenticated
         }
-        
+
+        print("✅ getUserStats: Auth token present (length: \(token.count))")
+
         let url = URL(string: "\(baseURL)/api/user-stats")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        
+
+        print("📡 Fetching user stats from: \(url.absoluteString)")
+
         let (data, response) = try await URLSession.shared.data(for: request)
-        
+
         guard let httpResponse = response as? HTTPURLResponse else {
+            print("❌ Invalid HTTP response")
             throw InstaReplyError.networkError("Invalid response")
         }
-        
+
+        print("📡 getUserStats HTTP Status: \(httpResponse.statusCode)")
+
+        // Log response data
+        if let jsonString = String(data: data, encoding: .utf8) {
+            print("📊 getUserStats Raw Response: \(jsonString)")
+        }
+
         if httpResponse.statusCode == 401 {
             // Token expired, sign out
             signOut()
             throw InstaReplyError.notAuthenticated
         }
-        
+
         if httpResponse.statusCode != 200 {
             if let errorData = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
                 throw InstaReplyError.networkError(errorData.message ?? errorData.error)
@@ -105,8 +118,15 @@ class AuthService: ObservableObject {
                 throw InstaReplyError.networkError("Failed to fetch user stats")
             }
         }
-        
-        return try JSONDecoder().decode(UserUsageStats.self, from: data)
+
+        // The API returns {"usage": {...}}, so we need to unwrap it
+        struct UserStatsResponse: Codable {
+            let usage: UserUsageStats
+        }
+
+        let statsResponse = try JSONDecoder().decode(UserStatsResponse.self, from: data)
+        print("📊 Decoded stats: usageLimit=\(statsResponse.usage.usageLimit), tier=\(statsResponse.usage.tier), resetAt=\(statsResponse.usage.resetAt)")
+        return statsResponse.usage
     }
     
     // MARK: - Private Methods

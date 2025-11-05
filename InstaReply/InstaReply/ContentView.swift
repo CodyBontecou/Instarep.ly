@@ -184,9 +184,9 @@ struct ContentView: View {
                 })
             }
             .toast(isShowing: $showKeyboardReadyToast, message: "Keyboard Ready! Switch to it in any app.", icon: "checkmark.circle.fill", duration: 3.0)
-            .onChange(of: isKeyboardReady) { oldValue, newValue in
+            .onChange(of: isKeyboardReady) { newValue in
                 // Show toast when keyboard becomes ready and hasn't been shown before
-                if newValue && !oldValue && !storage.hasShownKeyboardReadyToast() {
+                if newValue && !storage.hasShownKeyboardReadyToast() {
                     showKeyboardReadyToast = true
                     storage.markKeyboardReadyToastAsShown()
                 }
@@ -476,9 +476,9 @@ struct StatisticsCard: View {
                 await fetchUserStatsAsync()
             }
         }
-        .onChange(of: storeKitService.isSubscribed) { oldValue, newValue in
+        .onChange(of: storeKitService.isSubscribed) { newValue in
             // Refresh stats when subscription status changes
-            if newValue != oldValue && !openAI.isAPIKeyRequired && storage.hasAuthToken() {
+            if !openAI.isAPIKeyRequired && storage.hasAuthToken() {
                 Task {
                     // Add a small delay to allow backend sync to complete
                     try? await Task.sleep(nanoseconds: 500_000_000) // 0.5 seconds
@@ -497,14 +497,18 @@ struct StatisticsCard: View {
 
     private func fetchUserStatsAsync() async {
         do {
+            print("📊 ContentView: Starting to fetch user stats...")
             userStats = try await authService.getUserStats()
+            print("📊 ContentView: Successfully fetched stats - limit: \(userStats?.usageLimit ?? -1), tier: \(userStats?.tier ?? "unknown")")
             statsError = nil
             isLoading = false
         } catch {
             isLoading = false
             userStats = nil
             statsError = "Failed to load usage stats"
-            print("Failed to fetch user stats: \(error)")
+            print("❌ ContentView: Failed to fetch user stats: \(error)")
+            print("   Error type: \(type(of: error))")
+            print("   Error description: \(error.localizedDescription)")
         }
     }
 

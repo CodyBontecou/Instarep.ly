@@ -15,6 +15,8 @@ struct KeyboardView: View {
     @State private var isGenerating = false
     @State private var errorMessage: String?
     @State private var showSuccess = false
+    @State private var userStats: UserUsageStats?
+    @State private var showUpgradeMessage = false
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
@@ -22,13 +24,43 @@ struct KeyboardView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Top Bar
-            HStack {
+            HStack(spacing: 8) {
                 Text("Instarep.ly")
                     .font(.caption)
                     .fontWeight(.semibold)
                     .foregroundColor(.secondary)
 
                 Spacer()
+
+                // Usage Stats Display
+                if let stats = userStats {
+                    HStack(spacing: 4) {
+                        // Show crown for free users
+                        if stats.tier == "free" {
+                            Button(action: {
+                                showUpgradeMessage.toggle()
+                            }) {
+                                Image(systemName: "crown.fill")
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(
+                                        LinearGradient(
+                                            colors: [
+                                                Color(red: 1.0, green: 0.84, blue: 0.0),
+                                                Color(red: 1.0, green: 0.75, blue: 0.0)
+                                            ],
+                                            startPoint: .leading,
+                                            endPoint: .trailing
+                                        )
+                                    )
+                            }
+                        }
+
+                        Text("\(stats.usageCount)/\(stats.usageLimit)")
+                            .font(.system(size: 11))
+                            .foregroundColor(stats.tier == "premium" ? .blue : .secondary)
+                            .monospacedDigit()
+                    }
+                }
 
                 Button(action: {
                     controller?.switchToNextKeyboard()
@@ -43,6 +75,38 @@ struct KeyboardView: View {
             .background(Color(.systemGray6))
 
             Divider()
+
+            // Upgrade message banner (shown when crown is tapped)
+            if showUpgradeMessage {
+                HStack(spacing: 8) {
+                    Image(systemName: "crown.fill")
+                        .font(.system(size: 12))
+                        .foregroundColor(.orange)
+
+                    Text("Open Instarep.ly app to upgrade to Premium")
+                        .font(.system(size: 11))
+                        .foregroundColor(.orange)
+
+                    Spacer()
+
+                    Button(action: {
+                        showUpgradeMessage = false
+                    }) {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 12))
+                            .foregroundColor(.secondary)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Color.orange.opacity(0.1))
+                .overlay(
+                    Rectangle()
+                        .frame(height: 1)
+                        .foregroundColor(Color.orange.opacity(0.3)),
+                    alignment: .bottom
+                )
+            }
 
             // Main Content
             if !openAI.isAPIKeyRequired && !storage.hasAuthToken() {
@@ -62,6 +126,46 @@ struct KeyboardView: View {
             }
         }
         .background(Color(.systemGray5))
+        .onAppear {
+            fetchUserStats()
+        }
+    }
+
+    private func fetchUserStats() {
+        // Only fetch stats if using backend mode and authenticated
+        guard !openAI.isAPIKeyRequired, let token = storage.getAuthToken() else {
+            return
+        }
+
+        Task {
+            do {
+                // Simple inline implementation to fetch stats
+                let url = URL(string: "https://instareply-backend.vercel.app/api/user-stats")!
+                var request = URLRequest(url: url)
+                request.httpMethod = "GET"
+                request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+
+                let (data, response) = try await URLSession.shared.data(for: request)
+
+                guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+                    print("Failed to fetch user stats: HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)")
+                    return
+                }
+
+                // The API returns {"usage": {...}}
+                struct UserStatsResponse: Codable {
+                    let usage: UserUsageStats
+                }
+
+                let statsResponse = try JSONDecoder().decode(UserStatsResponse.self, from: data)
+                await MainActor.run {
+                    userStats = statsResponse.usage
+                }
+            } catch {
+                print("Failed to fetch user stats in keyboard: \(error)")
+                // Don't show error to user, just silently fail
+            }
+        }
     }
 }
 
@@ -163,7 +267,7 @@ struct MainKeyboardView: View {
                         RoundedRectangle(cornerRadius: 8)
                             .stroke(Color(.systemGray4), lineWidth: 1)
                     )
-                    .onChange(of: commentText) {
+                    .onChange(of: commentText) { _ in
                         errorMessage = nil
                         showSuccess = false
                     }

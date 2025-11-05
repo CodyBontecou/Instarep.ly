@@ -328,24 +328,49 @@ struct UserUsageStats: Codable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
-        // Try camelCase first, then snake_case, then use defaults
-        usageCount = (try? container.decode(Int.self, forKey: .usageCount))
-                  ?? (try? container.decode(Int.self, forKey: .usageCountSnake))
-                  ?? 0
+        // Try camelCase first, then snake_case, with logging for debugging
+        if let value = try? container.decode(Int.self, forKey: .usageCount) {
+            usageCount = value
+        } else if let value = try? container.decode(Int.self, forKey: .usageCountSnake) {
+            usageCount = value
+        } else {
+            print("⚠️ UserUsageStats: usageCount not found in response, using default")
+            usageCount = 0
+        }
 
-        usageLimit = (try? container.decode(Int.self, forKey: .usageLimit))
-                  ?? (try? container.decode(Int.self, forKey: .usageLimitSnake))
-                  ?? 50
+        if let value = try? container.decode(Int.self, forKey: .usageLimit) {
+            usageLimit = value
+        } else if let value = try? container.decode(Int.self, forKey: .usageLimitSnake) {
+            usageLimit = value
+        } else {
+            print("⚠️ UserUsageStats: usageLimit not found in response, using default")
+            usageLimit = 50
+        }
 
-        remainingRequests = (try? container.decode(Int.self, forKey: .remainingRequests))
-                         ?? (try? container.decode(Int.self, forKey: .remainingRequestsSnake))
-                         ?? 50
+        if let value = try? container.decode(Int.self, forKey: .remainingRequests) {
+            remainingRequests = value
+        } else if let value = try? container.decode(Int.self, forKey: .remainingRequestsSnake) {
+            remainingRequests = value
+        } else {
+            print("⚠️ UserUsageStats: remainingRequests not found in response, using default")
+            remainingRequests = 50
+        }
 
-        resetAt = (try? container.decode(Int.self, forKey: .resetAt))
-               ?? (try? container.decode(Int.self, forKey: .resetAtSnake))
-               ?? 0
+        if let value = try? container.decode(Int.self, forKey: .resetAt) {
+            resetAt = value
+        } else if let value = try? container.decode(Int.self, forKey: .resetAtSnake) {
+            resetAt = value
+        } else {
+            print("⚠️ UserUsageStats: resetAt not found in response, using default")
+            resetAt = 0
+        }
 
-        tier = (try? container.decode(String.self, forKey: .tier)) ?? "free"
+        if let value = try? container.decode(String.self, forKey: .tier) {
+            tier = value
+        } else {
+            print("⚠️ UserUsageStats: tier not found in response, using default")
+            tier = "free"
+        }
     }
 
     func encode(to encoder: Encoder) throws {
