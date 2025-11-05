@@ -11,6 +11,7 @@ import AuthenticationServices
 struct AuthView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
+    @State private var showEmailAuth = false
     @Binding var isAuthenticated: Bool
 
     private let authService = AuthService.shared
@@ -49,17 +50,36 @@ struct AuthView: View {
 
             Spacer()
 
-            // Sign in with Apple Button
-            SignInWithAppleButton(
-                onRequest: { _ in },
-                onCompletion: handleSignInCompletion
-            )
-            .signInWithAppleButtonStyle(.black)
-            .frame(height: 50)
-            .cornerRadius(8)
-            .padding(.horizontal, 32)
-            .disabled(isLoading)
-            .opacity(isLoading ? 0.6 : 1.0)
+            VStack(spacing: 12) {
+                // Sign in with Apple Button
+                SignInWithAppleButton(
+                    onRequest: { _ in },
+                    onCompletion: handleSignInCompletion
+                )
+                .signInWithAppleButtonStyle(.black)
+                .frame(height: 50)
+                .cornerRadius(8)
+                .padding(.horizontal, 32)
+                .disabled(isLoading)
+                .opacity(isLoading ? 0.6 : 1.0)
+
+                // Email/Password Button
+                Button(action: { showEmailAuth = true }) {
+                    HStack {
+                        Image(systemName: "envelope.fill")
+                        Text("Continue with Email")
+                            .fontWeight(.semibold)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 50)
+                    .background(Color.blue)
+                    .foregroundColor(.white)
+                    .cornerRadius(8)
+                }
+                .padding(.horizontal, 32)
+                .disabled(isLoading)
+                .opacity(isLoading ? 0.6 : 1.0)
+            }
 
             if isLoading {
                 ProgressView()
@@ -86,6 +106,9 @@ struct AuthView: View {
             .padding(.bottom, 16)
         }
         .background(Color(.systemBackground))
+        .sheet(isPresented: $showEmailAuth) {
+            EmailAuthView(isAuthenticated: $isAuthenticated)
+        }
     }
 
     private func handleSignInCompletion(_ result: Result<ASAuthorization, Error>) {

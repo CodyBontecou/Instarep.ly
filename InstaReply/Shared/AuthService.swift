@@ -252,6 +252,134 @@ class AuthService: NSObject {
         }
     }
 
+    // MARK: - Email/Password Authentication
+
+    func signUpWithEmail(email: String, password: String) async throws -> AuthResponse {
+        guard let url = URL(string: "\(backendURL)/api/auth") else {
+            throw AuthError.invalidURL
+        }
+
+        let requestBody: [String: Any] = [
+            "provider": "email",
+            "email": email,
+            "password": password,
+            "action": "signup"
+        ]
+
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "POST"
+        urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
+
+        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw AuthError.invalidResponse
+        }
+
+        if httpResponse.statusCode == 200 {
+            let authResponse = try JSONDecoder().decode(AuthResponse.self, from: data)
+
+            // Store auth token and user info
+            storage.saveAuthToken(authResponse.accessToken)
+            storage.saveAuthProvider(.email)
+            self.currentToken = authResponse.accessToken
+            self.currentUser = authResponse.user
+
+            // Refresh StoreKit subscription status
+            Task {
+                await StoreKitService.shared.refreshSubscriptionStatus()
+            }
+
+            return authResponse
+        } else {
+            // Try to decode error response
+            if let errorResponse = try? JSONDecoder().decode(ErrorResponse.self, from: data) {
+                throw AuthError.authenticationFailed(errorResponse.message ?? "Sign up failed")
+            }
+            throw AuthError.authenticationFailed("Server returned status \(httpResponse.statusCode)")
+        }
+    }
+
+    func signInWithEmail(email: String, password: String) async throws -> AuthResponse {
+        guard let url = URL(string: "\(backendURL)/api/auth") else {
+            throw AuthError.invalidURL
+        }
+
+        let requestBody: [String: Any] = [
+            "provider": "email",
+            "email": email,
+            "password": password,
+            "action": "signin"
+        ]
+
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "POST"
+        urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
+
+        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw AuthError.invalidResponse
+        }
+
+        if httpResponse.statusCode == 200 {
+            let authResponse = try JSONDecoder().decode(AuthResponse.self, from: data)
+
+            // Store auth token and user info
+            storage.saveAuthToken(authResponse.accessToken)
+            storage.saveAuthProvider(.email)
+            self.currentToken = authResponse.accessToken
+            self.currentUser = authResponse.user
+
+            // Refresh StoreKit subscription status
+            Task {
+                await StoreKitService.shared.refreshSubscriptionStatus()
+            }
+
+            return authResponse
+        } else {
+            // Try to decode error response
+            if let errorResponse = try? JSONDecoder().decode(ErrorResponse.self, from: data) {
+                throw AuthError.authenticationFailed(errorResponse.message ?? "Sign in failed")
+            }
+            throw AuthError.authenticationFailed("Server returned status \(httpResponse.statusCode)")
+        }
+    }
+
+    func resetPassword(email: String) async throws {
+        guard let url = URL(string: "\(backendURL)/api/auth") else {
+            throw AuthError.invalidURL
+        }
+
+        let requestBody: [String: Any] = [
+            "provider": "email",
+            "email": email,
+            "password": "placeholder", // Required by backend but not used for reset
+            "action": "reset"
+        ]
+
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "POST"
+        urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
+
+        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw AuthError.invalidResponse
+        }
+
+        if httpResponse.statusCode != 200 {
+            // Try to decode error response
+            if let errorResponse = try? JSONDecoder().decode(ErrorResponse.self, from: data) {
+                throw AuthError.requestFailed(errorResponse.message ?? "Password reset failed")
+            }
+            throw AuthError.requestFailed("Password reset failed")
+        }
+    }
+
     // MARK: - Sign Out
 
     func signOut() {
@@ -304,6 +432,7 @@ extension AuthService: ASAuthorizationControllerDelegate {
 enum AuthProvider: String, Codable {
     case apple = "apple"
     case google = "google"
+    case email = "email"
 }
 
 struct AuthRequest: Codable {
@@ -332,6 +461,11 @@ struct SyncSubscriptionResponse: Codable {
     let success: Bool
     let tier: String
     let stats: UserUsageStats
+}
+
+struct ErrorResponse: Codable {
+    let error: String
+    let message: String?
 }
 
 // MARK: - Errors

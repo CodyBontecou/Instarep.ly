@@ -6,10 +6,14 @@ import {
   getOrCreateUser,
   getUserStats,
 } from '../lib/auth';
+import { supabase } from '../lib/supabase';
 
 interface AuthRequest {
-  identityToken: string; // Apple or Google Sign In identity token
-  provider?: string; // 'apple' or 'google'
+  identityToken?: string; // Apple or Google Sign In identity token
+  provider?: string; // 'apple', 'google', or 'email'
+  email?: string; // For email/password auth
+  password?: string; // For email/password auth
+  action?: 'signup' | 'signin' | 'reset'; // For email auth actions
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -21,48 +25,132 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const body = req.body as AuthRequest;
 
-    // Validate request
-    if (!body.identityToken || typeof body.identityToken !== 'string') {
-      return res.status(400).json({
-        error: 'Missing or invalid identityToken field',
-      });
-    }
-
     // Determine which provider to use (default to Apple for backward compatibility)
     const provider = body.provider || 'apple';
 
     let userId: string;
     let email: string | undefined;
+    let accessToken: string;
 
-    // Verify token based on provider
-    if (provider === 'google') {
-      const result = await verifyGoogleToken(body.identityToken);
-      userId = result.userId;
-      email = result.email;
+    // Handle email/password authentication
+    if (provider === 'email') {
+      if (!body.email || !body.password) {
+        return res.status(400).json({
+          error: 'Missing email or password for email authentication',
+        });
+      }
+
+      // Handle password reset
+      if (body.action === 'reset') {
+        const { error } = await supabase.auth.resetPasswordForEmail(body.email, {
+          redirectTo: 'instarep://reset-password',
+        });
+
+        if (error) {
+          return res.status(400).json({
+            error: 'Password reset failed',
+            message: error.message,
+          });
+        }
+
+        return res.status(200).json({
+          message: 'Password reset email sent. Please check your inbox.',
+        });
+      }
+
+      // Handle sign up
+      if (body.action === 'signup') {
+        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+          email: body.email,
+          password: body.password,
+        });
+
+        if (signUpError) {
+          return res.status(400).json({
+            error: 'Sign up failed',
+            message: signUpError.message,
+          });
+        }
+
+        if (!signUpData.user) {
+          return res.status(400).json({
+            error: 'Sign up failed',
+            message: 'No user data returned',
+          });
+        }
+
+        userId = signUpData.user.id;
+        email = signUpData.user.email;
+
+        // Use session access token from Supabase
+        accessToken = signUpData.session?.access_token || generateJWT(userId);
+      } else {
+        // Handle sign in (default action)
+        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+          email: body.email,
+          password: body.password,
+        });
+
+        if (signInError) {
+          return res.status(401).json({
+            error: 'Sign in failed',
+            message: signInError.message,
+          });
+        }
+
+        if (!signInData.user) {
+          return res.status(401).json({
+            error: 'Sign in failed',
+            message: 'Invalid credentials',
+          });
+        }
+
+        userId = signInData.user.id;
+        email = signInData.user.email;
+
+        // Use session access token from Supabase
+        accessToken = signInData.session?.access_token || generateJWT(userId);
+      }
     } else {
-      // Default to Apple
-      const result = await verifyAppleToken(body.identityToken);
-      userId = result.userId;
-      email = result.email;
+      // Handle OAuth providers (Apple, Google)
+      if (!body.identityToken || typeof body.identityToken !== 'string') {
+        return res.status(400).json({
+          error: 'Missing or invalid identityToken field',
+        });
+      }
+
+      // Verify token based on provider
+      if (provider === 'google') {
+        const result = await verifyGoogleToken(body.identityToken);
+        userId = result.userId;
+        email = result.email;
+      } else {
+        // Default to Apple
+        const result = await verifyAppleToken(body.identityToken);
+        userId = result.userId;
+        email = result.email;
+      }
+
+      // Generate JWT token for OAuth providers
+      accessToken = generateJWT(userId);
     }
 
     // Get or create user
-    const user = await getOrCreateUser(userId, email, provider as 'apple' | 'google');
+    const user = await getOrCreateUser(userId, email, provider as 'apple' | 'google' | 'email');
 
-    // Generate JWT token for this user
-    const accessToken = generateJWT(userId);
-
-    // Get user stats (now async)
+    // Get user stats
     const stats = await getUserStats(userId);
 
     // Return success response (matches iOS AuthResponse model)
     return res.status(200).json({
-      token: accessToken,
+      accessToken: accessToken,
       user: {
         id: user.id,
         email: user.email,
-        name: user.email?.split('@')[0] || null, // Use email prefix as name
+        tier: user.tier,
+        createdAt: new Date(user.created_at).getTime(),
       },
+      usage: stats,
     });
   } catch (error) {
     console.error('Authentication error:', error);
