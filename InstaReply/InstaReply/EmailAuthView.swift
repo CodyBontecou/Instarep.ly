@@ -64,6 +64,17 @@ struct EmailAuthView: View {
                                 .padding()
                                 .background(Color(.systemGray6))
                                 .cornerRadius(8)
+
+                            if isSignUp && !password.isEmpty {
+                                HStack(spacing: 4) {
+                                    Image(systemName: password.count >= 6 ? "checkmark.circle.fill" : "xmark.circle.fill")
+                                        .font(.caption)
+                                        .foregroundColor(password.count >= 6 ? .green : .red)
+                                    Text("At least 6 characters")
+                                        .font(.caption)
+                                        .foregroundColor(password.count >= 6 ? .green : .secondary)
+                                }
+                            }
                         }
 
                         // Confirm password (only for sign up)
@@ -78,6 +89,17 @@ struct EmailAuthView: View {
                                     .padding()
                                     .background(Color(.systemGray6))
                                     .cornerRadius(8)
+
+                                if !confirmPassword.isEmpty {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: password == confirmPassword ? "checkmark.circle.fill" : "xmark.circle.fill")
+                                            .font(.caption)
+                                            .foregroundColor(password == confirmPassword ? .green : .red)
+                                        Text(password == confirmPassword ? "Passwords match" : "Passwords don't match")
+                                            .font(.caption)
+                                            .foregroundColor(password == confirmPassword ? .green : .red)
+                                    }
+                                }
                             }
                         }
 
