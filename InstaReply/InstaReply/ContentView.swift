@@ -274,6 +274,7 @@ struct StatisticsCard: View {
     private let authService = AuthService.shared
 
     @ObservedObject private var storeKitService = StoreKitService.shared
+    @Environment(\.colorScheme) var colorScheme
 
     @State private var userStats: UserUsageStats?
     @State private var statsError: String?
@@ -340,7 +341,7 @@ struct StatisticsCard: View {
                                 Text("\(stats.remainingRequests)")
                                     .font(.title)
                                     .fontWeight(.bold)
-                                    .foregroundColor(.brandPrimary)
+                                    .foregroundColor(colorScheme == .dark ? .white : .brandPrimary)
 
                                 // Small golden crown for non-premium users
                                 if !storeKitService.isSubscribed && stats.tier == "free" {
