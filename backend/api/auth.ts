@@ -122,8 +122,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         userId = signInData.user.id;
         email = signInData.user.email;
 
-        // Use session access token from Supabase
-        accessToken = signInData.session?.access_token || generateJWT(userId);
+        // Generate custom JWT for consistency with OAuth flows
+        accessToken = generateJWT(userId);
       }
     } else {
       // Handle OAuth providers (Apple, Google)
