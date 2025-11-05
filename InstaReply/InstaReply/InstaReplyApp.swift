@@ -78,31 +78,56 @@ struct InstaReplyApp: App {
 
     private func handleEmailConfirmation(components: URLComponents) {
         print("✅ Email confirmation deep link detected")
+        print("📍 Full URL: \(components.url?.absoluteString ?? "unknown")")
 
         // Extract parameters from URL fragment (Supabase uses # instead of ?)
         guard let fragment = components.fragment else {
             print("❌ No fragment in email confirmation URL")
+            print("   Query items: \(components.queryItems?.map { "\($0.name)=\($0.value ?? "")" }.joined(separator: "&") ?? "none")")
             return
         }
 
+        print("📦 Fragment: \(fragment)")
+
         // Parse fragment parameters manually
         let parameters = parseFragmentParameters(fragment)
+        print("🔍 Parsed parameters: \(parameters.keys.joined(separator: ", "))")
 
         // Supabase sends: access_token, refresh_token, expires_in, token_type, type
         if let accessToken = parameters["access_token"] {
-            print("🔑 Access token received from email confirmation")
+            print("🔑 Access token received from email confirmation (length: \(accessToken.count))")
 
-            // Save the token
-            AppGroupStorage.shared.saveAuthToken(accessToken)
+            // Authenticate the user properly through AuthService
+            Task {
+                do {
+                    // Verify and exchange the token with our backend
+                    try await authenticateWithSupabaseToken(accessToken: accessToken)
 
-            // Mark onboarding as complete if needed
-            hasCompletedOnboarding = true
+                    await MainActor.run {
+                        // Mark onboarding as complete
+                        hasCompletedOnboarding = true
 
-            // Show success toast
-            showToast(message: "Email confirmed successfully!")
-            print("✅ Email confirmed successfully!")
+                        // Show success toast
+                        showToast(message: "Email confirmed successfully!")
+                        print("✅ Email confirmed and user authenticated successfully!")
+                    }
+                } catch {
+                    await MainActor.run {
+                        print("❌ Failed to authenticate with token: \(error)")
+                        showToast(message: "Email confirmed, but authentication failed. Please sign in.")
+                    }
+                }
+            }
         } else {
             print("❌ No access token in email confirmation URL")
+            print("   Available parameters: \(parameters.keys.joined(separator: ", "))")
+        }
+    }
+
+    private func authenticateWithSupabaseToken(accessToken: String) async throws {
+        // Authenticate the user with the Supabase token
+        await MainActor.run {
+            AuthService.shared.authenticateWithSupabaseToken(accessToken)
         }
     }
 

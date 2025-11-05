@@ -192,6 +192,18 @@ class AuthService: ObservableObject {
         }
     }
 
+    func authenticateWithSupabaseToken(_ token: String) {
+        // Save the token
+        self.authToken = token
+        self.isAuthenticated = true
+
+        // Store in keychain and app group storage
+        keychain.store(key: "auth_token", value: token)
+        storage.saveAuthToken(token)
+
+        print("✅ AuthService: User authenticated with Supabase token")
+    }
+
     func signOut() {
         authToken = nil
         currentUser = nil
