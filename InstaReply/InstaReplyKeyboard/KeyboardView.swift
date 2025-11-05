@@ -16,7 +16,8 @@ struct KeyboardView: View {
     @State private var errorMessage: String?
     @State private var showSuccess = false
     @State private var userStats: UserUsageStats?
-    @State private var showUpgradeMessage = false
+
+    @Environment(\.openURL) private var openURL
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
@@ -38,7 +39,9 @@ struct KeyboardView: View {
                         // Show crown for free users
                         if stats.tier == "free" {
                             Button(action: {
-                                showUpgradeMessage.toggle()
+                                if let url = URL(string: "instarep://premium") {
+                                    openURL(url)
+                                }
                             }) {
                                 Image(systemName: "crown.fill")
                                     .font(.system(size: 10))
@@ -75,38 +78,6 @@ struct KeyboardView: View {
             .background(Color(.systemGray6))
 
             Divider()
-
-            // Upgrade message banner (shown when crown is tapped)
-            if showUpgradeMessage {
-                HStack(spacing: 8) {
-                    Image(systemName: "crown.fill")
-                        .font(.system(size: 12))
-                        .foregroundColor(.orange)
-
-                    Text("Open Instarep.ly app to upgrade to Premium")
-                        .font(.system(size: 11))
-                        .foregroundColor(.orange)
-
-                    Spacer()
-
-                    Button(action: {
-                        showUpgradeMessage = false
-                    }) {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 12))
-                            .foregroundColor(.secondary)
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(Color.orange.opacity(0.1))
-                .overlay(
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundColor(Color.orange.opacity(0.3)),
-                    alignment: .bottom
-                )
-            }
 
             // Main Content
             if !openAI.isAPIKeyRequired && !storage.hasAuthToken() {
@@ -186,6 +157,7 @@ struct MainKeyboardView: View {
     @State private var debugStatus: String = "Ready"
     @State private var clipboardPreview: String = ""
     @State private var showDebug: Bool = false
+    @State private var hasGeneratedReply: Bool = false
 
     var body: some View {
         VStack(spacing: 12) {
@@ -270,6 +242,7 @@ struct MainKeyboardView: View {
                     .onChange(of: commentText) { _ in
                         errorMessage = nil
                         showSuccess = false
+                        hasGeneratedReply = false
                     }
 
                 // Paste Button
@@ -309,17 +282,24 @@ struct MainKeyboardView: View {
                 }
                 .disabled(commentText.isEmpty || isGenerating)
 
-                // Clear Button
-                Button(action: {
-                    commentText = ""
-                    controller?.clearText()
-                    showSuccess = false
-                    errorMessage = nil
-                    debugStatus = "Cleared all"
-                }) {
-                    Image(systemName: "trash")
+                // Regenerate Button
+                Button(action: generateReply) {
+                    Image(systemName: "arrow.circlepath")
                         .frame(width: 44, height: 44)
-                        .background(Color(.systemGray4))
+                        .background(hasGeneratedReply && !isGenerating ? Color.blue : Color.gray)
+                        .foregroundColor(.white)
+                        .cornerRadius(8)
+                }
+                .disabled(!hasGeneratedReply || isGenerating)
+
+                // Backspace Button
+                Button(action: {
+                    controller?.deleteBackward()
+                }) {
+                    Image(systemName: "delete.left")
+                        .font(.system(size: 20))
+                        .frame(width: 44, height: 44)
+                        .background(Color(.systemGray3))
                         .foregroundColor(.white)
                         .cornerRadius(8)
                 }
@@ -414,16 +394,15 @@ struct MainKeyboardView: View {
                     // Insert the reply into the text field
                     controller?.insertText(reply)
 
-                    // Show success and reset
+                    // Show success and mark as generated
                     showSuccess = true
+                    hasGeneratedReply = true
                     isGenerating = false
                     debugStatus = "✅ Success! Reply inserted"
 
-                    // Clear comment text after short delay
+                    // Hide success message after short delay
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                        commentText = ""
                         showSuccess = false
-                        debugStatus = "Ready"
                     }
                 }
             } catch {

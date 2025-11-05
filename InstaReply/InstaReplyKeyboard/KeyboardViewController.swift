@@ -73,7 +73,17 @@ class KeyboardViewController: UIInputViewController {
     }
 
     func clearText() {
-        // Delete all text before cursor
+        // Strategy: Move cursor to the end, then delete everything backwards
+
+        // First, move cursor to the end of the text field
+        // by moving forward for each character after the cursor
+        if let textAfter = textDocumentProxy.documentContextAfterInput {
+            for _ in 0..<textAfter.count {
+                textDocumentProxy.adjustTextPosition(byCharacterOffset: 1)
+            }
+        }
+
+        // Now delete all text backwards (everything is before cursor now)
         while textDocumentProxy.documentContextBeforeInput?.isEmpty == false {
             textDocumentProxy.deleteBackward()
         }

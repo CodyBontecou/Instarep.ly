@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Binding var showPaywallFromDeepLink: Bool
+
     @State private var showingSettings = false
     @State private var testComment = ""
     @State private var generatedReply = ""
@@ -181,6 +183,11 @@ struct ContentView: View {
             .sheet(isPresented: $showingSettings) {
                 SettingsView(onSignOut: {
                     isAuthenticated = false
+                })
+            }
+            .sheet(isPresented: $showPaywallFromDeepLink) {
+                PaywallView(onSubscribed: {
+                    // Paywall closed after subscription
                 })
             }
             .toast(isShowing: $showKeyboardReadyToast, message: "Keyboard Ready! Switch to it in any app.", icon: "checkmark.circle.fill", duration: 3.0)
@@ -633,5 +640,5 @@ extension View {
 }
 
 #Preview {
-    ContentView()
+    ContentView(showPaywallFromDeepLink: .constant(false))
 }

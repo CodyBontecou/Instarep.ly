@@ -13,6 +13,7 @@ struct InstaReplyApp: App {
     @State private var showSuccessToast = false
     @State private var toastMessage = ""
     @State private var toastIsError = false
+    @State private var showPaywallFromDeepLink = false
 
     init() {
         // Configure StoreKit service on app launch
@@ -25,7 +26,7 @@ struct InstaReplyApp: App {
         WindowGroup {
             Group {
                 if hasCompletedOnboarding {
-                    ContentView()
+                    ContentView(showPaywallFromDeepLink: $showPaywallFromDeepLink)
                 } else {
                     OnboardingView(hasCompletedOnboarding: $hasCompletedOnboarding)
                 }
@@ -72,6 +73,8 @@ struct InstaReplyApp: App {
             handleEmailConfirmation(components: components)
         case "reset-password":
             handlePasswordReset(components: components)
+        case "premium":
+            handlePremiumDeepLink()
         default:
             print("⚠️ Unknown deep link host: \(components.host ?? "none")")
         }
@@ -195,5 +198,10 @@ struct InstaReplyApp: App {
         // TODO: Navigate to a password reset view where user can enter new password
         // The access token will be used to authorize the password update
         print("📝 User should be shown a new password entry screen")
+    }
+
+    private func handlePremiumDeepLink() {
+        print("👑 Premium deep link detected - opening paywall")
+        showPaywallFromDeepLink = true
     }
 }
