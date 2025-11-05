@@ -17,5 +17,16 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.bontecou.InstaReply</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>instarep</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

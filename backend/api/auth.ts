@@ -63,6 +63,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email: body.email,
           password: body.password,
+          options: {
+            emailRedirectTo: 'instarep://email-confirmation',
+          },
         });
 
         if (signUpError) {
