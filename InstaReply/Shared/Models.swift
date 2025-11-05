@@ -432,6 +432,7 @@ enum InstaReplyError: LocalizedError {
     case emptyResponse
     case rateLimitExceeded
     case unknownError
+    case emailVerificationRequired(String)
 
     var errorDescription: String? {
         switch self {
@@ -451,6 +452,8 @@ enum InstaReplyError: LocalizedError {
             return "Rate limit exceeded. Please try again in a moment."
         case .unknownError:
             return "An unknown error occurred. Please try again."
+        case .emailVerificationRequired(let message):
+            return message
         }
     }
 }

@@ -94,6 +94,15 @@ class AuthService: ObservableObject {
             }
         }
 
+        // Check if email verification is required
+        if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let requiresVerification = json["requiresEmailVerification"] as? Bool,
+           requiresVerification == true,
+           let message = json["message"] as? String {
+            // Don't authenticate yet - throw error with verification message
+            throw InstaReplyError.emailVerificationRequired(message)
+        }
+
         let authResponse = try JSONDecoder().decode(AuthResponse.self, from: data)
 
         // Save authentication state
@@ -130,6 +139,10 @@ class AuthService: ObservableObject {
 
         if httpResponse.statusCode != 200 {
             if let errorData = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                // Check if it's an email verification error
+                if errorData.error == "Email not verified" {
+                    throw InstaReplyError.emailVerificationRequired(errorData.message ?? "Please verify your email before signing in.")
+                }
                 throw InstaReplyError.networkError(errorData.message ?? errorData.error)
             } else {
                 throw InstaReplyError.networkError("Sign in failed")

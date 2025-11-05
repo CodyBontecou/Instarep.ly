@@ -82,11 +82,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           });
         }
 
-        userId = signUpData.user.id;
-        email = signUpData.user.email;
-
-        // Use session access token from Supabase
-        accessToken = signUpData.session?.access_token || generateJWT(userId);
+        // Don't authenticate user until email is verified
+        // Return a success message instead of a token
+        return res.status(200).json({
+          message: 'Sign up successful! Please check your email to verify your account.',
+          requiresEmailVerification: true,
+          email: signUpData.user.email,
+        });
       } else {
         // Handle sign in (default action)
         const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
@@ -105,6 +107,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           return res.status(401).json({
             error: 'Sign in failed',
             message: 'Invalid credentials',
+          });
+        }
+
+        // Check if email is verified
+        if (!signInData.user.email_confirmed_at) {
+          return res.status(401).json({
+            error: 'Email not verified',
+            message: 'Please verify your email before signing in. Check your inbox for the verification link.',
+            requiresEmailVerification: true,
           });
         }
 

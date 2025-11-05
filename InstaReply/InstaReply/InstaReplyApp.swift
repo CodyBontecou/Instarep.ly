@@ -10,6 +10,8 @@ import SwiftUI
 @main
 struct InstaReplyApp: App {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+    @State private var showSuccessToast = false
+    @State private var toastMessage = ""
 
     init() {
         // Configure StoreKit service on app launch
@@ -20,14 +22,23 @@ struct InstaReplyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if hasCompletedOnboarding {
-                ContentView()
-            } else {
-                OnboardingView(hasCompletedOnboarding: $hasCompletedOnboarding)
+            Group {
+                if hasCompletedOnboarding {
+                    ContentView()
+                } else {
+                    OnboardingView(hasCompletedOnboarding: $hasCompletedOnboarding)
+                }
             }
-        }
-        .onOpenURL { url in
-            handleDeepLink(url: url)
+            .onOpenURL { url in
+                handleDeepLink(url: url)
+            }
+            .overlay(alignment: .top) {
+                if showSuccessToast {
+                    ToastView(message: toastMessage)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .zIndex(1)
+                }
+            }
         }
     }
 
@@ -56,14 +67,17 @@ struct InstaReplyApp: App {
     private func handleEmailConfirmation(components: URLComponents) {
         print("✅ Email confirmation deep link detected")
 
-        // Extract the access_token and refresh_token from URL query parameters
-        guard let queryItems = components.queryItems else {
-            print("❌ No query items in email confirmation URL")
+        // Extract parameters from URL fragment (Supabase uses # instead of ?)
+        guard let fragment = components.fragment else {
+            print("❌ No fragment in email confirmation URL")
             return
         }
 
+        // Parse fragment parameters manually
+        let parameters = parseFragmentParameters(fragment)
+
         // Supabase sends: access_token, refresh_token, expires_in, token_type, type
-        if let accessToken = queryItems.first(where: { $0.name == "access_token" })?.value {
+        if let accessToken = parameters["access_token"] {
             print("🔑 Access token received from email confirmation")
 
             // Save the token
@@ -72,10 +86,43 @@ struct InstaReplyApp: App {
             // Mark onboarding as complete if needed
             hasCompletedOnboarding = true
 
-            // Show success message (you can customize this)
+            // Show success toast
+            showToast(message: "Email confirmed successfully!")
             print("✅ Email confirmed successfully!")
         } else {
             print("❌ No access token in email confirmation URL")
+        }
+    }
+
+    // MARK: - Helper Methods
+
+    private func parseFragmentParameters(_ fragment: String) -> [String: String] {
+        var parameters: [String: String] = [:]
+
+        let pairs = fragment.split(separator: "&")
+        for pair in pairs {
+            let keyValue = pair.split(separator: "=", maxSplits: 1)
+            if keyValue.count == 2 {
+                let key = String(keyValue[0])
+                let value = String(keyValue[1])
+                parameters[key] = value
+            }
+        }
+
+        return parameters
+    }
+
+    private func showToast(message: String) {
+        toastMessage = message
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            showSuccessToast = true
+        }
+
+        // Auto-hide after 3 seconds
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                showSuccessToast = false
+            }
         }
     }
 
@@ -84,7 +131,7 @@ struct InstaReplyApp: App {
 
         // Extract the access_token from URL query parameters
         guard let queryItems = components.queryItems,
-              let accessToken = queryItems.first(where: { $0.name == "access_token" })?.value else {
+              let _ = queryItems.first(where: { $0.name == "access_token" })?.value else {
             print("❌ No access token in password reset URL")
             return
         }
@@ -92,7 +139,28 @@ struct InstaReplyApp: App {
         print("🔑 Access token received for password reset")
 
         // TODO: Navigate to a password reset view where user can enter new password
-        // For now, just log it
+        // The access token will be used to authorize the password update
         print("📝 User should be shown a new password entry screen")
+    }
+}
+
+// MARK: - Toast View Component
+
+struct ToastView: View {
+    let message: String
+
+    var body: some View {
+        Text(message)
+            .font(.subheadline)
+            .fontWeight(.medium)
+            .foregroundColor(.white)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(
+                Capsule()
+                    .fill(Color.green.gradient)
+                    .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
+            )
+            .padding(.top, 50)
     }
 }

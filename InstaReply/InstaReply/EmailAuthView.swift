@@ -17,6 +17,7 @@ struct EmailAuthView: View {
     @State private var isSignUp = false
     @State private var isLoading = false
     @State private var errorMessage: String?
+    @State private var successMessage: String?
     @State private var showResetPassword = false
     @State private var resetEmail = ""
     @State private var resetMessage: String?
@@ -112,6 +113,15 @@ struct EmailAuthView: View {
                                 .padding(.horizontal)
                         }
 
+                        // Success message
+                        if let success = successMessage {
+                            Text(success)
+                                .font(.caption)
+                                .foregroundColor(.green)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal)
+                        }
+
                         // Main action button
                         Button(action: handleAuth) {
                             HStack {
@@ -196,11 +206,13 @@ struct EmailAuthView: View {
     private func toggleMode() {
         isSignUp.toggle()
         errorMessage = nil
+        successMessage = nil
         confirmPassword = ""
     }
 
     private func handleAuth() {
         errorMessage = nil
+        successMessage = nil
         isLoading = true
 
         Task {
@@ -215,6 +227,17 @@ struct EmailAuthView: View {
                     isLoading = false
                     isAuthenticated = true
                     dismiss()
+                }
+            } catch let error as InstaReplyError {
+                await MainActor.run {
+                    isLoading = false
+
+                    // Show email verification as success message, not error
+                    if case .emailVerificationRequired(let message) = error {
+                        successMessage = message
+                    } else {
+                        errorMessage = error.localizedDescription
+                    }
                 }
             } catch {
                 await MainActor.run {
