@@ -407,6 +407,12 @@ struct AuthResponse: Codable {
 
         self.user = try container.decode(AuthUser.self, forKey: .user)
     }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(token, forKey: .token)
+        try container.encode(user, forKey: .user)
+    }
 }
 
 struct AuthUser: Codable {
