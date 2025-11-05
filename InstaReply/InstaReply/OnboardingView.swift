@@ -9,20 +9,30 @@ import SwiftUI
 
 struct OnboardingView: View {
     @Binding var hasCompletedOnboarding: Bool
+    @AppStorage("onboardingCurrentPage") private var currentPage = 0
 
     var body: some View {
-        TabView {
+        TabView(selection: $currentPage) {
             // Page 1: Welcome
             WelcomePage()
+                .tag(0)
 
             // Page 2: Setup Instructions
             SetupPage()
+                .tag(1)
 
             // Page 3: Get Started
             GetStartedPage(hasCompletedOnboarding: $hasCompletedOnboarding)
+                .tag(2)
         }
         .tabViewStyle(.page)
         .indexViewStyle(.page(backgroundDisplayMode: .always))
+        .onChange(of: hasCompletedOnboarding) { isCompleted in
+            if isCompleted {
+                // Reset the page tracker when onboarding is complete
+                currentPage = 0
+            }
+        }
     }
 }
 
