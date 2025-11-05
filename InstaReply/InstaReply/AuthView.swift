@@ -64,6 +64,27 @@ struct AuthView: View {
                 .disabled(isLoading)
                 .opacity(isLoading ? 0.6 : 1.0)
 
+                // Google Sign-In Button
+                Button(action: handleGoogleSignIn) {
+                    HStack {
+                        Image(systemName: "g.circle.fill")
+                        Text("Continue with Google")
+                            .fontWeight(.semibold)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 50)
+                    .background(Color.white)
+                    .foregroundColor(.black)
+                    .cornerRadius(8)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                    )
+                }
+                .padding(.horizontal, 32)
+                .disabled(isLoading)
+                .opacity(isLoading ? 0.6 : 1.0)
+
                 // Email/Password Button
                 Button(action: { showEmailAuth = true }) {
                     HStack {
@@ -146,6 +167,37 @@ struct AuthView: View {
             isLoading = false
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func handleGoogleSignIn() {
+        guard let viewController = getRootViewController() else {
+            errorMessage = "Unable to present Google Sign-In"
+            return
+        }
+
+        isLoading = true
+        errorMessage = nil
+
+        authService.signInWithGoogle(presentingViewController: viewController) { result in
+            DispatchQueue.main.async {
+                self.isLoading = false
+
+                switch result {
+                case .success:
+                    self.isAuthenticated = true
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+        }
+    }
+
+    private func getRootViewController() -> UIViewController? {
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let rootViewController = scene.windows.first?.rootViewController else {
+            return nil
+        }
+        return rootViewController
     }
 }
 

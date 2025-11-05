@@ -392,6 +392,12 @@ class AuthService: NSObject {
         storage.deleteAuthProvider()
         currentUser = nil
         currentToken = nil
+
+        // Reset StoreKit subscription status to free tier
+        // This prevents subscription state from persisting across different user accounts
+        Task { @MainActor in
+            StoreKitService.shared.resetSubscriptionStatus()
+        }
     }
 }
 

@@ -154,6 +154,16 @@ class StoreKitService: ObservableObject {
         print("[StoreKit] Expires: \(latestExpiration?.description ?? "N/A")")
     }
 
+    // MARK: - Reset Subscription Status
+
+    /// Reset subscription status to free tier. Call this when user signs out.
+    func resetSubscriptionStatus() {
+        self.isSubscribed = false
+        self.subscriptionTier = .free
+        self.expirationDate = nil
+        print("[StoreKit] Subscription status reset to free tier")
+    }
+
     // MARK: - Transaction Listener
 
     private func listenForTransactions() -> Task<Void, Error> {

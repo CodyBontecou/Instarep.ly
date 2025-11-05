@@ -21,8 +21,13 @@ struct EmailAuthView: View {
     @State private var showResetPassword = false
     @State private var resetEmail = ""
     @State private var resetMessage: String?
+    @FocusState private var focusedField: Field?
 
     private let authService = AuthService.shared
+
+    enum Field {
+        case email, password, confirmPassword
+    }
 
     var body: some View {
         NavigationView {
@@ -52,6 +57,11 @@ struct EmailAuthView: View {
                                 .padding()
                                 .background(Color(.systemGray6))
                                 .cornerRadius(8)
+                                .focused($focusedField, equals: .email)
+                                .submitLabel(.next)
+                                .onSubmit {
+                                    focusedField = .password
+                                }
                         }
 
                         // Password field
@@ -65,15 +75,28 @@ struct EmailAuthView: View {
                                 .padding()
                                 .background(Color(.systemGray6))
                                 .cornerRadius(8)
+                                .focused($focusedField, equals: .password)
+                                .submitLabel(isSignUp ? .next : .done)
+                                .onSubmit {
+                                    if isSignUp {
+                                        focusedField = .confirmPassword
+                                    } else {
+                                        focusedField = nil
+                                        if isFormValid {
+                                            handleAuth()
+                                        }
+                                    }
+                                }
 
-                            if isSignUp && !password.isEmpty {
+                            if isSignUp && !password.isEmpty && focusedField != .password {
+                                let isValid = password.count >= 6
                                 HStack(spacing: 4) {
-                                    Image(systemName: password.count >= 6 ? "checkmark.circle.fill" : "xmark.circle.fill")
+                                    Image(systemName: isValid ? "checkmark.circle.fill" : "xmark.circle.fill")
                                         .font(.caption)
-                                        .foregroundColor(password.count >= 6 ? .green : .red)
+                                        .foregroundColor(isValid ? .green : .red)
                                     Text("At least 6 characters")
                                         .font(.caption)
-                                        .foregroundColor(password.count >= 6 ? .green : .secondary)
+                                        .foregroundColor(isValid ? .green : .secondary)
                                 }
                             }
                         }
@@ -90,15 +113,24 @@ struct EmailAuthView: View {
                                     .padding()
                                     .background(Color(.systemGray6))
                                     .cornerRadius(8)
+                                    .focused($focusedField, equals: .confirmPassword)
+                                    .submitLabel(.done)
+                                    .onSubmit {
+                                        focusedField = nil
+                                        if isFormValid {
+                                            handleAuth()
+                                        }
+                                    }
 
-                                if !confirmPassword.isEmpty {
+                                if !confirmPassword.isEmpty && focusedField != .confirmPassword {
+                                    let passwordsMatch = password == confirmPassword
                                     HStack(spacing: 4) {
-                                        Image(systemName: password == confirmPassword ? "checkmark.circle.fill" : "xmark.circle.fill")
+                                        Image(systemName: passwordsMatch ? "checkmark.circle.fill" : "xmark.circle.fill")
                                             .font(.caption)
-                                            .foregroundColor(password == confirmPassword ? .green : .red)
-                                        Text(password == confirmPassword ? "Passwords match" : "Passwords don't match")
+                                            .foregroundColor(passwordsMatch ? .green : .red)
+                                        Text(passwordsMatch ? "Passwords match" : "Passwords don't match")
                                             .font(.caption)
-                                            .foregroundColor(password == confirmPassword ? .green : .red)
+                                            .foregroundColor(passwordsMatch ? .green : .red)
                                     }
                                 }
                             }
@@ -208,6 +240,7 @@ struct EmailAuthView: View {
         errorMessage = nil
         successMessage = nil
         confirmPassword = ""
+        focusedField = nil
     }
 
     private func handleAuth() {
@@ -257,6 +290,7 @@ struct ResetPasswordView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var successMessage: String?
+    @FocusState private var isEmailFocused: Bool
 
     private let authService = AuthService.shared
 
@@ -290,6 +324,13 @@ struct ResetPasswordView: View {
                         .padding()
                         .background(Color(.systemGray6))
                         .cornerRadius(8)
+                        .focused($isEmailFocused)
+                        .submitLabel(.send)
+                        .onSubmit {
+                            if isEmailValid {
+                                handleReset()
+                            }
+                        }
                 }
                 .padding(.horizontal, 32)
 

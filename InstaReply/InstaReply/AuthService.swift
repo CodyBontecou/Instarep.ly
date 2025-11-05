@@ -8,6 +8,7 @@
 import Foundation
 import AuthenticationServices
 import Combine
+import GoogleSignIn
 
 @MainActor
 class AuthService: ObservableObject {
@@ -27,21 +28,24 @@ class AuthService: ObservableObject {
     
     // MARK: - Public Methods
     
-    func authenticateWithBackend(identityToken: String) async throws -> AuthResponse {
+    func authenticateWithBackend(identityToken: String, provider: String = "apple") async throws -> AuthResponse {
         let url = URL(string: "\(baseURL)/api/auth")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        
-        let requestBody = ["identityToken": identityToken]
+
+        let requestBody: [String: String] = [
+            "identityToken": identityToken,
+            "provider": provider
+        ]
         request.httpBody = try JSONEncoder().encode(requestBody)
-        
+
         let (data, response) = try await URLSession.shared.data(for: request)
-        
+
         guard let httpResponse = response as? HTTPURLResponse else {
             throw InstaReplyError.networkError("Invalid response")
         }
-        
+
         if httpResponse.statusCode != 200 {
             if let errorData = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
                 throw InstaReplyError.networkError(errorData.message ?? errorData.error)
@@ -49,21 +53,78 @@ class AuthService: ObservableObject {
                 throw InstaReplyError.networkError("Authentication failed")
             }
         }
-        
+
         let authResponse = try JSONDecoder().decode(AuthResponse.self, from: data)
-        
+
         // Save authentication state
         self.authToken = authResponse.token
         self.currentUser = authResponse.user
         self.isAuthenticated = true
-        
+
         // Store token in keychain for security and in app group storage for keyboard extension
         keychain.store(key: "auth_token", value: authResponse.token)
         storage.saveAuthToken(authResponse.token)
-        
+
         return authResponse
     }
-    
+
+    // MARK: - Google Sign-In
+
+    func signInWithGoogle(presentingViewController: UIViewController, completion: @escaping (Result<AuthResponse, Error>) -> Void) {
+        guard let clientID = getGoogleClientID() else {
+            completion(.failure(InstaReplyError.networkError("Google Sign-In is not configured")))
+            return
+        }
+
+        let config = GIDConfiguration(clientID: clientID)
+        GIDSignIn.sharedInstance.configuration = config
+
+        GIDSignIn.sharedInstance.signIn(withPresenting: presentingViewController) { [weak self] result, error in
+            guard let self = self else { return }
+
+            if let error = error {
+                completion(.failure(error))
+                return
+            }
+
+            guard let user = result?.user,
+                  let idToken = user.idToken?.tokenString else {
+                completion(.failure(InstaReplyError.networkError("Failed to get Google credential")))
+                return
+            }
+
+            // Authenticate with backend
+            Task {
+                do {
+                    let authResponse = try await self.authenticateWithBackend(identityToken: idToken, provider: "google")
+                    await MainActor.run {
+                        completion(.success(authResponse))
+                    }
+                } catch {
+                    await MainActor.run {
+                        completion(.failure(error))
+                    }
+                }
+            }
+        }
+    }
+
+    private func getGoogleClientID() -> String? {
+        // Read from Info.plist
+        if let clientID = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String {
+            return clientID
+        }
+
+        // Fallback: Try to read from GoogleService-Info.plist
+        if let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
+           let plist = NSDictionary(contentsOfFile: path),
+           let clientID = plist["CLIENT_ID"] as? String {
+            return clientID
+        }
+
+        return nil
+    }
+
     // MARK: - Email/Password Authentication
 
     func signUpWithEmail(email: String, password: String) async throws -> AuthResponse {
@@ -205,6 +266,9 @@ class AuthService: ObservableObject {
     }
 
     func signOut() {
+        // Sign out from Google if necessary
+        GIDSignIn.sharedInstance.signOut()
+
         authToken = nil
         currentUser = nil
         isAuthenticated = false

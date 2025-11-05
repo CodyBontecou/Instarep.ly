@@ -17,6 +17,8 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>GIDClientID</key>
+	<string>556094661415-jr79km8cjc2iqq0ramd81rvnrc42crom.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -25,6 +27,14 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>instarep</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>Google Auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.556094661415-jr79km8cjc2iqq0ramd81rvnrc42crom</string>
 			</array>
 		</dict>
 	</array>
