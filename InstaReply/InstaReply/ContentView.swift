@@ -72,9 +72,10 @@ struct ContentView: View {
                 VStack(spacing: 24) {
                     // Header
                     VStack(spacing: 8) {
-                        Image(systemName: "keyboard.badge.ellipsis")
-                            .font(.system(size: 60))
-                            .foregroundColor(.blue)
+                        Image("AppLogo")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 80, height: 80)
 
                         Text("Instarep.ly")
                             .font(.title)
@@ -127,7 +128,7 @@ struct ContentView: View {
                             }
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .background(canGenerateReply ? Color.blue : Color.gray)
+                            .background(canGenerateReply ? Color.brandPrimary : Color.gray)
                             .foregroundColor(.white)
                             .cornerRadius(10)
                         }
@@ -136,9 +137,9 @@ struct ContentView: View {
                         if let error = errorMessage {
                             Text(error)
                                 .font(.caption)
-                                .foregroundColor(.red)
+                                .foregroundColor(.brandError)
                                 .padding(8)
-                                .background(Color.red.opacity(0.1))
+                                .background(Color.brandError.opacity(0.1))
                                 .cornerRadius(8)
                         }
 
@@ -151,7 +152,7 @@ struct ContentView: View {
                                 Text(generatedReply)
                                     .padding()
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .background(Color.blue.opacity(0.1))
+                                    .background(Color.brandLight.opacity(0.2))
                                     .cornerRadius(8)
 
                                 Button(action: {
@@ -241,7 +242,7 @@ struct StatusCard: View {
         VStack(spacing: 12) {
             HStack {
                 Image(systemName: isReady ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                    .foregroundColor(isReady ? .green : .orange)
+                    .foregroundColor(isReady ? .brandMedium : .brandLight)
                 Text(isReady ? "Keyboard Ready" : "Setup Required")
                     .fontWeight(.semibold)
                 Spacer()
@@ -260,7 +261,7 @@ struct StatusCard: View {
             }
         }
         .padding()
-        .background(isReady ? Color.green.opacity(0.1) : Color.orange.opacity(0.1))
+        .background(isReady ? Color.brandMedium.opacity(0.1) : Color.brandLight.opacity(0.1))
         .cornerRadius(12)
     }
 }
@@ -300,7 +301,7 @@ struct StatisticsCard: View {
                 VStack(spacing: 12) {
                     HStack {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundColor(.orange)
+                            .foregroundColor(.brandLight)
                             .font(.title2)
                         Text(error)
                             .foregroundColor(.secondary)
@@ -314,8 +315,8 @@ struct StatisticsCard: View {
                         .font(.caption)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .background(Color.blue.opacity(0.1))
-                        .foregroundColor(.blue)
+                        .background(Color.brandLight.opacity(0.2))
+                        .foregroundColor(.brandPrimary)
                         .cornerRadius(8)
                     }
                 }
@@ -339,7 +340,7 @@ struct StatisticsCard: View {
                                 Text("\(stats.remainingRequests)")
                                     .font(.title)
                                     .fontWeight(.bold)
-                                    .foregroundColor(.blue)
+                                    .foregroundColor(.brandPrimary)
 
                                 // Small golden crown for non-premium users
                                 if !storeKitService.isSubscribed && stats.tier == "free" {
@@ -389,7 +390,7 @@ struct StatisticsCard: View {
                     }
 
                     ProgressView(value: Double(stats.usageCount), total: Double(stats.usageLimit))
-                        .tint(.blue)
+                        .tint(.brandMedium)
 
                     HStack {
                         Text("Plan: \(stats.tier.capitalized)")
@@ -458,7 +459,7 @@ struct StatisticsCard: View {
                     Spacer()
                     Image(systemName: "chart.bar.fill")
                         .font(.system(size: 40))
-                        .foregroundColor(.blue.opacity(0.3))
+                        .foregroundColor(.brandLight.opacity(0.5))
                 }
             }
         }
@@ -595,7 +596,7 @@ struct ToastView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Color.green)
+        .background(Color.brandMedium)
         .cornerRadius(10)
         .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 5)
     }

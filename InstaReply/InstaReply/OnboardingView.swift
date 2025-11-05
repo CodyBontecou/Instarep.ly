@@ -42,10 +42,10 @@ struct WelcomePage: View {
         VStack(spacing: 40) {
             Spacer()
 
-            Image(systemName: "hand.wave.fill")
-                .font(.system(size: 80))
-                .foregroundStyle(.blue)
-                .symbolRenderingMode(.hierarchical)
+            Image("AppLogo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 120, height: 120)
 
             VStack(spacing: 16) {
                 Text("Welcome to InstaReply")
@@ -79,7 +79,7 @@ struct SetupPage: View {
 
             Image(systemName: "gearshape.fill")
                 .font(.system(size: 70))
-                .foregroundStyle(.orange)
+                .foregroundStyle(Color.brandMedium)
                 .symbolRenderingMode(.hierarchical)
 
             VStack(spacing: 20) {
@@ -119,7 +119,7 @@ struct SetupPage: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(.blue)
+                .background(Color.brandPrimary)
                 .cornerRadius(12)
             }
             .padding(.horizontal, 32)
@@ -143,7 +143,7 @@ struct SetupStep: View {
                 .fontWeight(.bold)
                 .foregroundStyle(.white)
                 .frame(width: 36, height: 36)
-                .background(.blue)
+                .background(Color.brandPrimary)
                 .clipShape(Circle())
 
             Text(.init(text))
@@ -164,7 +164,7 @@ struct GetStartedPage: View {
 
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 80))
-                .foregroundStyle(.green)
+                .foregroundStyle(Color.brandMedium)
                 .symbolRenderingMode(.hierarchical)
 
             VStack(spacing: 16) {
@@ -187,7 +187,7 @@ struct GetStartedPage: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(.blue)
+                    .background(Color.brandPrimary)
                     .cornerRadius(12)
             }
             .padding(.horizontal, 32)

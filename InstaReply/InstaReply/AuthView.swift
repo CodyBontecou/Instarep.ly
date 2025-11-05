@@ -21,9 +21,10 @@ struct AuthView: View {
             Spacer()
 
             // App Icon/Logo
-            Image(systemName: "keyboard.badge.ellipsis")
-                .font(.system(size: 80))
-                .foregroundColor(.blue)
+            Image("AppLogo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 120, height: 120)
 
             VStack(spacing: 8) {
                 Text("Welcome to Instarep.ly")
@@ -72,7 +73,7 @@ struct AuthView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
-                    .background(Color.blue)
+                    .background(Color.brandPrimary)
                     .foregroundColor(.white)
                     .cornerRadius(8)
                 }
@@ -157,7 +158,7 @@ struct FeatureBadge: View {
         VStack(spacing: 4) {
             Image(systemName: icon)
                 .font(.title3)
-                .foregroundColor(.blue)
+                .foregroundColor(.brandMedium)
 
             Text(text)
                 .font(.caption2)

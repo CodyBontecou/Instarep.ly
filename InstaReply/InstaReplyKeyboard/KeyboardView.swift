@@ -26,6 +26,11 @@ struct KeyboardView: View {
         VStack(spacing: 0) {
             // Top Bar
             HStack(spacing: 8) {
+                Image("AppLogo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 16, height: 16)
+
                 Text("Instarep.ly")
                     .font(.caption)
                     .fontWeight(.semibold)
@@ -60,7 +65,7 @@ struct KeyboardView: View {
 
                         Text("\(stats.usageCount)/\(stats.usageLimit)")
                             .font(.system(size: 11))
-                            .foregroundColor(stats.tier == "premium" ? .blue : .secondary)
+                            .foregroundColor(stats.tier == "premium" ? .brandPrimary : .secondary)
                             .monospacedDigit()
                     }
                 }
@@ -170,7 +175,7 @@ struct MainKeyboardView: View {
                         Text("DEBUG")
                             .font(.caption2)
                             .fontWeight(.bold)
-                            .foregroundColor(.orange)
+                            .foregroundColor(.brandLight)
 
                         Spacer()
 
@@ -190,7 +195,7 @@ struct MainKeyboardView: View {
                     if !clipboardPreview.isEmpty {
                         Text("Clipboard: \(clipboardPreview.prefix(50))...")
                             .font(.caption2)
-                            .foregroundColor(.blue)
+                            .foregroundColor(.brandMedium)
                     }
 
                     let settings = storage.getSettings()
@@ -199,7 +204,7 @@ struct MainKeyboardView: View {
                         .foregroundColor(.secondary)
                 }
                 .padding(8)
-                .background(Color.orange.opacity(0.1))
+                .background(Color.brandLight.opacity(0.2))
                 .cornerRadius(6)
                 .padding(.horizontal, 12)
                 .padding(.top, 8)
@@ -253,8 +258,8 @@ struct MainKeyboardView: View {
                         .font(.caption)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
-                        .background(Color.blue.opacity(0.1))
-                        .foregroundColor(.blue)
+                        .background(Color.brandLight.opacity(0.2))
+                        .foregroundColor(.brandPrimary)
                         .cornerRadius(6)
                 }
             }
@@ -278,7 +283,7 @@ struct MainKeyboardView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(commentText.isEmpty || isGenerating ? Color.gray : Color.blue)
+                    .background(commentText.isEmpty || isGenerating ? Color.gray : Color.brandPrimary)
                     .foregroundColor(.white)
                     .cornerRadius(8)
                 }
@@ -288,7 +293,7 @@ struct MainKeyboardView: View {
                 Button(action: regenerateReply) {
                     Image(systemName: "arrow.circlepath")
                         .frame(width: 44, height: 44)
-                        .background(hasGeneratedReply && !isGenerating ? Color.blue : Color.gray)
+                        .background(hasGeneratedReply && !isGenerating ? Color.brandPrimary : Color.gray)
                         .foregroundColor(.white)
                         .cornerRadius(8)
                 }
@@ -312,15 +317,15 @@ struct MainKeyboardView: View {
             if showSuccess {
                 HStack {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(.green)
+                        .foregroundColor(.brandMedium)
                     Text("Reply inserted!")
                         .font(.caption)
-                        .foregroundColor(.green)
+                        .foregroundColor(.brandMedium)
                 }
                 .padding(.vertical, 8)
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity)
-                .background(Color.green.opacity(0.1))
+                .background(Color.brandMedium.opacity(0.1))
                 .cornerRadius(8)
                 .padding(.horizontal, 12)
             }
@@ -328,16 +333,16 @@ struct MainKeyboardView: View {
             if let error = errorMessage {
                 HStack(alignment: .top) {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundColor(.red)
+                        .foregroundColor(.brandError)
                     Text(error)
                         .font(.caption)
-                        .foregroundColor(.red)
+                        .foregroundColor(.brandError)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 8)
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity)
-                .background(Color.red.opacity(0.1))
+                .background(Color.brandError.opacity(0.1))
                 .cornerRadius(8)
                 .padding(.horizontal, 12)
             }
@@ -442,7 +447,7 @@ struct NoAPIKeyView: View {
         VStack(spacing: 16) {
             Image(systemName: "key.fill")
                 .font(.system(size: 40))
-                .foregroundColor(.orange)
+                .foregroundColor(.brandLight)
 
             VStack(spacing: 8) {
                 Text("API Key Required")
