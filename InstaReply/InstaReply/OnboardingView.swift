@@ -61,11 +61,6 @@ struct WelcomePage: View {
             }
 
             Spacer()
-
-            Text("Swipe to continue")
-                .font(.subheadline)
-                .foregroundStyle(.tertiary)
-                .padding(.bottom, 20)
         }
         .padding()
     }
