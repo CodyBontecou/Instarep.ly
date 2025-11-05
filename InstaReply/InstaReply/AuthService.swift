@@ -64,6 +64,121 @@ class AuthService: ObservableObject {
         return authResponse
     }
     
+    // MARK: - Email/Password Authentication
+
+    func signUpWithEmail(email: String, password: String) async throws -> AuthResponse {
+        let url = URL(string: "\(baseURL)/api/auth")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        let requestBody: [String: Any] = [
+            "provider": "email",
+            "email": email,
+            "password": password,
+            "action": "signup"
+        ]
+        request.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw InstaReplyError.networkError("Invalid response")
+        }
+
+        if httpResponse.statusCode != 200 {
+            if let errorData = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                throw InstaReplyError.networkError(errorData.message ?? errorData.error)
+            } else {
+                throw InstaReplyError.networkError("Sign up failed")
+            }
+        }
+
+        let authResponse = try JSONDecoder().decode(AuthResponse.self, from: data)
+
+        // Save authentication state
+        self.authToken = authResponse.token
+        self.currentUser = authResponse.user
+        self.isAuthenticated = true
+
+        // Store token in keychain and app group storage
+        keychain.store(key: "auth_token", value: authResponse.token)
+        storage.saveAuthToken(authResponse.token)
+
+        return authResponse
+    }
+
+    func signInWithEmail(email: String, password: String) async throws -> AuthResponse {
+        let url = URL(string: "\(baseURL)/api/auth")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        let requestBody: [String: Any] = [
+            "provider": "email",
+            "email": email,
+            "password": password,
+            "action": "signin"
+        ]
+        request.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw InstaReplyError.networkError("Invalid response")
+        }
+
+        if httpResponse.statusCode != 200 {
+            if let errorData = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                throw InstaReplyError.networkError(errorData.message ?? errorData.error)
+            } else {
+                throw InstaReplyError.networkError("Sign in failed")
+            }
+        }
+
+        let authResponse = try JSONDecoder().decode(AuthResponse.self, from: data)
+
+        // Save authentication state
+        self.authToken = authResponse.token
+        self.currentUser = authResponse.user
+        self.isAuthenticated = true
+
+        // Store token in keychain and app group storage
+        keychain.store(key: "auth_token", value: authResponse.token)
+        storage.saveAuthToken(authResponse.token)
+
+        return authResponse
+    }
+
+    func resetPassword(email: String) async throws {
+        let url = URL(string: "\(baseURL)/api/auth")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        let requestBody: [String: Any] = [
+            "provider": "email",
+            "email": email,
+            "password": "placeholder", // Required by backend but not used for reset
+            "action": "reset"
+        ]
+        request.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw InstaReplyError.networkError("Invalid response")
+        }
+
+        if httpResponse.statusCode != 200 {
+            if let errorData = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                throw InstaReplyError.networkError(errorData.message ?? errorData.error)
+            } else {
+                throw InstaReplyError.networkError("Password reset failed")
+            }
+        }
+    }
+
     func signOut() {
         authToken = nil
         currentUser = nil
