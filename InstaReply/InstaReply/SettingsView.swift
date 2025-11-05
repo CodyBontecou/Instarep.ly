@@ -24,10 +24,12 @@ struct SettingsView: View {
     @State private var validationMessage: String?
     @State private var showingAPIKey = false
     @State private var showingPaywall = false
+    @State private var shouldShowPermissionsPrompt = true
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
     private let authService = AuthService.shared
+    private let permissionsChecker = KeyboardPermissionsChecker.shared
 
     var onSignOut: (() -> Void)? = nil
 
@@ -80,47 +82,49 @@ struct SettingsView: View {
                 }
                 }
 
-                // Keyboard Permissions Section
-                Section {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: "info.circle.fill")
-                                .foregroundColor(.blue)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Clipboard Access")
-                                    .font(.subheadline)
-                                    .fontWeight(.medium)
-                                Text("iOS will ask for paste permission each time you paste a comment unless \"Allow Full Access\" is enabled for the keyboard.")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
+                // Keyboard Permissions Section (only shown when not configured)
+                if shouldShowPermissionsPrompt {
+                    Section {
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack(alignment: .top, spacing: 12) {
+                                Image(systemName: "info.circle.fill")
+                                    .foregroundColor(.blue)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Clipboard Access")
+                                        .font(.subheadline)
+                                        .fontWeight(.medium)
+                                    Text("iOS will ask for paste permission each time you paste a comment unless \"Allow Full Access\" is enabled for the keyboard.")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                }
                             }
-                        }
 
-                        Button(action: {
-                            if let url = URL(string: UIApplication.openSettingsURLString) {
-                                UIApplication.shared.open(url)
+                            Button(action: {
+                                if let url = URL(string: UIApplication.openSettingsURLString) {
+                                    UIApplication.shared.open(url)
+                                }
+                            }) {
+                                Label("Open Keyboard Settings", systemImage: "gear")
+                                    .font(.caption)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 8)
+                                    .background(Color.blue.opacity(0.1))
+                                    .foregroundColor(.blue)
+                                    .cornerRadius(6)
                             }
-                        }) {
-                            Label("Open Keyboard Settings", systemImage: "gear")
-                                .font(.caption)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 8)
-                                .background(Color.blue.opacity(0.1))
-                                .foregroundColor(.blue)
-                                .cornerRadius(6)
                         }
+                    } header: {
+                        Text("Keyboard Permissions")
+                    } footer: {
+                        Text("Full Access is required for network requests to generate replies and to avoid repeated paste permission prompts.")
                     }
-                } header: {
-                    Text("Keyboard Permissions")
-                } footer: {
-                    Text("Full Access is required for network requests to generate replies and to avoid repeated paste permission prompts.")
                 }
 
                 // Reply Settings Section
                 Section {
                     // Reply Style Preset (Premium)
-                    if storeKitService.isSubscribed {
-                        NavigationLink(destination: presetPickerView) {
+                    NavigationLink(destination: presetPickerView) {
+                        HStack {
                             Label {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(settings.preset.rawValue)
@@ -133,39 +137,17 @@ struct SettingsView: View {
                                 Image(systemName: settings.preset.icon)
                                     .foregroundColor(.blue)
                             }
-                        }
-                    } else {
-                        Button(action: {
-                            showingPaywall = true
-                        }) {
-                            HStack {
-                                Label {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(settings.preset.rawValue)
-                                            .font(.body)
-                                            .foregroundColor(.primary)
-                                        Text(settings.preset.description)
-                                            .font(.caption)
-                                            .foregroundColor(.secondary)
-                                    }
-                                } icon: {
-                                    Image(systemName: settings.preset.icon)
-                                        .foregroundColor(.blue)
-                                }
 
-                                Spacer()
+                            Spacer()
 
+                            if !storeKitService.isSubscribed {
                                 Image(systemName: "lock.fill")
                                     .font(.caption)
                                     .foregroundColor(.orange)
-
-                                Image(systemName: "chevron.right")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
                             }
                         }
-                        .opacity(0.6)
                     }
+                    .opacity(storeKitService.isSubscribed ? 1.0 : 0.6)
 
                     // Include Emojis (Free)
                     Toggle("Include Emojis", isOn: $settings.includeEmojis)
@@ -335,6 +317,10 @@ struct SettingsView: View {
             .onAppear {
                 loadSettings()
             }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+                // Refresh permissions status when user returns from Settings
+                shouldShowPermissionsPrompt = permissionsChecker.shouldShowPermissionsPrompt()
+            }
             .sheet(isPresented: $showingPaywall) {
                 PaywallView(onSubscribed: {
                     // Refresh subscription status after successful purchase
@@ -350,8 +336,14 @@ struct SettingsView: View {
         List {
             ForEach(ReplyPreset.allCases, id: \.self) { preset in
                 Button(action: {
-                    settings.preset = preset
-                    saveSettings() // Save immediately when preset changes
+                    // If user is not subscribed and trying to select a non-default preset, show paywall
+                    if !storeKitService.isSubscribed && preset != .friendlyConversational {
+                        showingPaywall = true
+                    } else {
+                        // Free users can select default, subscribers can select any
+                        settings.preset = preset
+                        saveSettings() // Save immediately when preset changes
+                    }
                 }) {
                     HStack {
                         Label {
@@ -370,6 +362,13 @@ struct SettingsView: View {
 
                         Spacer()
 
+                        // Show lock icon for non-default presets if not subscribed
+                        if !storeKitService.isSubscribed && preset != .friendlyConversational {
+                            Image(systemName: "lock.fill")
+                                .font(.caption)
+                                .foregroundColor(.orange)
+                        }
+
                         if settings.preset == preset {
                             Image(systemName: "checkmark")
                                 .foregroundColor(.blue)
@@ -387,6 +386,9 @@ struct SettingsView: View {
             apiKey = savedKey
         }
         settings = storage.getSettings()
+
+        // Check if we should show the permissions prompt
+        shouldShowPermissionsPrompt = permissionsChecker.shouldShowPermissionsPrompt()
     }
 
     private func saveSettings() {

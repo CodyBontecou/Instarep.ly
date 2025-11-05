@@ -19,7 +19,9 @@
 		62276C892EBA494700046A1C /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 62276C882EBA494700046A1C /* GoogleSignIn */; };
 		62276C8B2EBA494700046A1C /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 62276C8A2EBA494700046A1C /* GoogleSignInSwift */; };
 		62276D792EBA60E600046A1C /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 62276D782EBA60E600046A1C /* StoreKit.framework */; };
-/* End PBXBuildFile section */
+		DF9EDBE76F34DE431F1AAE21 /* KeyboardPermissionsChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */; };
+		F944FA9F74A2BABD380443CB /* KeyboardPermissionsChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */; };
+	/* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
 		62055A592EB94F9E00D0930B /* PBXContainerItemProxy */ = {
@@ -53,7 +55,8 @@
 		62055A652EB9509A00D0930B /* OpenAIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIService.swift; sourceTree = "<group>"; };
 		62055A6E2EB9509A00D0930B /* ColorExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorExtensions.swift; sourceTree = "<group>"; };
 		62276D782EBA60E600046A1C /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
-/* End PBXFileReference section */
+		CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPermissionsChecker.swift; sourceTree = "<group>"; };
+	/* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
 		62055A5C2EB94F9E00D0930B /* Exceptions for "InstaReplyKeyboard" folder in "InstaReplyKeyboard" target */ = {
@@ -139,6 +142,7 @@
 				62055A6E2EB9509A00D0930B /* ColorExtensions.swift */,
 				62055A642EB9509A00D0930B /* Models.swift */,
 				62055A652EB9509A00D0930B /* OpenAIService.swift */,
+				CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -269,6 +273,7 @@
 				62055A682EB9509A00D0930B /* AppGroupStorage.swift in Sources */,
 				62055A692EB9509A00D0930B /* Models.swift in Sources */,
 				62055A6D2EB9509A00D0930B /* ColorExtensions.swift in Sources */,
+				DF9EDBE76F34DE431F1AAE21 /* KeyboardPermissionsChecker.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -280,6 +285,7 @@
 				62055A6B2EB9509A00D0930B /* AppGroupStorage.swift in Sources */,
 				62055A6C2EB9509A00D0930B /* Models.swift in Sources */,
 				62055A6F2EB9509A00D0930B /* ColorExtensions.swift in Sources */,
+				F944FA9F74A2BABD380443CB /* KeyboardPermissionsChecker.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

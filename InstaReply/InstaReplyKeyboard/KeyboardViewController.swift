@@ -16,6 +16,9 @@ class KeyboardViewController: UIInputViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        // Check and record full access status
+        checkAndRecordFullAccessStatus()
+
         // Create SwiftUI keyboard view
         keyboardView = KeyboardView(controller: self)
         hostingController = UIHostingController(rootView: keyboardView)
@@ -33,6 +36,13 @@ class KeyboardViewController: UIInputViewController {
             hostingController.view.topAnchor.constraint(equalTo: view.topAnchor),
             hostingController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
+    }
+
+    private func checkAndRecordFullAccessStatus() {
+        // Check if we have "Allow Full Access" enabled
+        // Without full access, we cannot use UIPasteboard or make network requests
+        let hasFullAccess = self.hasFullAccess
+        KeyboardPermissionsChecker.shared.updateFullAccessStatus(hasAccess: hasFullAccess)
     }
 
     override func viewDidAppear(_ animated: Bool) {

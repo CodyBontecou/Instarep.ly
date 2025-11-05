@@ -212,4 +212,28 @@ class AppGroupStorage {
     func markKeyboardReadyToastAsShown() {
         userDefaults?.set(true, forKey: "has_shown_keyboard_ready_toast")
     }
+
+    // MARK: - Keyboard Permissions Status
+
+    func updateKeyboardFullAccessStatus(hasAccess: Bool) {
+        userDefaults?.set(hasAccess, forKey: "keyboard_has_full_access")
+        userDefaults?.set(Date().timeIntervalSince1970, forKey: "keyboard_last_access_check")
+    }
+
+    func hasKeyboardFullAccess() -> Bool {
+        // Check if we have a recent status update from the keyboard
+        guard let lastCheck = userDefaults?.double(forKey: "keyboard_last_access_check"), lastCheck > 0 else {
+            // No status recorded yet - assume not configured
+            return false
+        }
+
+        // If the last check is older than 5 minutes, consider it stale
+        let timeSinceLastCheck = Date().timeIntervalSince1970 - lastCheck
+        if timeSinceLastCheck > 300 { // 5 minutes
+            // Status is stale - assume not configured to be safe
+            return false
+        }
+
+        return userDefaults?.bool(forKey: "keyboard_has_full_access") ?? false
+    }
 }
