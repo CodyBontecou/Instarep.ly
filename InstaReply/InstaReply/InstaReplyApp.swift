@@ -34,9 +34,21 @@ struct InstaReplyApp: App {
             }
             .overlay(alignment: .top) {
                 if showSuccessToast {
-                    ToastView(message: toastMessage)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                        .zIndex(1)
+                    HStack(spacing: 12) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(.white)
+                        Text(toastMessage)
+                            .foregroundColor(.white)
+                            .fontWeight(.medium)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .background(Color.green)
+                    .cornerRadius(10)
+                    .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 5)
+                    .padding(.top, 50)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .zIndex(1)
                 }
             }
         }
@@ -141,26 +153,5 @@ struct InstaReplyApp: App {
         // TODO: Navigate to a password reset view where user can enter new password
         // The access token will be used to authorize the password update
         print("📝 User should be shown a new password entry screen")
-    }
-}
-
-// MARK: - Toast View Component
-
-struct ToastView: View {
-    let message: String
-
-    var body: some View {
-        Text(message)
-            .font(.subheadline)
-            .fontWeight(.medium)
-            .foregroundColor(.white)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .background(
-                Capsule()
-                    .fill(Color.green.gradient)
-                    .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
-            )
-            .padding(.top, 50)
     }
 }
