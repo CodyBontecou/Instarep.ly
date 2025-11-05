@@ -46,16 +46,20 @@ class StoreKitService: ObservableObject {
         isLoadingProducts = true
         productLoadError = nil
 
+        #if DEBUG
         print("🔍 Attempting to load products for IDs: \(productIDs)")
         print("🔍 Bundle ID: \(Bundle.main.bundleIdentifier ?? "unknown")")
+        #endif
 
         do {
             let storeProducts = try await Product.products(for: productIDs)
 
+            #if DEBUG
             print("✅ StoreKit returned \(storeProducts.count) products")
             for product in storeProducts {
                 print("   - \(product.id): \(product.displayName) - \(product.displayPrice)")
             }
+            #endif
 
             // Sort products: monthly first, then yearly
             let sortedProducts = storeProducts.sorted { product1, product2 in
@@ -73,19 +77,23 @@ class StoreKitService: ObservableObject {
             // Check if products are empty (might mean not configured in App Store Connect)
             if sortedProducts.isEmpty {
                 productLoadError = "No products found. Ensure products 'premium_monthly' and 'premium_yearly' are configured in App Store Connect for bundle ID: \(Bundle.main.bundleIdentifier ?? "unknown")"
+                #if DEBUG
                 print("⚠️ No products found for IDs: \(productIDs)")
                 print("⚠️ This usually means:")
                 print("   1. Product IDs don't match App Store Connect")
                 print("   2. Products aren't in 'Ready to Submit' status")
                 print("   3. Bundle ID doesn't match")
                 print("   4. Paid Apps agreement not signed")
+                #endif
             }
 
             isLoadingProducts = false
         } catch {
+            #if DEBUG
             print("❌ Failed to load products: \(error)")
             print("❌ Error details: \((error as NSError).domain) - \((error as NSError).code)")
             print("❌ Description: \(error.localizedDescription)")
+            #endif
             productLoadError = "Failed to load subscription options: \(error.localizedDescription)"
             isLoadingProducts = false
         }
@@ -159,17 +167,23 @@ class StoreKitService: ObservableObject {
     /// This ensures usage stats update without waiting for Apple webhooks
     func syncSubscriptionWithBackend() async {
         do {
+            #if DEBUG
             print("🔄 Syncing subscription status with backend...")
+            #endif
 
             let storage = AppGroupStorage.shared
             guard let token = storage.getAuthToken() else {
+                #if DEBUG
                 print("⚠️ No auth token available for sync")
+                #endif
                 return
             }
 
             let backendURL = "https://instareply-backend.vercel.app"
             guard let url = URL(string: "\(backendURL)/api/sync-subscription") else {
+                #if DEBUG
                 print("⚠️ Invalid sync URL")
+                #endif
                 return
             }
 
@@ -183,15 +197,19 @@ class StoreKitService: ObservableObject {
 
             let (_, response) = try await URLSession.shared.data(for: urlRequest)
 
+            #if DEBUG
             if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 {
                 print("✅ Subscription synced successfully with backend")
             } else {
                 print("⚠️ Backend sync returned non-200 status")
             }
+            #endif
         } catch {
             // Log but don't throw - Apple webhooks will eventually sync
+            #if DEBUG
             print("⚠️ Failed to sync subscription with backend: \(error)")
             print("   Webhooks will update the backend tier asynchronously")
+            #endif
         }
     }
 

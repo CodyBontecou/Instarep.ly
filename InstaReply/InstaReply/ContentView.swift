@@ -272,6 +272,10 @@ struct StatisticsCard: View {
     @State private var isLoading = false
     @State private var showPaywall = false
 
+    // Cache management
+    @State private var lastFetchTime: Date?
+    private let cacheValidityDuration: TimeInterval = 30 // 30 seconds cache
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -489,6 +493,16 @@ struct StatisticsCard: View {
     }
 
     private func fetchUserStats() {
+        // Check cache validity
+        if let lastFetch = lastFetchTime,
+           Date().timeIntervalSince(lastFetch) < cacheValidityDuration,
+           userStats != nil {
+            #if DEBUG
+            print("📊 ContentView: Using cached stats (age: \(String(format: "%.1f", Date().timeIntervalSince(lastFetch)))s)")
+            #endif
+            return
+        }
+
         isLoading = true
         Task {
             await fetchUserStatsAsync()
@@ -497,18 +511,25 @@ struct StatisticsCard: View {
 
     private func fetchUserStatsAsync() async {
         do {
+            #if DEBUG
             print("📊 ContentView: Starting to fetch user stats...")
+            #endif
             userStats = try await authService.getUserStats()
+            lastFetchTime = Date()
+            #if DEBUG
             print("📊 ContentView: Successfully fetched stats - limit: \(userStats?.usageLimit ?? -1), tier: \(userStats?.tier ?? "unknown")")
+            #endif
             statsError = nil
             isLoading = false
         } catch {
             isLoading = false
             userStats = nil
             statsError = "Failed to load usage stats"
+            #if DEBUG
             print("❌ ContentView: Failed to fetch user stats: \(error)")
             print("   Error type: \(type(of: error))")
             print("   Error description: \(error.localizedDescription)")
+            #endif
         }
     }
 

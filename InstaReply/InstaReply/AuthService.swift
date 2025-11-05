@@ -193,32 +193,42 @@ class AuthService: ObservableObject {
     
     func getUserStats() async throws -> UserUsageStats {
         guard let token = authToken else {
+            #if DEBUG
             print("❌ getUserStats: No auth token")
+            #endif
             throw InstaReplyError.notAuthenticated
         }
 
+        #if DEBUG
         print("✅ getUserStats: Auth token present (length: \(token.count))")
+        #endif
 
         let url = URL(string: "\(baseURL)/api/user-stats")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
 
+        #if DEBUG
         print("📡 Fetching user stats from: \(url.absoluteString)")
+        #endif
 
         let (data, response) = try await URLSession.shared.data(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
+            #if DEBUG
             print("❌ Invalid HTTP response")
+            #endif
             throw InstaReplyError.networkError("Invalid response")
         }
 
+        #if DEBUG
         print("📡 getUserStats HTTP Status: \(httpResponse.statusCode)")
 
         // Log response data
         if let jsonString = String(data: data, encoding: .utf8) {
             print("📊 getUserStats Raw Response: \(jsonString)")
         }
+        #endif
 
         if httpResponse.statusCode == 401 {
             // Token expired, sign out
@@ -240,7 +250,9 @@ class AuthService: ObservableObject {
         }
 
         let statsResponse = try JSONDecoder().decode(UserStatsResponse.self, from: data)
+        #if DEBUG
         print("📊 Decoded stats: usageLimit=\(statsResponse.usage.usageLimit), tier=\(statsResponse.usage.tier), resetAt=\(statsResponse.usage.resetAt)")
+        #endif
         return statsResponse.usage
     }
     

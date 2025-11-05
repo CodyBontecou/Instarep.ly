@@ -19,10 +19,19 @@ class AppGroupStorage {
     private let appGroupID = "group.com.bontecou.InstaReply"
 
     private var userDefaults: UserDefaults? {
-        UserDefaults(suiteName: appGroupID)
+        guard let defaults = UserDefaults(suiteName: appGroupID) else {
+            print("⚠️ Failed to initialize UserDefaults with App Group: \(appGroupID)")
+            return nil
+        }
+        return defaults
     }
 
-    private init() {}
+    private init() {
+        // Verify App Group is accessible
+        if userDefaults == nil {
+            print("❌ App Group '\(appGroupID)' is not accessible. Check entitlements.")
+        }
+    }
 
     // MARK: - API Key Management
 
