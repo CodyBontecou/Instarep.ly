@@ -317,7 +317,7 @@ struct UserUsageStats: Codable {
         case resetAtSnake = "reset_at"
     }
 
-    init(usageCount: Int = 0, usageLimit: Int = 50, tier: String = "free", resetAt: Int = 0) {
+    init(usageCount: Int = 0, usageLimit: Int = 30, tier: String = "free", resetAt: Int = 0) {
         self.usageCount = usageCount
         self.usageLimit = usageLimit
         self.remainingRequests = max(0, usageLimit - usageCount)
@@ -344,7 +344,7 @@ struct UserUsageStats: Codable {
             usageLimit = value
         } else {
             print("⚠️ UserUsageStats: usageLimit not found in response, using default")
-            usageLimit = 50
+            usageLimit = 30
         }
 
         if let value = try? container.decode(Int.self, forKey: .remainingRequests) {
@@ -353,7 +353,7 @@ struct UserUsageStats: Codable {
             remainingRequests = value
         } else {
             print("⚠️ UserUsageStats: remainingRequests not found in response, using default")
-            remainingRequests = 50
+            remainingRequests = 30
         }
 
         if let value = try? container.decode(Int.self, forKey: .resetAt) {

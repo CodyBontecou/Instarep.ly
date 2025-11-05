@@ -19,7 +19,7 @@ const GOOGLE_JWKS_URI = 'https://www.googleapis.com/oauth2/v3/certs';
 
 // Usage limits (now managed by Supabase)
 export const USAGE_LIMITS = {
-  free: 50, // 50 requests per month
+  free: 30, // 30 requests per month
   premium: 1000, // 1000 requests per month
 };
 

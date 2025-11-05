@@ -283,7 +283,7 @@ enum SubscriptionTier: String {
     var usageLimit: Int {
         switch self {
         case .free:
-            return 50 // 50 requests per month
+            return 30 // 30 requests per month
         case .premium:
             return 1000 // 1000 requests per month
         }
@@ -293,7 +293,7 @@ enum SubscriptionTier: String {
         switch self {
         case .free:
             return [
-                "50 AI replies per month",
+                "30 AI replies per month",
                 "8 preset styles",
                 "Auto-generate on paste",
                 "Max 280 characters"

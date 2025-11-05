@@ -92,7 +92,8 @@ struct KeyboardView: View {
                     isGenerating: $isGenerating,
                     errorMessage: $errorMessage,
                     showSuccess: $showSuccess,
-                    controller: controller
+                    controller: controller,
+                    onStatsChanged: fetchUserStats
                 )
             }
         }
@@ -149,6 +150,7 @@ struct MainKeyboardView: View {
     @Binding var showSuccess: Bool
 
     weak var controller: KeyboardViewController?
+    var onStatsChanged: (() -> Void)?
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
@@ -283,7 +285,7 @@ struct MainKeyboardView: View {
                 .disabled(commentText.isEmpty || isGenerating)
 
                 // Regenerate Button
-                Button(action: generateReply) {
+                Button(action: regenerateReply) {
                     Image(systemName: "arrow.circlepath")
                         .frame(width: 44, height: 44)
                         .background(hasGeneratedReply && !isGenerating ? Color.blue : Color.gray)
@@ -299,8 +301,8 @@ struct MainKeyboardView: View {
                     Image(systemName: "delete.left")
                         .font(.system(size: 20))
                         .frame(width: 44, height: 44)
-                        .background(Color(.systemGray3))
-                        .foregroundColor(.white)
+                        .background(Color(.systemGray4))
+                        .foregroundColor(.primary)
                         .cornerRadius(8)
                 }
             }
@@ -400,6 +402,9 @@ struct MainKeyboardView: View {
                     isGenerating = false
                     debugStatus = "✅ Success! Reply inserted"
 
+                    // Refresh user stats after successful generation
+                    onStatsChanged?()
+
                     // Hide success message after short delay
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                         showSuccess = false
@@ -413,6 +418,16 @@ struct MainKeyboardView: View {
                 }
             }
         }
+    }
+
+    private func regenerateReply() {
+        debugStatus = "🔄 Regenerating reply..."
+
+        // Clear the text field first
+        controller?.clearText()
+
+        // Then generate a new reply
+        generateReply()
     }
 }
 

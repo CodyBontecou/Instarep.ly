@@ -13,9 +13,9 @@ export const SUBSCRIPTION_TIERS: Record<string, SubscriptionTier> = {
   free: {
     id: 'free',
     name: 'Free',
-    monthlyLimit: 50,
+    monthlyLimit: 30,
     features: [
-      '50 AI-generated replies per month',
+      '30 AI-generated replies per month',
       'Basic tones and styles',
       'Standard support',
     ],

@@ -36,7 +36,7 @@ struct AuthView: View {
             }
 
             VStack(spacing: 12) {
-                Text("Get 50 free AI-generated replies every month")
+                Text("Get 30 free AI-generated replies every month")
                     .font(.caption)
                     .foregroundColor(.secondary)
 
@@ -95,7 +95,7 @@ struct AuthView: View {
             }
 
             VStack(spacing: 4) {
-                Text("Free Tier: 50 requests/month")
+                Text("Free Tier: 30 requests/month")
                     .font(.caption2)
                     .foregroundColor(.secondary)
 
