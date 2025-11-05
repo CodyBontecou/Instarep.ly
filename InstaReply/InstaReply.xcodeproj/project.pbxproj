@@ -21,7 +21,7 @@
 		62276D792EBA60E600046A1C /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 62276D782EBA60E600046A1C /* StoreKit.framework */; };
 		DF9EDBE76F34DE431F1AAE21 /* KeyboardPermissionsChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */; };
 		F944FA9F74A2BABD380443CB /* KeyboardPermissionsChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */; };
-	/* End PBXBuildFile section */
+/* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
 		62055A592EB94F9E00D0930B /* PBXContainerItemProxy */ = {
@@ -56,7 +56,7 @@
 		62055A6E2EB9509A00D0930B /* ColorExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorExtensions.swift; sourceTree = "<group>"; };
 		62276D782EBA60E600046A1C /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPermissionsChecker.swift; sourceTree = "<group>"; };
-	/* End PBXFileReference section */
+/* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
 		62055A5C2EB94F9E00D0930B /* Exceptions for "InstaReplyKeyboard" folder in "InstaReplyKeyboard" target */ = {
