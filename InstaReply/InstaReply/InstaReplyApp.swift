@@ -12,6 +12,7 @@ struct InstaReplyApp: App {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @State private var showSuccessToast = false
     @State private var toastMessage = ""
+    @State private var toastIsError = false
 
     init() {
         // Configure StoreKit service on app launch
@@ -35,7 +36,7 @@ struct InstaReplyApp: App {
             .overlay(alignment: .top) {
                 if showSuccessToast {
                     HStack(spacing: 12) {
-                        Image(systemName: "checkmark.circle.fill")
+                        Image(systemName: toastIsError ? "exclamationmark.circle.fill" : "checkmark.circle.fill")
                             .foregroundColor(.white)
                         Text(toastMessage)
                             .foregroundColor(.white)
@@ -43,7 +44,7 @@ struct InstaReplyApp: App {
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
-                    .background(Color.green)
+                    .background(toastIsError ? Color.red : Color.green)
                     .cornerRadius(10)
                     .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 5)
                     .padding(.top, 50)
@@ -93,6 +94,20 @@ struct InstaReplyApp: App {
         let parameters = parseFragmentParameters(fragment)
         print("🔍 Parsed parameters: \(parameters.keys.joined(separator: ", "))")
 
+        // Check for errors first
+        if let error = parameters["error"], let errorDescription = parameters["error_description"] {
+            let decodedDescription = errorDescription.replacingOccurrences(of: "+", with: " ")
+            print("❌ Email confirmation error: \(error) - \(decodedDescription)")
+
+            // Handle specific error cases
+            if error == "access_denied" && parameters["error_code"] == "otp_expired" {
+                showToast(message: "Verification link expired. Please sign up again.", isError: true, duration: 5.0)
+            } else {
+                showToast(message: decodedDescription, isError: true, duration: 5.0)
+            }
+            return
+        }
+
         // Supabase sends: access_token, refresh_token, expires_in, token_type, type
         if let accessToken = parameters["access_token"] {
             print("🔑 Access token received from email confirmation (length: \(accessToken.count))")
@@ -114,13 +129,14 @@ struct InstaReplyApp: App {
                 } catch {
                     await MainActor.run {
                         print("❌ Failed to authenticate with token: \(error)")
-                        showToast(message: "Email confirmed, but authentication failed. Please sign in.")
+                        showToast(message: "Email confirmed, but authentication failed. Please sign in.", isError: true)
                     }
                 }
             }
         } else {
             print("❌ No access token in email confirmation URL")
             print("   Available parameters: \(parameters.keys.joined(separator: ", "))")
+            showToast(message: "Invalid verification link. Please try again.", isError: true)
         }
     }
 
@@ -149,14 +165,15 @@ struct InstaReplyApp: App {
         return parameters
     }
 
-    private func showToast(message: String) {
+    private func showToast(message: String, isError: Bool = false, duration: Double = 3.0) {
         toastMessage = message
+        toastIsError = isError
         withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
             showSuccessToast = true
         }
 
-        // Auto-hide after 3 seconds
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+        // Auto-hide after specified duration
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                 showSuccessToast = false
             }
