@@ -17,7 +17,8 @@ struct SettingsView: View {
         maxLength: 100,
         includeEmojis: true,
         customPrompt: nil,
-        autoGenerateOnPaste: true
+        autoGenerateOnPaste: true,
+        replaceEntireInputOnRegenerate: true
     )
     @State private var isValidating = false
     @State private var validationMessage: String?
@@ -208,11 +209,25 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Toggle("Auto-Generate on Paste", isOn: $settings.autoGenerateOnPaste)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Toggle("Auto-Generate on Paste", isOn: $settings.autoGenerateOnPaste)
+                        Text("Automatically generate replies when pasting a comment.")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .padding(.leading, 0)
+                    }
+                    .padding(.vertical, 4)
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Toggle("Replace Input on Regenerate", isOn: $settings.replaceEntireInputOnRegenerate)
+                        Text("Clear the entire text field when regenerating a reply.")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .padding(.leading, 0)
+                    }
+                    .padding(.vertical, 4)
                 } header: {
                     Text("Keyboard Behavior")
-                } footer: {
-                    Text("When enabled, replies will be automatically generated when you paste a comment into the keyboard.")
                 }
 
                 // Custom Instructions Section (Premium)
@@ -287,7 +302,8 @@ struct SettingsView: View {
                             maxLength: 100,
                             includeEmojis: true,
                             customPrompt: nil,
-                            autoGenerateOnPaste: true
+                            autoGenerateOnPaste: true,
+                            replaceEntireInputOnRegenerate: true
                         )
                         saveSettings()
                     }

@@ -68,6 +68,7 @@ struct ReplySettings: Codable {
     var includeEmojis: Bool
     var customPrompt: String? // Premium feature: personalized AI instructions
     var autoGenerateOnPaste: Bool
+    var replaceEntireInputOnRegenerate: Bool
 
     // Legacy fields for migration
     var tone: ReplyTone?
@@ -78,13 +79,15 @@ struct ReplySettings: Codable {
         maxLength: Int = 100,
         includeEmojis: Bool = true,
         customPrompt: String? = nil,
-        autoGenerateOnPaste: Bool = true
+        autoGenerateOnPaste: Bool = true,
+        replaceEntireInputOnRegenerate: Bool = true
     ) {
         self.preset = preset
         self.maxLength = maxLength
         self.includeEmojis = includeEmojis
         self.customPrompt = customPrompt
         self.autoGenerateOnPaste = autoGenerateOnPaste
+        self.replaceEntireInputOnRegenerate = replaceEntireInputOnRegenerate
         self.tone = nil
         self.style = nil
     }

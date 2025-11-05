@@ -68,7 +68,8 @@ class AppGroupStorage {
                 maxLength: 100,
                 includeEmojis: true,
                 customPrompt: nil,
-                autoGenerateOnPaste: true
+                autoGenerateOnPaste: true,
+                replaceEntireInputOnRegenerate: true
             )
         }
 

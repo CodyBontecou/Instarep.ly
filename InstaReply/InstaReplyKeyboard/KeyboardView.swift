@@ -423,8 +423,12 @@ struct MainKeyboardView: View {
     private func regenerateReply() {
         debugStatus = "🔄 Regenerating reply..."
 
-        // Clear the text field first
-        controller?.clearText()
+        // Check if we should clear the text field based on settings
+        let settings = storage.getSettings()
+        if settings.replaceEntireInputOnRegenerate {
+            // Clear the text field first
+            controller?.clearText()
+        }
 
         // Then generate a new reply
         generateReply()
