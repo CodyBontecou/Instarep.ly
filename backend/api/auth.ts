@@ -147,6 +147,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       user: {
         id: user.id,
         email: user.email,
+        name: user.email?.split('@')[0] || null, // Use email prefix as name
         tier: user.tier,
         createdAt: new Date(user.created_at).getTime(),
       },

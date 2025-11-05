@@ -388,6 +388,25 @@ struct UserUsageStats: Codable {
 struct AuthResponse: Codable {
     let token: String
     let user: AuthUser
+
+    enum CodingKeys: String, CodingKey {
+        case token
+        case accessToken
+        case user
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+
+        // Try to decode 'accessToken' first (new format), fallback to 'token' (old format)
+        if let accessToken = try? container.decode(String.self, forKey: .accessToken) {
+            self.token = accessToken
+        } else {
+            self.token = try container.decode(String.self, forKey: .token)
+        }
+
+        self.user = try container.decode(AuthUser.self, forKey: .user)
+    }
 }
 
 struct AuthUser: Codable {
