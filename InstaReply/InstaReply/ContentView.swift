@@ -187,8 +187,8 @@ struct ContentView: View {
                 })
             }
             .sheet(isPresented: $showPaywallFromDeepLink) {
-                PaywallView(onSubscribed: {
-                    // Paywall closed after subscription
+                PaywallView(onPurchased: {
+                    // Paywall closed after purchase
                 })
             }
             .toast(isShowing: $showKeyboardReadyToast, message: "Keyboard Ready! Switch to it in any app.", icon: "checkmark.circle.fill", duration: 3.0)
@@ -324,27 +324,18 @@ struct StatisticsCard: View {
                 .frame(maxWidth: .infinity)
                 .padding()
             } else if let stats = userStats, !openAI.isAPIKeyRequired {
-                // Show backend usage stats
+                // Show backend usage stats with credit system
                 VStack(spacing: 16) {
                     HStack {
                         VStack(alignment: .leading) {
-                            Text("\(stats.usageCount)")
-                                .font(.title)
-                                .fontWeight(.bold)
-                            Text("Used This Month")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        Spacer()
-                        VStack(alignment: .trailing) {
                             HStack(alignment: .top, spacing: 4) {
-                                Text("\(stats.remainingRequests)")
+                                Text("\(stats.totalCreditsAvailable)")
                                     .font(.title)
                                     .fontWeight(.bold)
                                     .foregroundColor(colorScheme == .dark ? .white : .brandPrimary)
 
-                                // Small golden crown for non-premium users
-                                if !storeKitService.isSubscribed && stats.tier == "free" {
+                                // Small golden crown for users without purchased credits
+                                if stats.creditBalance == 0 {
                                     Image(systemName: "crown.fill")
                                         .font(.system(size: 12))
                                         .foregroundStyle(
@@ -363,14 +354,14 @@ struct StatisticsCard: View {
                             }
 
                             HStack(spacing: 2) {
-                                Text("Remaining")
+                                Text("Credits Remaining")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
 
-                                // "Upgrade to Premium" link for non-premium users
-                                if !storeKitService.isSubscribed && stats.tier == "free" {
+                                // "Buy Credits" link for users without purchased credits
+                                if stats.creditBalance == 0 {
                                     Button(action: { showPaywall = true }) {
-                                        Text("· Upgrade")
+                                        Text("· Buy Credits")
                                             .font(.caption)
                                             .fontWeight(.medium)
                                             .foregroundStyle(
@@ -388,20 +379,50 @@ struct StatisticsCard: View {
                                 }
                             }
                         }
-                    }
-
-                    ProgressView(value: Double(stats.usageCount), total: Double(stats.usageLimit))
-                        .tint(.brandMedium)
-
-                    HStack {
-                        Text("Plan: \(stats.tier.capitalized)")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
                         Spacer()
-                        Text("Resets: \(formatResetDate(stats.resetAt))")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
                     }
+
+                    // Credit breakdown
+                    VStack(spacing: 8) {
+                        HStack {
+                            HStack(spacing: 4) {
+                                Image(systemName: "purchased.circle.fill")
+                                    .font(.caption)
+                                    .foregroundColor(.brandMedium)
+                                Text("Purchased: \(stats.creditBalance)")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            if stats.creditBalance > 0 {
+                                Text("Never expires")
+                                    .font(.caption2)
+                                    .foregroundColor(.green)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(Color.green.opacity(0.1))
+                                    .cornerRadius(4)
+                            }
+                        }
+
+                        HStack {
+                            HStack(spacing: 4) {
+                                Image(systemName: "gift.circle.fill")
+                                    .font(.caption)
+                                    .foregroundColor(.brandLight)
+                                Text("Free Today: \(stats.dailyFreeRemaining)/\(stats.dailyFreeLimit)")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            Text("Resets: \(formatResetDate(stats.dailyResetAt))")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .padding()
+                    .background(Color(UIColor.secondarySystemBackground).opacity(0.5))
+                    .cornerRadius(8)
                 }
             } else {
                 // Show local usage count (direct mode)
@@ -469,8 +490,8 @@ struct StatisticsCard: View {
         .cornerRadius(12)
         .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
         .sheet(isPresented: $showPaywall) {
-            PaywallView(onSubscribed: {
-                // Refresh stats after subscription
+            PaywallView(onPurchased: {
+                // Refresh stats after credit purchase
                 if !openAI.isAPIKeyRequired && storage.hasAuthToken() {
                     Task {
                         try? await Task.sleep(nanoseconds: 500_000_000)
@@ -487,16 +508,6 @@ struct StatisticsCard: View {
         .refreshable {
             if !openAI.isAPIKeyRequired && storage.hasAuthToken() {
                 await fetchUserStatsAsync()
-            }
-        }
-        .onChange(of: storeKitService.isSubscribed) { newValue in
-            // Refresh stats when subscription status changes
-            if !openAI.isAPIKeyRequired && storage.hasAuthToken() {
-                Task {
-                    // Add a small delay to allow backend sync to complete
-                    try? await Task.sleep(nanoseconds: 500_000_000) // 0.5 seconds
-                    await fetchUserStatsAsync()
-                }
             }
         }
     }
@@ -526,7 +537,7 @@ struct StatisticsCard: View {
             userStats = try await authService.getUserStats()
             lastFetchTime = Date()
             #if DEBUG
-            print("📊 ContentView: Successfully fetched stats - limit: \(userStats?.usageLimit ?? -1), tier: \(userStats?.tier ?? "unknown")")
+            print("📊 ContentView: Successfully fetched stats - creditBalance: \(userStats?.creditBalance ?? 0), totalAvailable: \(userStats?.totalCreditsAvailable ?? 0)")
             #endif
             statsError = nil
             isLoading = false

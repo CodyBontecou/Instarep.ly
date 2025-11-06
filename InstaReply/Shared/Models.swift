@@ -92,18 +92,18 @@ struct ReplySettings: Codable {
         self.style = nil
     }
 
-    // Get max length based on tier
-    func getMaxLength(for tier: String) -> Int {
-        if tier == "premium" {
-            return min(maxLength, 2000) // Premium: up to 2000 chars
+    // Get max length based on credit balance
+    func getMaxLength(hasPurchasedCredits: Bool) -> Int {
+        if hasPurchasedCredits {
+            return min(maxLength, 2000) // Paid users: up to 2000 chars
         } else {
-            return min(maxLength, 280) // Free: up to 280 chars
+            return min(maxLength, 280) // Free users: up to 280 chars
         }
     }
 
-    // Check if custom prompt is available for tier
-    func canUseCustomPrompt(for tier: String) -> Bool {
-        return tier == "premium"
+    // Check if custom prompt is available (only for users who have purchased credits)
+    func canUseCustomPrompt(hasPurchasedCredits: Bool) -> Bool {
+        return hasPurchasedCredits
     }
 }
 
@@ -299,90 +299,110 @@ struct BackendErrorResponse: Codable {
 // MARK: - User Stats Model
 
 struct UserUsageStats: Codable {
-    let usageCount: Int
-    let usageLimit: Int
-    let remainingRequests: Int
-    let resetAt: Int // Unix timestamp
-    let tier: String // "free", "pro", etc.
+    let creditBalance: Int // Total purchased credits (never expires)
+    let dailyFreeUsed: Int // Used from today's 10 free credits
+    let dailyFreeLimit: Int // Always 10 for free users
+    let dailyResetAt: Int // Unix timestamp of next midnight UTC
+    let totalUsedToday: Int // Total credits used today (free + paid)
 
     // Custom coding keys to support both camelCase and snake_case
     enum CodingKeys: String, CodingKey {
-        case usageCount = "usageCount"
-        case usageLimit = "usageLimit"
-        case remainingRequests = "remainingRequests"
-        case resetAt = "resetAt"
-        case tier = "tier"
+        case creditBalance = "creditBalance"
+        case dailyFreeUsed = "dailyFreeUsed"
+        case dailyFreeLimit = "dailyFreeLimit"
+        case dailyResetAt = "dailyResetAt"
+        case totalUsedToday = "totalUsedToday"
 
         // Alternative snake_case keys
-        case usageCountSnake = "usage_count"
-        case usageLimitSnake = "usage_limit"
-        case remainingRequestsSnake = "remaining_requests"
-        case resetAtSnake = "reset_at"
+        case creditBalanceSnake = "credit_balance"
+        case dailyFreeUsedSnake = "daily_free_used"
+        case dailyFreeLimitSnake = "daily_free_limit"
+        case dailyResetAtSnake = "daily_reset_at"
+        case totalUsedTodaySnake = "total_used_today"
     }
 
-    init(usageCount: Int = 0, usageLimit: Int = 30, tier: String = "free", resetAt: Int = 0) {
-        self.usageCount = usageCount
-        self.usageLimit = usageLimit
-        self.remainingRequests = max(0, usageLimit - usageCount)
-        self.tier = tier
-        self.resetAt = resetAt
+    /// Computed property: total credits available (includes today's free credits)
+    var totalCreditsAvailable: Int {
+        let freeRemaining = max(0, dailyFreeLimit - dailyFreeUsed)
+        return creditBalance + freeRemaining
+    }
+
+    /// Computed property: remaining free credits for today
+    var dailyFreeRemaining: Int {
+        return max(0, dailyFreeLimit - dailyFreeUsed)
+    }
+
+    init(
+        creditBalance: Int = 0,
+        dailyFreeUsed: Int = 0,
+        dailyFreeLimit: Int = 10,
+        dailyResetAt: Int = 0,
+        totalUsedToday: Int = 0
+    ) {
+        self.creditBalance = creditBalance
+        self.dailyFreeUsed = dailyFreeUsed
+        self.dailyFreeLimit = dailyFreeLimit
+        self.dailyResetAt = dailyResetAt
+        self.totalUsedToday = totalUsedToday
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
         // Try camelCase first, then snake_case, with logging for debugging
-        if let value = try? container.decode(Int.self, forKey: .usageCount) {
-            usageCount = value
-        } else if let value = try? container.decode(Int.self, forKey: .usageCountSnake) {
-            usageCount = value
+        if let value = try? container.decode(Int.self, forKey: .creditBalance) {
+            creditBalance = value
+        } else if let value = try? container.decode(Int.self, forKey: .creditBalanceSnake) {
+            creditBalance = value
         } else {
-            print("⚠️ UserUsageStats: usageCount not found in response, using default")
-            usageCount = 0
+            print("⚠️ UserUsageStats: creditBalance not found in response, using default")
+            creditBalance = 0
         }
 
-        if let value = try? container.decode(Int.self, forKey: .usageLimit) {
-            usageLimit = value
-        } else if let value = try? container.decode(Int.self, forKey: .usageLimitSnake) {
-            usageLimit = value
+        if let value = try? container.decode(Int.self, forKey: .dailyFreeUsed) {
+            dailyFreeUsed = value
+        } else if let value = try? container.decode(Int.self, forKey: .dailyFreeUsedSnake) {
+            dailyFreeUsed = value
         } else {
-            print("⚠️ UserUsageStats: usageLimit not found in response, using default")
-            usageLimit = 30
+            print("⚠️ UserUsageStats: dailyFreeUsed not found in response, using default")
+            dailyFreeUsed = 0
         }
 
-        if let value = try? container.decode(Int.self, forKey: .remainingRequests) {
-            remainingRequests = value
-        } else if let value = try? container.decode(Int.self, forKey: .remainingRequestsSnake) {
-            remainingRequests = value
+        if let value = try? container.decode(Int.self, forKey: .dailyFreeLimit) {
+            dailyFreeLimit = value
+        } else if let value = try? container.decode(Int.self, forKey: .dailyFreeLimitSnake) {
+            dailyFreeLimit = value
         } else {
-            print("⚠️ UserUsageStats: remainingRequests not found in response, using default")
-            remainingRequests = 30
+            print("⚠️ UserUsageStats: dailyFreeLimit not found in response, using default")
+            dailyFreeLimit = 10
         }
 
-        if let value = try? container.decode(Int.self, forKey: .resetAt) {
-            resetAt = value
-        } else if let value = try? container.decode(Int.self, forKey: .resetAtSnake) {
-            resetAt = value
+        if let value = try? container.decode(Int.self, forKey: .dailyResetAt) {
+            dailyResetAt = value
+        } else if let value = try? container.decode(Int.self, forKey: .dailyResetAtSnake) {
+            dailyResetAt = value
         } else {
-            print("⚠️ UserUsageStats: resetAt not found in response, using default")
-            resetAt = 0
+            print("⚠️ UserUsageStats: dailyResetAt not found in response, using default")
+            dailyResetAt = 0
         }
 
-        if let value = try? container.decode(String.self, forKey: .tier) {
-            tier = value
+        if let value = try? container.decode(Int.self, forKey: .totalUsedToday) {
+            totalUsedToday = value
+        } else if let value = try? container.decode(Int.self, forKey: .totalUsedTodaySnake) {
+            totalUsedToday = value
         } else {
-            print("⚠️ UserUsageStats: tier not found in response, using default")
-            tier = "free"
+            print("⚠️ UserUsageStats: totalUsedToday not found in response, using default")
+            totalUsedToday = 0
         }
     }
 
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(usageCount, forKey: .usageCount)
-        try container.encode(usageLimit, forKey: .usageLimit)
-        try container.encode(remainingRequests, forKey: .remainingRequests)
-        try container.encode(resetAt, forKey: .resetAt)
-        try container.encode(tier, forKey: .tier)
+        try container.encode(creditBalance, forKey: .creditBalance)
+        try container.encode(dailyFreeUsed, forKey: .dailyFreeUsed)
+        try container.encode(dailyFreeLimit, forKey: .dailyFreeLimit)
+        try container.encode(dailyResetAt, forKey: .dailyResetAt)
+        try container.encode(totalUsedToday, forKey: .totalUsedToday)
     }
 }
 

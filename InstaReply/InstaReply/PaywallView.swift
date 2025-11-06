@@ -2,7 +2,7 @@
 //  PaywallView.swift
 //  Instarep.ly
 //
-//  Paywall screen for subscription options
+//  Credit purchase screen
 //
 
 import SwiftUI
@@ -19,7 +19,7 @@ struct PaywallView: View {
     @State private var errorMessage: String?
     @State private var showError = false
 
-    var onSubscribed: (() -> Void)?
+    var onPurchased: (() -> Void)?
 
     var body: some View {
         NavigationView {
@@ -42,11 +42,11 @@ struct PaywallView: View {
                                 .frame(width: 80, height: 80)
                                 .padding(.top, 20)
 
-                            Text("Upgrade to Premium")
+                            Text("Buy Credits")
                                 .font(.largeTitle)
                                 .fontWeight(.bold)
 
-                            Text("Unlock unlimited AI-powered replies")
+                            Text("Purchase credits that never expire")
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
@@ -56,9 +56,9 @@ struct PaywallView: View {
                         // Features list
                         VStack(alignment: .leading, spacing: 16) {
                             FeatureRow(
-                                icon: "bolt.fill",
-                                title: "1000 Replies Per Month",
-                                description: "20x more than free tier"
+                                icon: "infinity.circle.fill",
+                                title: "Credits Never Expire",
+                                description: "Use them whenever you need"
                             )
 
                             FeatureRow(
@@ -74,9 +74,9 @@ struct PaywallView: View {
                             )
 
                             FeatureRow(
-                                icon: "person.badge.shield.checkmark.fill",
-                                title: "Priority Support",
-                                description: "Get help when you need it"
+                                icon: "plus.circle.fill",
+                                title: "Stack Your Credits",
+                                description: "Buy multiple packs and accumulate credits"
                             )
                         }
                         .padding()
@@ -84,9 +84,9 @@ struct PaywallView: View {
                         .cornerRadius(12)
                         .padding(.horizontal)
 
-                        // Subscription products
+                        // Credit pack products
                         if storeKitService.isLoadingProducts {
-                            ProgressView("Loading subscription options...")
+                            ProgressView("Loading credit packs...")
                                 .padding()
                         } else if let errorMessage = storeKitService.productLoadError {
                             VStack(spacing: 16) {
@@ -121,7 +121,7 @@ struct PaywallView: View {
                         } else if !storeKitService.products.isEmpty {
                             VStack(spacing: 12) {
                                 ForEach(storeKitService.products, id: \.id) { product in
-                                    ProductCard(
+                                    CreditPackCard(
                                         product: product,
                                         isSelected: selectedProduct?.id == product.id,
                                         onSelect: {
@@ -161,7 +161,7 @@ struct PaywallView: View {
                                     ProgressView()
                                         .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                 } else {
-                                    Text("Start Premium")
+                                    Text("Buy Credits")
                                         .fontWeight(.semibold)
                                 }
                             }
@@ -188,11 +188,12 @@ struct PaywallView: View {
                         }
                         .disabled(isRestoring)
 
-                        // Legal text
+                        // Free tier info
                         VStack(spacing: 8) {
-                            Text("Cancel anytime in App Store settings")
+                            Text("Free users get 10 credits daily that reset at midnight UTC")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
+                                .multilineTextAlignment(.center)
 
                             HStack(spacing: 16) {
                                 Button("Terms of Service") {
@@ -238,8 +239,10 @@ struct PaywallView: View {
     private func loadProducts() async {
         await storeKitService.loadProducts()
 
-        // Auto-select the first product if available
-        if let firstProduct = storeKitService.products.first {
+        // Auto-select the best value product (1000 credits)
+        if let bestValueProduct = storeKitService.products.first(where: { $0.id == "credits_1000" }) {
+            selectedProduct = bestValueProduct
+        } else if let firstProduct = storeKitService.products.first {
             selectedProduct = firstProduct
         }
     }
@@ -255,13 +258,13 @@ struct PaywallView: View {
 
                 await MainActor.run {
                     isPurchasing = false
-                    onSubscribed?()
+                    onPurchased?()
                     dismiss()
                 }
             } catch {
                 await MainActor.run {
                     isPurchasing = false
-                    if let error = error as? SubscriptionError,
+                    if let error = error as? CreditPurchaseError,
                        error == .purchaseCancelled {
                         // User cancelled, don't show error
                         return
@@ -282,14 +285,8 @@ struct PaywallView: View {
 
                 await MainActor.run {
                     isRestoring = false
-
-                    if storeKitService.isSubscribed {
-                        onSubscribed?()
-                        dismiss()
-                    } else {
-                        errorMessage = "No active subscriptions found"
-                        showError = true
-                    }
+                    onPurchased?()
+                    dismiss()
                 }
             } catch {
                 await MainActor.run {
@@ -330,21 +327,13 @@ struct FeatureRow: View {
     }
 }
 
-struct ProductCard: View {
+struct CreditPackCard: View {
     let product: Product
     let isSelected: Bool
     let onSelect: () -> Void
 
-    // Calculate savings for annual plan
-    private var savingsText: String? {
-        if product.isYearly {
-            return "Save 33%"
-        }
-        return nil
-    }
-
-    private var isPopular: Bool {
-        return product.isMonthly
+    private var isBestValue: Bool {
+        return product.id == "credits_1000"
     }
 
     var body: some View {
@@ -352,11 +341,11 @@ struct ProductCard: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text(product.displayName)
+                        Text(product.creditDisplayName)
                             .font(.headline)
 
-                        if isPopular {
-                            Text("POPULAR")
+                        if isBestValue {
+                            Text("BEST VALUE")
                                 .font(.caption2)
                                 .fontWeight(.bold)
                                 .padding(.horizontal, 8)
@@ -365,22 +354,22 @@ struct ProductCard: View {
                                 .foregroundColor(.white)
                                 .cornerRadius(4)
                         }
-
-                        if let savings = savingsText {
-                            Text(savings)
-                                .font(.caption2)
-                                .fontWeight(.bold)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(Color.brandMedium)
-                                .foregroundColor(.white)
-                                .cornerRadius(4)
-                        }
                     }
 
-                    Text(product.displayPrice + " " + product.localizedPeriodString)
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+                    Text(product.displayPrice)
+                        .font(.title2)
+                        .fontWeight(.bold)
+                        .foregroundColor(.brandMedium)
+
+                    if isBestValue {
+                        Text("$0.01 per credit")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    } else {
+                        Text("$0.02 per credit")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
                 }
 
                 Spacer()

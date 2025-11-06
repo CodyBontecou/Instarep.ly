@@ -322,7 +322,7 @@ struct SettingsView: View {
                 shouldShowPermissionsPrompt = permissionsChecker.shouldShowPermissionsPrompt()
             }
             .sheet(isPresented: $showingPaywall) {
-                PaywallView(onSubscribed: {
+                PaywallView(onPurchased: {
                     // Refresh subscription status after successful purchase
                     Task {
                         await storeKitService.updateSubscriptionStatus()

@@ -41,8 +41,8 @@ struct KeyboardView: View {
                 // Usage Stats Display
                 if let stats = userStats {
                     HStack(spacing: 4) {
-                        // Show crown for free users
-                        if stats.tier == "free" {
+                        // Show crown for users without purchased credits
+                        if stats.creditBalance == 0 {
                             Button(action: {
                                 if let url = URL(string: "instarep://premium") {
                                     openURL(url)
@@ -63,9 +63,9 @@ struct KeyboardView: View {
                             }
                         }
 
-                        Text("\(stats.usageCount)/\(stats.usageLimit)")
+                        Text("\(stats.totalCreditsAvailable)")
                             .font(.system(size: 11))
-                            .foregroundColor(stats.tier == "premium" ? .brandPrimary : .secondary)
+                            .foregroundColor(stats.creditBalance > 0 ? .brandPrimary : .secondary)
                             .monospacedDigit()
                     }
                 }

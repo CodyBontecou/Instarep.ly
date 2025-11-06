@@ -191,10 +191,19 @@ class AuthService: NSObject {
         }
 
         if httpResponse.statusCode == 200 {
+            // Try to decode the response - handle both wrapped and direct formats
+            let decoder = JSONDecoder()
 
             do {
-                let statsResponse = try JSONDecoder().decode(UserStatsResponse.self, from: data)
-                print("📊 Decoded stats: usageLimit=\(statsResponse.usage.usageLimit), tier=\(statsResponse.usage.tier), resetAt=\(statsResponse.usage.resetAt)")
+                // First try direct format (current backend response)
+                if let stats = try? decoder.decode(UserUsageStats.self, from: data) {
+                    print("📊 Decoded stats (direct): creditBalance=\(stats.creditBalance), dailyFreeRemaining=\(stats.dailyFreeRemaining), totalAvailable=\(stats.totalCreditsAvailable)")
+                    return stats
+                }
+
+                // Fallback to wrapped format for backward compatibility
+                let statsResponse = try decoder.decode(UserStatsResponse.self, from: data)
+                print("📊 Decoded stats (wrapped): creditBalance=\(statsResponse.usage.creditBalance), dailyFreeRemaining=\(statsResponse.usage.dailyFreeRemaining), totalAvailable=\(statsResponse.usage.totalCreditsAvailable)")
                 return statsResponse.usage
             } catch {
                 print("❌ Failed to decode user stats: \(error)")
@@ -393,10 +402,10 @@ class AuthService: NSObject {
         currentUser = nil
         currentToken = nil
 
-        // Reset StoreKit subscription status to free tier
-        // This prevents subscription state from persisting across different user accounts
+        // Reset StoreKit credit balance
+        // This prevents credit state from persisting across different user accounts
         Task { @MainActor in
-            StoreKitService.shared.resetSubscriptionStatus()
+            StoreKitService.shared.resetCreditBalance()
         }
     }
 }

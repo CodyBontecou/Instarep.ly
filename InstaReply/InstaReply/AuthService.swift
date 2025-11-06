@@ -333,14 +333,25 @@ class AuthService: ObservableObject {
             }
         }
 
-        // The API returns {"usage": {...}}, so we need to unwrap it
+        // Try to decode the response - handle both wrapped and direct formats
+        let decoder = JSONDecoder()
+
+        // First try direct format (current backend response)
+        if let stats = try? decoder.decode(UserUsageStats.self, from: data) {
+            #if DEBUG
+            print("📊 Decoded stats (direct): creditBalance=\(stats.creditBalance), dailyFreeRemaining=\(stats.dailyFreeRemaining), totalAvailable=\(stats.totalCreditsAvailable)")
+            #endif
+            return stats
+        }
+
+        // Fallback to wrapped format for backward compatibility
         struct UserStatsResponse: Codable {
             let usage: UserUsageStats
         }
 
-        let statsResponse = try JSONDecoder().decode(UserStatsResponse.self, from: data)
+        let statsResponse = try decoder.decode(UserStatsResponse.self, from: data)
         #if DEBUG
-        print("📊 Decoded stats: usageLimit=\(statsResponse.usage.usageLimit), tier=\(statsResponse.usage.tier), resetAt=\(statsResponse.usage.resetAt)")
+        print("📊 Decoded stats (wrapped): creditBalance=\(statsResponse.usage.creditBalance), dailyFreeRemaining=\(statsResponse.usage.dailyFreeRemaining), totalAvailable=\(statsResponse.usage.totalCreditsAvailable)")
         #endif
         return statsResponse.usage
     }

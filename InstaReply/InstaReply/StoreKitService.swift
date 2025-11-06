@@ -20,8 +20,8 @@ class StoreKitService: ObservableObject {
 
     private var updateListenerTask: Task<Void, Error>?
     private let productIDs: Set<String> = [
-        "premium_monthly",
-        "premium_yearly"
+        "credits_50",
+        "credits_1000"
     ]
     
     private init() {
@@ -277,15 +277,70 @@ enum SubscriptionError: LocalizedError, Equatable {
 
 // MARK: - Product Extensions
 
+enum CreditPurchaseError: LocalizedError {
+    case purchaseCancelled
+    case purchasePending
+    case unknownError
+    case notConfigured
+    case failedVerification
+
+    var errorDescription: String? {
+        switch self {
+        case .purchaseCancelled:
+            return "Purchase was cancelled"
+        case .purchasePending:
+            return "Purchase is pending approval"
+        case .unknownError:
+            return "An unknown error occurred"
+        case .notConfigured:
+            return "StoreKit is not configured"
+        case .failedVerification:
+            return "Transaction failed verification"
+        }
+    }
+}
+
+// MARK: - Product Extension for Credit Packs
+
 extension Product {
+    /// Get the credit amount for this product
+    var creditAmount: Int {
+        switch self.id {
+        case "credits_50":
+            return 50
+        case "credits_1000":
+            return 1000
+        default:
+            return 0
+        }
+    }
+
+    /// Display name for credit pack
+    var creditDisplayName: String {
+        let credits = self.creditAmount
+        return "\(credits) Credits"
+    }
+
+    /// Value proposition text
+    var valueText: String? {
+        switch self.id {
+        case "credits_1000":
+            return "Best value"
+        default:
+            return nil
+        }
+    }
+
+    // MARK: - Legacy subscription properties (kept for compatibility)
+
     var isMonthly: Bool {
         return id.contains("monthly")
     }
-    
+
     var isYearly: Bool {
         return id.contains("yearly")
     }
-    
+
     var localizedPeriodString: String {
         if isMonthly {
             return "per month"
