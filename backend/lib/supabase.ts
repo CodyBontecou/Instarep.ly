@@ -24,6 +24,11 @@ export interface User {
   revenuecat_customer_id?: string;
   subscription_status?: string;
   subscription_expires_at?: string;
+  // Credit system fields
+  credit_balance: number;
+  daily_free_used: number;
+  daily_reset_at: string;
+  total_used_today: number;
 }
 
 export interface Usage {

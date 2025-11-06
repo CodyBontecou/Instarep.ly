@@ -1,0 +1,245 @@
+import { VercelRequest, VercelResponse } from '@vercel/node';
+import { verifyJWT } from '../lib/auth';
+import {
+  addPurchasedCredits,
+  validateProductId,
+  CREDIT_CONFIG,
+} from '../lib/credit-system';
+
+/**
+ * Apple Receipt Validation (simplified for consumables)
+ * For consumable products, we validate the receipt format and transaction ID
+ */
+
+interface ReceiptValidationRequest {
+  'receipt-data': string;
+  password: string;
+  'exclude-old-transactions'?: boolean;
+}
+
+interface ReceiptValidationResponse {
+  status: number;
+  environment: 'Sandbox' | 'Production';
+  receipt?: {
+    bundle_id: string;
+    in_app: ReceiptTransaction[];
+  };
+}
+
+interface ReceiptTransaction {
+  quantity: string;
+  product_id: string;
+  transaction_id: string;
+  original_transaction_id: string;
+  purchase_date: string;
+  purchase_date_ms: string;
+}
+
+interface CreditPurchaseRequest {
+  userId: string;
+  receipt: string;
+  transactionId: string;
+  productId: 'credits_50' | 'credits_1000';
+  creditAmount: 50 | 1000;
+}
+
+const APPLE_VERIFY_RECEIPT_URL_PRODUCTION = 'https://buy.itunes.apple.com/verifyReceipt';
+const APPLE_VERIFY_RECEIPT_URL_SANDBOX = 'https://sandbox.itunes.apple.com/verifyReceipt';
+
+/**
+ * Validate Apple receipt for consumable purchase
+ */
+async function validateAppleReceipt(
+  receiptData: string,
+  transactionId: string,
+  productId: string
+): Promise<{ valid: boolean; error?: string }> {
+  const sharedSecret = process.env.APPLE_SHARED_SECRET;
+  if (!sharedSecret) {
+    return { valid: false, error: 'Apple shared secret not configured' };
+  }
+
+  const requestBody: ReceiptValidationRequest = {
+    'receipt-data': receiptData,
+    password: sharedSecret,
+    'exclude-old-transactions': false, // Need to see all transactions for consumables
+  };
+
+  try {
+    // Try production first
+    let response = await fetch(APPLE_VERIFY_RECEIPT_URL_PRODUCTION, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(requestBody),
+    });
+
+    let data: ReceiptValidationResponse = await response.json();
+
+    // If status is 21007, receipt is from sandbox
+    if (data.status === 21007) {
+      response = await fetch(APPLE_VERIFY_RECEIPT_URL_SANDBOX, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestBody),
+      });
+      data = await response.json();
+    }
+
+    // Check status
+    if (data.status !== 0) {
+      return { valid: false, error: `Receipt validation failed: status ${data.status}` };
+    }
+
+    // Verify transaction exists in receipt
+    const inAppTransactions = data.receipt?.in_app || [];
+    const transaction = inAppTransactions.find(
+      (t) => t.transaction_id === transactionId && t.product_id === productId
+    );
+
+    if (!transaction) {
+      return { valid: false, error: 'Transaction not found in receipt' };
+    }
+
+    // Verify bundle ID matches (optional but recommended)
+    const expectedBundleId = process.env.APPLE_BUNDLE_ID || 'ly.instarep.InstaReply';
+    if (data.receipt?.bundle_id !== expectedBundleId) {
+      return { valid: false, error: 'Bundle ID mismatch' };
+    }
+
+    return { valid: true };
+  } catch (error) {
+    console.error('Receipt validation error:', error);
+    return {
+      valid: false,
+      error: error instanceof Error ? error.message : 'Unknown validation error',
+    };
+  }
+}
+
+/**
+ * POST /api/credit-purchase
+ * Process Apple StoreKit credit purchases
+ */
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  // Only allow POST requests
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  try {
+    // Verify authentication
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({
+        error: 'Unauthorized',
+        message: 'Missing or invalid authorization header',
+      });
+    }
+
+    // Extract and verify token
+    const token = authHeader.substring(7);
+    let userId: string;
+    try {
+      const decoded = verifyJWT(token);
+      userId = decoded.userId;
+    } catch (error) {
+      return res.status(401).json({
+        error: 'Unauthorized',
+        message: 'Invalid or expired token',
+      });
+    }
+
+    const body = req.body as CreditPurchaseRequest;
+
+    // Validate request body
+    if (!body.receipt || typeof body.receipt !== 'string') {
+      return res.status(400).json({
+        error: 'Invalid request',
+        message: 'Missing or invalid receipt field',
+      });
+    }
+
+    if (!body.transactionId || typeof body.transactionId !== 'string') {
+      return res.status(400).json({
+        error: 'Invalid request',
+        message: 'Missing or invalid transactionId field',
+      });
+    }
+
+    if (!body.productId || !['credits_50', 'credits_1000'].includes(body.productId)) {
+      return res.status(400).json({
+        error: 'Invalid request',
+        message: 'Invalid productId (must be credits_50 or credits_1000)',
+      });
+    }
+
+    // Validate product ID and credit amount match
+    const productValidation = validateProductId(body.productId);
+    if (!productValidation.valid) {
+      return res.status(400).json({
+        error: 'Invalid product',
+        message: 'Unknown product ID',
+      });
+    }
+
+    if (body.creditAmount !== productValidation.creditAmount) {
+      return res.status(400).json({
+        error: 'Invalid request',
+        message: `Credit amount mismatch for product ${body.productId}`,
+      });
+    }
+
+    // Validate Apple receipt
+    const receiptValidation = await validateAppleReceipt(
+      body.receipt,
+      body.transactionId,
+      body.productId
+    );
+
+    if (!receiptValidation.valid) {
+      return res.status(400).json({
+        error: 'Invalid receipt',
+        message: receiptValidation.error || 'Receipt validation failed',
+      });
+    }
+
+    // Add purchased credits (with idempotency)
+    const result = await addPurchasedCredits({
+      userId,
+      transactionId: body.transactionId,
+      productId: body.productId,
+      creditAmount: body.creditAmount,
+      receiptData: body.receipt,
+    });
+
+    if (!result.success) {
+      return res.status(500).json({
+        error: 'Purchase failed',
+        message: result.errorMessage || 'Failed to process credit purchase',
+      });
+    }
+
+    // Return success response
+    return res.status(200).json({
+      success: true,
+      creditBalance: result.creditBalance,
+      transactionId: result.transactionId,
+      alreadyProcessed: result.alreadyProcessed,
+    });
+  } catch (error) {
+    console.error('Credit purchase error:', error);
+
+    // Check if it's a duplicate transaction error (409)
+    if (error instanceof Error && error.message.includes('duplicate')) {
+      return res.status(409).json({
+        error: 'Transaction already processed',
+        message: 'This transaction has already been processed',
+      });
+    }
+
+    return res.status(500).json({
+      error: 'Internal server error',
+      message: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+}

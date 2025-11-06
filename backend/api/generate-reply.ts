@@ -1,12 +1,13 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import OpenAI from 'openai';
 import { verifyJWT } from '../lib/auth';
+import { logUsageHistory } from '../lib/supabase';
 import {
-  canUserMakeRequest,
-  incrementUserUsage,
-  getUserStats,
-  logUsageHistory,
-} from '../lib/supabase';
+  checkUserCredits,
+  deductCredit,
+  getDailyFreeRemaining,
+  getTotalAvailableCredits,
+} from '../lib/credit-system';
 
 // Initialize OpenAI client
 const openai = new OpenAI({
@@ -158,39 +159,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(400).json({ error: 'Missing or invalid comment field' });
     }
 
-    // Check user usage limits (now async)
-    const usageCheck = await canUserMakeRequest(userId);
-    if (!usageCheck.allowed) {
-      const resetDate = new Date(usageCheck.resetAt).toLocaleDateString();
+    // Check user credit balance
+    const creditStats = await checkUserCredits(userId);
+    const dailyFreeRemaining = getDailyFreeRemaining(creditStats);
+    const totalAvailable = getTotalAvailableCredits(creditStats);
+
+    if (totalAvailable <= 0) {
       return res.status(429).json({
-        error: 'Usage limit exceeded',
-        message: `You've reached your monthly limit of ${usageCheck.usageLimit} requests. Resets on ${resetDate}.`,
-        remainingRequests: 0,
-        resetAt: usageCheck.resetAt,
+        error: 'insufficient_credits',
+        message:
+          'You have 0 credits remaining. Free credits reset at midnight UTC or purchase more credits.',
+        creditBalance: creditStats.creditBalance,
+        dailyFreeRemaining: 0,
+        dailyResetAt: creditStats.dailyResetAt,
       });
-    }
-
-    // Get user tier for premium feature gating
-    const userStats = await getUserStats(userId);
-    const userTier = userStats?.tier || 'free';
-
-    // Validate premium features
-    if (body.settings?.customPrompt && body.settings.customPrompt.trim()) {
-      if (userTier !== 'premium') {
-        return res.status(403).json({
-          error: 'Premium feature required',
-          message: 'Custom prompt instructions are only available for Premium members. Upgrade to unlock this feature.',
-          feature: 'custom_prompt',
-        });
-      }
-    }
-
-    // Enforce character limits based on tier
-    if (body.settings?.maxLength) {
-      const maxAllowed = userTier === 'premium' ? 2000 : 280;
-      if (body.settings.maxLength > maxAllowed) {
-        body.settings.maxLength = maxAllowed;
-      }
     }
 
     // Get device ID for rate limiting (prevents spam)
@@ -229,6 +211,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       throw new Error('No reply generated');
     }
 
+    // Deduct credit from user
+    const deductionResult = await deductCredit(userId);
+
+    if (!deductionResult.success) {
+      // This shouldn't happen since we checked credits above, but handle it
+      return res.status(429).json({
+        error: 'insufficient_credits',
+        message: deductionResult.errorMessage || 'Failed to deduct credit',
+        creditBalance: deductionResult.creditBalance,
+        dailyFreeRemaining: Math.max(0, 10 - deductionResult.dailyFreeUsed),
+        dailyResetAt: creditStats.dailyResetAt,
+      });
+    }
+
     // Log successful usage to history
     await logUsageHistory({
       userId,
@@ -240,11 +236,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       success: true,
     });
 
-    // Increment user usage count (async)
-    await incrementUserUsage(userId);
-
-    // Get updated stats (async)
-    const stats = await getUserStats(userId);
+    // Get updated credit stats
+    const updatedStats = await checkUserCredits(userId);
 
     // Return successful response
     return res.status(200).json({
@@ -254,12 +247,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         completionTokens: completion.usage?.completion_tokens,
         totalTokens: completion.usage?.total_tokens,
       },
-      userUsage: stats
-        ? {
-            remainingRequests: stats.remainingRequests,
-            resetAt: stats.resetAt,
-          }
-        : undefined,
+      creditBalance: updatedStats.creditBalance,
+      dailyFreeRemaining: getDailyFreeRemaining(updatedStats),
+      dailyResetAt: updatedStats.dailyResetAt,
     });
   } catch (error) {
     console.error('Error generating reply:', error);

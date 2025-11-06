@@ -1,5 +1,6 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
-import { verifyJWT, getUserStats } from '../lib/auth';
+import { verifyJWT } from '../lib/auth';
+import { checkUserCredits, getDailyFreeRemaining } from '../lib/credit-system';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Only allow GET requests
@@ -21,18 +22,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const token = authHeader.substring(7); // Remove 'Bearer ' prefix
     const { userId } = verifyJWT(token);
 
-    // Get user stats (now async)
-    const stats = await getUserStats(userId);
+    // Get credit stats
+    const stats = await checkUserCredits(userId);
 
-    if (!stats) {
-      return res.status(404).json({
-        error: 'User not found',
-      });
-    }
-
-    // Return stats
+    // Return credit-based stats
     return res.status(200).json({
-      usage: stats,
+      creditBalance: stats.creditBalance,
+      dailyFreeUsed: stats.dailyFreeUsed,
+      dailyFreeLimit: stats.dailyFreeLimit,
+      dailyResetAt: stats.dailyResetAt,
+      totalUsedToday: stats.totalUsedToday,
     });
   } catch (error) {
     console.error('User stats error:', error);
@@ -41,6 +40,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(401).json({
         error: 'Unauthorized',
         message: 'Invalid or expired token',
+      });
+    }
+
+    if (error instanceof Error && error.message.includes('User not found')) {
+      return res.status(404).json({
+        error: 'User not found',
       });
     }
 
