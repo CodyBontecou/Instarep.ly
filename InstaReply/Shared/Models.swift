@@ -451,32 +451,56 @@ enum InstaReplyError: LocalizedError {
     case invalidAPIKey
     case notAuthenticated
     case networkError(String)
-    case decodingError
     case emptyResponse
-    case rateLimitExceeded
+    case rateLimitExceeded(retryAfter: Int?)
+    case serverError
+    case consentRequired
     case unknownError
-    case emailVerificationRequired(String)
 
     var errorDescription: String? {
         switch self {
         case .noAPIKey:
-            return "Please add your OpenAI API key in the main app settings."
+            return "API key not configured. Please add it in Settings."
         case .invalidAPIKey:
-            return "The API key is invalid. Please check your key in settings."
+            return "Invalid API key. Please check your settings."
         case .notAuthenticated:
-            return "Please sign in to use Instarep.ly"
-        case .networkError(let message):
-            return "Network error: \(message)"
-        case .decodingError:
-            return "Failed to process the response. Please try again."
+            return "Please sign in to continue using Instarep.ly."
+        case .networkError:
+            return "Network error. Check your internet connection."
         case .emptyResponse:
-            return "Received empty response from OpenAI."
-        case .rateLimitExceeded:
-            return "Rate limit exceeded. Please try again in a moment."
+            return "No reply generated. Please try again."
+        case .rateLimitExceeded(let seconds):
+            if let seconds = seconds {
+                return "Too many requests. Try again in \(seconds) seconds."
+            }
+            return "Too many requests. Please try again in a moment."
+        case .serverError:
+            return "Service temporarily unavailable. Try again later."
+        case .consentRequired:
+            return "AI generation requires consent. Enable in Settings > Privacy."
         case .unknownError:
-            return "An unknown error occurred. Please try again."
-        case .emailVerificationRequired(let message):
-            return message
+            return "Something went wrong. Please try again later."
+        }
+    }
+
+    var recoverySuggestion: String? {
+        switch self {
+        case .noAPIKey:
+            return "Open the main app and add your OpenAI API key in Settings."
+        case .invalidAPIKey:
+            return "Check that your API key is correct in Settings."
+        case .notAuthenticated:
+            return "Open the main app and sign in to your account."
+        case .networkError:
+            return "Check your internet connection and try again."
+        case .emptyResponse:
+            return "The AI didn't generate a response. Try rephrasing or try again."
+        case .rateLimitExceeded:
+            return "Wait a moment before generating more replies."
+        case .serverError:
+            return "Our service is experiencing issues. Please try again shortly."
+        default:
+            return nil
         }
     }
 }
