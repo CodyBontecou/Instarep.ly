@@ -31,6 +31,20 @@ class AppGroupStorage {
         if userDefaults == nil {
             print("❌ App Group '\(appGroupID)' is not accessible. Check entitlements.")
         }
+
+        // Migrate auth token from UserDefaults to Keychain on first launch
+        migrateAuthTokenToKeychain()
+    }
+
+    // MARK: - Migration
+
+    /// Migrates authentication token from UserDefaults to Keychain
+    private func migrateAuthTokenToKeychain() {
+        _ = SecureStorage.migrateFromUserDefaults(
+            userDefaults: userDefaults,
+            userDefaultsKey: "auth_token",
+            keychainKey: "auth_token"
+        )
     }
 
     // MARK: - API Key Management
@@ -144,18 +158,18 @@ class AppGroupStorage {
         return newID
     }
 
-    // MARK: - Authentication Token Management
+    // MARK: - Authentication Token Management (Secure Keychain Storage)
 
     func saveAuthToken(_ token: String) {
-        userDefaults?.set(token, forKey: "auth_token")
+        _ = SecureStorage.saveToken(token, forKey: "auth_token")
     }
 
     func getAuthToken() -> String? {
-        return userDefaults?.string(forKey: "auth_token")
+        return SecureStorage.getToken(forKey: "auth_token")
     }
 
     func deleteAuthToken() {
-        userDefaults?.removeObject(forKey: "auth_token")
+        SecureStorage.deleteToken(forKey: "auth_token")
     }
 
     func hasAuthToken() -> Bool {

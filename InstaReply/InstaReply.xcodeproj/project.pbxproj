@@ -21,6 +21,8 @@
 		62276D792EBA60E600046A1C /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 62276D782EBA60E600046A1C /* StoreKit.framework */; };
 		DF9EDBE76F34DE431F1AAE21 /* KeyboardPermissionsChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */; };
 		F944FA9F74A2BABD380443CB /* KeyboardPermissionsChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */; };
+		6C2490A05C25473BAEB2B880 /* SecureStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE857284E0D04A96B3CCE593 /* SecureStorage.swift */; };
+		8D996F3648AD4EC7AEB2CDFF /* SecureStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE857284E0D04A96B3CCE593 /* SecureStorage.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -56,6 +58,7 @@
 		62055A6E2EB9509A00D0930B /* ColorExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorExtensions.swift; sourceTree = "<group>"; };
 		62276D782EBA60E600046A1C /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPermissionsChecker.swift; sourceTree = "<group>"; };
+		CE857284E0D04A96B3CCE593 /* SecureStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureStorage.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -139,6 +142,7 @@
 			isa = PBXGroup;
 			children = (
 				62055A632EB9509A00D0930B /* AppGroupStorage.swift */,
+				CE857284E0D04A96B3CCE593 /* SecureStorage.swift */,
 				62055A6E2EB9509A00D0930B /* ColorExtensions.swift */,
 				62055A642EB9509A00D0930B /* Models.swift */,
 				62055A652EB9509A00D0930B /* OpenAIService.swift */,
@@ -271,6 +275,7 @@
 			files = (
 				62055A672EB9509A00D0930B /* OpenAIService.swift in Sources */,
 				62055A682EB9509A00D0930B /* AppGroupStorage.swift in Sources */,
+				6C2490A05C25473BAEB2B880 /* SecureStorage.swift in Sources */,
 				62055A692EB9509A00D0930B /* Models.swift in Sources */,
 				62055A6D2EB9509A00D0930B /* ColorExtensions.swift in Sources */,
 				DF9EDBE76F34DE431F1AAE21 /* KeyboardPermissionsChecker.swift in Sources */,
@@ -283,6 +288,7 @@
 			files = (
 				62055A6A2EB9509A00D0930B /* OpenAIService.swift in Sources */,
 				62055A6B2EB9509A00D0930B /* AppGroupStorage.swift in Sources */,
+				8D996F3648AD4EC7AEB2CDFF /* SecureStorage.swift in Sources */,
 				62055A6C2EB9509A00D0930B /* Models.swift in Sources */,
 				62055A6F2EB9509A00D0930B /* ColorExtensions.swift in Sources */,
 				F944FA9F74A2BABD380443CB /* KeyboardPermissionsChecker.swift in Sources */,
