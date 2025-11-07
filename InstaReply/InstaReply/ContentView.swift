@@ -432,24 +432,6 @@ struct StatisticsCard: View {
                             Text("\(storage.getUsageCount())")
                                 .font(.title)
                                 .fontWeight(.bold)
-
-                            // Small golden crown for non-premium users
-                            if !storeKitService.isSubscribed {
-                                Image(systemName: "crown.fill")
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(
-                                        LinearGradient(
-                                            colors: [
-                                                Color(red: 1.0, green: 0.84, blue: 0.0),
-                                                Color(red: 1.0, green: 0.75, blue: 0.0)
-                                            ],
-                                            startPoint: .leading,
-                                            endPoint: .trailing
-                                        )
-                                    )
-                                    .rotationEffect(.degrees(-15))
-                                    .offset(y: -2)
-                            }
                         }
 
                         HStack(spacing: 2) {
@@ -457,10 +439,8 @@ struct StatisticsCard: View {
                                 .font(.caption)
                                 .foregroundColor(.secondary)
 
-                            // "Upgrade" link for non-premium users
-                            if !storeKitService.isSubscribed {
-                                Button(action: { showPaywall = true }) {
-                                    Text("· Upgrade")
+                            Button(action: { showPaywall = true }) {
+                                Text("· Buy Credits")
                                         .font(.caption)
                                         .fontWeight(.medium)
                                         .foregroundStyle(

@@ -206,7 +206,7 @@ class StoreKitService: ObservableObject {
         case .unverified:
             // This transaction failed verification
             print("[StoreKit] Transaction failed verification")
-            throw SubscriptionError.failedVerification
+            throw CreditPurchaseError.failedVerification
 
         case .verified(let safe):
             // Transaction is verified

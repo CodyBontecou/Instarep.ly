@@ -139,50 +139,20 @@ struct SettingsView: View {
                             }
 
                             Spacer()
-
-                            if !storeKitService.isSubscribed {
-                                Image(systemName: "lock.fill")
-                                    .font(.caption)
-                                    .foregroundColor(.orange)
-                            }
                         }
                     }
-                    .opacity(storeKitService.isSubscribed ? 1.0 : 0.6)
 
                     // Include Emojis (Free)
                     Toggle("Include Emojis", isOn: $settings.includeEmojis)
 
-                    // Max Length (Premium)
-                    if storeKitService.isSubscribed {
-                        Stepper(value: $settings.maxLength, in: 50...280, step: 10) {
-                            VStack(alignment: .leading) {
-                                Text("Max Length")
-                                Text("\(settings.maxLength) characters")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
+                    // Max Length
+                    Stepper(value: $settings.maxLength, in: 50...280, step: 10) {
+                        VStack(alignment: .leading) {
+                            Text("Max Length")
+                            Text("\(settings.maxLength) characters")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
                         }
-                    } else {
-                        Button(action: {
-                            showingPaywall = true
-                        }) {
-                            HStack {
-                                VStack(alignment: .leading) {
-                                    Text("Max Length")
-                                        .foregroundColor(.primary)
-                                    Text("\(settings.maxLength) characters")
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                }
-
-                                Spacer()
-
-                                Image(systemName: "lock.fill")
-                                    .font(.caption)
-                                    .foregroundColor(.orange)
-                            }
-                        }
-                        .opacity(0.6)
                     }
                 } header: {
                     Text("Reply Style")
@@ -212,54 +182,17 @@ struct SettingsView: View {
                     Text("Keyboard Behavior")
                 }
 
-                // Custom Instructions Section (Premium)
+                // Custom Instructions Section
                 Section {
-                    if storeKitService.isSubscribed {
-                        TextEditor(text: Binding(
-                            get: { settings.customPrompt ?? "" },
-                            set: { settings.customPrompt = $0.isEmpty ? nil : $0 }
-                        ))
-                        .frame(minHeight: 100)
-                    } else {
-                        Button(action: {
-                            showingPaywall = true
-                        }) {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    Text("Custom Instructions")
-                                        .font(.subheadline)
-                                        .foregroundColor(.primary)
-                                    Text("Add specific instructions about your brand voice, topics to avoid, or any other preferences.")
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                        .multilineTextAlignment(.leading)
-                                }
-
-                                Spacer()
-
-                                Image(systemName: "lock.fill")
-                                    .font(.caption)
-                                    .foregroundColor(.orange)
-                            }
-                            .padding(.vertical, 8)
-                        }
-                        .opacity(0.6)
-                    }
+                    TextEditor(text: Binding(
+                        get: { settings.customPrompt ?? "" },
+                        set: { settings.customPrompt = $0.isEmpty ? nil : $0 }
+                    ))
+                    .frame(minHeight: 100)
                 } header: {
-                    HStack {
-                        Text("Custom Instructions")
-                        if !storeKitService.isSubscribed {
-                            Image(systemName: "star.fill")
-                                .font(.caption2)
-                                .foregroundColor(.orange)
-                        }
-                    }
+                    Text("Custom Instructions")
                 } footer: {
-                    if !storeKitService.isSubscribed {
-                        Text("Upgrade to Premium to personalize AI behavior to match your voice.")
-                    } else {
-                        Text("Add specific instructions about your brand voice, topics to avoid, or any other preferences.")
-                    }
+                    Text("Add specific instructions about your brand voice, topics to avoid, or any other preferences.")
                 }
 
                 // About Section
@@ -323,10 +256,7 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showingPaywall) {
                 PaywallView(onPurchased: {
-                    // Refresh subscription status after successful purchase
-                    Task {
-                        await storeKitService.updateSubscriptionStatus()
-                    }
+                    // Purchase completed
                 })
             }
         }
@@ -336,14 +266,8 @@ struct SettingsView: View {
         List {
             ForEach(ReplyPreset.allCases, id: \.self) { preset in
                 Button(action: {
-                    // If user is not subscribed and trying to select a non-default preset, show paywall
-                    if !storeKitService.isSubscribed && preset != .friendlyConversational {
-                        showingPaywall = true
-                    } else {
-                        // Free users can select default, subscribers can select any
-                        settings.preset = preset
-                        saveSettings() // Save immediately when preset changes
-                    }
+                    settings.preset = preset
+                    saveSettings() // Save immediately when preset changes
                 }) {
                     HStack {
                         Label {
@@ -361,13 +285,6 @@ struct SettingsView: View {
                         }
 
                         Spacer()
-
-                        // Show lock icon for non-default presets if not subscribed
-                        if !storeKitService.isSubscribed && preset != .friendlyConversational {
-                            Image(systemName: "lock.fill")
-                                .font(.caption)
-                                .foregroundColor(.orange)
-                        }
 
                         if settings.preset == preset {
                             Image(systemName: "checkmark")

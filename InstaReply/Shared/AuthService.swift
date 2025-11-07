@@ -142,11 +142,6 @@ class AuthService: NSObject {
             self.currentToken = authResponse.accessToken
             self.currentUser = authResponse.user
 
-            // Refresh StoreKit subscription status
-            Task {
-                await StoreKitService.shared.refreshSubscriptionStatus()
-            }
-
             return authResponse
         } else {
             throw AuthError.authenticationFailed("Server returned status \(httpResponse.statusCode)")
@@ -228,38 +223,6 @@ class AuthService: NSObject {
         }
     }
 
-    // MARK: - Sync Subscription
-
-    func syncSubscriptionStatus(hasActiveSubscription: Bool) async throws -> UserUsageStats {
-        guard let token = storage.getAuthToken() else {
-            throw AuthError.notAuthenticated
-        }
-
-        guard let url = URL(string: "\(backendURL)/api/sync-subscription") else {
-            throw AuthError.invalidURL
-        }
-
-        let requestBody = ["hasActiveSubscription": hasActiveSubscription]
-
-        var urlRequest = URLRequest(url: url)
-        urlRequest.httpMethod = "POST"
-        urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
-        urlRequest.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        urlRequest.httpBody = try JSONEncoder().encode(requestBody)
-
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
-
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw AuthError.invalidResponse
-        }
-
-        if httpResponse.statusCode == 200 {
-            let syncResponse = try JSONDecoder().decode(SyncSubscriptionResponse.self, from: data)
-            return syncResponse.stats
-        } else {
-            throw AuthError.requestFailed("Failed to sync subscription status")
-        }
-    }
 
     // MARK: - Email/Password Authentication
 
@@ -294,11 +257,6 @@ class AuthService: NSObject {
             storage.saveAuthProvider(.email)
             self.currentToken = authResponse.accessToken
             self.currentUser = authResponse.user
-
-            // Refresh StoreKit subscription status
-            Task {
-                await StoreKitService.shared.refreshSubscriptionStatus()
-            }
 
             return authResponse
         } else {
@@ -341,11 +299,6 @@ class AuthService: NSObject {
             storage.saveAuthProvider(.email)
             self.currentToken = authResponse.accessToken
             self.currentUser = authResponse.user
-
-            // Refresh StoreKit subscription status
-            Task {
-                await StoreKitService.shared.refreshSubscriptionStatus()
-            }
 
             return authResponse
         } else {
@@ -470,12 +423,6 @@ struct AuthResponse: Codable {
 
 struct UserStatsResponse: Codable {
     let usage: UserUsageStats
-}
-
-struct SyncSubscriptionResponse: Codable {
-    let success: Bool
-    let tier: String
-    let stats: UserUsageStats
 }
 
 struct ErrorResponse: Codable {
