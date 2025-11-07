@@ -36,16 +36,10 @@ struct AuthView: View {
                     .foregroundColor(.secondary)
             }
 
-            VStack(spacing: 12) {
-                Text("Get 30 free AI-generated replies every month")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-
-                HStack(spacing: 16) {
-                    FeatureBadge(icon: "sparkles", text: "Smart Replies")
-                    FeatureBadge(icon: "timer", text: "Save Time")
-                    FeatureBadge(icon: "lock.shield", text: "Secure")
-                }
+            HStack(spacing: 16) {
+                FeatureBadge(icon: "sparkles", text: "Smart Replies")
+                FeatureBadge(icon: "timer", text: "Save Time")
+                FeatureBadge(icon: "lock.shield", text: "Secure")
             }
             .padding(.vertical)
 
@@ -116,19 +110,13 @@ struct AuthView: View {
                     .padding(.horizontal, 32)
             }
 
-            VStack(spacing: 4) {
-                Text("Free Tier: 30 requests/month")
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-
-                Text("By continuing, you agree to our [Privacy Policy](https://isolated.tech/instareply/privacy) and [Terms of Service](https://isolated.tech/instareply/terms)")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .tint(.blue)
-                    .padding(.horizontal, 32)
-            }
-            .padding(.bottom, 16)
+            Text("By continuing, you agree to our [Privacy Policy](https://isolated.tech/instareply/privacy) and [Terms of Service](https://isolated.tech/instareply/terms)")
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .tint(.blue)
+                .padding(.horizontal, 32)
+                .padding(.bottom, 16)
         }
         .background(Color(.systemBackground))
         .sheet(isPresented: $showEmailAuth) {
