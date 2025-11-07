@@ -348,7 +348,41 @@ struct MainKeyboardView: View {
             }
 
             if let error = errorMessage {
-                VStack(spacing: 8) {
+                // Make consent errors tappable to open settings
+                if error.contains("consent") || error.contains("Privacy") {
+                    Button(action: {
+                        if let url = URL(string: "instarep://privacy-settings") {
+                            openURL(url)
+                        }
+                    }) {
+                        HStack(alignment: .top, spacing: 8) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundColor(.brandError)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(error)
+                                    .font(.caption)
+                                    .foregroundColor(.brandError)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text("Tap to open Settings")
+                                    .font(.caption2)
+                                    .foregroundColor(.brandPrimary)
+                                    .fontWeight(.medium)
+                            }
+                            Spacer()
+                            Image(systemName: "arrow.right.circle.fill")
+                                .foregroundColor(.brandPrimary)
+                                .font(.caption)
+                        }
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 12)
+                        .frame(maxWidth: .infinity)
+                        .background(Color.brandError.opacity(0.1))
+                        .cornerRadius(8)
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    .padding(.horizontal, 12)
+                } else {
+                    // Non-consent errors remain as static text
                     HStack(alignment: .top) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundColor(.brandError)
@@ -357,30 +391,13 @@ struct MainKeyboardView: View {
                             .foregroundColor(.brandError)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-
-                    // Show "Open Settings" button for consent errors
-                    if error.contains("consent") || error.contains("Privacy") {
-                        Button(action: {
-                            if let url = URL(string: "instarep://privacy-settings") {
-                                openURL(url)
-                            }
-                        }) {
-                            Label("Open Settings", systemImage: "gear")
-                                .font(.caption)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 8)
-                                .background(Color.brandPrimary)
-                                .foregroundColor(.white)
-                                .cornerRadius(6)
-                        }
-                    }
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, 12)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.brandError.opacity(0.1))
+                    .cornerRadius(8)
+                    .padding(.horizontal, 12)
                 }
-                .padding(.vertical, 8)
-                .padding(.horizontal, 12)
-                .frame(maxWidth: .infinity)
-                .background(Color.brandError.opacity(0.1))
-                .cornerRadius(8)
-                .padding(.horizontal, 12)
             }
 
             Spacer(minLength: 8)
