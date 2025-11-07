@@ -18,11 +18,14 @@ export interface User {
   email?: string;
   created_at: string;
   last_login_at: string;
+  /** @deprecated Legacy field - all users are now on credit system */
   tier: 'free' | 'premium';
   apple_user_id?: string;
   google_user_id?: string;
   revenuecat_customer_id?: string;
+  /** @deprecated Subscription model replaced by credit purchases */
   subscription_status?: string;
+  /** @deprecated Subscription model replaced by credit purchases */
   subscription_expires_at?: string;
   // Credit system fields
   credit_balance: number;
@@ -127,12 +130,14 @@ export async function getUser(userId: string): Promise<User | null> {
 }
 
 /**
- * Update user tier
+ * @deprecated Subscription tiers replaced by credit-based system
+ * Users are no longer categorized by tier
  */
 export async function updateUserTier(
   userId: string,
   tier: 'free' | 'premium'
 ): Promise<User> {
+  console.warn('[DEPRECATED] updateUserTier called - subscription tiers are deprecated');
   const { data, error } = await supabase
     .from('users')
     .update({ tier })

@@ -1,12 +1,14 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import { supabase } from '../../lib/supabase';
+import { addCreditsToUser } from '../../lib/credit-system';
+import { getCreditAmountByProductId } from '../../lib/subscription-tiers';
 
 /**
  * Apple App Store Server Notifications V2
  * https://developer.apple.com/documentation/appstoreservernotifications
  *
  * Apple sends signed JWS (JSON Web Signature) notifications
- * We validate and process subscription events
+ * We validate and process purchase events (credit packs)
  */
 
 interface AppleNotification {
@@ -23,7 +25,6 @@ interface DecodedPayload {
     bundleVersion?: string;
     environment: 'Sandbox' | 'Production';
     signedTransactionInfo?: string; // JWS
-    signedRenewalInfo?: string; // JWS
   };
   version: string;
   signedDate: number;
@@ -34,20 +35,10 @@ interface TransactionInfo {
   originalTransactionId: string;
   productId: string;
   purchaseDate: number;
-  expiresDate?: number;
+  quantity: number;
   type: 'Auto-Renewable Subscription' | 'Non-Consumable' | 'Consumable';
   revocationDate?: number;
   revocationReason?: number;
-}
-
-interface RenewalInfo {
-  autoRenewProductId: string;
-  autoRenewStatus: number; // 1 = on, 0 = off
-  expirationIntent?: number;
-  gracePeriodExpiresDate?: number;
-  isInBillingRetryPeriod?: boolean;
-  originalTransactionId: string;
-  productId: string;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -76,20 +67,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ received: true, duplicate: true });
     }
 
-    // Decode transaction and renewal info if present
+    // Decode transaction info if present
     let transactionInfo: TransactionInfo | null = null;
-    let renewalInfo: RenewalInfo | null = null;
 
     if (payload.data.signedTransactionInfo) {
       transactionInfo = decodeJWS(payload.data.signedTransactionInfo);
     }
 
-    if (payload.data.signedRenewalInfo) {
-      renewalInfo = decodeJWS(payload.data.signedRenewalInfo);
-    }
-
     // Process notification based on type
-    await processNotification(payload, transactionInfo, renewalInfo);
+    await processNotification(payload, transactionInfo);
 
     // Store notification UUID to prevent duplicates
     await storeNotificationUUID(payload.notificationUUID);
@@ -149,11 +135,16 @@ async function storeNotificationUUID(notificationUUID: string): Promise<void> {
  */
 async function processNotification(
   payload: DecodedPayload,
-  transactionInfo: TransactionInfo | null,
-  renewalInfo: RenewalInfo | null
+  transactionInfo: TransactionInfo | null
 ): Promise<void> {
   if (!transactionInfo) {
     console.log('[Apple] No transaction info, skipping');
+    return;
+  }
+
+  // Only process consumable purchases (credit packs)
+  if (transactionInfo.type !== 'Consumable') {
+    console.log(`[Apple] Ignoring non-consumable transaction type: ${transactionInfo.type}`);
     return;
   }
 
@@ -173,186 +164,93 @@ async function processNotification(
   const userId = user.id;
 
   switch (payload.notificationType) {
-    case 'SUBSCRIBED':
-      // Initial purchase or resubscribe
-      await handleSubscriptionActive(userId, transactionInfo, renewalInfo);
-      break;
-
-    case 'DID_RENEW':
-      // Subscription renewed
-      await handleSubscriptionActive(userId, transactionInfo, renewalInfo);
-      break;
-
-    case 'DID_CHANGE_RENEWAL_STATUS':
-      // User turned off auto-renewal or turned it back on
-      if (renewalInfo && renewalInfo.autoRenewStatus === 0) {
-        await handleCancellation(userId, transactionInfo);
-      } else {
-        await handleReactivation(userId, transactionInfo);
-      }
-      break;
-
-    case 'EXPIRED':
-      // Subscription expired
-      await handleExpiration(userId, transactionInfo);
-      break;
-
-    case 'GRACE_PERIOD_EXPIRED':
-      // Grace period ended without successful billing
-      await handleExpiration(userId, transactionInfo);
-      break;
-
-    case 'PRICE_INCREASE':
-      // Price increase notification
-      console.log(`[Apple] Price increase for user ${userId}`);
+    case 'CONSUMPTION_REQUEST':
+      // Consumable purchase completed
+      await handleCreditPurchase(userId, transactionInfo);
       break;
 
     case 'REFUND':
-      // Refund issued
+      // Refund issued for credit purchase
       await handleRefund(userId, transactionInfo);
       break;
 
     case 'REVOKE':
-      // Family Sharing purchase revoked
-      await handleExpiration(userId, transactionInfo);
+      // Purchase revoked (Family Sharing)
+      await handleRefund(userId, transactionInfo);
       break;
 
     default:
-      console.log(`[Apple] Unhandled notification type: ${payload.notificationType}`);
+      console.log(`[Apple] Unhandled notification type for consumables: ${payload.notificationType}`);
   }
 }
 
 /**
- * Handle subscription activation
+ * Handle credit purchase
  */
-async function handleSubscriptionActive(
-  userId: string,
-  transactionInfo: TransactionInfo,
-  renewalInfo: RenewalInfo | null
-): Promise<void> {
-  const expiresAt = transactionInfo.expiresDate
-    ? new Date(transactionInfo.expiresDate).toISOString()
-    : null;
-
-  const tier = getTierFromProductId(transactionInfo.productId);
-
-  const { error } = await supabase
-    .from('users')
-    .update({
-      tier,
-      subscription_status: 'active',
-      subscription_expires_at: expiresAt,
-      apple_product_id: transactionInfo.productId,
-      apple_transaction_id: transactionInfo.transactionId,
-      apple_original_transaction_id: transactionInfo.originalTransactionId
-    })
-    .eq('id', userId);
-
-  if (error) {
-    console.error('[Apple] Failed to update user subscription:', error);
-  } else {
-    console.log(`[Apple] User ${userId} subscription activated: ${tier}, expires ${expiresAt}`);
-  }
-}
-
-/**
- * Handle subscription cancellation (turned off auto-renewal)
- */
-async function handleCancellation(
+async function handleCreditPurchase(
   userId: string,
   transactionInfo: TransactionInfo
 ): Promise<void> {
-  // Don't downgrade immediately - keep premium until expiration
-  const { error } = await supabase
-    .from('users')
-    .update({
-      subscription_status: 'cancelled'
-      // Keep tier and expiration date until it actually expires
-    })
-    .eq('id', userId);
+  const creditInfo = getCreditAmountByProductId(transactionInfo.productId);
 
-  if (error) {
-    console.error('[Apple] Failed to update cancellation status:', error);
-  } else {
-    console.log(`[Apple] User ${userId} cancelled subscription (keeps access until expiration)`);
+  if (!creditInfo) {
+    console.error(`[Apple] Unknown product ID: ${transactionInfo.productId}`);
+    return;
+  }
+
+  // Add credits to user's balance
+  try {
+    await addCreditsToUser(userId, creditInfo.credits);
+
+    // Update user's transaction info
+    await supabase
+      .from('users')
+      .update({
+        apple_product_id: transactionInfo.productId,
+        apple_transaction_id: transactionInfo.transactionId,
+        apple_original_transaction_id: transactionInfo.originalTransactionId
+      })
+      .eq('id', userId);
+
+    console.log(`[Apple] Added ${creditInfo.credits} credits to user ${userId} for ${transactionInfo.productId}`);
+  } catch (error) {
+    console.error('[Apple] Failed to add credits:', error);
   }
 }
 
 /**
- * Handle subscription reactivation (turned auto-renewal back on)
- */
-async function handleReactivation(
-  userId: string,
-  transactionInfo: TransactionInfo
-): Promise<void> {
-  const { error } = await supabase
-    .from('users')
-    .update({
-      subscription_status: 'active'
-    })
-    .eq('id', userId);
-
-  if (error) {
-    console.error('[Apple] Failed to update reactivation status:', error);
-  } else {
-    console.log(`[Apple] User ${userId} reactivated subscription`);
-  }
-}
-
-/**
- * Handle subscription expiration
- */
-async function handleExpiration(
-  userId: string,
-  transactionInfo: TransactionInfo
-): Promise<void> {
-  const { error } = await supabase
-    .from('users')
-    .update({
-      tier: 'free',
-      subscription_status: 'inactive',
-      subscription_expires_at: null
-    })
-    .eq('id', userId);
-
-  if (error) {
-    console.error('[Apple] Failed to update expiration:', error);
-  } else {
-    console.log(`[Apple] User ${userId} subscription expired, downgraded to free`);
-  }
-}
-
-/**
- * Handle refund
+ * Handle refund - remove credits
  */
 async function handleRefund(
   userId: string,
   transactionInfo: TransactionInfo
 ): Promise<void> {
-  // Immediately revoke access on refund
-  const { error } = await supabase
-    .from('users')
-    .update({
-      tier: 'free',
-      subscription_status: 'refunded',
-      subscription_expires_at: null
-    })
-    .eq('id', userId);
+  const creditInfo = getCreditAmountByProductId(transactionInfo.productId);
 
-  if (error) {
-    console.error('[Apple] Failed to update refund:', error);
-  } else {
-    console.log(`[Apple] User ${userId} refunded, downgraded to free`);
+  if (!creditInfo) {
+    console.error(`[Apple] Unknown product ID for refund: ${transactionInfo.productId}`);
+    return;
   }
-}
 
-/**
- * Get subscription tier from Apple product ID
- */
-function getTierFromProductId(productId: string): 'free' | 'premium' {
-  // Match product IDs defined in StoreKitService.swift
-  if (productId.includes('premium')) {
-    return 'premium';
+  // Remove credits from user's balance (but don't go negative)
+  try {
+    const { data: user } = await supabase
+      .from('users')
+      .select('credit_balance')
+      .eq('id', userId)
+      .single();
+
+    if (user) {
+      const newBalance = Math.max(0, user.credit_balance - creditInfo.credits);
+
+      await supabase
+        .from('users')
+        .update({ credit_balance: newBalance })
+        .eq('id', userId);
+
+      console.log(`[Apple] Removed ${creditInfo.credits} credits from user ${userId} due to refund (new balance: ${newBalance})`);
+    }
+  } catch (error) {
+    console.error('[Apple] Failed to handle refund:', error);
   }
-  return 'free';
 }
