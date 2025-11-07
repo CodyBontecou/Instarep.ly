@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ContentView: View {
     @Binding var showPaywallFromDeepLink: Bool
+    @Binding var showSettingsFromDeepLink: Bool
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var showingSettings = false
@@ -197,6 +198,12 @@ struct ContentView: View {
                 })
                 .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.large])
                 .presentationDragIndicator(.visible)
+            }
+            .onChange(of: showSettingsFromDeepLink) { newValue in
+                if newValue {
+                    showingSettings = true
+                    showSettingsFromDeepLink = false  // Reset the flag
+                }
             }
             .toast(isShowing: $showKeyboardReadyToast, message: "Keyboard Ready! Switch to it in any app.", icon: "checkmark.circle.fill", duration: 3.0)
             .onChange(of: isKeyboardReady) { newValue in
@@ -639,5 +646,8 @@ extension View {
 }
 
 #Preview {
-    ContentView(showPaywallFromDeepLink: .constant(false))
+    ContentView(
+        showPaywallFromDeepLink: .constant(false),
+        showSettingsFromDeepLink: .constant(false)
+    )
 }

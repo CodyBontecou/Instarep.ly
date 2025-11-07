@@ -348,13 +348,32 @@ struct MainKeyboardView: View {
             }
 
             if let error = errorMessage {
-                HStack(alignment: .top) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundColor(.brandError)
-                    Text(error)
-                        .font(.caption)
-                        .foregroundColor(.brandError)
-                        .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 8) {
+                    HStack(alignment: .top) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundColor(.brandError)
+                        Text(error)
+                            .font(.caption)
+                            .foregroundColor(.brandError)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    // Show "Open Settings" button for consent errors
+                    if error.contains("consent") || error.contains("Privacy") {
+                        Button(action: {
+                            if let url = URL(string: "instarep://privacy-settings") {
+                                openURL(url)
+                            }
+                        }) {
+                            Label("Open Settings", systemImage: "gear")
+                                .font(.caption)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 8)
+                                .background(Color.brandPrimary)
+                                .foregroundColor(.white)
+                                .cornerRadius(6)
+                        }
+                    }
                 }
                 .padding(.vertical, 8)
                 .padding(.horizontal, 12)

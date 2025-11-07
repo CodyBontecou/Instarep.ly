@@ -104,4 +104,27 @@ class KeyboardViewController: UIInputViewController {
         // Users will need to paste the comment they want to reply to
         return textDocumentProxy.documentContextBeforeInput
     }
+
+    func openURL(_ url: URL) {
+        // Keyboard extensions can open URLs via the extension context
+        var responder: UIResponder? = self
+        while let r = responder {
+            if let application = r as? UIApplication {
+                application.open(url, options: [:], completionHandler: nil)
+                return
+            }
+            responder = r.next
+        }
+
+        // Fallback: Try using the selector-based approach
+        let selector = #selector(openURL(_:))
+        var responder2: UIResponder? = self
+        while let r = responder2 {
+            if r.responds(to: selector) {
+                r.perform(selector, with: url)
+                return
+            }
+            responder2 = r.next
+        }
+    }
 }

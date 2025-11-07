@@ -14,6 +14,7 @@ struct InstaReplyApp: App {
     @State private var toastMessage = ""
     @State private var toastIsError = false
     @State private var showPaywallFromDeepLink = false
+    @State private var showSettingsFromDeepLink = false
 
     init() {
         // Configure StoreKit service on app launch
@@ -26,7 +27,10 @@ struct InstaReplyApp: App {
         WindowGroup {
             Group {
                 if hasCompletedOnboarding {
-                    ContentView(showPaywallFromDeepLink: $showPaywallFromDeepLink)
+                    ContentView(
+                        showPaywallFromDeepLink: $showPaywallFromDeepLink,
+                        showSettingsFromDeepLink: $showSettingsFromDeepLink
+                    )
                 } else {
                     OnboardingView(hasCompletedOnboarding: $hasCompletedOnboarding)
                 }
@@ -75,6 +79,8 @@ struct InstaReplyApp: App {
             handlePasswordReset(components: components)
         case "premium":
             handlePremiumDeepLink()
+        case "privacy-settings", "settings":
+            handleSettingsDeepLink()
         default:
             print("⚠️ Unknown deep link host: \(components.host ?? "none")")
         }
@@ -203,5 +209,10 @@ struct InstaReplyApp: App {
     private func handlePremiumDeepLink() {
         print("👑 Premium deep link detected - opening paywall")
         showPaywallFromDeepLink = true
+    }
+
+    private func handleSettingsDeepLink() {
+        print("⚙️ Settings deep link detected - opening settings")
+        showSettingsFromDeepLink = true
     }
 }
