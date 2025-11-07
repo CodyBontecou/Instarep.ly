@@ -12,7 +12,7 @@ Created comprehensive SQL migration that:
 
 ✅ **Added credit columns to `users` table:**
 - `credit_balance` (INT) - Purchased credits that never expire
-- `daily_free_used` (INT) - Free credits used today (0-10)
+- `daily_free_used` (INT) - Free credits used today (0-3)
 - `daily_reset_at` (TIMESTAMP) - Next midnight UTC reset time
 - `total_used_today` (INT) - Total credits used today
 

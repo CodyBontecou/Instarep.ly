@@ -4,7 +4,7 @@ import { supabase } from './supabase';
  * Credit System Configuration
  */
 export const CREDIT_CONFIG = {
-  DAILY_FREE_LIMIT: 10,
+  DAILY_FREE_LIMIT: 3,
   PRODUCTS: {
     credits_50: {
       creditAmount: 50,

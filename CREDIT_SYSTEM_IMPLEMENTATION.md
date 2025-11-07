@@ -9,7 +9,7 @@ Successfully migrated from subscription-based model to credit-based monetization
 - Monthly reset
 
 ### New System ✅
-- Free: 10 credits per day (resets midnight UTC)
+- Free: 3 credits per day (resets midnight UTC)
 - Paid: Buy credits that never expire ($1/50 credits, $10/1000 credits)
 - Credits accumulate with multiple purchases
 
@@ -59,8 +59,8 @@ struct UserUsageStats {
 // NEW
 struct UserUsageStats {
     let creditBalance: Int // Purchased credits
-    let dailyFreeUsed: Int // Used from today's 10 free
-    let dailyFreeLimit: Int // Always 10
+    let dailyFreeUsed: Int // Used from today's 3 free
+    let dailyFreeLimit: Int // Always 3
     let dailyResetAt: Int // Next midnight UTC
     let totalUsedToday: Int // Total used today
 
@@ -81,7 +81,7 @@ struct UserUsageStats {
 - ✅ Replaced subscription product cards with `CreditPackCard`
 - ✅ Changed button from "Start Premium" → "Buy Credits"
 - ✅ Updated callback from `onSubscribed` → `onPurchased`
-- ✅ Added "Free users get 10 credits daily" info text
+- ✅ Added "Free users get 3 credits daily" info text
 - ✅ Removed subscription-specific UI elements
 
 **New CreditPackCard Component**:
@@ -93,7 +93,7 @@ struct UserUsageStats {
 
 **StatisticsCard Updates**:
 - ✅ Replaced monthly usage display with unified credit count
-- ✅ Shows breakdown: "Purchased: X" and "Free Today: X/10"
+- ✅ Shows breakdown: "Purchased: X" and "Free Today: X/3"
 - ✅ Changed "Upgrade to Premium" → "Buy Credits"
 - ✅ Added "Never expires" badge for purchased credits
 - ✅ Updated reset date to show daily reset time

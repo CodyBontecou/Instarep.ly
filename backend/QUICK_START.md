@@ -44,7 +44,7 @@ Create two **Consumable** products:
 curl https://your-api.vercel.app/api/user-stats \
   -H "Authorization: Bearer <token>"
 
-# Expected: {"creditBalance": 0, "dailyFreeUsed": 0, "dailyFreeLimit": 10, ...}
+# Expected: {"creditBalance": 0, "dailyFreeUsed": 0, "dailyFreeLimit": 3, ...}
 ```
 
 ## 📋 API Quick Reference
@@ -58,10 +58,10 @@ Response:
 ```json
 {
   "creditBalance": 1000,
-  "dailyFreeUsed": 5,
-  "dailyFreeLimit": 10,
+  "dailyFreeUsed": 2,
+  "dailyFreeLimit": 3,
   "dailyResetAt": 1704153600000,
-  "totalUsedToday": 8
+  "totalUsedToday": 5
 }
 ```
 
@@ -191,7 +191,7 @@ SELECT reset_daily_credits();
 ## ⚙️ Credit System Rules
 
 **Free Credits:**
-- 10 credits per day
+- 3 credits per day
 - Resets at midnight UTC
 - Used first before paid credits
 

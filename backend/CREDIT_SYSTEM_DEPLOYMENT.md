@@ -5,7 +5,7 @@ This guide outlines the steps to deploy the credit-based system to production.
 ## Overview
 
 The backend has been updated to support a credit-based system:
-- **Free users**: 10 credits per day (resets at midnight UTC)
+- **Free users**: 3 credits per day (resets at midnight UTC)
 - **Paid credits**: Purchase credits that never expire (50 or 1000 credits)
 
 ## Files Changed

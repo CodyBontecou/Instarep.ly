@@ -120,7 +120,7 @@
 ## 💳 Credit System Features
 
 ### Free Credits
-- 10 credits per day
+- 3 credits per day
 - Resets at midnight UTC
 - Used first before paid credits
 
@@ -218,7 +218,7 @@ If issues arise:
 The following features are now live in production:
 
 1. **Credit-Based System**
-   - 10 free credits per day
+   - 3 free credits per day
    - Purchased credits that never expire
    - Automatic daily reset at midnight UTC
 

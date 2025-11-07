@@ -190,7 +190,7 @@ struct PaywallView: View {
 
                         // Free tier info
                         VStack(spacing: 8) {
-                            Text("Free users get 10 credits daily that reset at midnight UTC")
+                            Text("Free users get 3 credits daily that reset at midnight UTC")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)

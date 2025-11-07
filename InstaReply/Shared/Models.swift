@@ -300,8 +300,8 @@ struct BackendErrorResponse: Codable {
 
 struct UserUsageStats: Codable {
     let creditBalance: Int // Total purchased credits (never expires)
-    let dailyFreeUsed: Int // Used from today's 10 free credits
-    let dailyFreeLimit: Int // Always 10 for free users
+    let dailyFreeUsed: Int // Used from today's 3 free credits
+    let dailyFreeLimit: Int // Always 3 for free users
     let dailyResetAt: Int // Unix timestamp of next midnight UTC
     let totalUsedToday: Int // Total credits used today (free + paid)
 
@@ -335,7 +335,7 @@ struct UserUsageStats: Codable {
     init(
         creditBalance: Int = 0,
         dailyFreeUsed: Int = 0,
-        dailyFreeLimit: Int = 10,
+        dailyFreeLimit: Int = 3,
         dailyResetAt: Int = 0,
         totalUsedToday: Int = 0
     ) {
@@ -374,7 +374,7 @@ struct UserUsageStats: Codable {
             dailyFreeLimit = value
         } else {
             print("⚠️ UserUsageStats: dailyFreeLimit not found in response, using default")
-            dailyFreeLimit = 10
+            dailyFreeLimit = 3
         }
 
         if let value = try? container.decode(Int.self, forKey: .dailyResetAt) {

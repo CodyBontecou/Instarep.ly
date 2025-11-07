@@ -220,7 +220,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         error: 'insufficient_credits',
         message: deductionResult.errorMessage || 'Failed to deduct credit',
         creditBalance: deductionResult.creditBalance,
-        dailyFreeRemaining: Math.max(0, 10 - deductionResult.dailyFreeUsed),
+        dailyFreeRemaining: Math.max(0, 3 - deductionResult.dailyFreeUsed),
         dailyResetAt: creditStats.dailyResetAt,
       });
     }

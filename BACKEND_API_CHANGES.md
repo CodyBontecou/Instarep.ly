@@ -2,7 +2,7 @@
 
 ## Overview
 The app is moving from a subscription model (30 free/month, 1000 premium/month) to a credit-based system with:
-- **Free users**: 10 credits per day (resets at midnight UTC)
+- **Free users**: 3 credits per day (resets at midnight UTC)
 - **Paid credits**: Purchase credits that never expire and accumulate
 
 ## New API Endpoints
@@ -54,17 +54,17 @@ Authorization: Bearer {token}
 ```json
 {
   "creditBalance": 1000,
-  "dailyFreeUsed": 5,
-  "dailyFreeLimit": 10,
+  "dailyFreeUsed": 2,
+  "dailyFreeLimit": 3,
   "dailyResetAt": 1704153600000,
-  "totalUsedToday": 8
+  "totalUsedToday": 5
 }
 ```
 
 **Field Descriptions**:
 - `creditBalance`: Total purchased credits (never expires)
-- `dailyFreeUsed`: Number of free credits used today (0-10)
-- `dailyFreeLimit`: Always 10 for all users
+- `dailyFreeUsed`: Number of free credits used today (0-3)
+- `dailyFreeLimit`: Always 3 for all users
 - `dailyResetAt`: Unix timestamp (ms) of next midnight UTC
 - `totalUsedToday`: Total credits used today (free + paid)
 

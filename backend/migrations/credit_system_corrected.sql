@@ -98,13 +98,13 @@ BEGIN
   END IF;
 
   -- Calculate remaining daily free credits
-  v_daily_free_remaining := 10 - v_user.daily_free_used;
+  v_daily_free_remaining := 3 - v_user.daily_free_used;
 
   -- Return stats
   RETURN QUERY SELECT
     v_user.credit_balance,
     v_user.daily_free_used,
-    10 AS daily_free_limit,
+    3 AS daily_free_limit,
     EXTRACT(EPOCH FROM v_user.daily_reset_at)::BIGINT * 1000 AS daily_reset_at,
     v_user.total_used_today,
     (v_daily_free_remaining > 0 OR v_user.credit_balance > 0) AS has_credits;
