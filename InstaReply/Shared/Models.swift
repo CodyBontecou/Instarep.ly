@@ -471,6 +471,7 @@ enum InstaReplyError: LocalizedError {
     case rateLimitExceeded(retryAfter: Int?)
     case serverError
     case consentRequired
+    case emailVerificationRequired(String)
     case unknownError
 
     var errorDescription: String? {
@@ -494,6 +495,8 @@ enum InstaReplyError: LocalizedError {
             return "Service temporarily unavailable. Try again later."
         case .consentRequired:
             return "AI generation requires consent. Enable in Settings > Privacy."
+        case .emailVerificationRequired(let message):
+            return message
         case .unknownError:
             return "Something went wrong. Please try again later."
         }

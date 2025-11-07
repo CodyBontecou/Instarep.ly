@@ -26,6 +26,7 @@ struct SettingsView: View {
     @State private var showingAPIKey = false
     @State private var showingPaywall = false
     @State private var shouldShowPermissionsPrompt = true
+    @State private var hasDataProcessingConsent = false
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
@@ -231,6 +232,34 @@ struct SettingsView: View {
                     Text("Add specific instructions about your brand voice, topics to avoid, or any other preferences.")
                 }
 
+                // Privacy & Data Section
+                Section(header: Text("Privacy & Data")) {
+                    Toggle(isOn: $hasDataProcessingConsent) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("AI Reply Generation")
+                            Text("Allow comments to be processed by OpenAI")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .onChange(of: hasDataProcessingConsent) { newValue in
+                        storage.saveDataProcessingConsent(newValue)
+                    }
+
+                    if let consentDate = storage.getConsentTimestamp() {
+                        HStack {
+                            Text("Consent given")
+                            Spacer()
+                            Text(consentDate, style: .date)
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+
+                    Link("OpenAI Privacy Policy", destination: URL(string: "https://openai.com/privacy")!)
+                        .font(.caption)
+                }
+
                 // Legal Section
                 Section(header: Text("Legal")) {
                     Link(destination: URL(string: "https://isolated.tech/instareply/privacy")!) {
@@ -364,6 +393,7 @@ struct SettingsView: View {
             apiKey = savedKey
         }
         settings = storage.getSettings()
+        hasDataProcessingConsent = storage.hasDataProcessingConsent()
 
         // Check if we should show the permissions prompt
         shouldShowPermissionsPrompt = permissionsChecker.shouldShowPermissionsPrompt()

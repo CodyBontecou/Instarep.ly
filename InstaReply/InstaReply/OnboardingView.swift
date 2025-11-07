@@ -10,6 +10,9 @@ import SwiftUI
 struct OnboardingView: View {
     @Binding var hasCompletedOnboarding: Bool
     @AppStorage("onboardingCurrentPage") private var currentPage = 0
+    @State private var hasDataProcessingConsent = false
+
+    private let storage = AppGroupStorage.shared
 
     var body: some View {
         TabView(selection: $currentPage) {
@@ -25,14 +28,23 @@ struct OnboardingView: View {
             FullAccessPage()
                 .tag(2)
 
-            // Page 4: Get Started
-            GetStartedPage(hasCompletedOnboarding: $hasCompletedOnboarding)
+            // Page 4: Data Processing Consent
+            DataProcessingConsentView(hasConsented: $hasDataProcessingConsent)
                 .tag(3)
+
+            // Page 5: Get Started
+            GetStartedPage(
+                hasCompletedOnboarding: $hasCompletedOnboarding,
+                hasDataProcessingConsent: $hasDataProcessingConsent
+            )
+                .tag(4)
         }
         .tabViewStyle(.page)
         .indexViewStyle(.page(backgroundDisplayMode: .always))
         .onChange(of: hasCompletedOnboarding) { isCompleted in
             if isCompleted {
+                // Save consent preference when onboarding completes
+                storage.saveDataProcessingConsent(hasDataProcessingConsent)
                 // Reset the page tracker when onboarding is complete
                 currentPage = 0
             }
@@ -247,9 +259,106 @@ struct OnboardingFeatureRow: View {
     }
 }
 
+// MARK: - Data Processing Consent Page
+struct DataProcessingConsentView: View {
+    @Binding var hasConsented: Bool
+
+    var body: some View {
+        VStack(spacing: 32) {
+            Spacer()
+
+            Image(systemName: "shield.checkmark.fill")
+                .font(.system(size: 70))
+                .foregroundStyle(Color.brandMedium)
+                .symbolRenderingMode(.hierarchical)
+
+            VStack(spacing: 20) {
+                Text("How We Process Your Data")
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
+                    .multilineTextAlignment(.center)
+
+                VStack(alignment: .leading, spacing: 16) {
+                    InfoRow(
+                        icon: "doc.text",
+                        title: "Comments",
+                        description: "Comments you paste are sent to OpenAI's API to generate replies"
+                    )
+
+                    InfoRow(
+                        icon: "lock.shield",
+                        title: "Privacy",
+                        description: "We don't store your comments. They're processed in real-time and discarded"
+                    )
+
+                    InfoRow(
+                        icon: "keyboard",
+                        title: "No Keylogging",
+                        description: "We only process text you explicitly paste. No keystroke tracking"
+                    )
+                }
+                .padding(.horizontal, 24)
+            }
+
+            Divider()
+                .padding(.horizontal, 32)
+
+            VStack(spacing: 12) {
+                Toggle(isOn: $hasConsented) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("I understand and consent")
+                            .font(.subheadline)
+                            .fontWeight(.semibold)
+
+                        Text("By enabling this, you agree to have your pasted comments processed by OpenAI's API. [Learn more](https://openai.com/privacy)")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .tint(.blue)
+                    }
+                }
+                .toggleStyle(SwitchToggleStyle(tint: .brandPrimary))
+            }
+            .padding()
+            .background(Color(.systemGray6))
+            .cornerRadius(8)
+            .padding(.horizontal, 32)
+
+            Spacer()
+        }
+        .padding()
+    }
+}
+
+// MARK: - Info Row Component
+struct InfoRow: View {
+    let icon: String
+    let title: String
+    let description: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundStyle(Color.brandPrimary)
+                .frame(width: 30)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+
+                Text(description)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+}
+
 // MARK: - Get Started Page
 struct GetStartedPage: View {
     @Binding var hasCompletedOnboarding: Bool
+    @Binding var hasDataProcessingConsent: Bool
 
     var body: some View {
         VStack(spacing: 40) {
@@ -296,10 +405,19 @@ struct GetStartedPage: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.brandPrimary)
+                    .background(hasDataProcessingConsent ? Color.brandPrimary : Color.gray)
                     .cornerRadius(12)
             }
+            .disabled(!hasDataProcessingConsent)
             .padding(.horizontal, 32)
+
+            if !hasDataProcessingConsent {
+                Text("Please grant consent on the previous page to continue")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+            }
 
             Spacer()
         }

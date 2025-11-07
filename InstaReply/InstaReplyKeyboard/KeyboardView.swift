@@ -402,6 +402,12 @@ struct MainKeyboardView: View {
             return
         }
 
+        // Check consent before generating
+        guard storage.hasDataProcessingConsent() else {
+            errorMessage = "AI generation requires consent. Please enable in Settings > Privacy & Data."
+            return
+        }
+
         debugStatus = "🚀 Generating reply..."
         errorMessage = nil
         showSuccess = false
