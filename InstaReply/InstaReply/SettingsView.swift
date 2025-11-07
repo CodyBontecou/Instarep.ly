@@ -83,23 +83,54 @@ struct SettingsView: View {
                 }
                 }
 
-                // Keyboard Permissions Section (only shown when not configured)
-                if shouldShowPermissionsPrompt {
-                    Section {
-                        VStack(alignment: .leading, spacing: 12) {
-                            HStack(alignment: .top, spacing: 12) {
-                                Image(systemName: "info.circle.fill")
-                                    .foregroundColor(.blue)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text("Clipboard Access")
-                                        .font(.subheadline)
-                                        .fontWeight(.medium)
-                                    Text("iOS will ask for paste permission each time you paste a comment unless \"Allow Full Access\" is enabled for the keyboard.")
+                // Keyboard Permissions Section - Always show status
+                Section {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(alignment: .top, spacing: 12) {
+                            Image(systemName: shouldShowPermissionsPrompt ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                                .foregroundColor(shouldShowPermissionsPrompt ? .orange : .green)
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(shouldShowPermissionsPrompt ? "Full Access Required" : "Full Access Enabled")
+                                    .font(.subheadline)
+                                    .fontWeight(.medium)
+
+                                if shouldShowPermissionsPrompt {
+                                    Text("Enable Full Access to unlock all features:")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        HStack(spacing: 4) {
+                                            Image(systemName: "sparkles")
+                                                .font(.caption2)
+                                            Text("AI reply generation")
+                                                .font(.caption2)
+                                        }
+                                        HStack(spacing: 4) {
+                                            Image(systemName: "doc.on.clipboard")
+                                                .font(.caption2)
+                                            Text("Clipboard access without prompts")
+                                                .font(.caption2)
+                                        }
+                                        HStack(spacing: 4) {
+                                            Image(systemName: "chart.bar")
+                                                .font(.caption2)
+                                            Text("Usage statistics")
+                                                .font(.caption2)
+                                        }
+                                    }
+                                    .foregroundColor(.secondary)
+                                    .padding(.top, 4)
+                                } else {
+                                    Text("All keyboard features are unlocked and working.")
                                         .font(.caption)
                                         .foregroundColor(.secondary)
                                 }
                             }
+                        }
 
+                        if shouldShowPermissionsPrompt {
                             Button(action: {
                                 if let url = URL(string: UIApplication.openSettingsURLString) {
                                     UIApplication.shared.open(url)
@@ -109,15 +140,19 @@ struct SettingsView: View {
                                     .font(.caption)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 8)
-                                    .background(Color.blue.opacity(0.1))
-                                    .foregroundColor(.blue)
+                                    .background(Color.brandPrimary)
+                                    .foregroundColor(.white)
                                     .cornerRadius(6)
                             }
                         }
-                    } header: {
-                        Text("Keyboard Permissions")
-                    } footer: {
-                        Text("Full Access is required for network requests to generate replies and to avoid repeated paste permission prompts.")
+                    }
+                } header: {
+                    Text("Keyboard Permissions")
+                } footer: {
+                    if shouldShowPermissionsPrompt {
+                        Text("Go to Settings > Keyboard > Keyboards > InstaReply and enable \"Allow Full Access\" to unlock all features.")
+                    } else {
+                        Text("Full Access is enabled. Your privacy is protected - we never store keystrokes.")
                     }
                 }
 

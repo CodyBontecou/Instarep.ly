@@ -21,9 +21,13 @@ struct OnboardingView: View {
             SetupPage()
                 .tag(1)
 
-            // Page 3: Get Started
-            GetStartedPage(hasCompletedOnboarding: $hasCompletedOnboarding)
+            // Page 3: Full Access Explanation
+            FullAccessPage()
                 .tag(2)
+
+            // Page 4: Get Started
+            GetStartedPage(hasCompletedOnboarding: $hasCompletedOnboarding)
+                .tag(3)
         }
         .tabViewStyle(.page)
         .indexViewStyle(.page(backgroundDisplayMode: .always))
@@ -142,6 +146,100 @@ struct SetupStep: View {
                 .clipShape(Circle())
 
             Text(.init(text))
+                .font(.body)
+                .foregroundStyle(.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+// MARK: - Full Access Page
+struct FullAccessPage: View {
+    var body: some View {
+        VStack(spacing: 32) {
+            Spacer()
+
+            Image(systemName: "lock.open.fill")
+                .font(.system(size: 70))
+                .foregroundStyle(Color.brandMedium)
+                .symbolRenderingMode(.hierarchical)
+
+            VStack(spacing: 20) {
+                Text("Enable Full Access")
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
+
+                Text("InstaReply needs Full Access to:")
+                    .font(.body)
+                    .foregroundColor(.secondary)
+
+                VStack(alignment: .leading, spacing: 16) {
+                    OnboardingFeatureRow(icon: "sparkles", text: "Generate AI-powered replies")
+                    OnboardingFeatureRow(icon: "doc.on.clipboard", text: "Paste comments to reply to")
+                    OnboardingFeatureRow(icon: "chart.bar", text: "Show your usage statistics")
+                }
+                .padding(.horizontal, 24)
+            }
+
+            VStack(spacing: 8) {
+                Text("Your Privacy Matters")
+                    .font(.caption)
+                    .fontWeight(.semibold)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "checkmark.shield.fill")
+                            .font(.caption2)
+                            .foregroundColor(.brandMedium)
+                        Text("We never store your keystrokes")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "checkmark.shield.fill")
+                            .font(.caption2)
+                            .foregroundColor(.brandMedium)
+                        Text("Comments are only sent to OpenAI for reply generation")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "checkmark.shield.fill")
+                            .font(.caption2)
+                            .foregroundColor(.brandMedium)
+                        Text("Your data is never shared or sold")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                .padding(.horizontal, 24)
+            }
+            .padding()
+            .background(Color(.systemGray6))
+            .cornerRadius(8)
+            .padding(.horizontal, 32)
+
+            Spacer()
+        }
+        .padding()
+    }
+}
+
+// MARK: - Onboarding Feature Row Component
+struct OnboardingFeatureRow: View {
+    let icon: String
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundStyle(Color.brandPrimary)
+                .frame(width: 32, height: 32)
+                .background(Color.brandPrimary.opacity(0.1))
+                .clipShape(Circle())
+
+            Text(text)
                 .font(.body)
                 .foregroundStyle(.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -159,6 +159,7 @@ struct MainKeyboardView: View {
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
+    private let permissionsChecker = KeyboardPermissionsChecker.shared
 
     // Debug states (hidden by default)
     @State private var debugStatus: String = "Ready"
@@ -168,6 +169,14 @@ struct MainKeyboardView: View {
 
     var body: some View {
         VStack(spacing: 12) {
+            // Full Access Banner (if not enabled)
+            if !permissionsChecker.hasFullAccess() {
+                FullAccessBanner()
+                    .padding(.horizontal, 12)
+                    .padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+
             // Debug Panel (hidden by default, long-press title to show)
             if showDebug {
                 VStack(alignment: .leading, spacing: 4) {
@@ -437,6 +446,63 @@ struct MainKeyboardView: View {
 
         // Then generate a new reply
         generateReply()
+    }
+}
+
+// MARK: - Full Access Banner
+
+struct FullAccessBanner: View {
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 16))
+                    .foregroundColor(.orange)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Full Access Required")
+                        .font(.subheadline)
+                        .fontWeight(.semibold)
+
+                    Text("Enable in Settings > Keyboard to unlock:")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "chart.bar")
+                                .font(.caption2)
+                            Text("Usage statistics")
+                                .font(.caption2)
+                        }
+                        HStack(spacing: 4) {
+                            Image(systemName: "sparkles")
+                                .font(.caption2)
+                            Text("AI reply generation")
+                                .font(.caption2)
+                        }
+                        HStack(spacing: 4) {
+                            Image(systemName: "doc.on.clipboard")
+                                .font(.caption2)
+                            Text("Clipboard access")
+                                .font(.caption2)
+                        }
+                    }
+                    .foregroundColor(.secondary)
+                    .padding(.top, 2)
+
+                    Text("Go to: Settings > Keyboard > Keyboards > InstaReply")
+                        .font(.caption2)
+                        .foregroundColor(.brandPrimary)
+                        .padding(.top, 4)
+                }
+
+                Spacer()
+            }
+            .padding(12)
+            .background(Color.orange.opacity(0.1))
+            .cornerRadius(8)
+        }
     }
 }
 
