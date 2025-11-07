@@ -9,7 +9,8 @@ import {
 
 // JWT secret - MUST be set as environment variable in production
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
-const JWT_EXPIRATION = '30d'; // Tokens expire after 30 days
+const JWT_ACCESS_EXPIRATION = '15m'; // Access tokens expire after 15 minutes
+const JWT_REFRESH_EXPIRATION = '30d'; // Refresh tokens expire after 30 days
 
 // Apple's public key endpoint for verifying Sign in with Apple tokens
 const APPLE_JWKS_URI = 'https://appleid.apple.com/auth/keys';
@@ -70,7 +71,7 @@ export async function verifyGoogleToken(identityToken: string): Promise<{
   }
 }
 
-// Generate JWT token for authenticated user
+// Generate JWT access token for authenticated user
 export function generateJWT(userId: string): string {
   return jwt.sign(
     {
@@ -79,16 +80,30 @@ export function generateJWT(userId: string): string {
     },
     JWT_SECRET,
     {
-      expiresIn: JWT_EXPIRATION,
+      expiresIn: JWT_ACCESS_EXPIRATION,
+    }
+  );
+}
+
+// Generate JWT refresh token for authenticated user
+export function generateRefreshToken(userId: string): string {
+  return jwt.sign(
+    {
+      userId,
+      type: 'refresh',
+    },
+    JWT_SECRET,
+    {
+      expiresIn: JWT_REFRESH_EXPIRATION,
     }
   );
 }
 
 // Verify JWT token
-export function verifyJWT(token: string): { userId: string } {
+export function verifyJWT(token: string): { userId: string; type?: string } {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as { userId: string };
-    return { userId: decoded.userId };
+    const decoded = jwt.verify(token, JWT_SECRET) as { userId: string; type?: string };
+    return { userId: decoded.userId, type: decoded.type };
   } catch (error) {
     throw new Error('Invalid or expired token');
   }

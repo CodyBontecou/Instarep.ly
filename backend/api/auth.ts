@@ -3,6 +3,7 @@ import {
   verifyAppleToken,
   verifyGoogleToken,
   generateJWT,
+  generateRefreshToken,
   getOrCreateUser,
   getUserStats,
 } from '../lib/auth';
@@ -31,6 +32,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     let userId: string;
     let email: string | undefined;
     let accessToken: string;
+    let refreshToken: string;
 
     // Handle email/password authentication
     if (provider === 'email') {
@@ -124,6 +126,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
         // Generate custom JWT for consistency with OAuth flows
         accessToken = generateJWT(userId);
+        refreshToken = generateRefreshToken(userId);
       }
     } else {
       // Handle OAuth providers (Apple, Google)
@@ -145,8 +148,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         email = result.email;
       }
 
-      // Generate JWT token for OAuth providers
+      // Generate JWT tokens for OAuth providers
       accessToken = generateJWT(userId);
+      refreshToken = generateRefreshToken(userId);
     }
 
     // Get or create user
@@ -158,6 +162,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Return success response (matches iOS AuthResponse model)
     return res.status(200).json({
       accessToken: accessToken,
+      refreshToken: refreshToken,
+      expiresIn: 900, // 15 minutes in seconds
       user: {
         id: user.id,
         email: user.email,

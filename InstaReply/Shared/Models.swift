@@ -410,11 +410,21 @@ struct UserUsageStats: Codable {
 
 struct AuthResponse: Codable {
     let token: String
+    let refreshToken: String?
+    let expiresIn: Int?
     let user: AuthUser
+
+    var expirationDate: Date? {
+        guard let expiresIn = expiresIn else { return nil }
+        // Subtract 5 minutes (300 seconds) as a buffer to refresh before actual expiration
+        return Date().addingTimeInterval(TimeInterval(expiresIn - 300))
+    }
 
     enum CodingKeys: String, CodingKey {
         case token
         case accessToken
+        case refreshToken
+        case expiresIn
         case user
     }
 
@@ -428,12 +438,18 @@ struct AuthResponse: Codable {
             self.token = try container.decode(String.self, forKey: .token)
         }
 
+        // Try to decode refreshToken and expiresIn (optional for backward compatibility)
+        self.refreshToken = try? container.decode(String.self, forKey: .refreshToken)
+        self.expiresIn = try? container.decode(Int.self, forKey: .expiresIn)
+
         self.user = try container.decode(AuthUser.self, forKey: .user)
     }
 
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(token, forKey: .token)
+        try container.encodeIfPresent(refreshToken, forKey: .refreshToken)
+        try container.encodeIfPresent(expiresIn, forKey: .expiresIn)
         try container.encode(user, forKey: .user)
     }
 }

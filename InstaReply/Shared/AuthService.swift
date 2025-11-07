@@ -164,8 +164,10 @@ class AuthService: NSObject {
         if httpResponse.statusCode == 200 {
             let authResponse = try JSONDecoder().decode(AuthResponse.self, from: data)
 
-            // Store auth token and user info
+            // Store auth token, refresh token, expiration, and user info
             storage.saveAuthToken(authResponse.accessToken)
+            storage.saveRefreshToken(authResponse.refreshToken)
+            storage.saveTokenExpiration(authResponse.expirationDate)
             self.currentToken = authResponse.accessToken
             self.currentUser = authResponse.user
 
@@ -182,10 +184,8 @@ class AuthService: NSObject {
     // MARK: - Get User Stats
 
     func getUserStats() async throws -> UserUsageStats {
-        guard let token = storage.getAuthToken() else {
-            print("❌ getUserStats: No auth token found")
-            throw AuthError.notAuthenticated
-        }
+        // Get valid auth token (will refresh if expired)
+        let token = try await TokenManager.shared.getValidToken()
 
         print("✅ getUserStats: Auth token present (length: \(token.count))")
 
@@ -283,8 +283,10 @@ class AuthService: NSObject {
         if httpResponse.statusCode == 200 {
             let authResponse = try JSONDecoder().decode(AuthResponse.self, from: data)
 
-            // Store auth token and user info
+            // Store auth token, refresh token, expiration, and user info
             storage.saveAuthToken(authResponse.accessToken)
+            storage.saveRefreshToken(authResponse.refreshToken)
+            storage.saveTokenExpiration(authResponse.expirationDate)
             storage.saveAuthProvider(.email)
             self.currentToken = authResponse.accessToken
             self.currentUser = authResponse.user
@@ -325,8 +327,10 @@ class AuthService: NSObject {
         if httpResponse.statusCode == 200 {
             let authResponse = try JSONDecoder().decode(AuthResponse.self, from: data)
 
-            // Store auth token and user info
+            // Store auth token, refresh token, expiration, and user info
             storage.saveAuthToken(authResponse.accessToken)
+            storage.saveRefreshToken(authResponse.refreshToken)
+            storage.saveTokenExpiration(authResponse.expirationDate)
             storage.saveAuthProvider(.email)
             self.currentToken = authResponse.accessToken
             self.currentUser = authResponse.user
@@ -382,6 +386,8 @@ class AuthService: NSObject {
         }
 
         storage.deleteAuthToken()
+        storage.deleteRefreshToken()
+        storage.deleteTokenExpiration()
         storage.deleteAuthProvider()
         currentUser = nil
         currentToken = nil
@@ -441,8 +447,15 @@ struct AuthRequest: Codable {
 
 struct AuthResponse: Codable {
     let accessToken: String
+    let refreshToken: String
+    let expiresIn: Int
     let user: UserInfo
     let usage: UserUsageStats?
+
+    var expirationDate: Date {
+        // Subtract 5 minutes (300 seconds) as a buffer to refresh before actual expiration
+        Date().addingTimeInterval(TimeInterval(expiresIn - 300))
+    }
 
     struct UserInfo: Codable {
         let id: String

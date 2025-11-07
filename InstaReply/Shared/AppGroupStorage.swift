@@ -176,6 +176,41 @@ class AppGroupStorage {
         return getAuthToken() != nil && !getAuthToken()!.isEmpty
     }
 
+    // MARK: - Refresh Token Management (Secure Keychain Storage)
+
+    func saveRefreshToken(_ token: String) {
+        _ = SecureStorage.saveToken(token, forKey: "refresh_token")
+    }
+
+    func getRefreshToken() -> String? {
+        return SecureStorage.getToken(forKey: "refresh_token")
+    }
+
+    func deleteRefreshToken() {
+        SecureStorage.deleteToken(forKey: "refresh_token")
+    }
+
+    func hasRefreshToken() -> Bool {
+        return getRefreshToken() != nil && !getRefreshToken()!.isEmpty
+    }
+
+    // MARK: - Token Expiration Management
+
+    func saveTokenExpiration(_ date: Date) {
+        userDefaults?.set(date.timeIntervalSince1970, forKey: "token_expiration")
+    }
+
+    func getTokenExpiration() -> Date? {
+        guard let timestamp = userDefaults?.double(forKey: "token_expiration"), timestamp > 0 else {
+            return nil
+        }
+        return Date(timeIntervalSince1970: timestamp)
+    }
+
+    func deleteTokenExpiration() {
+        userDefaults?.removeObject(forKey: "token_expiration")
+    }
+
     // MARK: - Authentication Provider Management
 
     func saveAuthProvider(_ provider: AuthProvider) {

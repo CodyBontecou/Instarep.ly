@@ -105,10 +105,8 @@ class OpenAIService {
 
         let url = APIConfig.endpoint("/api/generate-reply")
 
-        // Get auth token
-        guard let authToken = storage.getAuthToken() else {
-            throw InstaReplyError.notAuthenticated
-        }
+        // Get valid auth token (will refresh if expired)
+        let authToken = try await TokenManager.shared.getValidToken()
 
         // Get device ID for rate limiting
         let deviceId = storage.getDeviceID()
