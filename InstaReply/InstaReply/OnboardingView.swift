@@ -174,6 +174,22 @@ struct GetStartedPage: View {
                     .padding(.horizontal, 32)
             }
 
+            VStack(spacing: 8) {
+                Text("Your Privacy Matters")
+                    .font(.caption)
+                    .fontWeight(.semibold)
+
+                Text("We only process comments to generate replies. Read our [Privacy Policy](https://isolated.tech/instareply/privacy) to learn more.")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .tint(.brandPrimary)
+            }
+            .padding()
+            .background(Color(.systemGray6))
+            .cornerRadius(8)
+            .padding(.horizontal, 32)
+
             Button {
                 hasCompletedOnboarding = true
             } label: {

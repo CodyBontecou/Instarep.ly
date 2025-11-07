@@ -19,6 +19,8 @@
 	</dict>
 	<key>GIDClientID</key>
 	<string>556094661415-jr79km8cjc2iqq0ramd81rvnrc42crom.apps.googleusercontent.com</string>
+	<key>NSPrivacyPolicyURL</key>
+	<string>https://isolated.tech/instareply/privacy</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

@@ -121,9 +121,12 @@ struct AuthView: View {
                     .font(.caption2)
                     .foregroundColor(.secondary)
 
-                Text("By signing in, you agree to our Terms of Service")
-                    .font(.caption2)
+                Text("By continuing, you agree to our [Privacy Policy](https://isolated.tech/instareply/privacy) and [Terms of Service](https://isolated.tech/instareply/terms)")
+                    .font(.caption)
                     .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .tint(.brandPrimary)
+                    .padding(.horizontal, 32)
             }
             .padding(.bottom, 16)
         }
