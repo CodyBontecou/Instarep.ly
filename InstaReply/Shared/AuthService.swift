@@ -12,8 +12,6 @@ import GoogleSignIn
 class AuthService: NSObject {
     static let shared = AuthService()
 
-    // IMPORTANT: Replace with your actual backend URL after deploying
-    private let backendURL = "https://instareply-backend.vercel.app"
     private let storage = AppGroupStorage.shared
 
     // Authentication state
@@ -117,7 +115,7 @@ class AuthService: NSObject {
     // MARK: - Backend Authentication
 
     func authenticateWithBackend(identityToken: String, provider: AuthProvider = .apple) async throws -> AuthResponse {
-        guard let url = URL(string: "\(backendURL)/api/auth") else {
+        guard let url = URL(string: "\(APIConfig.baseURL)/api/auth") else {
             throw AuthError.invalidURL
         }
 
@@ -158,7 +156,7 @@ class AuthService: NSObject {
 
         print("✅ getUserStats: Auth token present (length: \(token.count))")
 
-        guard let url = URL(string: "\(backendURL)/api/user-stats") else {
+        guard let url = URL(string: "\(APIConfig.baseURL)/api/user-stats") else {
             print("❌ getUserStats: Invalid URL")
             throw AuthError.invalidURL
         }
@@ -227,7 +225,7 @@ class AuthService: NSObject {
     // MARK: - Email/Password Authentication
 
     func signUpWithEmail(email: String, password: String) async throws -> AuthResponse {
-        guard let url = URL(string: "\(backendURL)/api/auth") else {
+        guard let url = URL(string: "\(APIConfig.baseURL)/api/auth") else {
             throw AuthError.invalidURL
         }
 
@@ -269,7 +267,7 @@ class AuthService: NSObject {
     }
 
     func signInWithEmail(email: String, password: String) async throws -> AuthResponse {
-        guard let url = URL(string: "\(backendURL)/api/auth") else {
+        guard let url = URL(string: "\(APIConfig.baseURL)/api/auth") else {
             throw AuthError.invalidURL
         }
 
@@ -311,7 +309,7 @@ class AuthService: NSObject {
     }
 
     func resetPassword(email: String) async throws {
-        guard let url = URL(string: "\(backendURL)/api/auth") else {
+        guard let url = URL(string: "\(APIConfig.baseURL)/api/auth") else {
             throw AuthError.invalidURL
         }
 

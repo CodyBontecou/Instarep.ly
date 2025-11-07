@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5A080E937D3247A995EB286D /* APIConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = D30E5EE602A129CFE638F2A9 /* APIConfig.swift */; };
 		62055A5B2EB94F9E00D0930B /* InstaReplyKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 62055A542EB94F9E00D0930B /* InstaReplyKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		62055A672EB9509A00D0930B /* OpenAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A652EB9509A00D0930B /* OpenAIService.swift */; };
 		62055A682EB9509A00D0930B /* AppGroupStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A632EB9509A00D0930B /* AppGroupStorage.swift */; };
@@ -19,10 +20,11 @@
 		62276C892EBA494700046A1C /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 62276C882EBA494700046A1C /* GoogleSignIn */; };
 		62276C8B2EBA494700046A1C /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 62276C8A2EBA494700046A1C /* GoogleSignInSwift */; };
 		62276D792EBA60E600046A1C /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 62276D782EBA60E600046A1C /* StoreKit.framework */; };
-		DF9EDBE76F34DE431F1AAE21 /* KeyboardPermissionsChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */; };
-		F944FA9F74A2BABD380443CB /* KeyboardPermissionsChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */; };
 		6C2490A05C25473BAEB2B880 /* SecureStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE857284E0D04A96B3CCE593 /* SecureStorage.swift */; };
 		8D996F3648AD4EC7AEB2CDFF /* SecureStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE857284E0D04A96B3CCE593 /* SecureStorage.swift */; };
+		D7727BB15FDA0F4BAA8940C2 /* APIConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = D30E5EE602A129CFE638F2A9 /* APIConfig.swift */; };
+		DF9EDBE76F34DE431F1AAE21 /* KeyboardPermissionsChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */; };
+		F944FA9F74A2BABD380443CB /* KeyboardPermissionsChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,8 +59,9 @@
 		62055A652EB9509A00D0930B /* OpenAIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIService.swift; sourceTree = "<group>"; };
 		62055A6E2EB9509A00D0930B /* ColorExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorExtensions.swift; sourceTree = "<group>"; };
 		62276D782EBA60E600046A1C /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
-		CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPermissionsChecker.swift; sourceTree = "<group>"; };
 		CE857284E0D04A96B3CCE593 /* SecureStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureStorage.swift; sourceTree = "<group>"; };
+		CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPermissionsChecker.swift; sourceTree = "<group>"; };
+		D30E5EE602A129CFE638F2A9 /* APIConfig.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = APIConfig.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -147,6 +150,7 @@
 				62055A642EB9509A00D0930B /* Models.swift */,
 				62055A652EB9509A00D0930B /* OpenAIService.swift */,
 				CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */,
+				D30E5EE602A129CFE638F2A9 /* APIConfig.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -204,8 +208,6 @@
 				62055A552EB94F9E00D0930B /* InstaReplyKeyboard */,
 			);
 			name = InstaReplyKeyboard;
-			packageProductDependencies = (
-			);
 			productName = InstaReplyKeyboard;
 			productReference = 62055A542EB94F9E00D0930B /* InstaReplyKeyboard.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -279,6 +281,7 @@
 				62055A692EB9509A00D0930B /* Models.swift in Sources */,
 				62055A6D2EB9509A00D0930B /* ColorExtensions.swift in Sources */,
 				DF9EDBE76F34DE431F1AAE21 /* KeyboardPermissionsChecker.swift in Sources */,
+				D7727BB15FDA0F4BAA8940C2 /* APIConfig.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -292,6 +295,7 @@
 				62055A6C2EB9509A00D0930B /* Models.swift in Sources */,
 				62055A6F2EB9509A00D0930B /* ColorExtensions.swift in Sources */,
 				F944FA9F74A2BABD380443CB /* KeyboardPermissionsChecker.swift in Sources */,
+				5A080E937D3247A995EB286D /* APIConfig.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

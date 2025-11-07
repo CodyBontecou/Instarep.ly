@@ -234,7 +234,7 @@ class StoreKitService: ObservableObject {
 
         // Send to backend
         do {
-            let url = URL(string: "\(AppConfig.apiBaseURL)/api/credit-purchase")!
+            let url = APIConfig.endpoint("/api/credit-purchase")
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")

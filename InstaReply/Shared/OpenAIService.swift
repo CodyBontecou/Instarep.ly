@@ -10,10 +10,6 @@ import Foundation
 class OpenAIService {
     static let shared = OpenAIService()
 
-    // IMPORTANT: Replace with your actual backend URL after deploying to Vercel
-    // For local testing: http://localhost:3000/api/generate-reply
-    // For production: https://your-project.vercel.app/api/generate-reply
-    private let backendURL = "https://instareply-backend.vercel.app/api/generate-reply"
     private let openAIDirectURL = "https://api.openai.com/v1/chat/completions"
 
     private let storage = AppGroupStorage.shared
@@ -62,9 +58,7 @@ class OpenAIService {
         for comment: String,
         settings: ReplySettings
     ) async throws -> String {
-        guard let url = URL(string: backendURL) else {
-            throw InstaReplyError.networkError("Invalid backend URL")
-        }
+        let url = APIConfig.endpoint("/api/generate-reply")
 
         // Get auth token
         guard let authToken = storage.getAuthToken() else {

@@ -117,7 +117,7 @@ struct KeyboardView: View {
         Task {
             do {
                 // Simple inline implementation to fetch stats
-                let url = URL(string: "https://instareply-backend.vercel.app/api/user-stats")!
+                let url = APIConfig.endpoint("/api/user-stats")
                 var request = URLRequest(url: url)
                 request.httpMethod = "GET"
                 request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")

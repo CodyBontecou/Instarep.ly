@@ -20,8 +20,7 @@ class AuthService: ObservableObject {
     
     private let keychain = KeychainHelper()
     private let storage = AppGroupStorage.shared
-    private let baseURL = "https://instareply-backend.vercel.app"
-    
+
     private init() {
         loadAuthToken()
     }
@@ -29,7 +28,7 @@ class AuthService: ObservableObject {
     // MARK: - Public Methods
     
     func authenticateWithBackend(identityToken: String, provider: String = "apple") async throws -> AuthResponse {
-        let url = URL(string: "\(baseURL)/api/auth")!
+        let url = APIConfig.endpoint("/api/auth")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -128,7 +127,7 @@ class AuthService: ObservableObject {
     // MARK: - Email/Password Authentication
 
     func signUpWithEmail(email: String, password: String) async throws -> AuthResponse {
-        let url = URL(string: "\(baseURL)/api/auth")!
+        let url = APIConfig.endpoint("/api/auth")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -179,7 +178,7 @@ class AuthService: ObservableObject {
     }
 
     func signInWithEmail(email: String, password: String) async throws -> AuthResponse {
-        let url = URL(string: "\(baseURL)/api/auth")!
+        let url = APIConfig.endpoint("/api/auth")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -225,7 +224,7 @@ class AuthService: ObservableObject {
     }
 
     func resetPassword(email: String) async throws {
-        let url = URL(string: "\(baseURL)/api/auth")!
+        let url = APIConfig.endpoint("/api/auth")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -292,7 +291,7 @@ class AuthService: ObservableObject {
         print("✅ getUserStats: Auth token present (length: \(token.count))")
         #endif
 
-        let url = URL(string: "\(baseURL)/api/user-stats")!
+        let url = APIConfig.endpoint("/api/user-stats")
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
