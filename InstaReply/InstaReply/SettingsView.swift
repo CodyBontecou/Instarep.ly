@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @StateObject private var storeKitService = StoreKitService.shared
 
     @State private var apiKey: String = ""
@@ -34,7 +35,7 @@ struct SettingsView: View {
     var onSignOut: (() -> Void)? = nil
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Form {
                 // API Key Section (only shown when using direct OpenAI mode)
                 if openAI.isAPIKeyRequired {
@@ -232,6 +233,8 @@ struct SettingsView: View {
                     }
                 }
             }
+            .frame(maxWidth: horizontalSizeClass == .regular ? 600 : .infinity)
+            .frame(maxWidth: .infinity)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

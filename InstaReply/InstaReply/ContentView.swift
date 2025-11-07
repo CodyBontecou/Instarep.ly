@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ContentView: View {
     @Binding var showPaywallFromDeepLink: Bool
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var showingSettings = false
     @State private var testComment = ""
@@ -67,7 +68,7 @@ struct ContentView: View {
     }
 
     private var mainView: some View {
-        NavigationView {
+        NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
                     // Header
@@ -172,6 +173,8 @@ struct ContentView: View {
                     Spacer()
                 }
                 .padding()
+                .frame(maxWidth: horizontalSizeClass == .regular ? 600 : .infinity)
+                .frame(maxWidth: .infinity)
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -185,11 +188,15 @@ struct ContentView: View {
                 SettingsView(onSignOut: {
                     isAuthenticated = false
                 })
+                .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.large])
+                .presentationDragIndicator(.visible)
             }
             .sheet(isPresented: $showPaywallFromDeepLink) {
                 PaywallView(onPurchased: {
                     // Paywall closed after purchase
                 })
+                .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.large])
+                .presentationDragIndicator(.visible)
             }
             .toast(isShowing: $showKeyboardReadyToast, message: "Keyboard Ready! Switch to it in any app.", icon: "checkmark.circle.fill", duration: 3.0)
             .onChange(of: isKeyboardReady) { newValue in
@@ -441,21 +448,20 @@ struct StatisticsCard: View {
 
                             Button(action: { showPaywall = true }) {
                                 Text("· Buy Credits")
-                                        .font(.caption)
-                                        .fontWeight(.medium)
-                                        .foregroundStyle(
-                                            LinearGradient(
-                                                colors: [
-                                                    Color(red: 1.0, green: 0.84, blue: 0.0),
-                                                    Color(red: 1.0, green: 0.75, blue: 0.0)
-                                                ],
-                                                startPoint: .leading,
-                                                endPoint: .trailing
-                                            )
+                                    .font(.caption)
+                                    .fontWeight(.medium)
+                                    .foregroundStyle(
+                                        LinearGradient(
+                                            colors: [
+                                                Color(red: 1.0, green: 0.84, blue: 0.0),
+                                                Color(red: 1.0, green: 0.75, blue: 0.0)
+                                            ],
+                                            startPoint: .leading,
+                                            endPoint: .trailing
                                         )
-                                }
-                                .buttonStyle(PlainButtonStyle())
+                                    )
                             }
+                            .buttonStyle(PlainButtonStyle())
                         }
                     }
                     Spacer()
