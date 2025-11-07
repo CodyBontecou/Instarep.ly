@@ -58,6 +58,15 @@ class OpenAIService {
         for comment: String,
         settings: ReplySettings
     ) async throws -> String {
+        // Check if we're in a keyboard extension context and verify Full Access
+        // Keyboard extensions cannot make network requests without Full Access
+        if isKeyboardExtension() {
+            guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
+                print("[OpenAI] Cannot make network request: Full Access not enabled")
+                throw InstaReplyError.networkError("Full Access is required. Enable in Settings > Keyboard > Keyboards > InstaReply")
+            }
+        }
+
         let url = APIConfig.endpoint("/api/generate-reply")
 
         // Get auth token
@@ -123,6 +132,15 @@ class OpenAIService {
         for comment: String,
         settings: ReplySettings
     ) async throws -> String {
+        // Check if we're in a keyboard extension context and verify Full Access
+        // Keyboard extensions cannot make network requests without Full Access
+        if isKeyboardExtension() {
+            guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
+                print("[OpenAI] Cannot make network request: Full Access not enabled")
+                throw InstaReplyError.networkError("Full Access is required. Enable in Settings > Keyboard > Keyboards > InstaReply")
+            }
+        }
+
         // Get API key from shared storage
         guard let apiKey = storage.getAPIKey(), !apiKey.isEmpty else {
             throw InstaReplyError.noAPIKey
@@ -273,5 +291,16 @@ class OpenAIService {
 
         _ = try await makeAPIRequest(request: testRequest, apiKey: apiKey)
         return true
+    }
+
+    // MARK: - Helper Methods
+
+    /// Detects if the code is running in a keyboard extension context
+    private func isKeyboardExtension() -> Bool {
+        // Check if the bundle identifier contains "keyboard" or "InstaReplyKeyboard"
+        guard let bundleId = Bundle.main.bundleIdentifier else {
+            return false
+        }
+        return bundleId.contains("keyboard") || bundleId.contains("InstaReplyKeyboard")
     }
 }

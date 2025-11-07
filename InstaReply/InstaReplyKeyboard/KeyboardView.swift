@@ -114,6 +114,14 @@ struct KeyboardView: View {
             return
         }
 
+        // CHECK FULL ACCESS FIRST!
+        // iOS keyboard extensions cannot make network requests without Full Access enabled
+        guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
+            print("[Stats] Cannot fetch: Full Access not enabled")
+            userStats = nil
+            return
+        }
+
         Task {
             do {
                 // Simple inline implementation to fetch stats
