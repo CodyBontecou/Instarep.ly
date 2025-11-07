@@ -125,7 +125,7 @@ struct AuthView: View {
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
-                    .tint(.brandPrimary)
+                    .tint(.blue)
                     .padding(.horizontal, 32)
             }
             .padding(.bottom, 16)

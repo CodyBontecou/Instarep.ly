@@ -281,7 +281,7 @@ struct GetStartedPage: View {
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
-                    .tint(.brandPrimary)
+                    .tint(.blue)
             }
             .padding()
             .background(Color(.systemGray6))
