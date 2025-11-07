@@ -20,8 +20,8 @@ class StoreKitService: ObservableObject {
 
     // Product IDs - must match App Store Connect (consumable credits)
     private let productIds: Set<String> = [
-        "credits_50",   // $1 for 50 credits
-        "credits_1000"  // $10 for 1000 credits
+        "credits_50",   // $0.99 for 50 credits
+        "credits_1000"  // $9.99 for 1000 credits
     ]
 
     // Task to listen for transaction updates
@@ -275,8 +275,8 @@ struct CreditPack {
     let price: String
 
     static let packs: [CreditPack] = [
-        CreditPack(productId: "credits_50", credits: 50, price: "$1"),
-        CreditPack(productId: "credits_1000", credits: 1000, price: "$10")
+        CreditPack(productId: "credits_50", credits: 50, price: "$0.99"),
+        CreditPack(productId: "credits_1000", credits: 1000, price: "$9.99")
     ]
 }
 
