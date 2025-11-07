@@ -31,7 +31,7 @@ An iOS Custom Keyboard that helps creators quickly generate AI-powered replies t
 1. Select the main app target
 2. Go to Signing & Capabilities
 3. Click "+ Capability" → App Groups
-4. Add group: `group.com.yourcompany.instaReply`
+4. Add group: `group.com.bontecou.InstaReply`
 5. Repeat for the keyboard extension target
 
 ### 4. Add API Key
