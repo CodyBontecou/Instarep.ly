@@ -112,6 +112,35 @@ class AuthService: NSObject {
     // Completion handler for Sign in with Apple
     private var authCompletionHandler: ((Result<AuthResponse, Error>) -> Void)?
 
+    // MARK: - Error Mapping
+
+    /// Maps backend error responses to user-friendly AuthError cases
+    private func mapBackendError(_ errorResponse: ErrorResponse) -> AuthError {
+        let errorCode = errorResponse.error.lowercased()
+
+        switch errorCode {
+        case "email_already_exists", "user_exists", "duplicate_email":
+            return .emailAlreadyRegistered
+
+        case "invalid_credentials", "wrong_password", "invalid_password", "authentication_failed":
+            return .invalidCredentials
+
+        case "email_not_verified", "verification_required":
+            return .emailNotVerified
+
+        case "invalid_token", "token_expired", "session_expired":
+            return .sessionExpired
+
+        case "rate_limit_exceeded", "too_many_requests", "too_many_attempts":
+            return .tooManyAttempts
+
+        default:
+            // Log the actual error for debugging but return generic error to user
+            print("[AUTH ERROR] \(errorResponse.error): \(errorResponse.message ?? "")")
+            return .unknownError
+        }
+    }
+
     // MARK: - Backend Authentication
 
     func authenticateWithBackend(identityToken: String, provider: AuthProvider = .apple) async throws -> AuthResponse {
@@ -142,7 +171,11 @@ class AuthService: NSObject {
 
             return authResponse
         } else {
-            throw AuthError.authenticationFailed("Server returned status \(httpResponse.statusCode)")
+            // Try to decode error response and map to user-friendly error
+            if let errorResponse = try? JSONDecoder().decode(ErrorResponse.self, from: data) {
+                throw mapBackendError(errorResponse)
+            }
+            throw AuthError.unknownError
         }
     }
 
@@ -258,11 +291,11 @@ class AuthService: NSObject {
 
             return authResponse
         } else {
-            // Try to decode error response
+            // Try to decode error response and map to user-friendly error
             if let errorResponse = try? JSONDecoder().decode(ErrorResponse.self, from: data) {
-                throw AuthError.authenticationFailed(errorResponse.message ?? "Sign up failed")
+                throw mapBackendError(errorResponse)
             }
-            throw AuthError.authenticationFailed("Server returned status \(httpResponse.statusCode)")
+            throw AuthError.unknownError
         }
     }
 
@@ -300,11 +333,11 @@ class AuthService: NSObject {
 
             return authResponse
         } else {
-            // Try to decode error response
+            // Try to decode error response and map to user-friendly error
             if let errorResponse = try? JSONDecoder().decode(ErrorResponse.self, from: data) {
-                throw AuthError.authenticationFailed(errorResponse.message ?? "Sign in failed")
+                throw mapBackendError(errorResponse)
             }
-            throw AuthError.authenticationFailed("Server returned status \(httpResponse.statusCode)")
+            throw AuthError.unknownError
         }
     }
 
@@ -332,11 +365,11 @@ class AuthService: NSObject {
         }
 
         if httpResponse.statusCode != 200 {
-            // Try to decode error response
+            // Try to decode error response and map to user-friendly error
             if let errorResponse = try? JSONDecoder().decode(ErrorResponse.self, from: data) {
-                throw AuthError.requestFailed(errorResponse.message ?? "Password reset failed")
+                throw mapBackendError(errorResponse)
             }
-            throw AuthError.requestFailed("Password reset failed")
+            throw AuthError.unknownError
         }
     }
 
@@ -435,26 +468,65 @@ enum AuthError: LocalizedError {
     case invalidResponse
     case invalidCredential
     case notAuthenticated
-    case authenticationFailed(String)
-    case requestFailed(String)
+    case emailAlreadyRegistered
+    case invalidCredentials
+    case emailNotVerified
+    case sessionExpired
+    case tooManyAttempts
     case missingGoogleConfig
+    case networkError(String)
+    case unknownError
+
+    // Legacy case for internal use only - will be mapped to user-friendly errors
+    case _rawError(String)
 
     var errorDescription: String? {
         switch self {
         case .invalidURL:
-            return "Invalid server URL"
+            return "Unable to connect to server. Please try again later."
         case .invalidResponse:
-            return "Invalid server response"
+            return "Something went wrong. Please try again later."
         case .invalidCredential:
-            return "Invalid authentication credential"
+            return "Authentication failed. Please try again."
         case .notAuthenticated:
-            return "You must sign in first"
-        case .authenticationFailed(let message):
-            return "Authentication failed: \(message)"
-        case .requestFailed(let message):
-            return "Request failed: \(message)"
+            return "Please sign in to continue."
+        case .emailAlreadyRegistered:
+            return "An account with this email already exists. Try signing in instead."
+        case .invalidCredentials:
+            return "Invalid email or password. Please try again."
+        case .emailNotVerified:
+            return "Please verify your email before signing in. Check your inbox."
+        case .sessionExpired:
+            return "Your session has expired. Please sign in again."
+        case .tooManyAttempts:
+            return "Too many failed attempts. Please try again in a few minutes."
         case .missingGoogleConfig:
-            return "Google Sign-In is not configured. Please add GoogleService-Info.plist to the project."
+            return "Google Sign-In is not available. Please try another sign-in method."
+        case .networkError(let message):
+            return "Network error: \(message)"
+        case .unknownError:
+            return "Something went wrong. Please try again later."
+        case ._rawError:
+            return "Something went wrong. Please try again later."
+        }
+    }
+
+    var recoverySuggestion: String? {
+        switch self {
+        case .emailAlreadyRegistered:
+            return "Use 'Sign In' instead, or try resetting your password."
+        case .invalidCredentials:
+            return "Double-check your email and password, or use 'Forgot Password'."
+        case .emailNotVerified:
+            return "Tap 'Resend Verification Email' if you didn't receive it."
+        case .tooManyAttempts:
+            return "Wait a few minutes before trying again."
+        case .sessionExpired:
+            return "Please sign in again to continue."
+        case .networkError:
+            return "Check your internet connection and try again."
+        default:
+            return nil
         }
     }
 }

@@ -262,17 +262,6 @@ struct EmailAuthView: View {
                     isAuthenticated = true
                     dismiss()
                 }
-            } catch let error as InstaReplyError {
-                await MainActor.run {
-                    isLoading = false
-
-                    // Show email verification as success message, not error
-                    if case .emailVerificationRequired(let message) = error {
-                        successMessage = message
-                    } else {
-                        errorMessage = error.localizedDescription
-                    }
-                }
             } catch {
                 await MainActor.run {
                     isLoading = false
