@@ -188,7 +188,7 @@ class AuthService: NSObject {
         urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
         urlRequest.httpBody = try JSONEncoder().encode(requestBody)
 
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+        let (data, response) = try await APIClient.shared.dataTask(for: urlRequest, retries: 3)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw AuthError.invalidResponse
@@ -233,7 +233,7 @@ class AuthService: NSObject {
 
         print("📡 Fetching user stats from: \(url.absoluteString)")
 
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+        let (data, response) = try await APIClient.shared.dataTask(for: urlRequest, retries: 3)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             print("❌ Invalid HTTP response")
@@ -307,7 +307,7 @@ class AuthService: NSObject {
         urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
         urlRequest.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
 
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+        let (data, response) = try await APIClient.shared.dataTask(for: urlRequest, retries: 3)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw AuthError.invalidResponse
@@ -351,7 +351,7 @@ class AuthService: NSObject {
         urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
         urlRequest.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
 
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+        let (data, response) = try await APIClient.shared.dataTask(for: urlRequest, retries: 3)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw AuthError.invalidResponse
@@ -395,7 +395,7 @@ class AuthService: NSObject {
         urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
         urlRequest.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
 
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+        let (data, response) = try await APIClient.shared.dataTask(for: urlRequest, retries: 3)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw AuthError.invalidResponse

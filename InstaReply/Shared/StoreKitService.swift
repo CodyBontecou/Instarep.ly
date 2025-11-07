@@ -45,7 +45,63 @@ class StoreKitService: ObservableObject {
         // Process any unfinished transactions
         await processUnfinishedTransactions()
 
+        // Retry any pending syncs from previous failures
+        await retryPendingSyncs()
+
         print("[StoreKit] Service configured")
+    }
+
+    // MARK: - Retry Pending Syncs
+
+    func retryPendingSyncs() async {
+        let pendingSyncs = PendingSyncQueue.shared.getPendingSync()
+
+        guard !pendingSyncs.isEmpty else {
+            print("[StoreKit] No pending syncs to retry")
+            return
+        }
+
+        print("[StoreKit] Retrying \(pendingSyncs.count) pending sync(s)")
+
+        for pendingSync in pendingSyncs {
+            // Try to find the transaction in StoreKit's transaction history
+            var foundTransaction: Transaction?
+
+            for await result in Transaction.all {
+                guard case .verified(let transaction) = result else { continue }
+
+                if String(transaction.id) == pendingSync.transactionId {
+                    foundTransaction = transaction
+                    break
+                }
+            }
+
+            if let transaction = foundTransaction {
+                // Calculate credit amount from product ID
+                let creditAmount: Int
+                switch transaction.productID {
+                case "credits_50":
+                    creditAmount = 50
+                case "credits_1000":
+                    creditAmount = 1000
+                default:
+                    print("[StoreKit] Unknown product ID: \(transaction.productID)")
+                    PendingSyncQueue.shared.remove(transactionId: pendingSync.transactionId)
+                    continue
+                }
+
+                // Retry the sync
+                await notifyBackendOfPurchase(transaction: transaction, creditAmount: creditAmount)
+            } else {
+                print("[StoreKit] Could not find transaction \(pendingSync.transactionId) in StoreKit history")
+                // Remove from queue if transaction is too old (> 24 hours)
+                let age = Date().timeIntervalSince1970 - pendingSync.timestamp
+                if age > 86400 { // 24 hours
+                    print("[StoreKit] Removing stale pending sync (age: \(Int(age/3600)) hours)")
+                    PendingSyncQueue.shared.remove(transactionId: pendingSync.transactionId)
+                }
+            }
+        }
     }
 
     // MARK: - Load Products
@@ -221,6 +277,7 @@ class StoreKitService: ObservableObject {
         guard let appStoreReceiptURL = Bundle.main.appStoreReceiptURL,
               let receiptData = try? Data(contentsOf: appStoreReceiptURL) else {
             print("[StoreKit] No receipt data available")
+            await persistFailedSync(transaction)
             return
         }
 
@@ -229,39 +286,72 @@ class StoreKitService: ObservableObject {
         // Get user ID from AuthService
         guard let userId = AuthService.shared.currentUser?.id else {
             print("[StoreKit] No user ID available")
+            await persistFailedSync(transaction)
             return
         }
 
-        // Send to backend
-        do {
-            let url = APIConfig.endpoint("/api/credit-purchase")
-            var request = URLRequest(url: url)
-            request.httpMethod = "POST"
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        // Retry logic with exponential backoff
+        let maxRetries = 3
+        var attempt = 0
 
-            if let token = AuthService.shared.currentToken {
-                request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        while attempt < maxRetries {
+            do {
+                let url = APIConfig.endpoint("/api/credit-purchase")
+                var request = URLRequest(url: url)
+                request.httpMethod = "POST"
+                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+                if let token = AuthService.shared.currentToken {
+                    request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+                }
+
+                let body: [String: Any] = [
+                    "userId": userId,
+                    "receipt": receiptString,
+                    "transactionId": String(transaction.id),
+                    "productId": transaction.productID,
+                    "creditAmount": creditAmount
+                ]
+
+                request.httpBody = try JSONSerialization.data(withJSONObject: body)
+
+                let (_, response) = try await APIClient.shared.dataTask(for: request, retries: 1)
+
+                if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 {
+                    print("[StoreKit] Backend credited \(creditAmount) credits for purchase")
+                    // Success - remove from pending queue if it was there
+                    PendingSyncQueue.shared.remove(transactionId: String(transaction.id))
+                    return
+                } else {
+                    throw CreditPurchaseError.networkError
+                }
+            } catch {
+                attempt += 1
+                print("[StoreKit] Backend notification failed (attempt \(attempt)/\(maxRetries)): \(error)")
+
+                if attempt < maxRetries {
+                    // Exponential backoff: 2s, 4s, 8s
+                    let delay = UInt64(pow(2.0, Double(attempt)) * 1_000_000_000)
+                    try? await Task.sleep(nanoseconds: delay)
+                } else {
+                    // Final failure - persist for later retry
+                    print("[StoreKit] All retry attempts failed, persisting sync for later")
+                    await persistFailedSync(transaction)
+                }
             }
+        }
+    }
 
-            let body: [String: Any] = [
-                "userId": userId,
-                "receipt": receiptString,
-                "transactionId": String(transaction.id),
-                "productId": transaction.productID,
-                "creditAmount": creditAmount
-            ]
+    private func persistFailedSync(_ transaction: Transaction) async {
+        PendingSyncQueue.shared.add(transaction)
 
-            request.httpBody = try JSONSerialization.data(withJSONObject: body)
-
-            let (_, response) = try await URLSession.shared.data(for: request)
-
-            if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 {
-                print("[StoreKit] Backend credited \(creditAmount) credits for purchase")
-            } else {
-                print("[StoreKit] Backend credit notification failed")
-            }
-        } catch {
-            print("[StoreKit] Failed to notify backend: \(error)")
+        await MainActor.run {
+            // Show user-friendly notification
+            NotificationCenter.default.post(
+                name: NSNotification.Name("SubscriptionSyncFailed"),
+                object: nil,
+                userInfo: ["transactionId": String(transaction.id)]
+            )
         }
     }
 }

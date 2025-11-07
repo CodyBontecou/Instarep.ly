@@ -136,44 +136,56 @@ class OpenAIService {
         // Encode request
         urlRequest.httpBody = try JSONEncoder().encode(requestBody)
 
-        // Make request
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+        // Make request with retry logic
+        do {
+            let (data, response) = try await APIClient.shared.dataTask(for: urlRequest, retries: 3)
 
-        guard let httpResponse = response as? HTTPURLResponse else {
-            print("[OPENAI] Invalid HTTP response")
-            throw InstaReplyError.unknownError
-        }
-
-        // Handle response
-        switch httpResponse.statusCode {
-        case 200:
-            let backendResponse = try JSONDecoder().decode(BackendReplyResponse.self, from: data)
-            return backendResponse.reply
-
-        case 429:
-            // Rate limit exceeded
-            if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
-                throw mapBackendError(errorResponse)
+            guard let httpResponse = response as? HTTPURLResponse else {
+                print("[OPENAI] Invalid HTTP response")
+                throw InstaReplyError.unknownError
             }
-            throw InstaReplyError.rateLimitExceeded(retryAfter: nil)
 
-        case 401, 403:
-            // Authentication errors
-            if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
-                throw mapBackendError(errorResponse)
+            // Handle response
+            switch httpResponse.statusCode {
+            case 200:
+                let backendResponse = try JSONDecoder().decode(BackendReplyResponse.self, from: data)
+                return backendResponse.reply
+
+            case 429:
+                // Rate limit exceeded
+                if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                    throw mapBackendError(errorResponse)
+                }
+                throw InstaReplyError.rateLimitExceeded(retryAfter: nil)
+
+            case 401, 403:
+                // Authentication errors
+                if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                    throw mapBackendError(errorResponse)
+                }
+                throw InstaReplyError.notAuthenticated
+
+            case 500...599:
+                // Server errors
+                throw InstaReplyError.serverError
+
+            default:
+                // Try to decode error response and map to user-friendly error
+                if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                    throw mapBackendError(errorResponse)
+                }
+                throw InstaReplyError.unknownError
             }
-            throw InstaReplyError.notAuthenticated
-
-        case 500...599:
-            // Server errors
-            throw InstaReplyError.serverError
-
-        default:
-            // Try to decode error response and map to user-friendly error
-            if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
-                throw mapBackendError(errorResponse)
+        } catch let error as APIError {
+            // Map APIClient errors to InstaReplyError
+            switch error {
+            case .networkError:
+                throw InstaReplyError.networkError("Network connection failed")
+            case .maxRetriesExceeded:
+                throw InstaReplyError.serverError
+            default:
+                throw InstaReplyError.unknownError
             }
-            throw InstaReplyError.unknownError
         }
     }
 
@@ -247,42 +259,31 @@ class OpenAIService {
             throw InstaReplyError.unknownError
         }
 
-        // Make request
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
-
-        // Check response
-        guard let httpResponse = response as? HTTPURLResponse else {
-            print("[OPENAI] Invalid HTTP response")
-            throw InstaReplyError.unknownError
-        }
-
-        // Handle different status codes
-        switch httpResponse.statusCode {
-        case 200:
-            // Success - decode response
-            do {
-                let openAIResponse = try JSONDecoder().decode(OpenAIResponse.self, from: data)
-                return openAIResponse
-            } catch {
-                print("[OPENAI] Failed to decode response: \(error)")
+        // Make request with retry logic
+        do {
+            let openAIResponse: OpenAIResponse = try await APIClient.shared.request(urlRequest, retries: 3)
+            return openAIResponse
+        } catch let error as APIError {
+            // Map APIClient errors to InstaReplyError
+            switch error {
+            case .serverError(let code):
+                if code == 401 {
+                    throw InstaReplyError.invalidAPIKey
+                } else if code == 429 {
+                    throw InstaReplyError.rateLimitExceeded(retryAfter: nil)
+                } else if code >= 500 {
+                    throw InstaReplyError.serverError
+                }
+                throw InstaReplyError.unknownError
+            case .networkError:
+                throw InstaReplyError.networkError("Network connection failed")
+            case .maxRetriesExceeded:
+                throw InstaReplyError.serverError
+            case .invalidResponse:
                 throw InstaReplyError.unknownError
             }
-
-        case 401:
-            throw InstaReplyError.invalidAPIKey
-
-        case 429:
-            throw InstaReplyError.rateLimitExceeded(retryAfter: nil)
-
-        case 500...599:
-            throw InstaReplyError.serverError
-
-        default:
-            // Log error but show generic message to user
-            if let errorMessage = try? JSONDecoder().decode([String: String].self, from: data),
-               let message = errorMessage["error"] {
-                print("[OPENAI] API error: \(message)")
-            }
+        } catch {
+            print("[OPENAI] Request failed: \(error)")
             throw InstaReplyError.unknownError
         }
     }

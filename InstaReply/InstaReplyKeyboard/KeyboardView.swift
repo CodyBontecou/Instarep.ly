@@ -130,7 +130,7 @@ struct KeyboardView: View {
                 request.httpMethod = "GET"
                 request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
 
-                let (data, response) = try await URLSession.shared.data(for: request)
+                let (data, response) = try await APIClient.shared.dataTask(for: request, retries: 3)
 
                 guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
                     print("Failed to fetch user stats: HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)")
