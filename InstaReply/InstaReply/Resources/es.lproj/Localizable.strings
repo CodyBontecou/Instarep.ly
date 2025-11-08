@@ -128,3 +128,31 @@
 "onboarding.final.privacy_notice" = "Solo procesamos comentarios para generar respuestas. Lee nuestra [Política de Privacidad](https://isolated.tech/instareply/privacy) para más información.";
 "onboarding.final.button" = "Comenzar";
 "onboarding.final.consent_required" = "Por favor, otorga el consentimiento en la página anterior para continuar";
+
+/* Email Auth */
+"auth.email.signin_title" = "Iniciar Sesión";
+"auth.email.signup_title" = "Crear Cuenta";
+"auth.email.email_label" = "Correo Electrónico";
+"auth.email.email_placeholder" = "tu@correo.com";
+"auth.email.password_label" = "Contraseña";
+"auth.email.password_placeholder" = "Contraseña";
+"auth.email.confirm_password_label" = "Confirmar Contraseña";
+"auth.email.confirm_password_placeholder" = "Confirmar Contraseña";
+"auth.email.password_requirement" = "Al menos 6 caracteres";
+"auth.email.passwords_match" = "Las contraseñas coinciden";
+"auth.email.passwords_dont_match" = "Las contraseñas no coinciden";
+"auth.email.signin_button" = "Iniciar Sesión";
+"auth.email.signup_button" = "Crear Cuenta";
+"auth.email.forgot_password" = "¿Olvidaste tu contraseña?";
+"auth.email.have_account" = "¿Ya tienes una cuenta?";
+"auth.email.no_account" = "¿No tienes cuenta?";
+"auth.email.signup_link" = "Registrarse";
+"auth.email.signin_link" = "Iniciar Sesión";
+"auth.email.legal_notice" = "Al continuar, aceptas nuestra [Política de Privacidad](https://isolated.tech/instareply/privacy) y [Términos de Servicio](https://isolated.tech/instareply/terms)";
+"auth.email.cancel" = "Cancelar";
+"auth.reset.title" = "Restablecer Contraseña";
+"auth.reset.description" = "Ingresa tu dirección de correo electrónico y te enviaremos un enlace para restablecer tu contraseña.";
+"auth.reset.email_label" = "Correo Electrónico";
+"auth.reset.send_button" = "Enviar Enlace";
+"auth.reset.success" = "¡Correo de restablecimiento enviado! Revisa tu bandeja de entrada.";
+"auth.reset.cancel" = "Cancelar";

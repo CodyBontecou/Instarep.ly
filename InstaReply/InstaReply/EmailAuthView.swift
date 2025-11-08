@@ -39,18 +39,18 @@ struct EmailAuthView: View {
                         .foregroundColor(.blue)
                         .padding(.top, 40)
 
-                    Text(isSignUp ? "Create Account" : "Sign In")
+                    Text(isSignUp ? "auth.email.signup_title".localized : "auth.email.signin_title".localized)
                         .font(.title)
                         .fontWeight(.bold)
 
                     VStack(spacing: 16) {
                         // Email field
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Email")
+                            Text("auth.email.email_label".localized)
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
 
-                            TextField("your@email.com", text: $email)
+                            TextField("auth.email.email_placeholder".localized, text: $email)
                                 .textContentType(.emailAddress)
                                 .autocapitalization(.none)
                                 .keyboardType(.emailAddress)
@@ -66,11 +66,11 @@ struct EmailAuthView: View {
 
                         // Password field
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Password")
+                            Text("auth.email.password_label".localized)
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
 
-                            SecureField("Password", text: $password)
+                            SecureField("auth.email.password_placeholder".localized, text: $password)
                                 .textContentType(isSignUp ? .newPassword : .password)
                                 .padding()
                                 .background(Color(.systemGray6))
@@ -94,7 +94,7 @@ struct EmailAuthView: View {
                                     Image(systemName: isValid ? "checkmark.circle.fill" : "xmark.circle.fill")
                                         .font(.caption)
                                         .foregroundColor(isValid ? .green : .red)
-                                    Text("At least 6 characters")
+                                    Text("auth.email.password_requirement".localized)
                                         .font(.caption)
                                         .foregroundColor(isValid ? .green : .secondary)
                                 }
@@ -104,11 +104,11 @@ struct EmailAuthView: View {
                         // Confirm password (only for sign up)
                         if isSignUp {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("Confirm Password")
+                                Text("auth.email.confirm_password_label".localized)
                                     .font(.subheadline)
                                     .foregroundColor(.secondary)
 
-                                SecureField("Confirm Password", text: $confirmPassword)
+                                SecureField("auth.email.confirm_password_placeholder".localized, text: $confirmPassword)
                                     .textContentType(.newPassword)
                                     .padding()
                                     .background(Color(.systemGray6))
@@ -128,7 +128,7 @@ struct EmailAuthView: View {
                                         Image(systemName: passwordsMatch ? "checkmark.circle.fill" : "xmark.circle.fill")
                                             .font(.caption)
                                             .foregroundColor(passwordsMatch ? .green : .red)
-                                        Text(passwordsMatch ? "Passwords match" : "Passwords don't match")
+                                        Text(passwordsMatch ? "auth.email.passwords_match".localized : "auth.email.passwords_dont_match".localized)
                                             .font(.caption)
                                             .foregroundColor(passwordsMatch ? .green : .red)
                                     }
@@ -161,7 +161,7 @@ struct EmailAuthView: View {
                                     ProgressView()
                                         .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                 } else {
-                                    Text(isSignUp ? "Create Account" : "Sign In")
+                                    Text(isSignUp ? "auth.email.signup_button".localized : "auth.email.signin_button".localized)
                                         .fontWeight(.semibold)
                                 }
                             }
@@ -176,7 +176,7 @@ struct EmailAuthView: View {
                         // Forgot password (only for sign in)
                         if !isSignUp {
                             Button(action: { showResetPassword = true }) {
-                                Text("Forgot Password?")
+                                Text("auth.email.forgot_password".localized)
                                     .font(.caption)
                                     .foregroundColor(.blue)
                             }
@@ -188,9 +188,9 @@ struct EmailAuthView: View {
                         // Toggle between sign in and sign up
                         Button(action: toggleMode) {
                             HStack(spacing: 4) {
-                                Text(isSignUp ? "Already have an account?" : "Don't have an account?")
+                                Text(isSignUp ? "auth.email.have_account".localized : "auth.email.no_account".localized)
                                     .foregroundColor(.secondary)
-                                Text(isSignUp ? "Sign In" : "Sign Up")
+                                Text(isSignUp ? "auth.email.signin_link".localized : "auth.email.signup_link".localized)
                                     .fontWeight(.semibold)
                                     .foregroundColor(.blue)
                             }
@@ -200,7 +200,7 @@ struct EmailAuthView: View {
                     .padding(.horizontal, 32)
 
                     if isSignUp {
-                        Text("By continuing, you agree to our [Privacy Policy](https://isolated.tech/instareply/privacy) and [Terms of Service](https://isolated.tech/instareply/terms)")
+                        Text(.init("auth.email.legal_notice".localized))
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
@@ -214,7 +214,7 @@ struct EmailAuthView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
+                    Button("auth.email.cancel".localized) {
                         dismiss()
                     }
                 }
@@ -292,22 +292,22 @@ struct ResetPasswordView: View {
                     .foregroundColor(.blue)
                     .padding(.top, 40)
 
-                Text("Reset Password")
+                Text("auth.reset.title".localized)
                     .font(.title)
                     .fontWeight(.bold)
 
-                Text("Enter your email address and we'll send you a link to reset your password.")
+                Text("auth.reset.description".localized)
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Email")
+                    Text("auth.reset.email_label".localized)
                         .font(.subheadline)
                         .foregroundColor(.secondary)
 
-                    TextField("your@email.com", text: $email)
+                    TextField("auth.email.email_placeholder".localized, text: $email)
                         .textContentType(.emailAddress)
                         .autocapitalization(.none)
                         .keyboardType(.emailAddress)
@@ -346,7 +346,7 @@ struct ResetPasswordView: View {
                             ProgressView()
                                 .progressViewStyle(CircularProgressViewStyle(tint: .white))
                         } else {
-                            Text("Send Reset Link")
+                            Text("auth.reset.send_button".localized)
                                 .fontWeight(.semibold)
                         }
                     }
@@ -364,7 +364,7 @@ struct ResetPasswordView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
+                    Button("auth.reset.cancel".localized) {
                         isPresented = false
                     }
                 }
@@ -387,7 +387,7 @@ struct ResetPasswordView: View {
 
                 await MainActor.run {
                     isLoading = false
-                    successMessage = "Password reset email sent! Check your inbox."
+                    successMessage = "auth.reset.success".localized
 
                     // Dismiss after showing success message
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2) {

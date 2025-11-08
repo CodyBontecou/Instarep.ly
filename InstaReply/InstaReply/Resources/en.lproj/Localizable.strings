@@ -128,3 +128,31 @@
 "onboarding.final.privacy_notice" = "We only process comments to generate replies. Read our [Privacy Policy](https://isolated.tech/instareply/privacy) to learn more.";
 "onboarding.final.button" = "Get Started";
 "onboarding.final.consent_required" = "Please grant consent on the previous page to continue";
+
+/* Email Auth */
+"auth.email.signin_title" = "Sign In";
+"auth.email.signup_title" = "Create Account";
+"auth.email.email_label" = "Email";
+"auth.email.email_placeholder" = "your@email.com";
+"auth.email.password_label" = "Password";
+"auth.email.password_placeholder" = "Password";
+"auth.email.confirm_password_label" = "Confirm Password";
+"auth.email.confirm_password_placeholder" = "Confirm Password";
+"auth.email.password_requirement" = "At least 6 characters";
+"auth.email.passwords_match" = "Passwords match";
+"auth.email.passwords_dont_match" = "Passwords don't match";
+"auth.email.signin_button" = "Sign In";
+"auth.email.signup_button" = "Create Account";
+"auth.email.forgot_password" = "Forgot Password?";
+"auth.email.have_account" = "Already have an account?";
+"auth.email.no_account" = "Don't have an account?";
+"auth.email.signup_link" = "Sign Up";
+"auth.email.signin_link" = "Sign In";
+"auth.email.legal_notice" = "By continuing, you agree to our [Privacy Policy](https://isolated.tech/instareply/privacy) and [Terms of Service](https://isolated.tech/instareply/terms)";
+"auth.email.cancel" = "Cancel";
+"auth.reset.title" = "Reset Password";
+"auth.reset.description" = "Enter your email address and we'll send you a link to reset your password.";
+"auth.reset.email_label" = "Email";
+"auth.reset.send_button" = "Send Reset Link";
+"auth.reset.success" = "Password reset email sent! Check your inbox.";
+"auth.reset.cancel" = "Cancel";
