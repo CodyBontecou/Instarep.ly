@@ -540,9 +540,35 @@ struct StatisticsCard: View {
     }
 
     private func formatResetDate(_ timestamp: Int) -> String {
-        let date = Date(timeIntervalSince1970: TimeInterval(timestamp) / 1000)
+        // If timestamp is 0 or invalid, calculate next midnight UTC
+        let date: Date
+        if timestamp == 0 {
+            // Calculate next midnight UTC from now
+            let calendar = Calendar(identifier: .gregorian)
+            var components = calendar.dateComponents(in: TimeZone(identifier: "UTC")!, from: Date())
+            components.hour = 0
+            components.minute = 0
+            components.second = 0
+            components.nanosecond = 0
+
+            if let midnight = calendar.date(from: components) {
+                // If we're past midnight today, add 1 day
+                if midnight <= Date() {
+                    date = calendar.date(byAdding: .day, value: 1, to: midnight) ?? Date()
+                } else {
+                    date = midnight
+                }
+            } else {
+                date = Date()
+            }
+        } else {
+            // Backend sends timestamp in seconds, not milliseconds
+            date = Date(timeIntervalSince1970: TimeInterval(timestamp))
+        }
+
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
+        formatter.timeStyle = .short
         return formatter.string(from: date)
     }
 }
