@@ -175,6 +175,8 @@ struct MainKeyboardView: View {
     @State private var showDebug: Bool = false
     @State private var hasGeneratedReply: Bool = false
 
+    @Environment(\.colorScheme) var colorScheme
+
     var body: some View {
         VStack(spacing: 12) {
             // Full Access Banner (if not enabled)
@@ -275,8 +277,8 @@ struct MainKeyboardView: View {
                         .font(.caption)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
-                        .background(Color.brandLight.opacity(0.2))
-                        .foregroundColor(.brandPrimary)
+                        .background(colorScheme == .dark ? Color.white.opacity(0.15) : Color.brandLight.opacity(0.2))
+                        .foregroundColor(colorScheme == .dark ? Color.white : .brandPrimary)
                         .cornerRadius(6)
                 }
             }

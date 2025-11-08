@@ -74,6 +74,8 @@ struct MainKeyboardView: View {
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
 
+    @Environment(\.colorScheme) var colorScheme
+
     var body: some View {
         VStack(spacing: 12) {
             // Comment Input Area
@@ -117,8 +119,8 @@ struct MainKeyboardView: View {
                         .font(.caption)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
-                        .background(Color.blue.opacity(0.1))
-                        .foregroundColor(.blue)
+                        .background(colorScheme == .dark ? Color.white.opacity(0.15) : Color.blue.opacity(0.1))
+                        .foregroundColor(colorScheme == .dark ? Color.white : .blue)
                         .cornerRadius(6)
                 }
             }
