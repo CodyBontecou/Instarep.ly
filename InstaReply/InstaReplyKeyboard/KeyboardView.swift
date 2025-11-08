@@ -110,7 +110,7 @@ struct KeyboardView: View {
 
     private func fetchUserStats() {
         // Only fetch stats if using backend mode and authenticated
-        guard !openAI.isAPIKeyRequired, let token = storage.getAuthToken() else {
+        guard !openAI.isAPIKeyRequired, storage.hasAuthToken() else {
             return
         }
 
@@ -124,6 +124,9 @@ struct KeyboardView: View {
 
         Task {
             do {
+                // Get valid token (will refresh if expired)
+                let token = try await TokenManager.shared.getValidToken()
+
                 // Simple inline implementation to fetch stats
                 let url = APIConfig.endpoint("/api/user-stats")
                 var request = URLRequest(url: url)
