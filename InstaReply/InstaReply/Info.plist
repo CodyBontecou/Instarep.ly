@@ -21,6 +21,20 @@
 	<string>556094661415-jr79km8cjc2iqq0ramd81rvnrc42crom.apps.googleusercontent.com</string>
 	<key>NSPrivacyPolicyURL</key>
 	<string>https://isolated.tech/instareply/privacy</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>de</string>
+		<string>it</string>
+		<string>pt</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>zh</string>
+	</array>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

@@ -291,6 +291,9 @@ class OpenAIService {
     // MARK: - Prompt Building
 
     private func buildSystemPrompt(with settings: ReplySettings) -> String {
+        // Get selected language from UserDefaults
+        let languageCode = UserDefaults.standard.string(forKey: "selectedLanguage") ?? "English"
+
         var prompt = """
         You are a helpful assistant for a social media creator. Your job is to generate \
         engaging, authentic replies to comments on their posts.
@@ -300,6 +303,9 @@ class OpenAIService {
 
         // Add the preset's detailed system prompt
         prompt += "\n\n\(settings.preset.systemPrompt)"
+
+        // Add language instruction
+        prompt += "\n\nIMPORTANT: Generate the reply in \(languageCode). Match the language of the comment if it's in \(languageCode), otherwise translate your reply to \(languageCode)."
 
         // Add emoji guidance
         prompt += "\n\n"
@@ -320,7 +326,7 @@ class OpenAIService {
         prompt += """
 
         IMPORTANT:
-        - Generate ONLY the reply text, no quotes or explanations
+        - Generate ONLY the reply text in \(languageCode), no quotes or explanations
         - Be authentic and human-like
         - Match the energy of the comment
         """
@@ -329,12 +335,15 @@ class OpenAIService {
     }
 
     private func buildUserPrompt(for comment: String, with settings: ReplySettings) -> String {
+        // Get selected language from UserDefaults
+        let languageCode = UserDefaults.standard.string(forKey: "selectedLanguage") ?? "English"
+
         return """
-        Generate a reply to this comment:
+        Generate a reply to this comment in \(languageCode):
 
         "\(comment)"
 
-        Reply in the style: \(settings.preset.rawValue), under \(settings.maxLength) characters.
+        Reply in the style: \(settings.preset.rawValue), under \(settings.maxLength) characters, in \(languageCode).
         """
     }
 

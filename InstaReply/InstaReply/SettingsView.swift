@@ -11,6 +11,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @StateObject private var storeKitService = StoreKitService.shared
+    @StateObject private var localizationManager = LocalizationManager.shared
 
     @State private var apiKey: String = ""
     @State private var settings: ReplySettings = ReplySettings(
@@ -38,6 +39,25 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // Language Selection Section
+                Section {
+                    Picker("", selection: $localizationManager.currentLanguage) {
+                        ForEach(AppLanguage.allCases) { language in
+                            HStack {
+                                Text(language.flag)
+                                Text(language.rawValue)
+                            }
+                            .tag(language)
+                        }
+                    }
+                    .pickerStyle(.navigationLink)
+                    .labelsHidden()
+                } header: {
+                    Text("language.title".localized)
+                } footer: {
+                    Text("language.footer".localized)
+                }
+
                 // API Key Section (only shown when using direct OpenAI mode)
                 if openAI.isAPIKeyRequired {
                     Section {
@@ -63,7 +83,7 @@ struct SettingsView: View {
                             if isValidating {
                                 ProgressView()
                             } else {
-                                Text("Validate & Save API Key")
+                                Text("api_key.validate".localized)
                             }
                         }
                     }
@@ -75,12 +95,12 @@ struct SettingsView: View {
                             .foregroundColor(message.contains("Success") ? .green : .red)
                     }
 
-                    Link("Get API Key from OpenAI", destination: URL(string: "https://platform.openai.com/api-keys")!)
+                    Link("api_key.get_key".localized, destination: URL(string: "https://platform.openai.com/api-keys")!)
                         .font(.caption)
                 } header: {
-                    Text("OpenAI API Key")
+                    Text("api_key.title".localized)
                 } footer: {
-                    Text("Your API key is stored securely and only used for generating replies. Never shared with anyone.")
+                    Text("api_key.footer".localized)
                 }
                 }
 
@@ -92,12 +112,12 @@ struct SettingsView: View {
                                 .foregroundColor(shouldShowPermissionsPrompt ? .orange : .green)
 
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(shouldShowPermissionsPrompt ? "Full Access Required" : "Full Access Enabled")
+                                Text(shouldShowPermissionsPrompt ? "permissions.required".localized : "permissions.enabled".localized)
                                     .font(.subheadline)
                                     .fontWeight(.medium)
 
                                 if shouldShowPermissionsPrompt {
-                                    Text("Enable Full Access to unlock all features:")
+                                    Text("permissions.enable_message".localized)
                                         .font(.caption)
                                         .foregroundColor(.secondary)
 
@@ -105,26 +125,26 @@ struct SettingsView: View {
                                         HStack(spacing: 4) {
                                             Image(systemName: "sparkles")
                                                 .font(.caption2)
-                                            Text("AI reply generation")
+                                            Text("permissions.feature.ai".localized)
                                                 .font(.caption2)
                                         }
                                         HStack(spacing: 4) {
                                             Image(systemName: "doc.on.clipboard")
                                                 .font(.caption2)
-                                            Text("Clipboard access without prompts")
+                                            Text("permissions.feature.clipboard".localized)
                                                 .font(.caption2)
                                         }
                                         HStack(spacing: 4) {
                                             Image(systemName: "chart.bar")
                                                 .font(.caption2)
-                                            Text("Usage statistics")
+                                            Text("permissions.feature.stats".localized)
                                                 .font(.caption2)
                                         }
                                     }
                                     .foregroundColor(.secondary)
                                     .padding(.top, 4)
                                 } else {
-                                    Text("All keyboard features are unlocked and working.")
+                                    Text("permissions.all_unlocked".localized)
                                         .font(.caption)
                                         .foregroundColor(.secondary)
                                 }
@@ -137,7 +157,7 @@ struct SettingsView: View {
                                     UIApplication.shared.open(url)
                                 }
                             }) {
-                                Label("Open Keyboard Settings", systemImage: "gear")
+                                Label("permissions.open_settings".localized, systemImage: "gear")
                                     .font(.caption)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 8)
@@ -148,12 +168,12 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("Keyboard Permissions")
+                    Text("permissions.title".localized)
                 } footer: {
                     if shouldShowPermissionsPrompt {
-                        Text("Go to Settings > Keyboard > Keyboards > InstaReply and enable \"Allow Full Access\" to unlock all features.")
+                        Text("permissions.footer_prompt".localized)
                     } else {
-                        Text("Full Access is enabled. Your privacy is protected - we never store keystrokes.")
+                        Text("permissions.footer_enabled".localized)
                     }
                 }
 
@@ -180,27 +200,27 @@ struct SettingsView: View {
                     }
 
                     // Include Emojis (Free)
-                    Toggle("Include Emojis", isOn: $settings.includeEmojis)
+                    Toggle("reply_style.include_emojis".localized, isOn: $settings.includeEmojis)
 
                     // Max Length
                     Stepper(value: $settings.maxLength, in: 50...280, step: 10) {
                         VStack(alignment: .leading) {
-                            Text("Max Length")
-                            Text("\(settings.maxLength) characters")
+                            Text("reply_style.max_length".localized)
+                            Text("reply_style.characters".localized(settings.maxLength))
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
                     }
                 } header: {
-                    Text("Reply Style")
+                    Text("reply_style.title".localized)
                 } footer: {
-                    Text("Choose how your replies will sound and feel. Each style has a unique personality.")
+                    Text("reply_style.footer".localized)
                 }
 
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
-                        Toggle("Auto-Generate on Paste", isOn: $settings.autoGenerateOnPaste)
-                        Text("Automatically generate replies when pasting a comment.")
+                        Toggle("keyboard.auto_generate".localized, isOn: $settings.autoGenerateOnPaste)
+                        Text("keyboard.auto_generate.desc".localized)
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .padding(.leading, 0)
@@ -208,15 +228,15 @@ struct SettingsView: View {
                     .padding(.vertical, 4)
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Toggle("Replace Input on Regenerate", isOn: $settings.replaceEntireInputOnRegenerate)
-                        Text("Clear the entire text field when regenerating a reply.")
+                        Toggle("keyboard.replace_on_regenerate".localized, isOn: $settings.replaceEntireInputOnRegenerate)
+                        Text("keyboard.replace_on_regenerate.desc".localized)
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .padding(.leading, 0)
                     }
                     .padding(.vertical, 4)
                 } header: {
-                    Text("Keyboard Behavior")
+                    Text("keyboard.title".localized)
                 }
 
                 // Custom Instructions Section
@@ -227,17 +247,17 @@ struct SettingsView: View {
                     ))
                     .frame(minHeight: 100)
                 } header: {
-                    Text("Custom Instructions")
+                    Text("custom_instructions.title".localized)
                 } footer: {
-                    Text("Add specific instructions about your brand voice, topics to avoid, or any other preferences.")
+                    Text("custom_instructions.footer".localized)
                 }
 
                 // Privacy & Data Section
-                Section(header: Text("Privacy & Data")) {
+                Section(header: Text("privacy.title".localized)) {
                     Toggle(isOn: $hasDataProcessingConsent) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("AI Reply Generation")
-                            Text("Allow comments to be processed by OpenAI")
+                            Text("privacy.ai_generation".localized)
+                            Text("privacy.ai_generation.desc".localized)
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -248,7 +268,7 @@ struct SettingsView: View {
 
                     if let consentDate = storage.getConsentTimestamp() {
                         HStack {
-                            Text("Consent given")
+                            Text("privacy.consent_given".localized)
                             Spacer()
                             Text(consentDate, style: .date)
                                 .font(.caption)
@@ -256,15 +276,15 @@ struct SettingsView: View {
                         }
                     }
 
-                    Link("OpenAI Privacy Policy", destination: URL(string: "https://openai.com/privacy")!)
+                    Link("privacy.openai_policy".localized, destination: URL(string: "https://openai.com/privacy")!)
                         .font(.caption)
                 }
 
                 // Legal Section
-                Section(header: Text("Legal")) {
+                Section(header: Text("legal.title".localized)) {
                     Link(destination: URL(string: "https://isolated.tech/instareply/privacy")!) {
                         HStack {
-                            Text("Privacy Policy")
+                            Text("legal.privacy_policy".localized)
                             Spacer()
                             Image(systemName: "arrow.up.forward.square")
                                 .font(.caption)
@@ -274,7 +294,7 @@ struct SettingsView: View {
 
                     Link(destination: URL(string: "https://isolated.tech/instareply/terms")!) {
                         HStack {
-                            Text("Terms of Service")
+                            Text("legal.terms_of_service".localized)
                             Spacer()
                             Image(systemName: "arrow.up.forward.square")
                                 .font(.caption)
@@ -284,22 +304,22 @@ struct SettingsView: View {
                 }
 
                 // About Section
-                Section("About") {
+                Section("about.title".localized) {
                     HStack {
-                        Text("Version")
+                        Text("about.version".localized)
                         Spacer()
                         Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
                             .foregroundColor(.secondary)
                     }
 
                     HStack {
-                        Text("Replies Generated")
+                        Text("about.replies_generated".localized)
                         Spacer()
                         Text("\(storage.getUsageCount())")
                             .foregroundColor(.secondary)
                     }
 
-                    Button("Reset Settings", role: .destructive) {
+                    Button("about.reset_settings".localized, role: .destructive) {
                         settings = ReplySettings(
                             preset: .friendlyConversational,
                             maxLength: 100,
@@ -312,7 +332,7 @@ struct SettingsView: View {
                     }
 
                     if !openAI.isAPIKeyRequired {
-                        Button("Log out", role: .destructive) {
+                        Button("about.log_out".localized, role: .destructive) {
                             authService.signOut()
                             onSignOut?()
                             dismiss()
@@ -322,16 +342,16 @@ struct SettingsView: View {
             }
             .frame(maxWidth: horizontalSizeClass == .regular ? 600 : .infinity)
             .frame(maxWidth: .infinity)
-            .navigationTitle("Settings")
+            .navigationTitle("settings.title".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
+                    Button("settings.cancel".localized) {
                         dismiss()
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Save") {
+                    Button("settings.save".localized) {
                         saveSettings()
                         dismiss()
                     }
@@ -384,7 +404,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .navigationTitle("Reply Style")
+        .navigationTitle("reply_style.title".localized)
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -415,13 +435,13 @@ struct SettingsView: View {
                 await MainActor.run {
                     if isValid {
                         storage.saveAPIKey(apiKey)
-                        validationMessage = "Success! API key is valid and saved."
+                        validationMessage = "api_key.success".localized
                     }
                     isValidating = false
                 }
             } catch {
                 await MainActor.run {
-                    validationMessage = "Error: \(error.localizedDescription)"
+                    validationMessage = "common.error".localized + ": \(error.localizedDescription)"
                     isValidating = false
                 }
             }

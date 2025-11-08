@@ -1,0 +1,130 @@
+import Foundation
+import SwiftUI
+import Combine
+
+/// Manages app localization and language preferences
+class LocalizationManager: ObservableObject {
+    static let shared = LocalizationManager()
+
+    @Published var currentLanguage: AppLanguage {
+        didSet {
+            UserDefaults.standard.set(currentLanguage.rawValue, forKey: "selectedLanguage")
+            // Update locale for the app
+            Bundle.setLanguage(currentLanguage.code)
+        }
+    }
+
+    private init() {
+        // Try to get saved language preference
+        if let savedLanguage = UserDefaults.standard.string(forKey: "selectedLanguage"),
+           let language = AppLanguage(rawValue: savedLanguage) {
+            self.currentLanguage = language
+        } else {
+            // Default to system language if supported, otherwise English
+            let systemLanguageCode = Locale.current.language.languageCode?.identifier ?? "en"
+            self.currentLanguage = AppLanguage.fromSystemCode(systemLanguageCode)
+        }
+
+        // Set the bundle language
+        Bundle.setLanguage(currentLanguage.code)
+    }
+
+    /// Get localized string for the current language
+    func localizedString(_ key: String, comment: String = "") -> String {
+        return NSLocalizedString(key, comment: comment)
+    }
+}
+
+/// Supported app languages
+enum AppLanguage: String, CaseIterable, Identifiable {
+    case english = "English"
+    case spanish = "Español"
+    case french = "Français"
+    case german = "Deutsch"
+    case italian = "Italiano"
+    case portuguese = "Português"
+    case japanese = "日本語"
+    case korean = "한국어"
+    case chinese = "中文"
+
+    var id: String { rawValue }
+
+    var code: String {
+        switch self {
+        case .english: return "en"
+        case .spanish: return "es"
+        case .french: return "fr"
+        case .german: return "de"
+        case .italian: return "it"
+        case .portuguese: return "pt"
+        case .japanese: return "ja"
+        case .korean: return "ko"
+        case .chinese: return "zh"
+        }
+    }
+
+    var flag: String {
+        switch self {
+        case .english: return "🇺🇸"
+        case .spanish: return "🇪🇸"
+        case .french: return "🇫🇷"
+        case .german: return "🇩🇪"
+        case .italian: return "🇮🇹"
+        case .portuguese: return "🇵🇹"
+        case .japanese: return "🇯🇵"
+        case .korean: return "🇰🇷"
+        case .chinese: return "🇨🇳"
+        }
+    }
+
+    static func fromSystemCode(_ code: String) -> AppLanguage {
+        switch code {
+        case "es": return .spanish
+        case "fr": return .french
+        case "de": return .german
+        case "it": return .italian
+        case "pt": return .portuguese
+        case "ja": return .japanese
+        case "ko": return .korean
+        case "zh": return .chinese
+        default: return .english
+        }
+    }
+}
+
+// Bundle extension to support runtime language switching
+private var bundleKey: UInt8 = 0
+
+extension Bundle {
+    static func setLanguage(_ language: String) {
+        defer {
+            object_setClass(Bundle.main, AnyLanguageBundle.self)
+        }
+        objc_setAssociatedObject(Bundle.main, &bundleKey, Bundle.main.path(forResource: language, ofType: "lproj"), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+    }
+
+    var currentLanguage: String? {
+        return objc_getAssociatedObject(self, &bundleKey) as? String
+    }
+}
+
+class AnyLanguageBundle: Bundle {
+    override func localizedString(forKey key: String, value: String?, table tableName: String?) -> String {
+        guard let path = objc_getAssociatedObject(self, &bundleKey) as? String,
+              let bundle = Bundle(path: path) else {
+            return super.localizedString(forKey: key, value: value, table: tableName)
+        }
+        return bundle.localizedString(forKey: key, value: value, table: tableName)
+    }
+}
+
+// SwiftUI String extension for easy localization
+extension String {
+    var localized: String {
+        return NSLocalizedString(self, comment: "")
+    }
+
+    func localized(_ args: CVarArg...) -> String {
+        return String(format: NSLocalizedString(self, comment: ""), arguments: args)
+    }
+}

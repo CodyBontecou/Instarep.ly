@@ -120,21 +120,21 @@ enum ReplyPreset: String, Codable, CaseIterable {
     var description: String {
         switch self {
         case .professionalBrief:
-            return "Polished and concise for business interactions"
+            return NSLocalizedString("preset.professional_brief.desc", comment: "")
         case .professionalDetailed:
-            return "Thorough and articulate for professional discussions"
+            return NSLocalizedString("preset.professional_detailed.desc", comment: "")
         case .friendlyConversational:
-            return "Warm and natural, like chatting with a friend"
+            return NSLocalizedString("preset.friendly_conversational.desc", comment: "")
         case .friendlyBrief:
-            return "Warm but quick, perfect for fast engagement"
+            return NSLocalizedString("preset.friendly_brief.desc", comment: "")
         case .enthusiasticEngaging:
-            return "Energetic and detailed, showing genuine excitement"
+            return NSLocalizedString("preset.enthusiastic_engaging.desc", comment: "")
         case .casualWitty:
-            return "Relaxed with clever humor and personality"
+            return NSLocalizedString("preset.casual_witty.desc", comment: "")
         case .casualBrief:
-            return "Laid-back and to the point"
+            return NSLocalizedString("preset.casual_brief.desc", comment: "")
         case .warmSupportive:
-            return "Empathetic and encouraging, showing care"
+            return NSLocalizedString("preset.warm_supportive.desc", comment: "")
         }
     }
 
@@ -162,53 +162,21 @@ enum ReplyPreset: String, Codable, CaseIterable {
     var systemPrompt: String {
         switch self {
         case .professionalBrief:
-            return """
-            Write professional, concise replies that respect the reader's time. Be polished and courteous. \
-            Get straight to the point while maintaining warmth. Use clear, direct language. \
-            Acknowledge the comment thoughtfully but keep your response succinct and actionable.
-            """
+            return NSLocalizedString("prompt.professional_brief", comment: "")
         case .professionalDetailed:
-            return """
-            Write thorough, articulate replies that demonstrate expertise and care. Be professional yet approachable. \
-            Provide comprehensive responses that address all aspects of the comment. Use well-structured language. \
-            Show thoughtfulness through detailed acknowledgment and meaningful engagement.
-            """
+            return NSLocalizedString("prompt.professional_detailed", comment: "")
         case .friendlyConversational:
-            return """
-            Write as if you're chatting naturally with a friend. Be warm, genuine, and personable. \
-            Use conversational language and show authentic interest in what they said. \
-            Keep it natural and flowing, like you're continuing a real conversation. Build connection through relatability.
-            """
+            return NSLocalizedString("prompt.friendly_conversational", comment: "")
         case .friendlyBrief:
-            return """
-            Write quick, friendly responses that feel personal despite being brief. Be warm but efficient. \
-            Get to the heart of your reply quickly while maintaining a personable tone. \
-            Show appreciation and connection in a few well-chosen words.
-            """
+            return NSLocalizedString("prompt.friendly_brief", comment: "")
         case .enthusiasticEngaging:
-            return """
-            Write with genuine excitement and energy that's infectious. Show authentic enthusiasm for their comment. \
-            Be detailed in expressing your appreciation and engagement. Use energetic language that conveys passion. \
-            Make them feel heard and valued through your spirited response.
-            """
+            return NSLocalizedString("prompt.enthusiastic_engaging", comment: "")
         case .casualWitty:
-            return """
-            Write with personality, clever humor, and a relaxed vibe. Be playful but genuine. \
-            Add wit and charm when appropriate, but always be authentic. Keep it light and fun. \
-            Show personality through creative, smart responses that make them smile.
-            """
+            return NSLocalizedString("prompt.casual_witty", comment: "")
         case .casualBrief:
-            return """
-            Write short, laid-back responses that feel effortless. Be relaxed and to the point. \
-            Keep it simple and genuine without overthinking. Use casual language that feels natural. \
-            Acknowledge their comment in a chill, straightforward way.
-            """
+            return NSLocalizedString("prompt.casual_brief", comment: "")
         case .warmSupportive:
-            return """
-            Write with empathy, encouragement, and genuine care. Show that you truly see and appreciate them. \
-            Be nurturing and supportive in your tone. Acknowledge emotions and build them up. \
-            Make them feel valued, heard, and supported through compassionate engagement.
-            """
+            return NSLocalizedString("prompt.warm_supportive", comment: "")
         }
     }
 }
