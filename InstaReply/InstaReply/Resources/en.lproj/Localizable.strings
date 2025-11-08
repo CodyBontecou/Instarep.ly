@@ -96,3 +96,35 @@
 /* Common */
 "common.error" = "Error";
 "common.success" = "Success";
+
+/* Onboarding */
+"onboarding.welcome.title" = "Welcome to InstaReply";
+"onboarding.welcome.subtitle" = "Generate AI-powered replies to your social media comments in seconds.";
+"onboarding.setup.title" = "Quick Setup";
+"onboarding.setup.step1" = "Open **Settings** → **Keyboard** → **Keyboards**";
+"onboarding.setup.step2" = "Tap **Add New Keyboard** → Select **InstaReply**";
+"onboarding.setup.step3" = "Enable **Allow Full Access** for AI features";
+"onboarding.setup.open_settings" = "Open Settings";
+"onboarding.full_access.title" = "Enable Full Access";
+"onboarding.full_access.subtitle" = "InstaReply needs Full Access to:";
+"onboarding.full_access.feature1" = "Generate AI-powered replies";
+"onboarding.full_access.feature2" = "Paste comments to reply to";
+"onboarding.full_access.feature3" = "Show your usage statistics";
+"onboarding.privacy.title" = "Your Privacy Matters";
+"onboarding.privacy.point1" = "We never store your keystrokes";
+"onboarding.privacy.point2" = "Comments are only sent to OpenAI for reply generation";
+"onboarding.privacy.point3" = "Your data is never shared or sold";
+"onboarding.data.title" = "How We Process Your Data";
+"onboarding.data.comments.title" = "Comments";
+"onboarding.data.comments.description" = "Comments you paste are sent to OpenAI's API to generate replies";
+"onboarding.data.privacy.title" = "Privacy";
+"onboarding.data.privacy.description" = "We don't store your comments. They're processed in real-time and discarded";
+"onboarding.data.keylogging.title" = "No Keylogging";
+"onboarding.data.keylogging.description" = "We only process text you explicitly paste. No keystroke tracking";
+"onboarding.consent.title" = "I understand and consent";
+"onboarding.consent.description" = "By enabling this, you agree to have your pasted comments processed by OpenAI's API. [Learn more](https://openai.com/privacy)";
+"onboarding.final.title" = "You're All Set!";
+"onboarding.final.subtitle" = "Start using InstaReply in any app by switching to the InstaReply keyboard.";
+"onboarding.final.privacy_notice" = "We only process comments to generate replies. Read our [Privacy Policy](https://isolated.tech/instareply/privacy) to learn more.";
+"onboarding.final.button" = "Get Started";
+"onboarding.final.consent_required" = "Please grant consent on the previous page to continue";

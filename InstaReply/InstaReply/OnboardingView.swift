@@ -65,12 +65,12 @@ struct WelcomePage: View {
                 .frame(width: 120, height: 120)
 
             VStack(spacing: 16) {
-                Text("Welcome to InstaReply")
+                Text("onboarding.welcome.title".localized)
                     .font(.largeTitle)
                     .fontWeight(.bold)
                     .multilineTextAlignment(.center)
 
-                Text("Generate AI-powered replies to your social media comments in seconds.")
+                Text("onboarding.welcome.subtitle".localized)
                     .font(.title3)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -95,24 +95,24 @@ struct SetupPage: View {
                 .symbolRenderingMode(.hierarchical)
 
             VStack(spacing: 20) {
-                Text("Quick Setup")
+                Text("onboarding.setup.title".localized)
                     .font(.largeTitle)
                     .fontWeight(.bold)
 
                 VStack(alignment: .leading, spacing: 20) {
                     SetupStep(
                         number: "1",
-                        text: "Open **Settings** → **Keyboard** → **Keyboards**"
+                        text: "onboarding.setup.step1".localized
                     )
 
                     SetupStep(
                         number: "2",
-                        text: "Tap **Add New Keyboard** → Select **InstaReply**"
+                        text: "onboarding.setup.step2".localized
                     )
 
                     SetupStep(
                         number: "3",
-                        text: "Enable **Allow Full Access** for AI features"
+                        text: "onboarding.setup.step3".localized
                     )
                 }
                 .padding(.horizontal, 24)
@@ -125,7 +125,7 @@ struct SetupPage: View {
             } label: {
                 HStack {
                     Image(systemName: "gear")
-                    Text("Open Settings")
+                    Text("onboarding.setup.open_settings".localized)
                 }
                 .font(.headline)
                 .foregroundStyle(.white)
@@ -178,24 +178,24 @@ struct FullAccessPage: View {
                 .symbolRenderingMode(.hierarchical)
 
             VStack(spacing: 20) {
-                Text("Enable Full Access")
+                Text("onboarding.full_access.title".localized)
                     .font(.largeTitle)
                     .fontWeight(.bold)
 
-                Text("InstaReply needs Full Access to:")
+                Text("onboarding.full_access.subtitle".localized)
                     .font(.body)
                     .foregroundColor(.secondary)
 
                 VStack(alignment: .leading, spacing: 16) {
-                    OnboardingFeatureRow(icon: "sparkles", text: "Generate AI-powered replies")
-                    OnboardingFeatureRow(icon: "doc.on.clipboard", text: "Paste comments to reply to")
-                    OnboardingFeatureRow(icon: "chart.bar", text: "Show your usage statistics")
+                    OnboardingFeatureRow(icon: "sparkles", text: "onboarding.full_access.feature1".localized)
+                    OnboardingFeatureRow(icon: "doc.on.clipboard", text: "onboarding.full_access.feature2".localized)
+                    OnboardingFeatureRow(icon: "chart.bar", text: "onboarding.full_access.feature3".localized)
                 }
                 .padding(.horizontal, 24)
             }
 
             VStack(spacing: 8) {
-                Text("Your Privacy Matters")
+                Text("onboarding.privacy.title".localized)
                     .font(.caption)
                     .fontWeight(.semibold)
 
@@ -204,7 +204,7 @@ struct FullAccessPage: View {
                         Image(systemName: "checkmark.shield.fill")
                             .font(.caption2)
                             .foregroundColor(.brandMedium)
-                        Text("We never store your keystrokes")
+                        Text("onboarding.privacy.point1".localized)
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
@@ -212,7 +212,7 @@ struct FullAccessPage: View {
                         Image(systemName: "checkmark.shield.fill")
                             .font(.caption2)
                             .foregroundColor(.brandMedium)
-                        Text("Comments are only sent to OpenAI for reply generation")
+                        Text("onboarding.privacy.point2".localized)
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
@@ -220,7 +220,7 @@ struct FullAccessPage: View {
                         Image(systemName: "checkmark.shield.fill")
                             .font(.caption2)
                             .foregroundColor(.brandMedium)
-                        Text("Your data is never shared or sold")
+                        Text("onboarding.privacy.point3".localized)
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
@@ -274,7 +274,7 @@ struct DataProcessingConsentView: View {
                 .symbolRenderingMode(.hierarchical)
 
             VStack(spacing: 20) {
-                Text("How We Process Your Data")
+                Text("onboarding.data.title".localized)
                     .font(.largeTitle)
                     .fontWeight(.bold)
                     .multilineTextAlignment(.center)
@@ -282,20 +282,20 @@ struct DataProcessingConsentView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     InfoRow(
                         icon: "doc.text",
-                        title: "Comments",
-                        description: "Comments you paste are sent to OpenAI's API to generate replies"
+                        title: "onboarding.data.comments.title".localized,
+                        description: "onboarding.data.comments.description".localized
                     )
 
                     InfoRow(
                         icon: "lock.shield",
-                        title: "Privacy",
-                        description: "We don't store your comments. They're processed in real-time and discarded"
+                        title: "onboarding.data.privacy.title".localized,
+                        description: "onboarding.data.privacy.description".localized
                     )
 
                     InfoRow(
                         icon: "keyboard",
-                        title: "No Keylogging",
-                        description: "We only process text you explicitly paste. No keystroke tracking"
+                        title: "onboarding.data.keylogging.title".localized,
+                        description: "onboarding.data.keylogging.description".localized
                     )
                 }
                 .padding(.horizontal, 24)
@@ -307,11 +307,11 @@ struct DataProcessingConsentView: View {
             VStack(spacing: 12) {
                 Toggle(isOn: $hasConsented) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("I understand and consent")
+                        Text("onboarding.consent.title".localized)
                             .font(.subheadline)
                             .fontWeight(.semibold)
 
-                        Text("By enabling this, you agree to have your pasted comments processed by OpenAI's API. [Learn more](https://openai.com/privacy)")
+                        Text(.init("onboarding.consent.description".localized))
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .tint(.blue)
@@ -371,11 +371,11 @@ struct GetStartedPage: View {
                 .symbolRenderingMode(.hierarchical)
 
             VStack(spacing: 16) {
-                Text("You're All Set!")
+                Text("onboarding.final.title".localized)
                     .font(.largeTitle)
                     .fontWeight(.bold)
 
-                Text("Start using InstaReply in any app by switching to the InstaReply keyboard.")
+                Text("onboarding.final.subtitle".localized)
                     .font(.title3)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -383,11 +383,11 @@ struct GetStartedPage: View {
             }
 
             VStack(spacing: 8) {
-                Text("Your Privacy Matters")
+                Text("onboarding.privacy.title".localized)
                     .font(.caption)
                     .fontWeight(.semibold)
 
-                Text("We only process comments to generate replies. Read our [Privacy Policy](https://isolated.tech/instareply/privacy) to learn more.")
+                Text(.init("onboarding.final.privacy_notice".localized))
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
@@ -401,7 +401,7 @@ struct GetStartedPage: View {
             Button {
                 hasCompletedOnboarding = true
             } label: {
-                Text("Get Started")
+                Text("onboarding.final.button".localized)
                     .font(.headline)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -413,7 +413,7 @@ struct GetStartedPage: View {
             .padding(.horizontal, 32)
 
             if !hasDataProcessingConsent {
-                Text("Please grant consent on the previous page to continue")
+                Text("onboarding.final.consent_required".localized)
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)

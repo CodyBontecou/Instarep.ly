@@ -96,3 +96,35 @@
 /* Common */
 "common.error" = "Error";
 "common.success" = "Éxito";
+
+/* Onboarding */
+"onboarding.welcome.title" = "Bienvenido a InstaReply";
+"onboarding.welcome.subtitle" = "Genera respuestas impulsadas por IA a tus comentarios en redes sociales en segundos.";
+"onboarding.setup.title" = "Configuración Rápida";
+"onboarding.setup.step1" = "Abre **Ajustes** → **Teclado** → **Teclados**";
+"onboarding.setup.step2" = "Toca **Añadir Nuevo Teclado** → Selecciona **InstaReply**";
+"onboarding.setup.step3" = "Activa **Permitir Acceso Completo** para funciones de IA";
+"onboarding.setup.open_settings" = "Abrir Ajustes";
+"onboarding.full_access.title" = "Activar Acceso Completo";
+"onboarding.full_access.subtitle" = "InstaReply necesita Acceso Completo para:";
+"onboarding.full_access.feature1" = "Generar respuestas impulsadas por IA";
+"onboarding.full_access.feature2" = "Pegar comentarios para responder";
+"onboarding.full_access.feature3" = "Mostrar tus estadísticas de uso";
+"onboarding.privacy.title" = "Tu Privacidad Importa";
+"onboarding.privacy.point1" = "Nunca almacenamos tus pulsaciones de teclas";
+"onboarding.privacy.point2" = "Los comentarios solo se envían a OpenAI para generar respuestas";
+"onboarding.privacy.point3" = "Tus datos nunca se comparten ni se venden";
+"onboarding.data.title" = "Cómo Procesamos Tus Datos";
+"onboarding.data.comments.title" = "Comentarios";
+"onboarding.data.comments.description" = "Los comentarios que pegas se envían a la API de OpenAI para generar respuestas";
+"onboarding.data.privacy.title" = "Privacidad";
+"onboarding.data.privacy.description" = "No almacenamos tus comentarios. Se procesan en tiempo real y se descartan";
+"onboarding.data.keylogging.title" = "Sin Registro de Teclas";
+"onboarding.data.keylogging.description" = "Solo procesamos el texto que pegas explícitamente. Sin seguimiento de teclas";
+"onboarding.consent.title" = "Entiendo y doy mi consentimiento";
+"onboarding.consent.description" = "Al activar esto, aceptas que tus comentarios pegados sean procesados por la API de OpenAI. [Más información](https://openai.com/privacy)";
+"onboarding.final.title" = "¡Todo Listo!";
+"onboarding.final.subtitle" = "Comienza a usar InstaReply en cualquier aplicación cambiando al teclado InstaReply.";
+"onboarding.final.privacy_notice" = "Solo procesamos comentarios para generar respuestas. Lee nuestra [Política de Privacidad](https://isolated.tech/instareply/privacy) para más información.";
+"onboarding.final.button" = "Comenzar";
+"onboarding.final.consent_required" = "Por favor, otorga el consentimiento en la página anterior para continuar";

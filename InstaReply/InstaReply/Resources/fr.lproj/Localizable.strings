@@ -96,3 +96,35 @@
 /* Common */
 "common.error" = "Erreur";
 "common.success" = "Succès";
+
+/* Onboarding */
+"onboarding.welcome.title" = "Bienvenue sur InstaReply";
+"onboarding.welcome.subtitle" = "Générez des réponses alimentées par IA à vos commentaires sur les réseaux sociaux en quelques secondes.";
+"onboarding.setup.title" = "Configuration Rapide";
+"onboarding.setup.step1" = "Ouvrez **Réglages** → **Clavier** → **Claviers**";
+"onboarding.setup.step2" = "Appuyez sur **Ajouter un Clavier** → Sélectionnez **InstaReply**";
+"onboarding.setup.step3" = "Activez **Autoriser l'accès complet** pour les fonctionnalités IA";
+"onboarding.setup.open_settings" = "Ouvrir les Réglages";
+"onboarding.full_access.title" = "Activer l'Accès Complet";
+"onboarding.full_access.subtitle" = "InstaReply a besoin de l'Accès Complet pour :";
+"onboarding.full_access.feature1" = "Générer des réponses alimentées par IA";
+"onboarding.full_access.feature2" = "Coller des commentaires auxquels répondre";
+"onboarding.full_access.feature3" = "Afficher vos statistiques d'utilisation";
+"onboarding.privacy.title" = "Votre Vie Privée Compte";
+"onboarding.privacy.point1" = "Nous ne stockons jamais vos frappes";
+"onboarding.privacy.point2" = "Les commentaires ne sont envoyés à OpenAI que pour générer des réponses";
+"onboarding.privacy.point3" = "Vos données ne sont jamais partagées ni vendues";
+"onboarding.data.title" = "Comment Nous Traitons Vos Données";
+"onboarding.data.comments.title" = "Commentaires";
+"onboarding.data.comments.description" = "Les commentaires que vous collez sont envoyés à l'API d'OpenAI pour générer des réponses";
+"onboarding.data.privacy.title" = "Confidentialité";
+"onboarding.data.privacy.description" = "Nous ne stockons pas vos commentaires. Ils sont traités en temps réel et supprimés";
+"onboarding.data.keylogging.title" = "Pas d'Enregistrement";
+"onboarding.data.keylogging.description" = "Nous ne traitons que le texte que vous collez explicitement. Aucun suivi des frappes";
+"onboarding.consent.title" = "Je comprends et je consens";
+"onboarding.consent.description" = "En activant ceci, vous acceptez que vos commentaires collés soient traités par l'API d'OpenAI. [En savoir plus](https://openai.com/privacy)";
+"onboarding.final.title" = "Tout est Prêt !";
+"onboarding.final.subtitle" = "Commencez à utiliser InstaReply dans n'importe quelle application en passant au clavier InstaReply.";
+"onboarding.final.privacy_notice" = "Nous ne traitons que les commentaires pour générer des réponses. Lisez notre [Politique de Confidentialité](https://isolated.tech/instareply/privacy) pour en savoir plus.";
+"onboarding.final.button" = "Commencer";
+"onboarding.final.consent_required" = "Veuillez accorder votre consentement sur la page précédente pour continuer";
