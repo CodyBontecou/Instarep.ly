@@ -82,7 +82,7 @@ struct ContentView: View {
                             .font(.title)
                             .fontWeight(.bold)
 
-                        Text("AI-Powered Reply Keyboard")
+                        Text("content.app_subtitle".localized)
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                     }
@@ -98,11 +98,11 @@ struct ContentView: View {
 
                     // Test Section
                     VStack(alignment: .leading, spacing: 16) {
-                        Text("Test Your Keyboard")
+                        Text("content.test_section.title".localized)
                             .font(.headline)
 
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Comment to Reply To:")
+                            Text("content.test_section.comment_label".localized)
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
 
@@ -125,7 +125,7 @@ struct ContentView: View {
                                 } else {
                                     Image(systemName: "sparkles")
                                 }
-                                Text(isGenerating ? "Generating..." : "Generate Reply")
+                                Text(isGenerating ? "content.test_section.generating".localized : "content.test_section.generate_button".localized)
                             }
                             .frame(maxWidth: .infinity)
                             .padding()
@@ -146,7 +146,7 @@ struct ContentView: View {
 
                         if !generatedReply.isEmpty {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("Generated Reply:")
+                                Text("content.test_section.generated_reply_label".localized)
                                     .font(.subheadline)
                                     .foregroundColor(.secondary)
 
@@ -159,7 +159,7 @@ struct ContentView: View {
                                 Button(action: {
                                     UIPasteboard.general.string = generatedReply
                                 }) {
-                                    Label("Copy to Clipboard", systemImage: "doc.on.doc")
+                                    Label("content.test_section.copy_button".localized, systemImage: "doc.on.doc")
                                         .font(.subheadline)
                                 }
                             }
@@ -198,7 +198,7 @@ struct ContentView: View {
                 .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.large])
                 .presentationDragIndicator(.visible)
             }
-            .toast(isShowing: $showKeyboardReadyToast, message: "Keyboard Ready! Switch to it in any app.", icon: "checkmark.circle.fill", duration: 3.0)
+            .toast(isShowing: $showKeyboardReadyToast, message: "content.toast.keyboard_ready".localized, icon: "checkmark.circle.fill", duration: 3.0)
             .onChange(of: isKeyboardReady) { newValue in
                 // Show toast when keyboard becomes ready and hasn't been shown before
                 if newValue && !storage.hasShownKeyboardReadyToast() {
@@ -250,18 +250,18 @@ struct StatusCard: View {
             HStack {
                 Image(systemName: isReady ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                     .foregroundColor(isReady ? .brandMedium : .brandLight)
-                Text(isReady ? "Keyboard Ready" : "Setup Required")
+                Text(isReady ? "content.status.ready".localized : "content.status.setup_required".localized)
                     .fontWeight(.semibold)
                 Spacer()
             }
 
             if !isReady {
-                Text(openAI.isAPIKeyRequired ? "Add your OpenAI API key in Settings to start generating replies." : "Sign in to start generating replies.")
+                Text(openAI.isAPIKeyRequired ? "content.status.api_key_needed".localized : "content.status.sign_in_needed".localized)
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                Text("Your keyboard is ready to use! Switch to it in any app.")
+                Text("content.status.ready_message".localized)
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -295,7 +295,7 @@ struct StatisticsCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Usage Statistics")
+                Text("content.stats.title".localized)
                     .font(.headline)
                 Spacer()
                 if isLoading {
@@ -318,7 +318,7 @@ struct StatisticsCard: View {
                     Button(action: fetchUserStats) {
                         HStack {
                             Image(systemName: "arrow.clockwise")
-                            Text("Retry")
+                            Text("content.stats.retry".localized)
                         }
                         .font(.caption)
                         .padding(.horizontal, 12)
@@ -361,14 +361,14 @@ struct StatisticsCard: View {
                             }
 
                             HStack(spacing: 2) {
-                                Text("Credits Remaining")
+                                Text("content.stats.credits_remaining".localized)
                                     .font(.caption)
                                     .foregroundColor(.secondary)
 
                                 // "Buy Credits" link for users without purchased credits
                                 if stats.creditBalance == 0 {
                                     Button(action: { showPaywall = true }) {
-                                        Text("· Buy Credits")
+                                        Text("content.stats.buy_credits".localized)
                                             .font(.caption)
                                             .fontWeight(.medium)
                                             .foregroundStyle(
@@ -396,13 +396,13 @@ struct StatisticsCard: View {
                                 Image(systemName: "purchased.circle.fill")
                                     .font(.caption)
                                     .foregroundColor(.brandMedium)
-                                Text("Purchased: \(stats.creditBalance)")
+                                Text(String(format: "content.stats.purchased_label".localized, stats.creditBalance))
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
                             Spacer()
                             if stats.creditBalance > 0 {
-                                Text("Never expires")
+                                Text("content.stats.never_expires".localized)
                                     .font(.caption2)
                                     .foregroundColor(.green)
                                     .padding(.horizontal, 6)
@@ -417,12 +417,12 @@ struct StatisticsCard: View {
                                 Image(systemName: "gift.circle.fill")
                                     .font(.caption)
                                     .foregroundColor(.brandLight)
-                                Text("Free Today: \(stats.dailyFreeRemaining)/\(stats.dailyFreeLimit)")
+                                Text(String(format: "content.stats.free_today_label".localized, stats.dailyFreeRemaining, stats.dailyFreeLimit))
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
                             Spacer()
-                            Text("Resets: \(formatResetDate(stats.dailyResetAt))")
+                            Text(String(format: "content.stats.resets_label".localized, formatResetDate(stats.dailyResetAt)))
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -442,12 +442,12 @@ struct StatisticsCard: View {
                         }
 
                         HStack(spacing: 2) {
-                            Text("Replies Generated")
+                            Text("content.stats.replies_generated".localized)
                                 .font(.caption)
                                 .foregroundColor(.secondary)
 
                             Button(action: { showPaywall = true }) {
-                                Text("· Buy Credits")
+                                Text("content.stats.buy_credits".localized)
                                     .font(.caption)
                                     .fontWeight(.medium)
                                     .foregroundStyle(
@@ -530,7 +530,7 @@ struct StatisticsCard: View {
         } catch {
             isLoading = false
             userStats = nil
-            statsError = "Failed to load usage stats"
+            statsError = "content.stats.failed_to_load".localized
             #if DEBUG
             print("❌ ContentView: Failed to fetch user stats: \(error)")
             print("   Error type: \(type(of: error))")
@@ -559,7 +559,7 @@ struct PremiumCTAButton: View {
                     .font(.system(size: 14))
                     .rotationEffect(.degrees(-15))
 
-                Text("Upgrade to Premium")
+                Text("content.premium.upgrade_button".localized)
                     .font(.caption)
                     .fontWeight(.medium)
             }

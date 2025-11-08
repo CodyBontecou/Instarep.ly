@@ -156,3 +156,77 @@
 "auth.reset.send_button" = "Envoyer le Lien";
 "auth.reset.success" = "Email de réinitialisation envoyé ! Vérifiez votre boîte de réception.";
 "auth.reset.cancel" = "Annuler";
+
+/* Keyboard View */
+"keyboard.comment_label" = "Commentaire auquel Répondre :";
+"keyboard.paste_button" = "Coller du Presse-papiers";
+"keyboard.generate_button" = "Générer une Réponse";
+"keyboard.generating" = "Génération...";
+"keyboard.success_message" = "Réponse insérée !";
+"keyboard.consent_error" = "La génération par IA nécessite un consentement. Veuillez l'activer dans Réglages > Confidentialité et Données.";
+"keyboard.full_access.title" = "Accès Complet Requis";
+"keyboard.full_access.subtitle" = "Activez dans Réglages > Clavier pour débloquer :";
+"keyboard.full_access.feature1" = "Statistiques d'utilisation";
+"keyboard.full_access.feature2" = "Génération de réponses par IA";
+"keyboard.full_access.feature3" = "Accès au presse-papiers";
+"keyboard.full_access.instructions" = "Allez à : Réglages > Clavier > Claviers > InstaReply";
+"keyboard.no_api_key.title" = "Clé API Requise";
+"keyboard.no_api_key.message" = "Veuillez ouvrir l'application Instarep.ly et ajouter votre clé API OpenAI dans Réglages.";
+"keyboard.not_authenticated.title" = "Connexion Requise";
+"keyboard.not_authenticated.message" = "Veuillez ouvrir l'application Instarep.ly et vous connecter pour utiliser les réponses IA.";
+
+
+/* ContentView */
+"content.app_subtitle" = "Clavier de Réponses Alimenté par IA";
+"content.test_section.title" = "Testez Votre Clavier";
+"content.test_section.comment_label" = "Commentaire auquel Répondre :";
+"content.test_section.generate_button" = "Générer une Réponse";
+"content.test_section.generating" = "Génération...";
+"content.test_section.generated_reply_label" = "Réponse Générée :";
+"content.test_section.copy_button" = "Copier dans le Presse-papiers";
+"content.status.ready" = "Clavier Prêt";
+"content.status.setup_required" = "Configuration Requise";
+"content.status.api_key_needed" = "Ajoutez votre clé API OpenAI dans Réglages pour commencer à générer des réponses.";
+"content.status.sign_in_needed" = "Connectez-vous pour commencer à générer des réponses.";
+"content.status.ready_message" = "Votre clavier est prêt à être utilisé ! Basculez vers lui dans n'importe quelle application.";
+"content.stats.title" = "Statistiques d'Utilisation";
+"content.stats.retry" = "Réessayer";
+"content.stats.credits_remaining" = "Crédits Restants";
+"content.stats.buy_credits" = "· Acheter des Crédits";
+"content.stats.purchased_label" = "Acheté : %d";
+"content.stats.never_expires" = "N'expire jamais";
+"content.stats.free_today_label" = "Gratuit Aujourd'hui : %d/%d";
+"content.stats.resets_label" = "Réinitialisation : %@";
+"content.stats.replies_generated" = "Réponses Générées";
+"content.stats.failed_to_load" = "Échec du chargement des statistiques d'utilisation";
+"content.toast.keyboard_ready" = "Clavier Prêt ! Basculez vers lui dans n'importe quelle application.";
+"content.premium.upgrade_button" = "Passer à Premium";
+
+
+/* PaywallView */
+"paywall.title" = "Acheter des Crédits";
+"paywall.subtitle" = "Achetez des crédits qui n'expirent jamais";
+"paywall.feature1.title" = "Les Crédits N'Expirent Jamais";
+"paywall.feature1.description" = "Utilisez-les quand vous en avez besoin";
+"paywall.feature2.title" = "Instructions Personnalisées";
+"paywall.feature2.description" = "Personnalisez le comportement de l'IA pour correspondre à votre voix";
+"paywall.feature3.title" = "Longueur Étendue";
+"paywall.feature3.description" = "Jusqu'à 2000 caractères par réponse";
+"paywall.feature4.title" = "Accumulez vos Crédits";
+"paywall.feature4.description" = "Achetez plusieurs packs et accumulez des crédits";
+"paywall.loading" = "Chargement des packs de crédits...";
+"paywall.unable_to_load" = "Impossible de Charger les Produits";
+"paywall.no_products" = "Aucun produit disponible";
+"paywall.retry" = "Réessayer";
+"paywall.buy_button" = "Acheter des Crédits";
+"paywall.restore" = "Restaurer les Achats";
+"paywall.free_tier_info" = "Les utilisateurs gratuits reçoivent 3 crédits quotidiens qui se réinitialisent à minuit UTC";
+"paywall.terms" = "Conditions d'Utilisation";
+"paywall.privacy" = "Politique de Confidentialité";
+"paywall.close" = "Fermer";
+"paywall.error" = "Erreur";
+"paywall.ok" = "OK";
+"paywall.best_value" = "MEILLEURE VALEUR";
+"paywall.per_credit_low" = "0,01$ par crédit";
+"paywall.per_credit_high" = "0,02$ par crédit";
+

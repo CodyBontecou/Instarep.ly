@@ -16,11 +16,11 @@ struct NotAuthenticatedView: View {
                 .font(.system(size: 60))
                 .foregroundColor(.blue)
 
-            Text("Sign In Required")
+            Text("keyboard.not_authenticated.title".localized)
                 .font(.headline)
                 .fontWeight(.semibold)
 
-            Text("Please open the Instarep.ly app and sign in to use the keyboard.")
+            Text("keyboard.not_authenticated.message".localized)
                 .font(.caption)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)

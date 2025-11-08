@@ -42,11 +42,11 @@ struct PaywallView: View {
                                 .frame(width: 80, height: 80)
                                 .padding(.top, 20)
 
-                            Text("Buy Credits")
+                            Text("paywall.title".localized)
                                 .font(.largeTitle)
                                 .fontWeight(.bold)
 
-                            Text("Purchase credits that never expire")
+                            Text("paywall.subtitle".localized)
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
@@ -57,26 +57,26 @@ struct PaywallView: View {
                         VStack(alignment: .leading, spacing: 16) {
                             FeatureRow(
                                 icon: "infinity.circle.fill",
-                                title: "Credits Never Expire",
-                                description: "Use them whenever you need"
+                                title: "paywall.feature1.title".localized,
+                                description: "paywall.feature1.description".localized
                             )
 
                             FeatureRow(
                                 icon: "paintbrush.fill",
-                                title: "Custom Prompt Instructions",
-                                description: "Personalize AI behavior to match your voice"
+                                title: "paywall.feature2.title".localized,
+                                description: "paywall.feature2.description".localized
                             )
 
                             FeatureRow(
                                 icon: "text.alignleft",
-                                title: "Extended Length",
-                                description: "Up to 2000 characters per reply"
+                                title: "paywall.feature3.title".localized,
+                                description: "paywall.feature3.description".localized
                             )
 
                             FeatureRow(
                                 icon: "plus.circle.fill",
-                                title: "Stack Your Credits",
-                                description: "Buy multiple packs and accumulate credits"
+                                title: "paywall.feature4.title".localized,
+                                description: "paywall.feature4.description".localized
                             )
                         }
                         .padding()
@@ -86,7 +86,7 @@ struct PaywallView: View {
 
                         // Credit pack products
                         if storeKitService.isLoadingProducts {
-                            ProgressView("Loading credit packs...")
+                            ProgressView("paywall.loading".localized)
                                 .padding()
                         } else if let errorMessage = storeKitService.productLoadError {
                             VStack(spacing: 16) {
@@ -94,7 +94,7 @@ struct PaywallView: View {
                                     .font(.system(size: 40))
                                     .foregroundColor(.brandLight)
 
-                                Text("Unable to Load Products")
+                                Text("paywall.unable_to_load".localized)
                                     .font(.headline)
 
                                 Text(errorMessage)
@@ -108,7 +108,7 @@ struct PaywallView: View {
                                         await loadProducts()
                                     }
                                 }) {
-                                    Text("Retry")
+                                    Text("paywall.retry".localized)
                                         .fontWeight(.semibold)
                                         .padding(.horizontal, 30)
                                         .padding(.vertical, 10)
@@ -133,7 +133,7 @@ struct PaywallView: View {
                             .padding(.horizontal)
                         } else {
                             VStack(spacing: 16) {
-                                Text("No products available")
+                                Text("paywall.no_products".localized)
                                     .font(.headline)
                                     .foregroundColor(.secondary)
 
@@ -142,7 +142,7 @@ struct PaywallView: View {
                                         await loadProducts()
                                     }
                                 }) {
-                                    Text("Retry")
+                                    Text("paywall.retry".localized)
                                         .fontWeight(.semibold)
                                         .padding(.horizontal, 30)
                                         .padding(.vertical, 10)
@@ -161,7 +161,7 @@ struct PaywallView: View {
                                     ProgressView()
                                         .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                 } else {
-                                    Text("Buy Credits")
+                                    Text("paywall.buy_button".localized)
                                         .fontWeight(.semibold)
                                 }
                             }
@@ -181,7 +181,7 @@ struct PaywallView: View {
                                     ProgressView()
                                         .progressViewStyle(CircularProgressViewStyle(tint: .brandPrimary))
                                 } else {
-                                    Text("Restore Purchases")
+                                    Text("paywall.restore".localized)
                                         .foregroundColor(.brandMedium)
                                 }
                             }
@@ -190,19 +190,19 @@ struct PaywallView: View {
 
                         // Free tier info
                         VStack(spacing: 8) {
-                            Text("Free users get 3 credits daily that reset at midnight UTC")
+                            Text("paywall.free_tier_info".localized)
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
 
                             HStack(spacing: 16) {
-                                Button("Terms of Service") {
+                                Button("paywall.terms".localized) {
                                     // Open terms URL
                                 }
                                 .font(.caption)
                                 .foregroundColor(.brandMedium)
 
-                                Button("Privacy Policy") {
+                                Button("paywall.privacy".localized) {
                                     // Open privacy URL
                                 }
                                 .font(.caption)
@@ -216,13 +216,13 @@ struct PaywallView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Close") {
+                    Button("paywall.close".localized) {
                         dismiss()
                     }
                 }
             }
-            .alert("Error", isPresented: $showError, presenting: errorMessage) { _ in
-                Button("OK") {
+            .alert("paywall.error".localized, isPresented: $showError, presenting: errorMessage) { _ in
+                Button("paywall.ok".localized) {
                     errorMessage = nil
                 }
             } message: { message in
@@ -345,7 +345,7 @@ struct CreditPackCard: View {
                             .font(.headline)
 
                         if isBestValue {
-                            Text("BEST VALUE")
+                            Text("paywall.best_value".localized)
                                 .font(.caption2)
                                 .fontWeight(.bold)
                                 .padding(.horizontal, 8)
@@ -362,11 +362,11 @@ struct CreditPackCard: View {
                         .foregroundColor(.brandMedium)
 
                     if isBestValue {
-                        Text("$0.01 per credit")
+                        Text("paywall.per_credit_low".localized)
                             .font(.caption)
                             .foregroundColor(.secondary)
                     } else {
-                        Text("$0.02 per credit")
+                        Text("paywall.per_credit_high".localized)
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }

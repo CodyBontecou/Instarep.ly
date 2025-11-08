@@ -230,7 +230,7 @@ struct MainKeyboardView: View {
             // Comment Input Area
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("Comment to Reply To:")
+                    Text("keyboard.comment_label".localized)
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .onLongPressGesture(minimumDuration: 1.5) {
@@ -271,7 +271,7 @@ struct MainKeyboardView: View {
 
                 // Paste Button
                 Button(action: pasteFromClipboard) {
-                    Label("Paste from Clipboard", systemImage: "doc.on.clipboard")
+                    Label("keyboard.paste_button".localized, systemImage: "doc.on.clipboard")
                         .font(.caption)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
@@ -295,7 +295,7 @@ struct MainKeyboardView: View {
                         } else {
                             Image(systemName: "sparkles")
                         }
-                        Text(isGenerating ? "Generating..." : "Generate Reply")
+                        Text(isGenerating ? "keyboard.generating".localized : "keyboard.generate_button".localized)
                             .fontWeight(.semibold)
                     }
                     .frame(maxWidth: .infinity)
@@ -335,7 +335,7 @@ struct MainKeyboardView: View {
                 HStack {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundColor(.brandMedium)
-                    Text("Reply inserted!")
+                    Text("keyboard.success_message".localized)
                         .font(.caption)
                         .foregroundColor(.brandMedium)
                 }
@@ -404,7 +404,7 @@ struct MainKeyboardView: View {
 
         // Check consent before generating
         guard storage.hasDataProcessingConsent() else {
-            errorMessage = "AI generation requires consent. Please enable in Settings > Privacy & Data."
+            errorMessage = "keyboard.consent_error".localized
             return
         }
 
@@ -474,11 +474,11 @@ struct FullAccessBanner: View {
                     .foregroundColor(.orange)
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Full Access Required")
+                    Text("keyboard.full_access.title".localized)
                         .font(.subheadline)
                         .fontWeight(.semibold)
 
-                    Text("Enable in Settings > Keyboard to unlock:")
+                    Text("keyboard.full_access.subtitle".localized)
                         .font(.caption)
                         .foregroundColor(.secondary)
 
@@ -486,26 +486,26 @@ struct FullAccessBanner: View {
                         HStack(spacing: 4) {
                             Image(systemName: "chart.bar")
                                 .font(.caption2)
-                            Text("Usage statistics")
+                            Text("keyboard.full_access.feature1".localized)
                                 .font(.caption2)
                         }
                         HStack(spacing: 4) {
                             Image(systemName: "sparkles")
                                 .font(.caption2)
-                            Text("AI reply generation")
+                            Text("keyboard.full_access.feature2".localized)
                                 .font(.caption2)
                         }
                         HStack(spacing: 4) {
                             Image(systemName: "doc.on.clipboard")
                                 .font(.caption2)
-                            Text("Clipboard access")
+                            Text("keyboard.full_access.feature3".localized)
                                 .font(.caption2)
                         }
                     }
                     .foregroundColor(.secondary)
                     .padding(.top, 2)
 
-                    Text("Go to: Settings > Keyboard > Keyboards > InstaReply")
+                    Text("keyboard.full_access.instructions".localized)
                         .font(.caption2)
                         .foregroundColor(.brandPrimary)
                         .padding(.top, 4)
@@ -530,10 +530,10 @@ struct NoAPIKeyView: View {
                 .foregroundColor(.brandLight)
 
             VStack(spacing: 8) {
-                Text("API Key Required")
+                Text("keyboard.no_api_key.title".localized)
                     .font(.headline)
 
-                Text("Please open the Instarep.ly app and add your OpenAI API key in Settings.")
+                Text("keyboard.no_api_key.message".localized)
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)

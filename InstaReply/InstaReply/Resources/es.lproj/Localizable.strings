@@ -156,3 +156,77 @@
 "auth.reset.send_button" = "Enviar Enlace";
 "auth.reset.success" = "¡Correo de restablecimiento enviado! Revisa tu bandeja de entrada.";
 "auth.reset.cancel" = "Cancelar";
+
+/* Keyboard View */
+"keyboard.comment_label" = "Comentario para Responder:";
+"keyboard.paste_button" = "Pegar del Portapapeles";
+"keyboard.generate_button" = "Generar Respuesta";
+"keyboard.generating" = "Generando...";
+"keyboard.success_message" = "¡Respuesta insertada!";
+"keyboard.consent_error" = "La generación por IA requiere consentimiento. Por favor actívalo en Ajustes > Privacidad y Datos.";
+"keyboard.full_access.title" = "Acceso Completo Requerido";
+"keyboard.full_access.subtitle" = "Activa en Ajustes > Teclado para desbloquear:";
+"keyboard.full_access.feature1" = "Estadísticas de uso";
+"keyboard.full_access.feature2" = "Generación de respuestas por IA";
+"keyboard.full_access.feature3" = "Acceso al portapapeles";
+"keyboard.full_access.instructions" = "Ve a: Ajustes > Teclado > Teclados > InstaReply";
+"keyboard.no_api_key.title" = "Clave API Requerida";
+"keyboard.no_api_key.message" = "Por favor abre la aplicación Instarep.ly y agrega tu clave API de OpenAI en Ajustes.";
+"keyboard.not_authenticated.title" = "Inicio de Sesión Requerido";
+"keyboard.not_authenticated.message" = "Por favor abre la aplicación Instarep.ly e inicia sesión para usar respuestas de IA.";
+
+
+/* ContentView */
+"content.app_subtitle" = "Teclado de Respuestas con IA";
+"content.test_section.title" = "Prueba tu Teclado";
+"content.test_section.comment_label" = "Comentario para Responder:";
+"content.test_section.generate_button" = "Generar Respuesta";
+"content.test_section.generating" = "Generando...";
+"content.test_section.generated_reply_label" = "Respuesta Generada:";
+"content.test_section.copy_button" = "Copiar al Portapapeles";
+"content.status.ready" = "Teclado Listo";
+"content.status.setup_required" = "Configuración Requerida";
+"content.status.api_key_needed" = "Agrega tu clave API de OpenAI en Ajustes para comenzar a generar respuestas.";
+"content.status.sign_in_needed" = "Inicia sesión para comenzar a generar respuestas.";
+"content.status.ready_message" = "¡Tu teclado está listo para usar! Cámbialo en cualquier aplicación.";
+"content.stats.title" = "Estadísticas de Uso";
+"content.stats.retry" = "Reintentar";
+"content.stats.credits_remaining" = "Créditos Restantes";
+"content.stats.buy_credits" = "· Comprar Créditos";
+"content.stats.purchased_label" = "Comprado: %d";
+"content.stats.never_expires" = "Nunca expira";
+"content.stats.free_today_label" = "Gratis Hoy: %d/%d";
+"content.stats.resets_label" = "Reinicio: %@";
+"content.stats.replies_generated" = "Respuestas Generadas";
+"content.stats.failed_to_load" = "Error al cargar estadísticas de uso";
+"content.toast.keyboard_ready" = "¡Teclado Listo! Cámbialo en cualquier aplicación.";
+"content.premium.upgrade_button" = "Actualizar a Premium";
+
+
+/* PaywallView */
+"paywall.title" = "Comprar Créditos";
+"paywall.subtitle" = "Compra créditos que nunca expiran";
+"paywall.feature1.title" = "Los Créditos Nunca Expiran";
+"paywall.feature1.description" = "Úsalos cuando los necesites";
+"paywall.feature2.title" = "Instrucciones Personalizadas";
+"paywall.feature2.description" = "Personaliza el comportamiento de la IA para que coincida con tu voz";
+"paywall.feature3.title" = "Longitud Extendida";
+"paywall.feature3.description" = "Hasta 2000 caracteres por respuesta";
+"paywall.feature4.title" = "Acumula tus Créditos";
+"paywall.feature4.description" = "Compra múltiples paquetes y acumula créditos";
+"paywall.loading" = "Cargando paquetes de créditos...";
+"paywall.unable_to_load" = "No se Pueden Cargar los Productos";
+"paywall.no_products" = "No hay productos disponibles";
+"paywall.retry" = "Reintentar";
+"paywall.buy_button" = "Comprar Créditos";
+"paywall.restore" = "Restaurar Compras";
+"paywall.free_tier_info" = "Los usuarios gratuitos obtienen 3 créditos diarios que se reinician a medianoche UTC";
+"paywall.terms" = "Términos de Servicio";
+"paywall.privacy" = "Política de Privacidad";
+"paywall.close" = "Cerrar";
+"paywall.error" = "Error";
+"paywall.ok" = "OK";
+"paywall.best_value" = "MEJOR VALOR";
+"paywall.per_credit_low" = "$0.01 por crédito";
+"paywall.per_credit_high" = "$0.02 por crédito";
+

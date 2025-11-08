@@ -156,3 +156,76 @@
 "auth.reset.send_button" = "Send Reset Link";
 "auth.reset.success" = "Password reset email sent! Check your inbox.";
 "auth.reset.cancel" = "Cancel";
+
+/* Keyboard View */
+"keyboard.comment_label" = "Comment to Reply To:";
+"keyboard.paste_button" = "Paste from Clipboard";
+"keyboard.generate_button" = "Generate Reply";
+"keyboard.generating" = "Generating...";
+"keyboard.success_message" = "Reply inserted!";
+"keyboard.consent_error" = "AI generation requires consent. Please enable in Settings > Privacy & Data.";
+"keyboard.full_access.title" = "Full Access Required";
+"keyboard.full_access.subtitle" = "Enable in Settings > Keyboard to unlock:";
+"keyboard.full_access.feature1" = "Usage statistics";
+"keyboard.full_access.feature2" = "AI reply generation";
+"keyboard.full_access.feature3" = "Clipboard access";
+"keyboard.full_access.instructions" = "Go to: Settings > Keyboard > Keyboards > InstaReply";
+"keyboard.no_api_key.title" = "API Key Required";
+"keyboard.no_api_key.message" = "Please open the Instarep.ly app and add your OpenAI API key in Settings.";
+"keyboard.not_authenticated.title" = "Sign In Required";
+"keyboard.not_authenticated.message" = "Please open the Instarep.ly app and sign in to use AI replies.";
+
+/* ContentView */
+"content.app_subtitle" = "AI-Powered Reply Keyboard";
+"content.test_section.title" = "Test Your Keyboard";
+"content.test_section.comment_label" = "Comment to Reply To:";
+"content.test_section.generate_button" = "Generate Reply";
+"content.test_section.generating" = "Generating...";
+"content.test_section.generated_reply_label" = "Generated Reply:";
+"content.test_section.copy_button" = "Copy to Clipboard";
+"content.status.ready" = "Keyboard Ready";
+"content.status.setup_required" = "Setup Required";
+"content.status.api_key_needed" = "Add your OpenAI API key in Settings to start generating replies.";
+"content.status.sign_in_needed" = "Sign in to start generating replies.";
+"content.status.ready_message" = "Your keyboard is ready to use! Switch to it in any app.";
+"content.stats.title" = "Usage Statistics";
+"content.stats.retry" = "Retry";
+"content.stats.credits_remaining" = "Credits Remaining";
+"content.stats.buy_credits" = "· Buy Credits";
+"content.stats.purchased_label" = "Purchased: %d";
+"content.stats.never_expires" = "Never expires";
+"content.stats.free_today_label" = "Free Today: %d/%d";
+"content.stats.resets_label" = "Resets: %@";
+"content.stats.replies_generated" = "Replies Generated";
+"content.stats.failed_to_load" = "Failed to load usage stats";
+"content.toast.keyboard_ready" = "Keyboard Ready! Switch to it in any app.";
+"content.premium.upgrade_button" = "Upgrade to Premium";
+
+
+/* PaywallView */
+"paywall.title" = "Buy Credits";
+"paywall.subtitle" = "Purchase credits that never expire";
+"paywall.feature1.title" = "Credits Never Expire";
+"paywall.feature1.description" = "Use them whenever you need";
+"paywall.feature2.title" = "Custom Prompt Instructions";
+"paywall.feature2.description" = "Personalize AI behavior to match your voice";
+"paywall.feature3.title" = "Extended Length";
+"paywall.feature3.description" = "Up to 2000 characters per reply";
+"paywall.feature4.title" = "Stack Your Credits";
+"paywall.feature4.description" = "Buy multiple packs and accumulate credits";
+"paywall.loading" = "Loading credit packs...";
+"paywall.unable_to_load" = "Unable to Load Products";
+"paywall.no_products" = "No products available";
+"paywall.retry" = "Retry";
+"paywall.buy_button" = "Buy Credits";
+"paywall.restore" = "Restore Purchases";
+"paywall.free_tier_info" = "Free users get 3 credits daily that reset at midnight UTC";
+"paywall.terms" = "Terms of Service";
+"paywall.privacy" = "Privacy Policy";
+"paywall.close" = "Close";
+"paywall.error" = "Error";
+"paywall.ok" = "OK";
+"paywall.best_value" = "BEST VALUE";
+"paywall.per_credit_low" = "$0.01 per credit";
+"paywall.per_credit_high" = "$0.02 per credit";
+
