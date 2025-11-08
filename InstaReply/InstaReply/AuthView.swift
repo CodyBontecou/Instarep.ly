@@ -118,7 +118,7 @@ struct AuthView: View {
                 .padding(.horizontal, 32)
                 .padding(.bottom, 16)
         }
-        .background(Color(.systemBackground))
+        .background(Color.brandBackground)
         .sheet(isPresented: $showEmailAuth) {
             EmailAuthView(isAuthenticated: $isAuthenticated)
         }

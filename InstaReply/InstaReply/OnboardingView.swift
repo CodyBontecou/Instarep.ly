@@ -41,6 +41,7 @@ struct OnboardingView: View {
         }
         .tabViewStyle(.page)
         .indexViewStyle(.page(backgroundDisplayMode: .always))
+        .background(Color.brandBackground)
         .onChange(of: hasCompletedOnboarding) { isCompleted in
             if isCompleted {
                 // Save consent preference when onboarding completes

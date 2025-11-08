@@ -23,9 +23,16 @@ extension Color {
     static let brandWarning = brandLight             // Warning states
     static let brandError = Color(hex: "DC2626")     // Error states (subtle red)
 
-    // Background Colors
-    static let brandBackground = Color(.systemBackground)
+    // Background Colors - Adaptive to match logo in both light and dark mode
+    static let brandBackground = Color(light: Color(hex: "FFFFFF"), dark: Color(hex: "0D1117"))
     static let brandCardBackground = Color(.systemGray6)
+
+    // Helper initializer for adaptive colors (light/dark mode)
+    init(light: Color, dark: Color) {
+        self.init(uiColor: UIColor(dynamicProvider: { traitCollection in
+            traitCollection.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
+        }))
+    }
 
     // Helper initializer for hex colors
     init(hex: String) {
