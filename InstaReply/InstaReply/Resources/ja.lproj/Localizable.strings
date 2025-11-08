@@ -1,0 +1,231 @@
+/* Settings View */
+"settings.title" = "設定";
+"settings.cancel" = "キャンセル";
+"settings.save" = "保存";
+
+/* Language Section */
+"language.title" = "言語";
+"language.footer" = "アプリとAI応答の優先言語を選択してください。";
+
+/* API Key Section */
+"api_key.title" = "OpenAI APIキー";
+"api_key.placeholder" = "sk-...";
+"api_key.validate" = "APIキーを検証して保存";
+"api_key.success" = "成功！APIキーは有効で保存されました。";
+"api_key.get_key" = "OpenAIからAPIキーを取得";
+"api_key.footer" = "APIキーは安全に保存され、返信の生成にのみ使用されます。誰とも共有されません。";
+
+/* Keyboard Permissions */
+"permissions.title" = "キーボードの権限";
+"permissions.required" = "フルアクセスが必要";
+"permissions.enabled" = "フルアクセスが有効";
+"permissions.enable_message" = "すべての機能のロックを解除するにはフルアクセスを有効にしてください：";
+"permissions.feature.ai" = "AI返信生成";
+"permissions.feature.clipboard" = "プロンプトなしのクリップボードアクセス";
+"permissions.feature.stats" = "使用統計";
+"permissions.all_unlocked" = "すべてのキーボード機能がロック解除され、動作しています。";
+"permissions.open_settings" = "キーボード設定を開く";
+"permissions.footer_prompt" = "設定 > 一般 > キーボード > キーボード > InstaReplyに移動し、「フルアクセスを許可」を有効にしてすべての機能のロックを解除してください。";
+"permissions.footer_enabled" = "フルアクセスが有効です。プライバシーは保護されています - キーストロークは保存されません。";
+
+/* Reply Style Section */
+"reply_style.title" = "返信スタイル";
+"reply_style.footer" = "返信の雰囲気を選択してください。各スタイルには独自の個性があります。";
+"reply_style.include_emojis" = "絵文字を含める";
+"reply_style.max_length" = "最大長";
+"reply_style.characters" = "%d文字";
+
+/* Reply Presets */
+"preset.professional_brief" = "プロフェッショナルで簡潔";
+"preset.professional_brief.desc" = "ビジネスのやり取りに適した洗練された簡潔なスタイル";
+"preset.professional_detailed" = "プロフェッショナルで詳細";
+"preset.professional_detailed.desc" = "専門的な議論に適した徹底的で明瞭なスタイル";
+"preset.friendly_conversational" = "フレンドリーで会話的";
+"preset.friendly_conversational.desc" = "友達とチャットするような温かく自然なスタイル";
+"preset.friendly_brief" = "フレンドリーで迅速";
+"preset.friendly_brief.desc" = "温かいが迅速、素早いやり取りに最適";
+"preset.enthusiastic_engaging" = "熱心で魅力的";
+"preset.enthusiastic_engaging.desc" = "エネルギッシュで詳細、真の興奮を示す";
+"preset.casual_witty" = "カジュアルで機知に富む";
+"preset.casual_witty.desc" = "リラックスした巧妙なユーモアと個性";
+"preset.casual_brief" = "カジュアルで迅速";
+"preset.casual_brief.desc" = "のんびりと要点を押さえたスタイル";
+"preset.warm_supportive" = "温かく支援的";
+"preset.warm_supportive.desc" = "共感的で励ましになる、ケアを示す";
+
+/* System Prompts for AI */
+"prompt.professional_brief" = "読者の時間を尊重する、プロフェッショナルで簡潔な返信を書いてください。洗練され礼儀正しくしてください。温かさを保ちながら要点を押さえてください。明確で直接的な言葉を使用してください。コメントを思慮深く認めますが、返信は簡潔で実行可能に保ってください。";
+"prompt.professional_detailed" = "専門知識とケアを示す、徹底的で明瞭な返信を書いてください。プロフェッショナルでありながら親しみやすくしてください。コメントのすべての側面に対処する包括的な応答を提供してください。よく構造化された言語を使用してください。詳細な認識と意味のあるエンゲージメントを通じて思慮深さを示してください。";
+"prompt.friendly_conversational" = "友達と自然にチャットしているかのように書いてください。温かく、誠実で、親しみやすくしてください。会話的な言葉を使用し、彼らが言ったことに真の興味を示してください。本当の会話を続けているように、自然で流れるように保ってください。共感を通じてつながりを築いてください。";
+"prompt.friendly_brief" = "簡潔でありながら個人的に感じる、迅速でフレンドリーな返信を書いてください。温かいが効率的にしてください。親しみやすい口調を保ちながら、返信の核心に素早く到達してください。よく選ばれた言葉で感謝とつながりを示してください。";
+"prompt.enthusiastic_engaging" = "伝染性のある真の興奮とエネルギーで書いてください。彼らのコメントに対する本物の熱意を示してください。感謝とエンゲージメントを表現する際に詳細にしてください。情熱を伝えるエネルギッシュな言葉を使用してください。あなたの熱意ある応答を通じて、聞かれ、大切にされていると感じさせてください。";
+"prompt.casual_witty" = "個性、巧妙なユーモア、リラックスした雰囲気で書いてください。遊び心がありながら誠実にしてください。適切なときに機知と魅力を加えますが、常に本物にしてください。軽快で楽しく保ってください。笑顔にさせる創造的で賢い応答を通じて個性を示してください。";
+"prompt.casual_brief" = "楽に感じる短くのんびりとした返信を書いてください。リラックスして要点を押さえてください。考えすぎずにシンプルで誠実に保ってください。自然に感じるカジュアルな言葉を使用してください。落ち着いた率直な方法で彼らのコメントを認めてください。";
+"prompt.warm_supportive" = "共感、励まし、真のケアで書いてください。あなたが本当に彼らを見て感謝していることを示してください。口調は育てと支援にしてください。感情を認め、励ましてください。思いやりのあるエンゲージメントを通じて、大切にされ、聞かれ、サポートされていると感じさせてください。";
+
+/* Keyboard Behavior */
+"keyboard.title" = "キーボードの動作";
+"keyboard.auto_generate" = "貼り付け時に自動生成";
+"keyboard.auto_generate.desc" = "コメントを貼り付けるときに自動的に返信を生成します。";
+"keyboard.replace_on_regenerate" = "再生成時に入力を置換";
+"keyboard.replace_on_regenerate.desc" = "返信を再生成するときにテキストフィールド全体をクリアします。";
+
+/* Custom Instructions */
+"custom_instructions.title" = "カスタム指示";
+"custom_instructions.footer" = "ブランドボイス、避けるべきトピック、その他の好みに関する具体的な指示を追加してください。";
+
+/* Privacy & Data */
+"privacy.title" = "プライバシーとデータ";
+"privacy.ai_generation" = "AI返信生成";
+"privacy.ai_generation.desc" = "OpenAIによるコメントの処理を許可";
+"privacy.consent_given" = "同意が得られました";
+"privacy.openai_policy" = "OpenAIプライバシーポリシー";
+
+/* Legal */
+"legal.title" = "法律";
+"legal.privacy_policy" = "プライバシーポリシー";
+"legal.terms_of_service" = "利用規約";
+
+/* About */
+"about.title" = "アプリについて";
+"about.version" = "バージョン";
+"about.replies_generated" = "生成された返信数";
+"about.reset_settings" = "設定をリセット";
+"about.log_out" = "ログアウト";
+
+/* Common */
+"common.error" = "エラー";
+"common.success" = "成功";
+
+/* Onboarding */
+"onboarding.welcome.title" = "InstaReplyへようこそ";
+"onboarding.welcome.subtitle" = "ソーシャルメディアコメントへのAI駆動の返信を数秒で生成します。";
+"onboarding.setup.title" = "クイックセットアップ";
+"onboarding.setup.step1" = "**設定** → **一般** → **キーボード** → **キーボード**を開きます";
+"onboarding.setup.step2" = "**新しいキーボードを追加** → **InstaReply**を選択";
+"onboarding.setup.step3" = "AI機能のために**フルアクセスを許可**を有効にします";
+"onboarding.setup.open_settings" = "設定を開く";
+"onboarding.full_access.title" = "フルアクセスを有効にする";
+"onboarding.full_access.subtitle" = "InstaReplyには次のためにフルアクセスが必要です：";
+"onboarding.full_access.feature1" = "AI駆動の返信を生成";
+"onboarding.full_access.feature2" = "返信するコメントを貼り付け";
+"onboarding.full_access.feature3" = "使用統計を表示";
+"onboarding.privacy.title" = "プライバシーは重要です";
+"onboarding.privacy.point1" = "キーストロークは保存しません";
+"onboarding.privacy.point2" = "コメントは返信生成のためにのみOpenAIに送信されます";
+"onboarding.privacy.point3" = "データは共有または販売されません";
+"onboarding.data.title" = "データの処理方法";
+"onboarding.data.comments.title" = "コメント";
+"onboarding.data.comments.description" = "貼り付けたコメントはOpenAIのAPIに送信され、返信を生成します";
+"onboarding.data.privacy.title" = "プライバシー";
+"onboarding.data.privacy.description" = "コメントは保存しません。リアルタイムで処理され破棄されます";
+"onboarding.data.keylogging.title" = "キーロギングなし";
+"onboarding.data.keylogging.description" = "明示的に貼り付けたテキストのみを処理します。キーストローク追跡はありません";
+"onboarding.consent.title" = "理解し同意します";
+"onboarding.consent.description" = "これを有効にすることで、貼り付けたコメントがOpenAIのAPIを通じて処理されることに同意します。[詳細を見る](https://openai.com/privacy)";
+"onboarding.final.title" = "準備完了！";
+"onboarding.final.subtitle" = "InstaReplyキーボードに切り替えて、任意のアプリでInstaReplyの使用を開始してください。";
+"onboarding.final.privacy_notice" = "返信を生成するためにのみコメントを処理します。詳細については[プライバシーポリシー](https://isolated.tech/instareply/privacy)をお読みください。";
+"onboarding.final.button" = "始める";
+"onboarding.final.consent_required" = "続行するには前のページで同意を与えてください";
+
+/* Email Auth */
+"auth.email.signin_title" = "サインイン";
+"auth.email.signup_title" = "アカウントを作成";
+"auth.email.email_label" = "メールアドレス";
+"auth.email.email_placeholder" = "your@email.com";
+"auth.email.password_label" = "パスワード";
+"auth.email.password_placeholder" = "パスワード";
+"auth.email.confirm_password_label" = "パスワードを確認";
+"auth.email.confirm_password_placeholder" = "パスワードを確認";
+"auth.email.password_requirement" = "6文字以上";
+"auth.email.passwords_match" = "パスワードが一致しています";
+"auth.email.passwords_dont_match" = "パスワードが一致しません";
+"auth.email.signin_button" = "サインイン";
+"auth.email.signup_button" = "アカウントを作成";
+"auth.email.forgot_password" = "パスワードをお忘れですか？";
+"auth.email.have_account" = "すでにアカウントをお持ちですか？";
+"auth.email.no_account" = "アカウントをお持ちではありませんか？";
+"auth.email.signup_link" = "サインアップ";
+"auth.email.signin_link" = "サインイン";
+"auth.email.legal_notice" = "続行することで、[プライバシーポリシー](https://isolated.tech/instareply/privacy)と[利用規約](https://isolated.tech/instareply/terms)に同意したことになります";
+"auth.email.cancel" = "キャンセル";
+"auth.reset.title" = "パスワードをリセット";
+"auth.reset.description" = "メールアドレスを入力してください。パスワードをリセットするリンクをお送りします。";
+"auth.reset.email_label" = "メールアドレス";
+"auth.reset.send_button" = "リセットリンクを送信";
+"auth.reset.success" = "パスワードリセットメールが送信されました！受信トレイをご確認ください。";
+"auth.reset.cancel" = "キャンセル";
+
+/* Keyboard View */
+"keyboard.comment_label" = "返信するコメント：";
+"keyboard.paste_button" = "クリップボードから貼り付け";
+"keyboard.generate_button" = "返信を生成";
+"keyboard.generating" = "生成中...";
+"keyboard.success_message" = "返信が挿入されました！";
+"keyboard.consent_error" = "AI生成には同意が必要です。設定 > プライバシーとデータで有効にしてください。";
+"keyboard.full_access.title" = "フルアクセスが必要";
+"keyboard.full_access.subtitle" = "設定 > キーボードで有効にして次をロック解除：";
+"keyboard.full_access.feature1" = "使用統計";
+"keyboard.full_access.feature2" = "AI返信生成";
+"keyboard.full_access.feature3" = "クリップボードアクセス";
+"keyboard.full_access.instructions" = "設定 > 一般 > キーボード > キーボード > InstaReplyに移動";
+"keyboard.no_api_key.title" = "APIキーが必要";
+"keyboard.no_api_key.message" = "Instarep.lyアプリを開き、設定でOpenAI APIキーを追加してください。";
+"keyboard.not_authenticated.title" = "サインインが必要";
+"keyboard.not_authenticated.message" = "Instarep.lyアプリを開き、サインインしてAI返信を使用してください。";
+
+/* ContentView */
+"content.app_subtitle" = "AI駆動の返信キーボード";
+"content.test_section.title" = "キーボードをテスト";
+"content.test_section.comment_label" = "返信するコメント：";
+"content.test_section.generate_button" = "返信を生成";
+"content.test_section.generating" = "生成中...";
+"content.test_section.generated_reply_label" = "生成された返信：";
+"content.test_section.copy_button" = "クリップボードにコピー";
+"content.status.ready" = "キーボード準備完了";
+"content.status.setup_required" = "セットアップが必要";
+"content.status.api_key_needed" = "返信の生成を開始するには、設定でOpenAI APIキーを追加してください。";
+"content.status.sign_in_needed" = "返信の生成を開始するにはサインインしてください。";
+"content.status.ready_message" = "キーボードは使用準備ができています！任意のアプリで切り替えてください。";
+"content.stats.title" = "使用統計";
+"content.stats.retry" = "再試行";
+"content.stats.credits_remaining" = "残りクレジット";
+"content.stats.buy_credits" = "· クレジットを購入";
+"content.stats.purchased_label" = "購入済み：%d";
+"content.stats.never_expires" = "無期限";
+"content.stats.free_today_label" = "今日の無料：%d/%d";
+"content.stats.resets_label" = "リセット：%@";
+"content.stats.replies_generated" = "生成された返信";
+"content.stats.failed_to_load" = "使用統計の読み込みに失敗しました";
+"content.toast.keyboard_ready" = "キーボード準備完了！任意のアプリで切り替えてください。";
+"content.premium.upgrade_button" = "プレミアムにアップグレード";
+
+
+/* PaywallView */
+"paywall.title" = "クレジットを購入";
+"paywall.subtitle" = "無期限のクレジットを購入";
+"paywall.feature1.title" = "クレジットは無期限";
+"paywall.feature1.description" = "必要なときにいつでも使用";
+"paywall.feature2.title" = "カスタムプロンプト指示";
+"paywall.feature2.description" = "AI動作をあなたの声に合わせてパーソナライズ";
+"paywall.feature3.title" = "拡張長さ";
+"paywall.feature3.description" = "返信あたり最大2000文字";
+"paywall.feature4.title" = "クレジットを積み重ねる";
+"paywall.feature4.description" = "複数のパックを購入してクレジットを蓄積";
+"paywall.loading" = "クレジットパックを読み込み中...";
+"paywall.unable_to_load" = "製品を読み込めません";
+"paywall.no_products" = "利用可能な製品はありません";
+"paywall.retry" = "再試行";
+"paywall.buy_button" = "クレジットを購入";
+"paywall.restore" = "購入を復元";
+"paywall.free_tier_info" = "無料ユーザーは毎日3クレジットを取得し、UTC午前0時にリセットされます";
+"paywall.terms" = "利用規約";
+"paywall.privacy" = "プライバシーポリシー";
+"paywall.close" = "閉じる";
+"paywall.error" = "エラー";
+"paywall.ok" = "OK";
+"paywall.best_value" = "最もお得";
+"paywall.per_credit_low" = "クレジットあたり$0.01";
+"paywall.per_credit_high" = "クレジットあたり$0.02";
+

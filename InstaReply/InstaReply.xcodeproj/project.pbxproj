@@ -7,23 +7,21 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		306138636266353436636130343864343934616661663437 /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 636437616262306136376132343463336231356134633165 /* LocalizationManager.swift */; };
 		5A080E937D3247A995EB286D /* APIConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = D30E5EE602A129CFE638F2A9 /* APIConfig.swift */; };
 		62055A5B2EB94F9E00D0930B /* InstaReplyKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 62055A542EB94F9E00D0930B /* InstaReplyKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		62055A672EB9509A00D0930B /* OpenAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A652EB9509A00D0930B /* OpenAIService.swift */; };
 		62055A682EB9509A00D0930B /* AppGroupStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A632EB9509A00D0930B /* AppGroupStorage.swift */; };
 		62055A692EB9509A00D0930B /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A642EB9509A00D0930B /* Models.swift */; };
-		306138636266353436636130343864343934616661663437 /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 636437616262306136376132343463336231356134633165 /* LocalizationManager.swift */; };
-
 		62055A6A2EB9509A00D0930B /* OpenAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A652EB9509A00D0930B /* OpenAIService.swift */; };
 		62055A6B2EB9509A00D0930B /* AppGroupStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A632EB9509A00D0930B /* AppGroupStorage.swift */; };
 		62055A6C2EB9509A00D0930B /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A642EB9509A00D0930B /* Models.swift */; };
-		656363333564346163643061346336656133333033636134 /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 636437616262306136376132343463336231356134633165 /* LocalizationManager.swift */; };
-
 		62055A6D2EB9509A00D0930B /* ColorExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A6E2EB9509A00D0930B /* ColorExtensions.swift */; };
 		62055A6F2EB9509A00D0930B /* ColorExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A6E2EB9509A00D0930B /* ColorExtensions.swift */; };
 		62276C892EBA494700046A1C /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 62276C882EBA494700046A1C /* GoogleSignIn */; };
 		62276C8B2EBA494700046A1C /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 62276C8A2EBA494700046A1C /* GoogleSignInSwift */; };
 		62276D792EBA60E600046A1C /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 62276D782EBA60E600046A1C /* StoreKit.framework */; };
+		656363333564346163643061346336656133333033636134 /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 636437616262306136376132343463336231356134633165 /* LocalizationManager.swift */; };
 		6C2490A05C25473BAEB2B880 /* SecureStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE857284E0D04A96B3CCE593 /* SecureStorage.swift */; };
 		80A1743DE488902D8A4E6D78 /* TokenManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68ED435385EF56BF0570EBE8 /* TokenManager.swift */; };
 		8D996F3648AD4EC7AEB2CDFF /* SecureStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE857284E0D04A96B3CCE593 /* SecureStorage.swift */; };
@@ -64,11 +62,10 @@
 		62055A542EB94F9E00D0930B /* InstaReplyKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = InstaReplyKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		62055A632EB9509A00D0930B /* AppGroupStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroupStorage.swift; sourceTree = "<group>"; };
 		62055A642EB9509A00D0930B /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
-		636437616262306136376132343463336231356134633165 /* LocalizationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationManager.swift; sourceTree = "<group>"; };
-
 		62055A652EB9509A00D0930B /* OpenAIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIService.swift; sourceTree = "<group>"; };
 		62055A6E2EB9509A00D0930B /* ColorExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorExtensions.swift; sourceTree = "<group>"; };
 		62276D782EBA60E600046A1C /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
+		636437616262306136376132343463336231356134633165 /* LocalizationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationManager.swift; sourceTree = "<group>"; };
 		68ED435385EF56BF0570EBE8 /* TokenManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenManager.swift; sourceTree = "<group>"; };
 		APIFILE0101010101010101 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		CE857284E0D04A96B3CCE593 /* SecureStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureStorage.swift; sourceTree = "<group>"; };
@@ -253,6 +250,11 @@
 				Base,
 				es,
 				fr,
+				ru,
+				"zh-Hans",
+				ja,
+				pt,
+				ko,
 			);
 			mainGroup = 62055A392EB94F5700D0930B;
 			minimizedProjectReferenceProxies = 1;

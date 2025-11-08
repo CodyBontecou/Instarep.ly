@@ -60,9 +60,20 @@ class AuthService: ObservableObject {
         self.currentUser = authResponse.user
         self.isAuthenticated = true
 
-        // Store token in keychain for security and in app group storage for keyboard extension
+        // Store tokens in keychain for security and in app group storage for keyboard extension
         keychain.store(key: "auth_token", value: authResponse.token)
         storage.saveAuthToken(authResponse.token)
+
+        // Store refresh token if available
+        if let refreshToken = authResponse.refreshToken {
+            keychain.store(key: "refresh_token", value: refreshToken)
+        }
+
+        // Store token expiry if available
+        if let expiryDate = authResponse.expirationDate {
+            let expiryTimestamp = expiryDate.timeIntervalSince1970
+            keychain.store(key: "token_expiry", value: String(expiryTimestamp))
+        }
 
         return authResponse
     }
@@ -170,9 +181,20 @@ class AuthService: ObservableObject {
         self.currentUser = authResponse.user
         self.isAuthenticated = true
 
-        // Store token in keychain and app group storage
+        // Store tokens in keychain and app group storage
         keychain.store(key: "auth_token", value: authResponse.token)
         storage.saveAuthToken(authResponse.token)
+
+        // Store refresh token if available
+        if let refreshToken = authResponse.refreshToken {
+            keychain.store(key: "refresh_token", value: refreshToken)
+        }
+
+        // Store token expiry if available
+        if let expiryDate = authResponse.expirationDate {
+            let expiryTimestamp = expiryDate.timeIntervalSince1970
+            keychain.store(key: "token_expiry", value: String(expiryTimestamp))
+        }
 
         return authResponse
     }
@@ -216,9 +238,20 @@ class AuthService: ObservableObject {
         self.currentUser = authResponse.user
         self.isAuthenticated = true
 
-        // Store token in keychain and app group storage
+        // Store tokens in keychain and app group storage
         keychain.store(key: "auth_token", value: authResponse.token)
         storage.saveAuthToken(authResponse.token)
+
+        // Store refresh token if available
+        if let refreshToken = authResponse.refreshToken {
+            keychain.store(key: "refresh_token", value: refreshToken)
+        }
+
+        // Store token expiry if available
+        if let expiryDate = authResponse.expirationDate {
+            let expiryTimestamp = expiryDate.timeIntervalSince1970
+            keychain.store(key: "token_expiry", value: String(expiryTimestamp))
+        }
 
         return authResponse
     }
@@ -272,6 +305,8 @@ class AuthService: ObservableObject {
         currentUser = nil
         isAuthenticated = false
         keychain.delete(key: "auth_token")
+        keychain.delete(key: "refresh_token")
+        keychain.delete(key: "token_expiry")
         storage.deleteAuthToken()
     }
     
@@ -319,9 +354,56 @@ class AuthService: ObservableObject {
         #endif
 
         if httpResponse.statusCode == 401 {
-            // Token expired, sign out
-            signOut()
-            throw InstaReplyError.notAuthenticated
+            // Token expired, try to refresh it
+            #if DEBUG
+            print("🔄 getUserStats: Received 401, attempting token refresh")
+            #endif
+
+            do {
+                let newToken = try await refreshAccessToken()
+
+                #if DEBUG
+                print("🔄 getUserStats: Token refreshed, retrying request")
+                #endif
+
+                // Retry the request with new token
+                var retryRequest = URLRequest(url: url)
+                retryRequest.httpMethod = "GET"
+                retryRequest.setValue("Bearer \(newToken)", forHTTPHeaderField: "Authorization")
+
+                let (retryData, retryResponse) = try await URLSession.shared.data(for: retryRequest)
+
+                guard let retryHttpResponse = retryResponse as? HTTPURLResponse else {
+                    throw InstaReplyError.networkError("Invalid response after refresh")
+                }
+
+                if retryHttpResponse.statusCode != 200 {
+                    if let errorData = try? JSONDecoder().decode(BackendErrorResponse.self, from: retryData) {
+                        throw InstaReplyError.networkError(errorData.message ?? errorData.error)
+                    } else {
+                        throw InstaReplyError.networkError("Failed to fetch user stats after token refresh")
+                    }
+                }
+
+                // Decode the retry response
+                let decoder = JSONDecoder()
+                if let stats = try? decoder.decode(UserUsageStats.self, from: retryData) {
+                    return stats
+                }
+
+                struct UserStatsResponse: Codable {
+                    let usage: UserUsageStats
+                }
+                let statsResponse = try decoder.decode(UserStatsResponse.self, from: retryData)
+                return statsResponse.usage
+
+            } catch {
+                #if DEBUG
+                print("❌ getUserStats: Token refresh failed: \(error)")
+                #endif
+                // If refresh fails, user will be signed out by refreshAccessToken
+                throw error
+            }
         }
 
         if httpResponse.statusCode != 200 {
@@ -354,7 +436,90 @@ class AuthService: ObservableObject {
         #endif
         return statsResponse.usage
     }
-    
+
+    /// Refreshes the access token using the stored refresh token
+    /// - Returns: The new access token
+    /// - Throws: InstaReplyError if refresh fails
+    func refreshAccessToken() async throws -> String {
+        guard let refreshToken = keychain.retrieve(key: "refresh_token") else {
+            #if DEBUG
+            print("❌ refreshAccessToken: No refresh token found")
+            #endif
+            // No refresh token available, sign out
+            signOut()
+            throw InstaReplyError.notAuthenticated
+        }
+
+        #if DEBUG
+        print("🔄 refreshAccessToken: Attempting to refresh token")
+        #endif
+
+        let url = APIConfig.endpoint("/api/refresh")
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        let requestBody: [String: String] = [
+            "refreshToken": refreshToken
+        ]
+        request.httpBody = try JSONEncoder().encode(requestBody)
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            #if DEBUG
+            print("❌ refreshAccessToken: Invalid HTTP response")
+            #endif
+            throw InstaReplyError.networkError("Invalid response")
+        }
+
+        #if DEBUG
+        print("📡 refreshAccessToken HTTP Status: \(httpResponse.statusCode)")
+        #endif
+
+        if httpResponse.statusCode == 401 {
+            // Refresh token is also invalid/expired, sign out
+            #if DEBUG
+            print("❌ refreshAccessToken: Refresh token invalid/expired, signing out")
+            #endif
+            signOut()
+            throw InstaReplyError.notAuthenticated
+        }
+
+        if httpResponse.statusCode != 200 {
+            if let errorData = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                throw InstaReplyError.networkError(errorData.message ?? errorData.error)
+            } else {
+                throw InstaReplyError.networkError("Token refresh failed")
+            }
+        }
+
+        // Decode the new tokens
+        let authResponse = try JSONDecoder().decode(AuthResponse.self, from: data)
+
+        // Update stored tokens
+        self.authToken = authResponse.token
+        keychain.store(key: "auth_token", value: authResponse.token)
+        storage.saveAuthToken(authResponse.token)
+
+        // Update refresh token if a new one was provided
+        if let newRefreshToken = authResponse.refreshToken {
+            keychain.store(key: "refresh_token", value: newRefreshToken)
+        }
+
+        // Update token expiry if available
+        if let expiryDate = authResponse.expirationDate {
+            let expiryTimestamp = expiryDate.timeIntervalSince1970
+            keychain.store(key: "token_expiry", value: String(expiryTimestamp))
+        }
+
+        #if DEBUG
+        print("✅ refreshAccessToken: Token refreshed successfully")
+        #endif
+
+        return authResponse.token
+    }
+
     // MARK: - Private Methods
     
     private func loadAuthToken() {
