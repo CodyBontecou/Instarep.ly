@@ -1,5 +1,6 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
-import { verifyJWT, generateJWT, generateRefreshToken } from '../lib/auth';
+import { verifyJWT, generateJWT, getUserStats } from '../lib/auth';
+import { getUser } from '../lib/supabase';
 
 interface RefreshTokenRequest {
   refreshToken: string;
@@ -31,14 +32,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
+    // Get user data
+    const user = await getUser(decoded.userId);
+    if (!user) {
+      return res.status(404).json({
+        error: 'User not found',
+        message: 'The user associated with this token no longer exists',
+      });
+    }
+
     // Generate new access token
     const newAccessToken = generateJWT(decoded.userId);
 
-    // Return the new access token (keep the same refresh token)
+    // Get user stats
+    const stats = await getUserStats(decoded.userId);
+
+    // Return the new access token with user data (matches auth endpoint format)
     return res.status(200).json({
       accessToken: newAccessToken,
       refreshToken: body.refreshToken, // Keep same refresh token
       expiresIn: 900, // 15 minutes in seconds
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.email?.split('@')[0] || null,
+        tier: user.tier,
+        createdAt: new Date(user.created_at).getTime(),
+      },
+      usage: stats,
     });
   } catch (error) {
     console.error('Token refresh error:', error);
