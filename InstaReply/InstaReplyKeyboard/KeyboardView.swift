@@ -107,14 +107,16 @@ struct KeyboardView: View {
                 Button(action: {
                     let startTime = Date()
                     logger.info("🎯 Button tapped at \(startTime.timeIntervalSince1970)")
+                    NSLog("🎯 [KEYBOARD] Button tapped at \(startTime.timeIntervalSince1970)")
                     showProfilePicker.toggle()
                     let endTime = Date()
                     let duration = endTime.timeIntervalSince(startTime) * 1000
                     logger.info("🎯 Toggle completed in \(String(format: "%.2f", duration))ms - showProfilePicker: \(showProfilePicker)")
+                    NSLog("🎯 [KEYBOARD] Toggle completed in \(String(format: "%.2f", duration))ms - showProfilePicker: \(showProfilePicker)")
                 }) {
                     Image(systemName: "person.crop.rectangle")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(showProfilePicker ? .blue : .secondary)
                         .frame(width: 32, height: 32)
                         .contentShape(Rectangle())
                 }
