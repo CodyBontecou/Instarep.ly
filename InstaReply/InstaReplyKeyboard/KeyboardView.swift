@@ -217,8 +217,8 @@ struct KeyboardView: View {
                     .animation(.easeInOut(duration: 0.2), value: showLanguagePicker)
                 } else if showProfilePicker {
                     ZStack {
-                        // Dimmed background
-                        Color.black.opacity(0.3)
+                        // Transparent background for tap gesture
+                        Color.clear
                             .ignoresSafeArea()
                             .onTapGesture {
                                 withAnimation {
@@ -1044,9 +1044,21 @@ struct ProfilePickerView: View {
                     .font(.headline)
                 Spacer()
                 Button(action: {
+                    // Navigate to create profile in settings
+                    if let url = URL(string: "instarep://settings/profiles/new") {
+                        openURL(url)
+                    }
+                    showPicker = false
+                }) {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.system(size: 18))
+                        .foregroundColor(.secondary)
+                }
+                Button(action: {
                     showPicker = false
                 }) {
                     Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 18))
                         .foregroundColor(.secondary)
                 }
             }

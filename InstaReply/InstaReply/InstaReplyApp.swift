@@ -15,6 +15,7 @@ struct InstaReplyApp: App {
     @State private var toastIsError = false
     @State private var showPaywallFromDeepLink = false
     @State private var showSettingsFromDeepLink = false
+    @State private var showCreateProfileFromDeepLink = false
     @StateObject private var localizationManager = LocalizationManager.shared
 
     init() {
@@ -28,7 +29,11 @@ struct InstaReplyApp: App {
         WindowGroup {
             Group {
                 if hasCompletedOnboarding {
-                    ContentView(showPaywallFromDeepLink: $showPaywallFromDeepLink, showSettingsFromDeepLink: $showSettingsFromDeepLink)
+                    ContentView(
+                        showPaywallFromDeepLink: $showPaywallFromDeepLink,
+                        showSettingsFromDeepLink: $showSettingsFromDeepLink,
+                        showCreateProfileFromDeepLink: $showCreateProfileFromDeepLink
+                    )
                 } else {
                     OnboardingView(hasCompletedOnboarding: $hasCompletedOnboarding)
                 }
@@ -80,7 +85,7 @@ struct InstaReplyApp: App {
         case "premium":
             handlePremiumDeepLink()
         case "settings":
-            handleSettingsDeepLink()
+            handleSettingsDeepLink(components: components)
         default:
             print("⚠️ Unknown deep link host: \(components.host ?? "none")")
         }
@@ -211,8 +216,16 @@ struct InstaReplyApp: App {
         showPaywallFromDeepLink = true
     }
 
-    private func handleSettingsDeepLink() {
+    private func handleSettingsDeepLink(components: URLComponents) {
         print("⚙️ Settings deep link detected - opening settings")
-        showSettingsFromDeepLink = true
+
+        // Check if there's a path to navigate to specific settings
+        let path = components.path
+        if path == "/profiles/new" {
+            print("📝 Navigate to create profile")
+            showCreateProfileFromDeepLink = true
+        } else {
+            showSettingsFromDeepLink = true
+        }
     }
 }

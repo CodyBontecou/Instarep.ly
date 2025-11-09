@@ -10,6 +10,7 @@ import SwiftUI
 struct ContentView: View {
     @Binding var showPaywallFromDeepLink: Bool
     @Binding var showSettingsFromDeepLink: Bool
+    @Binding var showCreateProfileFromDeepLink: Bool
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var showingSettings = false
@@ -183,9 +184,12 @@ struct ContentView: View {
                 }
             }
             .sheet(isPresented: $showingSettings) {
-                SettingsView(onSignOut: {
-                    // No need to set isAuthenticated - AuthService will handle it
-                })
+                SettingsView(
+                    showCreateProfileFromDeepLink: $showCreateProfileFromDeepLink,
+                    onSignOut: {
+                        // No need to set isAuthenticated - AuthService will handle it
+                    }
+                )
                 .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.large])
                 .presentationDragIndicator(.visible)
             }
@@ -210,6 +214,13 @@ struct ContentView: View {
                     showingSettings = true
                     // Reset the binding
                     showSettingsFromDeepLink = false
+                }
+            }
+            .onChange(of: showCreateProfileFromDeepLink) { newValue in
+                // Show settings when create profile deep link triggers it
+                if newValue {
+                    showingSettings = true
+                    // showCreateProfileFromDeepLink will be handled by SettingsView
                 }
             }
         }
@@ -679,5 +690,9 @@ extension View {
 }
 
 #Preview {
-    ContentView(showPaywallFromDeepLink: .constant(false), showSettingsFromDeepLink: .constant(false))
+    ContentView(
+        showPaywallFromDeepLink: .constant(false),
+        showSettingsFromDeepLink: .constant(false),
+        showCreateProfileFromDeepLink: .constant(false)
+    )
 }

@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Binding var showCreateProfileFromDeepLink: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @StateObject private var storeKitService = StoreKitService.shared
@@ -32,6 +33,7 @@ struct SettingsView: View {
     @State private var showingDeleteAccountConfirmation = false
     @State private var isDeletingAccount = false
     @State private var deleteAccountError: String?
+    @State private var navigateToProfiles = false
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
@@ -64,7 +66,10 @@ struct SettingsView: View {
 
                 // Profiles Section
                 Section {
-                    NavigationLink(destination: ProfilesView()) {
+                    NavigationLink(
+                        destination: ProfilesView(showCreateProfileOnAppear: $showCreateProfileFromDeepLink),
+                        isActive: $navigateToProfiles
+                    ) {
                         Label("Profiles", systemImage: "person.crop.rectangle.stack")
                     }
                 } header: {
@@ -379,6 +384,22 @@ struct SettingsView: View {
             }
             .onAppear {
                 loadSettings()
+
+                // Check if we should navigate to profiles on appear
+                if showCreateProfileFromDeepLink {
+                    // Delay slightly to let the view hierarchy settle
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        navigateToProfiles = true
+                    }
+                }
+            }
+            .onChange(of: showCreateProfileFromDeepLink) { newValue in
+                if newValue {
+                    // Navigate to profiles when deep link triggers it
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        navigateToProfiles = true
+                    }
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
                 // Refresh permissions status when user returns from Settings
@@ -509,6 +530,6 @@ struct SettingsView: View {
 }
 
 #Preview {
-    SettingsView()
+    SettingsView(showCreateProfileFromDeepLink: .constant(false))
         .environmentObject(LocalizationManager.shared)
 }

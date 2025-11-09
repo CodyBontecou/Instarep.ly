@@ -173,7 +173,10 @@ class AppGroupStorage {
     }
 
     func hasAuthToken() -> Bool {
-        return getAuthToken() != nil && !getAuthToken()!.isEmpty
+        guard let token = getAuthToken() else {
+            return false
+        }
+        return !token.isEmpty
     }
 
     // MARK: - Refresh Token Management (Secure Keychain Storage)
@@ -191,7 +194,10 @@ class AppGroupStorage {
     }
 
     func hasRefreshToken() -> Bool {
-        return getRefreshToken() != nil && !getRefreshToken()!.isEmpty
+        guard let token = getRefreshToken() else {
+            return false
+        }
+        return !token.isEmpty
     }
 
     // MARK: - Token Expiration Management

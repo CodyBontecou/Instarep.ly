@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ProfilesView: View {
+    @Binding var showCreateProfileOnAppear: Bool
     @Environment(\.dismiss) private var dismiss
     @State private var profiles: [UserProfile] = []
     @State private var isLoading = false
@@ -17,6 +18,10 @@ struct ProfilesView: View {
 
     private let storage = AppGroupStorage.shared
     private let profileService = ProfileService.shared
+
+    init(showCreateProfileOnAppear: Binding<Bool> = .constant(false)) {
+        self._showCreateProfileOnAppear = showCreateProfileOnAppear
+    }
 
     var body: some View {
         NavigationView {
@@ -51,6 +56,23 @@ struct ProfilesView: View {
             }
             .task {
                 await loadProfiles()
+
+                // Check if we should show create profile on appear
+                if showCreateProfileOnAppear {
+                    // Delay slightly to let the profiles load
+                    try? await Task.sleep(nanoseconds: 500_000_000) // 0.5 seconds
+                    await MainActor.run {
+                        showingCreateProfile = true
+                        showCreateProfileOnAppear = false
+                    }
+                }
+            }
+            .onChange(of: showCreateProfileOnAppear) { newValue in
+                if newValue {
+                    showingCreateProfile = true
+                    // Reset the binding
+                    showCreateProfileOnAppear = false
+                }
             }
         }
     }
