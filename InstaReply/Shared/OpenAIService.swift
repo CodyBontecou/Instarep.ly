@@ -163,9 +163,18 @@ class OpenAIService {
                 let backendResponse = try JSONDecoder().decode(BackendReplyResponse.self, from: data)
                 return backendResponse.reply
 
-            case 429:
-                // Rate limit exceeded
+            case 402:
+                // Insufficient credits (Payment Required)
                 if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                    print("[OPENAI] Insufficient credits: \(errorResponse.message ?? "")")
+                    throw mapBackendError(errorResponse)
+                }
+                throw InstaReplyError.rateLimitExceeded(retryAfter: nil) // Map to rate limit for now
+
+            case 429:
+                // Rate limit exceeded (too many requests)
+                if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                    print("[OPENAI] Rate limit: \(errorResponse.message ?? "")")
                     throw mapBackendError(errorResponse)
                 }
                 throw InstaReplyError.rateLimitExceeded(retryAfter: nil)

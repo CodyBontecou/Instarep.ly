@@ -191,7 +191,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const totalAvailable = getTotalAvailableCredits(creditStats);
 
     if (totalAvailable <= 0) {
-      return res.status(429).json({
+      console.log(`[Insufficient Credits] User ${userId} has 0 credits available`);
+      return res.status(402).json({
         error: 'insufficient_credits',
         message:
           'You have 0 credits remaining. Free credits reset at midnight UTC or purchase more credits.',
@@ -248,7 +249,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (!deductionResult.success) {
       // This shouldn't happen since we checked credits above, but handle it
-      return res.status(429).json({
+      console.log(`[Deduction Failed] User ${userId} - ${deductionResult.errorMessage}`);
+      return res.status(402).json({
         error: 'insufficient_credits',
         message: deductionResult.errorMessage || 'Failed to deduct credit',
         creditBalance: deductionResult.creditBalance,
