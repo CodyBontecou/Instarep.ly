@@ -105,14 +105,22 @@ struct KeyboardView: View {
 
                 // Profile Selector Button
                 Button(action: {
+                    // Haptic feedback to confirm button tap
+                    let impact = UIImpactFeedbackGenerator(style: .medium)
+                    impact.impactOccurred()
+
                     let startTime = Date()
                     logger.info("🎯 Button tapped at \(startTime.timeIntervalSince1970)")
                     NSLog("🎯 [KEYBOARD] Button tapped at \(startTime.timeIntervalSince1970)")
+                    print("🎯 [KEYBOARD] Button tapped at \(startTime.timeIntervalSince1970)")
+
                     showProfilePicker.toggle()
+
                     let endTime = Date()
                     let duration = endTime.timeIntervalSince(startTime) * 1000
                     logger.info("🎯 Toggle completed in \(String(format: "%.2f", duration))ms - showProfilePicker: \(showProfilePicker)")
                     NSLog("🎯 [KEYBOARD] Toggle completed in \(String(format: "%.2f", duration))ms - showProfilePicker: \(showProfilePicker)")
+                    print("🎯 [KEYBOARD] Toggle completed in \(String(format: "%.2f", duration))ms - showProfilePicker: \(showProfilePicker)")
                 }) {
                     Image(systemName: "person.crop.rectangle")
                         .font(.caption)
