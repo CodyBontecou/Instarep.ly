@@ -102,7 +102,12 @@ struct KeyboardView: View {
 
                 // Profile Selector Button
                 Button(action: {
+                    let startTime = Date()
+                    print("🎯 [PROFILE] Button tapped at \(startTime)")
                     showProfilePicker.toggle()
+                    let endTime = Date()
+                    let duration = endTime.timeIntervalSince(startTime) * 1000
+                    print("🎯 [PROFILE] Toggle completed in \(String(format: "%.2f", duration))ms - showProfilePicker: \(showProfilePicker)")
                 }) {
                     Image(systemName: "person.crop.rectangle")
                         .font(.caption)
@@ -232,6 +237,7 @@ struct KeyboardView: View {
                         Color.clear
                             .ignoresSafeArea()
                             .onTapGesture {
+                                print("🎯 [PROFILE] Background tapped - closing modal")
                                 withAnimation {
                                     showProfilePicker = false
                                 }
@@ -245,10 +251,14 @@ struct KeyboardView: View {
                                 showPicker: $showProfilePicker,
                                 isLoading: isLoadingProfiles,
                                 onProfileSelected: { profile in
+                                    print("🎯 [PROFILE] Profile selected: \(profile.name)")
+                                    let startTime = Date()
                                     // Update UI immediately for responsive feel
                                     withAnimation {
+                                        print("🎯 [PROFILE] Starting UI update...")
                                         selectedProfile = profile
                                         storage.saveActiveProfileId(profile.id)
+                                        print("🎯 [PROFILE] Saved active profile ID")
 
                                         // Update profiles list locally
                                         if let index = profiles.firstIndex(where: { $0.id == profile.id }) {
@@ -259,16 +269,24 @@ struct KeyboardView: View {
                                             // Set this one as default
                                             profiles[index].isDefault = true
                                             storage.cacheProfiles(profiles)
+                                            print("🎯 [PROFILE] Updated local profiles cache")
                                         }
 
                                         // Close modal immediately
+                                        print("🎯 [PROFILE] Closing modal...")
                                         showProfilePicker = false
+                                        let duration = Date().timeIntervalSince(startTime) * 1000
+                                        print("🎯 [PROFILE] UI update completed in \(String(format: "%.2f", duration))ms")
                                     }
 
                                     // Sync with backend in background (non-blocking)
                                     Task {
+                                        let syncStart = Date()
+                                        print("🎯 [PROFILE] Starting background sync...")
                                         do {
                                             let updatedProfile = try await ProfileService.shared.setDefaultProfile(profileId: profile.id)
+                                            let syncDuration = Date().timeIntervalSince(syncStart) * 1000
+                                            print("🎯 [PROFILE] Backend sync completed in \(String(format: "%.2f", syncDuration))ms")
 
                                             // Update with server response if different
                                             await MainActor.run {
@@ -278,10 +296,11 @@ struct KeyboardView: View {
                                                     profiles[index] = updatedProfile
                                                     storage.cacheProfiles(profiles)
                                                 }
+                                                print("🎯 [PROFILE] Server response applied")
                                             }
                                         } catch {
-                                            print("❌ Failed to sync profile with backend: \(error)")
-                                            // Local state already updated, so UI remains responsive
+                                            let syncDuration = Date().timeIntervalSince(syncStart) * 1000
+                                            print("❌ [PROFILE] Failed to sync with backend after \(String(format: "%.2f", syncDuration))ms: \(error)")
                                         }
                                     }
                                 },
@@ -300,6 +319,12 @@ struct KeyboardView: View {
                     }
                     .transition(.opacity)
                     .animation(.easeInOut(duration: 0.2), value: showProfilePicker)
+                    .onAppear {
+                        print("🎯 [PROFILE] Modal appeared on screen")
+                    }
+                    .onDisappear {
+                        print("🎯 [PROFILE] Modal disappeared from screen")
+                    }
                 }
             }
         )
@@ -1086,6 +1111,7 @@ struct ProfilePickerView: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
+        let _ = print("🎯 [PROFILE] ProfilePickerView body rendering - profiles: \(profiles.count), isLoading: \(isLoading)")
         VStack(spacing: 0) {
             // Header
             HStack {
