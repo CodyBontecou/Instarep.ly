@@ -26,6 +26,9 @@ struct KeyboardView: View {
     @State private var profiles: [UserProfile] = []
     @State private var selectedProfile: UserProfile?
     @State private var isLoadingProfiles = false
+    @State private var lastTapTime: Date?
+    @State private var lastToggleTime: Date?
+    @State private var lastModalAppearTime: Date?
 
     @Environment(\.openURL) private var openURL
 
@@ -109,18 +112,9 @@ struct KeyboardView: View {
                     let impact = UIImpactFeedbackGenerator(style: .medium)
                     impact.impactOccurred()
 
-                    let startTime = Date()
-                    logger.info("🎯 Button tapped at \(startTime.timeIntervalSince1970)")
-                    NSLog("🎯 [KEYBOARD] Button tapped at \(startTime.timeIntervalSince1970)")
-                    print("🎯 [KEYBOARD] Button tapped at \(startTime.timeIntervalSince1970)")
-
+                    lastTapTime = Date()
                     showProfilePicker.toggle()
-
-                    let endTime = Date()
-                    let duration = endTime.timeIntervalSince(startTime) * 1000
-                    logger.info("🎯 Toggle completed in \(String(format: "%.2f", duration))ms - showProfilePicker: \(showProfilePicker)")
-                    NSLog("🎯 [KEYBOARD] Toggle completed in \(String(format: "%.2f", duration))ms - showProfilePicker: \(showProfilePicker)")
-                    print("🎯 [KEYBOARD] Toggle completed in \(String(format: "%.2f", duration))ms - showProfilePicker: \(showProfilePicker)")
+                    lastToggleTime = Date()
                 }) {
                     Image(systemName: "person.crop.rectangle")
                         .font(.caption)
@@ -165,6 +159,26 @@ struct KeyboardView: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
+
+            // Debug timing display
+            if let tapTime = lastTapTime {
+                VStack(alignment: .leading, spacing: 2) {
+                    if let toggleTime = lastToggleTime {
+                        let toggleDuration = toggleTime.timeIntervalSince(tapTime) * 1000
+                        Text("Tap→Toggle: \(String(format: "%.1f", toggleDuration))ms")
+                            .font(.system(size: 8))
+                            .foregroundColor(.green)
+                    }
+                    if let appearTime = lastModalAppearTime {
+                        let appearDuration = appearTime.timeIntervalSince(tapTime) * 1000
+                        Text("Tap→Appear: \(String(format: "%.1f", appearDuration))ms")
+                            .font(.system(size: 8))
+                            .foregroundColor(appearDuration > 200 ? .red : .green)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 2)
+            }
 
             // Main Content
             if !openAI.isAPIKeyRequired && !storage.hasAuthToken() {
@@ -333,6 +347,7 @@ struct KeyboardView: View {
                     .transition(.opacity)
                     .animation(.easeInOut(duration: 0.2), value: showProfilePicker)
                     .onAppear {
+                        lastModalAppearTime = Date()
                         logger.info("🎯 Modal appeared on screen")
                     }
                     .onDisappear {
