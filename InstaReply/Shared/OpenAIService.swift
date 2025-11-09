@@ -292,7 +292,16 @@ class OpenAIService {
 
     private func buildSystemPrompt(with settings: ReplySettings) -> String {
         // Get selected language from App Group storage (shared with keyboard extension)
-        let languageCode = storage.getSelectedLanguage() ?? "English"
+        // Convert display name (e.g., "Español") to English name (e.g., "Spanish") for AI prompt
+        let languageName: String
+        if let savedLanguage = storage.getSelectedLanguage(),
+           let language = AppLanguage(rawValue: savedLanguage) {
+            languageName = language.englishName
+            print("🌐 Building system prompt with language: \(languageName) (from \(savedLanguage))")
+        } else {
+            languageName = "English"
+            print("🌐 Building system prompt with default language: English")
+        }
 
         var prompt = """
         You are a helpful assistant for a social media creator. Your job is to generate \
@@ -305,7 +314,7 @@ class OpenAIService {
         prompt += "\n\n\(settings.preset.systemPrompt)"
 
         // Add language instruction
-        prompt += "\n\nIMPORTANT: Generate the reply in \(languageCode). Match the language of the comment if it's in \(languageCode), otherwise translate your reply to \(languageCode)."
+        prompt += "\n\nIMPORTANT: Generate the reply in \(languageName). Match the language of the comment if it's in \(languageName), otherwise translate your reply to \(languageName)."
 
         // Add emoji guidance
         prompt += "\n\n"
@@ -326,7 +335,7 @@ class OpenAIService {
         prompt += """
 
         IMPORTANT:
-        - Generate ONLY the reply text in \(languageCode), no quotes or explanations
+        - Generate ONLY the reply text in \(languageName), no quotes or explanations
         - Be authentic and human-like
         - Match the energy of the comment
         """
@@ -336,14 +345,21 @@ class OpenAIService {
 
     private func buildUserPrompt(for comment: String, with settings: ReplySettings) -> String {
         // Get selected language from App Group storage (shared with keyboard extension)
-        let languageCode = storage.getSelectedLanguage() ?? "English"
+        // Convert display name (e.g., "Español") to English name (e.g., "Spanish") for AI prompt
+        let languageName: String
+        if let savedLanguage = storage.getSelectedLanguage(),
+           let language = AppLanguage(rawValue: savedLanguage) {
+            languageName = language.englishName
+        } else {
+            languageName = "English"
+        }
 
         return """
-        Generate a reply to this comment in \(languageCode):
+        Generate a reply to this comment in \(languageName):
 
         "\(comment)"
 
-        Reply in the style: \(settings.preset.rawValue), under \(settings.maxLength) characters, in \(languageCode).
+        Reply in the style: \(settings.preset.rawValue), under \(settings.maxLength) characters, in \(languageName).
         """
     }
 

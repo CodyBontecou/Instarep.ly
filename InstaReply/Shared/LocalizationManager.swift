@@ -91,6 +91,21 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         }
     }
 
+    /// English name of the language (for AI prompts)
+    var englishName: String {
+        switch self {
+        case .english: return "English"
+        case .spanish: return "Spanish"
+        case .french: return "French"
+        case .german: return "German"
+        case .italian: return "Italian"
+        case .portuguese: return "Portuguese"
+        case .japanese: return "Japanese"
+        case .korean: return "Korean"
+        case .chinese: return "Chinese"
+        }
+    }
+
     static func fromSystemCode(_ code: String) -> AppLanguage {
         switch code {
         case "es": return .spanish
