@@ -80,7 +80,7 @@ struct KeyboardView: View {
                 }) {
                     Image(systemName: "person.crop.rectangle")
                         .font(.caption)
-                        .foregroundColor(selectedProfile != nil ? .brandPrimary : .secondary)
+                        .foregroundColor(.secondary)
                 }
 
                 // Language Selector Button
@@ -102,9 +102,6 @@ struct KeyboardView: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(Color(.systemGray6))
-
-            Divider()
 
             // Main Content
             if !openAI.isAPIKeyRequired && !storage.hasAuthToken() {
@@ -127,6 +124,7 @@ struct KeyboardView: View {
                     isGenerating: $isGenerating,
                     errorMessage: $errorMessage,
                     showSuccess: $showSuccess,
+                    selectedProfile: $selectedProfile,
                     controller: controller,
                     onStatsChanged: fetchUserStats
                 )
@@ -137,7 +135,6 @@ struct KeyboardView: View {
                 }
             }
         }
-        .background(Color(.systemGray5))
         .overlay(
             // Pickers Overlay
             Group {
@@ -285,7 +282,7 @@ struct KeyboardView: View {
     }
 
     private func loadProfiles() {
-        // Try to load cached profiles first
+        // Load cached profiles first for immediate display
         if let cachedProfiles = storage.getCachedProfiles() {
             profiles = cachedProfiles
             print("✅ Loaded \(cachedProfiles.count) cached profiles")
@@ -303,6 +300,46 @@ struct KeyboardView: View {
         } else {
             print("⚠️ No cached profiles found")
         }
+
+        // Fetch fresh profiles from backend if authenticated and has full access
+        guard !openAI.isAPIKeyRequired, storage.hasAuthToken() else {
+            print("⚠️ Keyboard: Cannot fetch profiles - not in backend mode or not authenticated")
+            return
+        }
+
+        guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
+            print("⚠️ Keyboard: Cannot fetch profiles - Full Access not enabled")
+            return
+        }
+
+        Task {
+            do {
+                print("📡 Keyboard: Fetching profiles from backend...")
+                let fetchedProfiles = try await ProfileService.shared.fetchProfiles()
+                print("✅ Keyboard: Fetched \(fetchedProfiles.count) profiles from backend")
+
+                // Cache the profiles
+                storage.cacheProfiles(fetchedProfiles)
+
+                await MainActor.run {
+                    profiles = fetchedProfiles
+
+                    // Update selected profile if needed
+                    if let activeProfileId = storage.getActiveProfileId(),
+                       let activeProfile = fetchedProfiles.first(where: { $0.id == activeProfileId }) {
+                        selectedProfile = activeProfile
+                        print("✅ Keyboard: Updated active profile: \(activeProfile.name)")
+                    } else if let defaultProfile = fetchedProfiles.first(where: { $0.isDefault }) {
+                        selectedProfile = defaultProfile
+                        storage.saveActiveProfileId(defaultProfile.id)
+                        print("✅ Keyboard: Set default profile as active: \(defaultProfile.name)")
+                    }
+                }
+            } catch {
+                print("❌ Keyboard: Failed to fetch profiles: \(error)")
+                // Continue using cached profiles on error
+            }
+        }
     }
 }
 
@@ -313,6 +350,7 @@ struct MainKeyboardView: View {
     @Binding var isGenerating: Bool
     @Binding var errorMessage: String?
     @Binding var showSuccess: Bool
+    @Binding var selectedProfile: UserProfile?
     @State private var showInsufficientCreditsError = false
 
     weak var controller: KeyboardViewController?
@@ -375,14 +413,14 @@ struct MainKeyboardView: View {
                 }
                 .padding(8)
                 .background(Color.brandLight.opacity(0.2))
-                .cornerRadius(6)
+                .cornerRadius(12)
                 .padding(.horizontal, 12)
                 .padding(.top, 8)
             }
 
             // Comment Input Area
             VStack(alignment: .leading, spacing: 8) {
-                HStack {
+                HStack(alignment: .center) {
                     Text("keyboard.comment_label".localized)
                         .font(.caption)
                         .foregroundColor(.secondary)
@@ -393,6 +431,15 @@ struct MainKeyboardView: View {
                         }
 
                     Spacer()
+
+                    // Profile Name (right aligned)
+                    if let profile = selectedProfile {
+                        Text(profile.name)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
 
                     if !commentText.isEmpty {
                         Button(action: {
@@ -411,11 +458,11 @@ struct MainKeyboardView: View {
                     .frame(height: 60)
                     .padding(8)
                     .background(Color(.systemBackground))
-                    .cornerRadius(8)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(Color(.systemGray4), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color(.systemGray5), lineWidth: 1)
                     )
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
                     .onChange(of: commentText) { _ in
                         errorMessage = nil
                         showSuccess = false
@@ -428,10 +475,10 @@ struct MainKeyboardView: View {
                     Label("keyboard.paste_button".localized, systemImage: "doc.on.clipboard")
                         .font(.caption)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(Color.brandLight.opacity(0.2))
+                        .padding(.vertical, 10)
+                        .background(Color.brandLight.opacity(0.15))
                         .foregroundColor(.brandPrimary)
-                        .cornerRadius(6)
+                        .cornerRadius(12)
                 }
             }
             .padding(.horizontal, 12)
@@ -456,7 +503,7 @@ struct MainKeyboardView: View {
                     .padding(.vertical, 12)
                     .background(commentText.isEmpty || isGenerating ? Color.gray : Color.brandPrimary)
                     .foregroundColor(.white)
-                    .cornerRadius(8)
+                    .cornerRadius(12)
                 }
                 .disabled(commentText.isEmpty || isGenerating)
 
@@ -466,7 +513,7 @@ struct MainKeyboardView: View {
                         .frame(width: 44, height: 44)
                         .background(hasGeneratedReply && !isGenerating ? Color.brandPrimary : Color.gray)
                         .foregroundColor(.white)
-                        .cornerRadius(8)
+                        .cornerRadius(12)
                 }
                 .disabled(!hasGeneratedReply || isGenerating)
 
@@ -479,7 +526,7 @@ struct MainKeyboardView: View {
                         .frame(width: 44, height: 44)
                         .background(Color(.systemGray4))
                         .foregroundColor(.primary)
-                        .cornerRadius(8)
+                        .cornerRadius(12)
                 }
             }
             .padding(.horizontal, 12)
@@ -493,11 +540,11 @@ struct MainKeyboardView: View {
                         .font(.caption)
                         .foregroundColor(.brandMedium)
                 }
-                .padding(.vertical, 8)
+                .padding(.vertical, 10)
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity)
                 .background(Color.brandMedium.opacity(0.1))
-                .cornerRadius(8)
+                .cornerRadius(12)
                 .padding(.horizontal, 12)
             }
 
@@ -510,11 +557,11 @@ struct MainKeyboardView: View {
                         .foregroundColor(.brandError)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.vertical, 8)
+                .padding(.vertical, 10)
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity)
                 .background(Color.brandError.opacity(0.1))
-                .cornerRadius(8)
+                .cornerRadius(12)
                 .padding(.horizontal, 12)
             }
 
@@ -706,7 +753,7 @@ struct FullAccessBanner: View {
             }
             .padding(12)
             .background(Color.orange.opacity(0.1))
-            .cornerRadius(8)
+            .cornerRadius(12)
         }
     }
 }
@@ -732,7 +779,6 @@ struct NoAPIKeyView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemGray5))
     }
 }
 
