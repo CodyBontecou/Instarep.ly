@@ -151,11 +151,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const body = req.body as CreditPurchaseRequest;
 
-    // Validate request body
-    if (!body.receipt || typeof body.receipt !== 'string') {
+    // Validate request body (allow empty receipt for development/simulator testing)
+    if (typeof body.receipt !== 'string') {
       return res.status(400).json({
         error: 'Invalid request',
-        message: 'Missing or invalid receipt field',
+        message: 'Invalid receipt field type',
       });
     }
 
