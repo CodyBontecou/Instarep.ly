@@ -95,21 +95,6 @@ struct KeyboardView: View {
 
             Divider()
 
-            // Language Picker (shown as overlay)
-            if showLanguagePicker {
-                LanguagePickerView(
-                    selectedLanguage: $selectedLanguage,
-                    showPicker: $showLanguagePicker,
-                    onLanguageSelected: { language in
-                        selectedLanguage = language
-                        storage.saveSelectedLanguage(language.rawValue)
-                        showLanguagePicker = false
-                    }
-                )
-                .transition(.move(edge: .top).combined(with: .opacity))
-                .zIndex(100)
-            }
-
             // Main Content
             if !openAI.isAPIKeyRequired && !storage.hasAuthToken() {
                 // Backend mode requires authentication
@@ -142,6 +127,43 @@ struct KeyboardView: View {
             }
         }
         .background(Color(.systemGray5))
+        .overlay(
+            // Language Picker Overlay
+            Group {
+                if showLanguagePicker {
+                    ZStack {
+                        // Dimmed background
+                        Color.black.opacity(0.3)
+                            .ignoresSafeArea()
+                            .onTapGesture {
+                                withAnimation {
+                                    showLanguagePicker = false
+                                }
+                            }
+
+                        // Language Picker
+                        VStack {
+                            LanguagePickerView(
+                                selectedLanguage: $selectedLanguage,
+                                showPicker: $showLanguagePicker,
+                                onLanguageSelected: { language in
+                                    withAnimation {
+                                        selectedLanguage = language
+                                        storage.saveSelectedLanguage(language.rawValue)
+                                        showLanguagePicker = false
+                                    }
+                                }
+                            )
+                            .padding(.top, 50) // Position below the top bar
+
+                            Spacer()
+                        }
+                    }
+                    .transition(.opacity)
+                    .animation(.easeInOut(duration: 0.2), value: showLanguagePicker)
+                }
+            }
+        )
         .onAppear {
             fetchUserStats()
             loadSelectedLanguage()
@@ -629,9 +651,10 @@ struct LanguagePickerView: View {
 
             // Language List
             ScrollView {
-                LazyVStack(spacing: 0) {
+                VStack(spacing: 0) {
                     ForEach(AppLanguage.allCases) { language in
                         Button(action: {
+                            print("🌐 Language selected: \(language.rawValue)")
                             onLanguageSelected(language)
                         }) {
                             HStack(spacing: 12) {
@@ -652,20 +675,24 @@ struct LanguagePickerView: View {
                             }
                             .padding(.horizontal, 16)
                             .padding(.vertical, 12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .background(
                                 selectedLanguage == language
                                     ? Color.brandPrimary.opacity(0.1)
-                                    : Color.clear
+                                    : Color(.systemBackground)
                             )
+                            .contentShape(Rectangle())
                         }
-                        .buttonStyle(PlainButtonStyle())
+                        .buttonStyle(.plain)
 
-                        Divider()
-                            .padding(.leading, 60)
+                        if language != AppLanguage.allCases.last {
+                            Divider()
+                                .padding(.leading, 60)
+                        }
                     }
                 }
             }
-            .frame(maxHeight: 220)
+            .frame(maxHeight: 200)
         }
         .background(Color(.systemBackground))
         .cornerRadius(12)
