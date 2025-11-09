@@ -22,6 +22,7 @@ struct KeyboardView: View {
     @State private var showProfilePicker = false
     @State private var profiles: [UserProfile] = []
     @State private var selectedProfile: UserProfile?
+    @State private var isLoadingProfiles = false
 
     @Environment(\.openURL) private var openURL
 
@@ -242,41 +243,45 @@ struct KeyboardView: View {
                                 profiles: profiles,
                                 selectedProfile: $selectedProfile,
                                 showPicker: $showProfilePicker,
+                                isLoading: isLoadingProfiles,
                                 onProfileSelected: { profile in
+                                    // Update UI immediately for responsive feel
+                                    withAnimation {
+                                        selectedProfile = profile
+                                        storage.saveActiveProfileId(profile.id)
+
+                                        // Update profiles list locally
+                                        if let index = profiles.firstIndex(where: { $0.id == profile.id }) {
+                                            // Set all as not default
+                                            for i in 0..<profiles.count {
+                                                profiles[i].isDefault = false
+                                            }
+                                            // Set this one as default
+                                            profiles[index].isDefault = true
+                                            storage.cacheProfiles(profiles)
+                                        }
+
+                                        // Close modal immediately
+                                        showProfilePicker = false
+                                    }
+
+                                    // Sync with backend in background (non-blocking)
                                     Task {
                                         do {
-                                            // Set as default on backend
                                             let updatedProfile = try await ProfileService.shared.setDefaultProfile(profileId: profile.id)
 
+                                            // Update with server response if different
                                             await MainActor.run {
-                                                withAnimation {
-                                                    selectedProfile = updatedProfile
-                                                    storage.saveActiveProfileId(updatedProfile.id)
+                                                selectedProfile = updatedProfile
 
-                                                    // Update profiles list to reflect new default
-                                                    if let index = profiles.firstIndex(where: { $0.id == profile.id }) {
-                                                        // Set all as not default
-                                                        for i in 0..<profiles.count {
-                                                            profiles[i].isDefault = false
-                                                        }
-                                                        // Set this one as default
-                                                        profiles[index] = updatedProfile
-                                                        storage.cacheProfiles(profiles)
-                                                    }
-
-                                                    showProfilePicker = false
+                                                if let index = profiles.firstIndex(where: { $0.id == profile.id }) {
+                                                    profiles[index] = updatedProfile
+                                                    storage.cacheProfiles(profiles)
                                                 }
                                             }
                                         } catch {
-                                            print("❌ Failed to set default profile: \(error)")
-                                            // Still update locally as fallback
-                                            await MainActor.run {
-                                                withAnimation {
-                                                    selectedProfile = profile
-                                                    storage.saveActiveProfileId(profile.id)
-                                                    showProfilePicker = false
-                                                }
-                                            }
+                                            print("❌ Failed to sync profile with backend: \(error)")
+                                            // Local state already updated, so UI remains responsive
                                         }
                                     }
                                 },
@@ -416,6 +421,13 @@ struct KeyboardView: View {
             return
         }
 
+        // Only show loading state if we don't have cached profiles
+        await MainActor.run {
+            if profiles.isEmpty {
+                isLoadingProfiles = true
+            }
+        }
+
         do {
             print("📡 Keyboard: Fetching profiles from backend...")
             let fetchedProfiles = try await ProfileService.shared.fetchProfiles()
@@ -426,6 +438,7 @@ struct KeyboardView: View {
 
             await MainActor.run {
                 profiles = fetchedProfiles
+                isLoadingProfiles = false
 
                 // Update selected profile if needed
                 if let activeProfileId = storage.getActiveProfileId(),
@@ -440,6 +453,9 @@ struct KeyboardView: View {
             }
         } catch {
             print("❌ Keyboard: Failed to fetch profiles: \(error)")
+            await MainActor.run {
+                isLoadingProfiles = false
+            }
             // Continue using cached profiles on error
         }
     }
@@ -1063,6 +1079,7 @@ struct ProfilePickerView: View {
     let profiles: [UserProfile]
     @Binding var selectedProfile: UserProfile?
     @Binding var showPicker: Bool
+    let isLoading: Bool
     let onProfileSelected: (UserProfile) -> Void
     let onProfileDeselected: () -> Void
 
@@ -1100,7 +1117,16 @@ struct ProfilePickerView: View {
             Divider()
 
             // Profiles List
-            if profiles.isEmpty {
+            if isLoading && profiles.isEmpty {
+                // Show skeleton loaders while loading
+                VStack(spacing: 0) {
+                    ForEach(0..<3, id: \.self) { _ in
+                        ProfileSkeletonRow()
+                        Divider()
+                    }
+                }
+                .padding(.vertical, 8)
+            } else if profiles.isEmpty {
                 VStack(spacing: 12) {
                     Image(systemName: "person.crop.rectangle.stack")
                         .font(.system(size: 40))
