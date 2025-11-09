@@ -32,6 +32,19 @@ struct KeyboardView: View {
         VStack(spacing: 0) {
             // Top Bar
             HStack(spacing: 8) {
+                // App Branding
+                HStack(spacing: 4) {
+                    Image("AppLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 14, height: 14)
+
+                    Text("Instarep.ly")
+                        .font(.caption)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.secondary)
+                }
+
                 Spacer()
 
                 // Usage Stats Display
@@ -147,7 +160,11 @@ struct KeyboardView: View {
                     showSuccess: $showSuccess,
                     selectedProfile: $selectedProfile,
                     controller: controller,
-                    onStatsChanged: fetchUserStats
+                    onStatsChanged: {
+                        Task {
+                            await fetchUserStatsAsync()
+                        }
+                    }
                 )
                 .onAppear {
                     print("✅ Keyboard: Authenticated - showing MainKeyboardView")
@@ -234,10 +251,25 @@ struct KeyboardView: View {
             }
         )
         .id(languageRefreshID) // Force view refresh when language changes
-        .onAppear {
-            fetchUserStats()
+        .task {
+            // Load language synchronously first (it's fast and doesn't block)
             loadSelectedLanguage()
-            loadProfiles()
+
+            // Load cached profiles synchronously for immediate display
+            loadCachedProfiles()
+
+            // Then fetch fresh data asynchronously without blocking UI
+            await withTaskGroup(of: Void.self) { group in
+                // Fetch user stats in background
+                group.addTask {
+                    await self.fetchUserStatsAsync()
+                }
+
+                // Fetch fresh profiles in background
+                group.addTask {
+                    await self.loadProfilesAsync()
+                }
+            }
         }
     }
 
@@ -255,7 +287,7 @@ struct KeyboardView: View {
         }
     }
 
-    private func fetchUserStats() {
+    private func fetchUserStatsAsync() async {
         // Only fetch stats if using backend mode and authenticated
         guard !openAI.isAPIKeyRequired, storage.hasAuthToken() else {
             return
@@ -265,46 +297,46 @@ struct KeyboardView: View {
         // iOS keyboard extensions cannot make network requests without Full Access enabled
         guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
             print("[Stats] Cannot fetch: Full Access not enabled")
-            userStats = nil
+            await MainActor.run {
+                userStats = nil
+            }
             return
         }
 
-        Task {
-            do {
-                // Get valid token (will refresh if expired)
-                let token = try await TokenManager.shared.getValidToken()
+        do {
+            // Get valid token (will refresh if expired)
+            let token = try await TokenManager.shared.getValidToken()
 
-                // Simple inline implementation to fetch stats
-                let url = APIConfig.endpoint("/api/user-stats")
-                var request = URLRequest(url: url)
-                request.httpMethod = "GET"
-                request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            // Simple inline implementation to fetch stats
+            let url = APIConfig.endpoint("/api/user-stats")
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
 
-                let (data, response) = try await APIClient.shared.dataTask(for: request, retries: 3)
+            let (data, response) = try await APIClient.shared.dataTask(for: request, retries: 3)
 
-                guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-                    print("Failed to fetch user stats: HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)")
-                    return
-                }
-
-                // The API returns {"usage": {...}}
-                struct UserStatsResponse: Codable {
-                    let usage: UserUsageStats
-                }
-
-                let statsResponse = try JSONDecoder().decode(UserStatsResponse.self, from: data)
-                await MainActor.run {
-                    userStats = statsResponse.usage
-                }
-            } catch {
-                print("Failed to fetch user stats in keyboard: \(error)")
-                // Don't show error to user, just silently fail
+            guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+                print("Failed to fetch user stats: HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)")
+                return
             }
+
+            // The API returns {"usage": {...}}
+            struct UserStatsResponse: Codable {
+                let usage: UserUsageStats
+            }
+
+            let statsResponse = try JSONDecoder().decode(UserStatsResponse.self, from: data)
+            await MainActor.run {
+                userStats = statsResponse.usage
+            }
+        } catch {
+            print("Failed to fetch user stats in keyboard: \(error)")
+            // Don't show error to user, just silently fail
         }
     }
 
-    private func loadProfiles() {
-        // Load cached profiles first for immediate display
+    private func loadCachedProfiles() {
+        // Load cached profiles for immediate display (synchronous)
         if let cachedProfiles = storage.getCachedProfiles() {
             profiles = cachedProfiles
             print("✅ Loaded \(cachedProfiles.count) cached profiles")
@@ -322,7 +354,9 @@ struct KeyboardView: View {
         } else {
             print("⚠️ No cached profiles found")
         }
+    }
 
+    private func loadProfilesAsync() async {
         // Fetch fresh profiles from backend if authenticated and has full access
         guard !openAI.isAPIKeyRequired, storage.hasAuthToken() else {
             print("⚠️ Keyboard: Cannot fetch profiles - not in backend mode or not authenticated")
@@ -334,33 +368,31 @@ struct KeyboardView: View {
             return
         }
 
-        Task {
-            do {
-                print("📡 Keyboard: Fetching profiles from backend...")
-                let fetchedProfiles = try await ProfileService.shared.fetchProfiles()
-                print("✅ Keyboard: Fetched \(fetchedProfiles.count) profiles from backend")
+        do {
+            print("📡 Keyboard: Fetching profiles from backend...")
+            let fetchedProfiles = try await ProfileService.shared.fetchProfiles()
+            print("✅ Keyboard: Fetched \(fetchedProfiles.count) profiles from backend")
 
-                // Cache the profiles
-                storage.cacheProfiles(fetchedProfiles)
+            // Cache the profiles
+            storage.cacheProfiles(fetchedProfiles)
 
-                await MainActor.run {
-                    profiles = fetchedProfiles
+            await MainActor.run {
+                profiles = fetchedProfiles
 
-                    // Update selected profile if needed
-                    if let activeProfileId = storage.getActiveProfileId(),
-                       let activeProfile = fetchedProfiles.first(where: { $0.id == activeProfileId }) {
-                        selectedProfile = activeProfile
-                        print("✅ Keyboard: Updated active profile: \(activeProfile.name)")
-                    } else if let defaultProfile = fetchedProfiles.first(where: { $0.isDefault }) {
-                        selectedProfile = defaultProfile
-                        storage.saveActiveProfileId(defaultProfile.id)
-                        print("✅ Keyboard: Set default profile as active: \(defaultProfile.name)")
-                    }
+                // Update selected profile if needed
+                if let activeProfileId = storage.getActiveProfileId(),
+                   let activeProfile = fetchedProfiles.first(where: { $0.id == activeProfileId }) {
+                    selectedProfile = activeProfile
+                    print("✅ Keyboard: Updated active profile: \(activeProfile.name)")
+                } else if let defaultProfile = fetchedProfiles.first(where: { $0.isDefault }) {
+                    selectedProfile = defaultProfile
+                    storage.saveActiveProfileId(defaultProfile.id)
+                    print("✅ Keyboard: Set default profile as active: \(defaultProfile.name)")
                 }
-            } catch {
-                print("❌ Keyboard: Failed to fetch profiles: \(error)")
-                // Continue using cached profiles on error
             }
+        } catch {
+            print("❌ Keyboard: Failed to fetch profiles: \(error)")
+            // Continue using cached profiles on error
         }
     }
 }
@@ -443,22 +475,10 @@ struct MainKeyboardView: View {
             // Comment Input Area
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .center) {
-                    HStack(spacing: 4) {
-                        Image("AppLogo")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 14, height: 14)
-
-                        Text("Instarep.ly")
-                            .font(.caption)
-                            .fontWeight(.semibold)
-                            .foregroundColor(.secondary)
-                    }
-                    .onLongPressGesture(minimumDuration: 1.5) {
-                        // Long press to toggle debug mode
-                        showDebug.toggle()
-                        debugStatus = "Debug toggled"
-                    }
+                    // "Comment to Reply To:" header
+                    Text("Comment to Reply To:")
+                        .font(.caption)
+                        .foregroundColor(.primary)
 
                     Spacer()
 
@@ -507,8 +527,8 @@ struct MainKeyboardView: View {
                         .fontWeight(.medium)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
-                        .background(Color.brandPrimary.opacity(0.15))
-                        .foregroundColor(.brandPrimary)
+                        .background(Color(.systemGray4))
+                        .foregroundColor(.primary)
                         .cornerRadius(12)
                 }
             }
