@@ -32,149 +32,145 @@ struct PaywallView: View {
                 )
                 .ignoresSafeArea()
 
-                ScrollView {
-                    VStack(spacing: 30) {
-                        // Header
+                VStack(spacing: 20) {
+                    // Header
+                    VStack(spacing: 8) {
+                        Image("AppLogo")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 60, height: 60)
+                            .padding(.top, 10)
+
+                        Text("paywall.title".localized)
+                            .font(.title)
+                            .fontWeight(.bold)
+
+                        Text("paywall.subtitle".localized)
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(.horizontal)
+
+                    // Features list
+                    VStack(alignment: .leading, spacing: 12) {
+                        FeatureRow(
+                            icon: "infinity.circle.fill",
+                            title: "paywall.feature1.title".localized,
+                            description: "paywall.feature1.description".localized
+                        )
+
+                        FeatureRow(
+                            icon: "paintbrush.fill",
+                            title: "paywall.feature2.title".localized,
+                            description: "paywall.feature2.description".localized
+                        )
+
+                        FeatureRow(
+                            icon: "plus.circle.fill",
+                            title: "paywall.feature4.title".localized,
+                            description: "paywall.feature4.description".localized
+                        )
+                    }
+                    .padding()
+                    .background(Color(UIColor.secondarySystemBackground))
+                    .cornerRadius(12)
+                    .padding(.horizontal)
+
+                    // Credit pack products
+                    if storeKitService.isLoadingProducts {
+                        ProgressView("paywall.loading".localized)
+                            .padding()
+                    } else if let errorMessage = storeKitService.productLoadError {
                         VStack(spacing: 12) {
-                            Image("AppLogo")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 80, height: 80)
-                                .padding(.top, 20)
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.system(size: 30))
+                                .foregroundColor(.brandLight)
 
-                            Text("paywall.title".localized)
-                                .font(.largeTitle)
-                                .fontWeight(.bold)
+                            Text("paywall.unable_to_load".localized)
+                                .font(.headline)
 
-                            Text("paywall.subtitle".localized)
-                                .font(.subheadline)
+                            Text(errorMessage)
+                                .font(.caption)
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
+                                .padding(.horizontal)
+
+                            Button(action: {
+                                Task {
+                                    await loadProducts()
+                                }
+                            }) {
+                                Text("paywall.retry".localized)
+                                    .fontWeight(.semibold)
+                                    .padding(.horizontal, 30)
+                                    .padding(.vertical, 8)
+                                    .background(Color.brandPrimary)
+                                    .foregroundColor(.white)
+                                    .cornerRadius(8)
+                            }
                         }
                         .padding(.horizontal)
-
-                        // Features list
-                        VStack(alignment: .leading, spacing: 16) {
-                            FeatureRow(
-                                icon: "infinity.circle.fill",
-                                title: "paywall.feature1.title".localized,
-                                description: "paywall.feature1.description".localized
-                            )
-
-                            FeatureRow(
-                                icon: "paintbrush.fill",
-                                title: "paywall.feature2.title".localized,
-                                description: "paywall.feature2.description".localized
-                            )
-
-                            FeatureRow(
-                                icon: "text.alignleft",
-                                title: "paywall.feature3.title".localized,
-                                description: "paywall.feature3.description".localized
-                            )
-
-                            FeatureRow(
-                                icon: "plus.circle.fill",
-                                title: "paywall.feature4.title".localized,
-                                description: "paywall.feature4.description".localized
-                            )
+                    } else if !storeKitService.products.isEmpty {
+                        VStack(spacing: 10) {
+                            ForEach(storeKitService.products, id: \.id) { product in
+                                CreditPackCard(
+                                    product: product,
+                                    isSelected: selectedProduct?.id == product.id,
+                                    onSelect: {
+                                        selectedProduct = product
+                                    }
+                                )
+                            }
                         }
+                        .padding(.horizontal)
+                    } else {
+                        VStack(spacing: 12) {
+                            Text("paywall.no_products".localized)
+                                .font(.headline)
+                                .foregroundColor(.secondary)
+
+                            Button(action: {
+                                Task {
+                                    await loadProducts()
+                                }
+                            }) {
+                                Text("paywall.retry".localized)
+                                    .fontWeight(.semibold)
+                                    .padding(.horizontal, 30)
+                                    .padding(.vertical, 8)
+                                    .background(Color.brandPrimary)
+                                    .foregroundColor(.white)
+                                    .cornerRadius(8)
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+
+                    Spacer()
+
+                    // Purchase button
+                    Button(action: handlePurchase) {
+                        HStack {
+                            if isPurchasing {
+                                ProgressView()
+                                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                            } else {
+                                Text("paywall.buy_button".localized)
+                                    .fontWeight(.semibold)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color(UIColor.secondarySystemBackground))
+                        .background(selectedProduct != nil ? Color.brandPrimary : Color.gray)
+                        .foregroundColor(.white)
                         .cornerRadius(12)
-                        .padding(.horizontal)
+                    }
+                    .disabled(selectedProduct == nil || isPurchasing)
+                    .padding(.horizontal)
 
-                        // Credit pack products
-                        if storeKitService.isLoadingProducts {
-                            ProgressView("paywall.loading".localized)
-                                .padding()
-                        } else if let errorMessage = storeKitService.productLoadError {
-                            VStack(spacing: 16) {
-                                Image(systemName: "exclamationmark.triangle.fill")
-                                    .font(.system(size: 40))
-                                    .foregroundColor(.brandLight)
-
-                                Text("paywall.unable_to_load".localized)
-                                    .font(.headline)
-
-                                Text(errorMessage)
-                                    .font(.subheadline)
-                                    .foregroundColor(.secondary)
-                                    .multilineTextAlignment(.center)
-                                    .padding(.horizontal)
-
-                                Button(action: {
-                                    Task {
-                                        await loadProducts()
-                                    }
-                                }) {
-                                    Text("paywall.retry".localized)
-                                        .fontWeight(.semibold)
-                                        .padding(.horizontal, 30)
-                                        .padding(.vertical, 10)
-                                        .background(Color.brandPrimary)
-                                        .foregroundColor(.white)
-                                        .cornerRadius(8)
-                                }
-                            }
-                            .padding()
-                        } else if !storeKitService.products.isEmpty {
-                            VStack(spacing: 12) {
-                                ForEach(storeKitService.products, id: \.id) { product in
-                                    CreditPackCard(
-                                        product: product,
-                                        isSelected: selectedProduct?.id == product.id,
-                                        onSelect: {
-                                            selectedProduct = product
-                                        }
-                                    )
-                                }
-                            }
-                            .padding(.horizontal)
-                        } else {
-                            VStack(spacing: 16) {
-                                Text("paywall.no_products".localized)
-                                    .font(.headline)
-                                    .foregroundColor(.secondary)
-
-                                Button(action: {
-                                    Task {
-                                        await loadProducts()
-                                    }
-                                }) {
-                                    Text("paywall.retry".localized)
-                                        .fontWeight(.semibold)
-                                        .padding(.horizontal, 30)
-                                        .padding(.vertical, 10)
-                                        .background(Color.brandPrimary)
-                                        .foregroundColor(.white)
-                                        .cornerRadius(8)
-                                }
-                            }
-                            .padding()
-                        }
-
-                        // Purchase button
-                        Button(action: handlePurchase) {
-                            HStack {
-                                if isPurchasing {
-                                    ProgressView()
-                                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                                } else {
-                                    Text("paywall.buy_button".localized)
-                                        .fontWeight(.semibold)
-                                }
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(selectedProduct != nil ? Color.brandPrimary : Color.gray)
-                            .foregroundColor(.white)
-                            .cornerRadius(12)
-                        }
-                        .disabled(selectedProduct == nil || isPurchasing)
-                        .padding(.horizontal)
-
-                        // Restore purchases
+                    // Restore purchases and free tier info
+                    VStack(spacing: 6) {
                         Button(action: handleRestore) {
                             HStack {
                                 if isRestoring {
@@ -183,34 +179,19 @@ struct PaywallView: View {
                                 } else {
                                     Text("paywall.restore".localized)
                                         .foregroundColor(.brandMedium)
+                                        .font(.subheadline)
                                 }
                             }
                         }
                         .disabled(isRestoring)
 
-                        // Free tier info
-                        VStack(spacing: 8) {
-                            Text("paywall.free_tier_info".localized)
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                                .multilineTextAlignment(.center)
-
-                            HStack(spacing: 16) {
-                                Button("paywall.terms".localized) {
-                                    // Open terms URL
-                                }
-                                .font(.caption)
-                                .foregroundColor(.brandMedium)
-
-                                Button("paywall.privacy".localized) {
-                                    // Open privacy URL
-                                }
-                                .font(.caption)
-                                .foregroundColor(.brandMedium)
-                            }
-                        }
-                        .padding(.bottom, 30)
+                        Text("paywall.free_tier_info".localized)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal)
                     }
+                    .padding(.bottom, 10)
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
