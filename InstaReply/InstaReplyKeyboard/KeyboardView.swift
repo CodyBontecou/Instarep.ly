@@ -31,7 +31,7 @@ struct KeyboardView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Top Bar
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 // App Branding
                 HStack(spacing: 4) {
                     Image("AppLogo")
