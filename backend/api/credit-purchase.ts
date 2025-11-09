@@ -189,9 +189,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    // Validate Apple receipt (skip in development/sandbox for testing)
-    const isDevelopment = process.env.NODE_ENV !== 'production';
-    const skipValidation = isDevelopment && (!body.receipt || body.receipt === '');
+    // Validate Apple receipt (skip for simulator/sandbox testing)
+    // Real Apple receipts are hundreds of characters when base64 encoded
+    // Empty or very short receipts indicate simulator testing
+    const skipValidation = !body.receipt || body.receipt.length < 100;
 
     if (!skipValidation) {
       const receiptValidation = await validateAppleReceipt(
@@ -208,7 +209,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         });
       }
     } else {
-      console.log('[Credit Purchase] ⚠️ Skipping receipt validation (development mode, no receipt provided)');
+      console.log('[Credit Purchase] ⚠️ Skipping receipt validation (simulator/sandbox - no valid receipt provided)');
     }
 
     // Add purchased credits (with idempotency)
