@@ -6,9 +6,12 @@ import Combine
 class LocalizationManager: ObservableObject {
     static let shared = LocalizationManager()
 
+    private let storage = AppGroupStorage.shared
+
     @Published var currentLanguage: AppLanguage {
         didSet {
-            UserDefaults.standard.set(currentLanguage.rawValue, forKey: "selectedLanguage")
+            // Save to App Group storage so keyboard extension can access it
+            storage.saveSelectedLanguage(currentLanguage.rawValue)
             // Update locale for the app
             Bundle.setLanguage(currentLanguage.code)
             // Trigger view refresh by updating the refresh ID
@@ -20,14 +23,16 @@ class LocalizationManager: ObservableObject {
     @Published var refreshID = UUID()
 
     private init() {
-        // Try to get saved language preference
-        if let savedLanguage = UserDefaults.standard.string(forKey: "selectedLanguage"),
+        // Try to get saved language preference from App Group storage
+        if let savedLanguage = storage.getSelectedLanguage(),
            let language = AppLanguage(rawValue: savedLanguage) {
             self.currentLanguage = language
         } else {
             // Default to system language if supported, otherwise English
             let systemLanguageCode = Locale.current.language.languageCode?.identifier ?? "en"
             self.currentLanguage = AppLanguage.fromSystemCode(systemLanguageCode)
+            // Save the default language
+            storage.saveSelectedLanguage(currentLanguage.rawValue)
         }
 
         // Set the bundle language

@@ -291,8 +291,8 @@ class OpenAIService {
     // MARK: - Prompt Building
 
     private func buildSystemPrompt(with settings: ReplySettings) -> String {
-        // Get selected language from UserDefaults
-        let languageCode = UserDefaults.standard.string(forKey: "selectedLanguage") ?? "English"
+        // Get selected language from App Group storage (shared with keyboard extension)
+        let languageCode = storage.getSelectedLanguage() ?? "English"
 
         var prompt = """
         You are a helpful assistant for a social media creator. Your job is to generate \
@@ -335,8 +335,8 @@ class OpenAIService {
     }
 
     private func buildUserPrompt(for comment: String, with settings: ReplySettings) -> String {
-        // Get selected language from UserDefaults
-        let languageCode = UserDefaults.standard.string(forKey: "selectedLanguage") ?? "English"
+        // Get selected language from App Group storage (shared with keyboard extension)
+        let languageCode = storage.getSelectedLanguage() ?? "English"
 
         return """
         Generate a reply to this comment in \(languageCode):

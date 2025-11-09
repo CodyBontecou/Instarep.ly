@@ -304,4 +304,18 @@ class AppGroupStorage {
         }
         return Date(timeIntervalSince1970: timestamp)
     }
+
+    // MARK: - Language Selection Management
+
+    func saveSelectedLanguage(_ language: String) {
+        userDefaults?.set(language, forKey: "selected_language")
+        userDefaults?.synchronize()
+        print("✅ AppGroupStorage: Saved selected language: \(language)")
+    }
+
+    func getSelectedLanguage() -> String? {
+        let language = userDefaults?.string(forKey: "selected_language")
+        print("🔍 AppGroupStorage: Retrieved selected language: \(language ?? "nil")")
+        return language
+    }
 }
