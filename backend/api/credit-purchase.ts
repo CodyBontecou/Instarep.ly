@@ -189,18 +189,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    // Validate Apple receipt
-    const receiptValidation = await validateAppleReceipt(
-      body.receipt,
-      body.transactionId,
-      body.productId
-    );
+    // Validate Apple receipt (skip in development/sandbox for testing)
+    const isDevelopment = process.env.NODE_ENV !== 'production';
+    const skipValidation = isDevelopment && (!body.receipt || body.receipt === '');
 
-    if (!receiptValidation.valid) {
-      return res.status(400).json({
-        error: 'Invalid receipt',
-        message: receiptValidation.error || 'Receipt validation failed',
-      });
+    if (!skipValidation) {
+      const receiptValidation = await validateAppleReceipt(
+        body.receipt,
+        body.transactionId,
+        body.productId
+      );
+
+      if (!receiptValidation.valid) {
+        console.log('[Credit Purchase] Receipt validation failed:', receiptValidation.error);
+        return res.status(400).json({
+          error: 'Invalid receipt',
+          message: receiptValidation.error || 'Receipt validation failed',
+        });
+      }
+    } else {
+      console.log('[Credit Purchase] ⚠️ Skipping receipt validation (development mode, no receipt provided)');
     }
 
     // Add purchased credits (with idempotency)

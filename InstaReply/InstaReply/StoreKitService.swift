@@ -92,22 +92,97 @@ class StoreKitService: ObservableObject {
     // MARK: - Purchasing
 
     func purchase(product: Product) async throws -> Transaction {
+        print("[StoreKit] 🛒 Starting purchase for: \(product.id)")
         let result = try await product.purchase()
 
         switch result {
         case .success(let verification):
             let transaction = try checkVerified(verification)
+
+            // Notify backend of purchase BEFORE finishing transaction
+            print("[StoreKit] Notifying backend of purchase...")
+            await notifyBackendOfPurchase(transaction: transaction, creditAmount: product.creditAmount)
+
             await transaction.finish()
+            print("[StoreKit] ✅ Purchase completed: \(transaction.id)")
             return transaction
 
         case .userCancelled:
+            print("[StoreKit] Purchase cancelled by user")
             throw CreditPurchaseError.purchaseCancelled
 
         case .pending:
+            print("[StoreKit] Purchase pending approval")
             throw CreditPurchaseError.purchasePending
 
         @unknown default:
+            print("[StoreKit] Unknown purchase result")
             throw CreditPurchaseError.unknownError
+        }
+    }
+
+    // MARK: - Backend Notification
+
+    private func notifyBackendOfPurchase(transaction: Transaction, creditAmount: Int) async {
+        // Get the receipt data
+        guard let appStoreReceiptURL = Bundle.main.appStoreReceiptURL,
+              let receiptData = try? Data(contentsOf: appStoreReceiptURL) else {
+            print("[StoreKit] ⚠️ No receipt data available")
+            return
+        }
+
+        let receiptString = receiptData.base64EncodedString()
+
+        // Get user ID from AuthService
+        guard let userId = AuthService.shared.currentUser?.id else {
+            print("[StoreKit] ⚠️ No user ID available")
+            return
+        }
+
+        // Get valid auth token (handles refresh automatically)
+        let token: String
+        do {
+            token = try await TokenManager.shared.getValidToken()
+        } catch {
+            print("[StoreKit] ⚠️ Failed to get auth token: \(error)")
+            return
+        }
+
+        do {
+            let url = URL(string: "https://instareply-backend.vercel.app/api/credit-purchase")!
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+
+            let body: [String: Any] = [
+                "userId": userId,
+                "receipt": receiptString,
+                "transactionId": String(transaction.id),
+                "productId": transaction.productID,
+                "creditAmount": creditAmount
+            ]
+
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+
+            print("[StoreKit] Sending purchase to backend...")
+            let (data, response) = try await URLSession.shared.data(for: request)
+
+            if let httpResponse = response as? HTTPURLResponse {
+                print("[StoreKit] Backend response status: \(httpResponse.statusCode)")
+
+                if let responseString = String(data: data, encoding: .utf8) {
+                    print("[StoreKit] Backend response: \(responseString)")
+                }
+
+                if httpResponse.statusCode == 200 {
+                    print("[StoreKit] ✅ Backend credited \(creditAmount) credits")
+                } else {
+                    print("[StoreKit] ❌ Backend returned error status: \(httpResponse.statusCode)")
+                }
+            }
+        } catch {
+            print("[StoreKit] ❌ Failed to notify backend: \(error)")
         }
     }
 
