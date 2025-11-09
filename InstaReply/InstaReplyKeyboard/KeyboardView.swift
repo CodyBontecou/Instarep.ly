@@ -26,9 +26,6 @@ struct KeyboardView: View {
     @State private var profiles: [UserProfile] = []
     @State private var selectedProfile: UserProfile?
     @State private var isLoadingProfiles = false
-    @State private var lastTapTime: Date?
-    @State private var lastToggleTime: Date?
-    @State private var lastModalAppearTime: Date?
 
     @Environment(\.openURL) private var openURL
 
@@ -86,6 +83,7 @@ struct KeyboardView: View {
 
                 // Buy Credits Button
                 Button(action: {
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     if let url = URL(string: "instarep://premium") {
                         openURL(url)
                     }
@@ -108,13 +106,8 @@ struct KeyboardView: View {
 
                 // Profile Selector Button
                 Button(action: {
-                    // Haptic feedback to confirm button tap
-                    let impact = UIImpactFeedbackGenerator(style: .medium)
-                    impact.impactOccurred()
-
-                    lastTapTime = Date()
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     showProfilePicker.toggle()
-                    lastToggleTime = Date()
                 }) {
                     Image(systemName: "person.crop.rectangle")
                         .font(.caption)
@@ -125,17 +118,19 @@ struct KeyboardView: View {
 
                 // Language Selector Button
                 Button(action: {
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     showLanguagePicker.toggle()
                 }) {
                     Image(systemName: "globe")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(showLanguagePicker ? .blue : .secondary)
                         .frame(width: 32, height: 32)
                         .contentShape(Rectangle())
                 }
 
                 // Settings Button
                 Button(action: {
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     if let url = URL(string: "instarep://settings") {
                         openURL(url)
                     }
@@ -148,6 +143,7 @@ struct KeyboardView: View {
                 }
 
                 Button(action: {
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     controller?.switchToNextKeyboard()
                 }) {
                     Image(systemName: "keyboard.chevron.compact.down")
@@ -159,26 +155,6 @@ struct KeyboardView: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-
-            // Debug timing display
-            if let tapTime = lastTapTime {
-                VStack(alignment: .leading, spacing: 2) {
-                    if let toggleTime = lastToggleTime {
-                        let toggleDuration = toggleTime.timeIntervalSince(tapTime) * 1000
-                        Text("Tap→Toggle: \(String(format: "%.1f", toggleDuration))ms")
-                            .font(.system(size: 8))
-                            .foregroundColor(.green)
-                    }
-                    if let appearTime = lastModalAppearTime {
-                        let appearDuration = appearTime.timeIntervalSince(tapTime) * 1000
-                        Text("Tap→Appear: \(String(format: "%.1f", appearDuration))ms")
-                            .font(.system(size: 8))
-                            .foregroundColor(appearDuration > 200 ? .red : .green)
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 2)
-            }
 
             // Main Content
             if !openAI.isAPIKeyRequired && !storage.hasAuthToken() {
