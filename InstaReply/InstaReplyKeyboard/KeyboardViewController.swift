@@ -36,6 +36,10 @@ class KeyboardViewController: UIInputViewController {
             hostingController.view.topAnchor.constraint(equalTo: view.topAnchor),
             hostingController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
+
+        // Use native keyboard background (transparent)
+        hostingController.view.backgroundColor = .clear
+        view.backgroundColor = .clear
     }
 
     private func checkAndRecordFullAccessStatus() {

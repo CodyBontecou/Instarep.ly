@@ -32,16 +32,6 @@ struct KeyboardView: View {
         VStack(spacing: 0) {
             // Top Bar
             HStack(spacing: 8) {
-                Image("AppLogo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 16, height: 16)
-
-                Text("Instarep.ly")
-                    .font(.caption)
-                    .fontWeight(.semibold)
-                    .foregroundColor(.secondary)
-
                 Spacer()
 
                 // Usage Stats Display
@@ -74,6 +64,26 @@ struct KeyboardView: View {
                     }
                 }
 
+                // Buy Credits Button
+                Button(action: {
+                    if let url = URL(string: "instarep://premium") {
+                        openURL(url)
+                    }
+                }) {
+                    Image(systemName: "crown.fill")
+                        .font(.caption)
+                        .foregroundStyle(
+                            LinearGradient(
+                                colors: [
+                                    Color(red: 1.0, green: 0.84, blue: 0.0),
+                                    Color(red: 1.0, green: 0.75, blue: 0.0)
+                                ],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                }
+
                 // Profile Selector Button
                 Button(action: {
                     showProfilePicker.toggle()
@@ -88,6 +98,17 @@ struct KeyboardView: View {
                     showLanguagePicker.toggle()
                 }) {
                     Image(systemName: "globe")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+
+                // Settings Button
+                Button(action: {
+                    if let url = URL(string: "instarep://settings") {
+                        openURL(url)
+                    }
+                }) {
+                    Image(systemName: "gearshape.fill")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -135,6 +156,7 @@ struct KeyboardView: View {
                 }
             }
         }
+        .background(Color.clear)
         .overlay(
             // Pickers Overlay
             Group {
@@ -421,14 +443,22 @@ struct MainKeyboardView: View {
             // Comment Input Area
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .center) {
-                    Text("keyboard.comment_label".localized)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .onLongPressGesture(minimumDuration: 1.5) {
-                            // Long press to toggle debug mode
-                            showDebug.toggle()
-                            debugStatus = "Debug toggled"
-                        }
+                    HStack(spacing: 4) {
+                        Image("AppLogo")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 14, height: 14)
+
+                        Text("Instarep.ly")
+                            .font(.caption)
+                            .fontWeight(.semibold)
+                            .foregroundColor(.secondary)
+                    }
+                    .onLongPressGesture(minimumDuration: 1.5) {
+                        // Long press to toggle debug mode
+                        showDebug.toggle()
+                        debugStatus = "Debug toggled"
+                    }
 
                     Spacer()
 
@@ -474,9 +504,10 @@ struct MainKeyboardView: View {
                 Button(action: pasteFromClipboard) {
                     Label("keyboard.paste_button".localized, systemImage: "doc.on.clipboard")
                         .font(.caption)
+                        .fontWeight(.medium)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
-                        .background(Color.brandLight.opacity(0.15))
+                        .background(Color.brandPrimary.opacity(0.15))
                         .foregroundColor(.brandPrimary)
                         .cornerRadius(12)
                 }
