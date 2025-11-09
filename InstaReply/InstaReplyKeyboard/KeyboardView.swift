@@ -344,8 +344,6 @@ struct KeyboardView: View {
                             Spacer()
                         }
                     }
-                    .transition(.opacity)
-                    .animation(.easeInOut(duration: 0.2), value: showProfilePicker)
                     .onAppear {
                         lastModalAppearTime = Date()
                         logger.info("🎯 Modal appeared on screen")
