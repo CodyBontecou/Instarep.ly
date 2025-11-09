@@ -95,6 +95,8 @@ struct KeyboardView: View {
                                 endPoint: .trailing
                             )
                         )
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
                 }
 
                 // Profile Selector Button
@@ -104,6 +106,8 @@ struct KeyboardView: View {
                     Image(systemName: "person.crop.rectangle")
                         .font(.caption)
                         .foregroundColor(.secondary)
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
                 }
 
                 // Language Selector Button
@@ -113,6 +117,8 @@ struct KeyboardView: View {
                     Image(systemName: "globe")
                         .font(.caption)
                         .foregroundColor(.secondary)
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
                 }
 
                 // Settings Button
@@ -124,6 +130,8 @@ struct KeyboardView: View {
                     Image(systemName: "gearshape.fill")
                         .font(.caption)
                         .foregroundColor(.secondary)
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
                 }
 
                 Button(action: {
@@ -132,6 +140,8 @@ struct KeyboardView: View {
                     Image(systemName: "keyboard.chevron.compact.down")
                         .font(.caption)
                         .foregroundColor(.secondary)
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
                 }
             }
             .padding(.horizontal, 12)
@@ -184,7 +194,7 @@ struct KeyboardView: View {
                             .ignoresSafeArea()
                             .onTapGesture {
                                 withAnimation {
-                                    showProfilePicker = false
+                                    showLanguagePicker = false
                                 }
                             }
 
