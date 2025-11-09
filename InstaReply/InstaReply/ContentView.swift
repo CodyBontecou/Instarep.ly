@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ContentView: View {
     @Binding var showPaywallFromDeepLink: Bool
+    @Binding var showSettingsFromDeepLink: Bool
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var showingSettings = false
@@ -201,6 +202,14 @@ struct ContentView: View {
                 if newValue && !storage.hasShownKeyboardReadyToast() {
                     showKeyboardReadyToast = true
                     storage.markKeyboardReadyToastAsShown()
+                }
+            }
+            .onChange(of: showSettingsFromDeepLink) { newValue in
+                // Show settings when deep link triggers it
+                if newValue {
+                    showingSettings = true
+                    // Reset the binding
+                    showSettingsFromDeepLink = false
                 }
             }
         }
@@ -661,5 +670,5 @@ extension View {
 }
 
 #Preview {
-    ContentView(showPaywallFromDeepLink: .constant(false))
+    ContentView(showPaywallFromDeepLink: .constant(false), showSettingsFromDeepLink: .constant(false))
 }
