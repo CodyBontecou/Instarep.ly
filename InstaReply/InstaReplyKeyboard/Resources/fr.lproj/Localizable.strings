@@ -1,0 +1,252 @@
+/* Settings View */
+"settings.title" = "Paramètres";
+"settings.cancel" = "Annuler";
+"settings.save" = "Enregistrer";
+
+/* Language Section */
+"language.title" = "Langue";
+"language.footer" = "Choisissez votre langue préférée pour l'application et les réponses IA.";
+
+/* API Key Section */
+"api_key.title" = "Clé API OpenAI";
+"api_key.placeholder" = "sk-...";
+"api_key.validate" = "Valider et Enregistrer la Clé API";
+"api_key.success" = "Succès ! La clé API est valide et enregistrée.";
+"api_key.get_key" = "Obtenir une Clé API d'OpenAI";
+"api_key.footer" = "Votre clé API est stockée en toute sécurité et utilisée uniquement pour générer des réponses. Jamais partagée avec quiconque.";
+
+/* Keyboard Permissions */
+"permissions.title" = "Autorisations du Clavier";
+"permissions.required" = "Accès Complet Requis";
+"permissions.enabled" = "Accès Complet Activé";
+"permissions.enable_message" = "Activez l'Accès Complet pour déverrouiller toutes les fonctionnalités :";
+"permissions.feature.ai" = "Génération de réponses par IA";
+"permissions.feature.clipboard" = "Accès au presse-papiers sans invite";
+"permissions.feature.stats" = "Statistiques d'utilisation";
+"permissions.all_unlocked" = "Toutes les fonctionnalités du clavier sont déverrouillées et fonctionnent.";
+"permissions.open_settings" = "Ouvrir les Paramètres du Clavier";
+"permissions.footer_prompt" = "Allez dans Réglages > Clavier > Claviers > InstaReply et activez \"Autoriser l'accès complet\" pour déverrouiller toutes les fonctionnalités.";
+"permissions.footer_enabled" = "L'Accès Complet est activé. Votre vie privée est protégée - nous ne stockons jamais les frappes.";
+
+/* Reply Style Section */
+"reply_style.title" = "Style de Réponse";
+"reply_style.footer" = "Choisissez comment vos réponses sonneront et se sentiront. Chaque style a une personnalité unique.";
+"reply_style.include_emojis" = "Inclure des Emojis";
+"reply_style.max_length" = "Longueur Maximale";
+"reply_style.characters" = "%d caractères";
+
+/* Reply Presets */
+"preset.professional_brief" = "Professionnel et Bref";
+"preset.professional_brief.desc" = "Poli et concis pour les interactions professionnelles";
+"preset.professional_detailed" = "Professionnel et Détaillé";
+"preset.professional_detailed.desc" = "Approfondi et articulé pour les discussions professionnelles";
+"preset.friendly_conversational" = "Amical et Conversationnel";
+"preset.friendly_conversational.desc" = "Chaleureux et naturel, comme discuter avec un ami";
+"preset.friendly_brief" = "Amical et Rapide";
+"preset.friendly_brief.desc" = "Chaleureux mais rapide, parfait pour un engagement rapide";
+"preset.enthusiastic_engaging" = "Enthousiaste et Engageant";
+"preset.enthusiastic_engaging.desc" = "Énergique et détaillé, montrant un enthousiasme sincère";
+"preset.casual_witty" = "Décontracté et Spirituel";
+"preset.casual_witty.desc" = "Détendu avec de l'humour intelligent et de la personnalité";
+"preset.casual_brief" = "Décontracté et Rapide";
+"preset.casual_brief.desc" = "Décontracté et direct";
+"preset.warm_supportive" = "Chaleureux et Soutenant";
+"preset.warm_supportive.desc" = "Empathique et encourageant, montrant de l'attention";
+
+/* System Prompts for AI */
+"prompt.professional_brief" = "Écrivez des réponses professionnelles et concises qui respectent le temps du lecteur. Soyez poli et courtois. Allez droit au but tout en maintenant la chaleur. Utilisez un langage clair et direct. Reconnaissez le commentaire avec attention mais gardez votre réponse succincte et concrète.";
+"prompt.professional_detailed" = "Écrivez des réponses approfondies et articulées qui démontrent expertise et attention. Soyez professionnel mais accessible. Fournissez des réponses complètes qui abordent tous les aspects du commentaire. Utilisez un langage bien structuré. Montrez de la réflexion par une reconnaissance détaillée et un engagement significatif.";
+"prompt.friendly_conversational" = "Écrivez comme si vous discutiez naturellement avec un ami. Soyez chaleureux, authentique et sympathique. Utilisez un langage conversationnel et montrez un intérêt sincère pour ce qu'ils ont dit. Gardez-le naturel et fluide, comme si vous continuiez une vraie conversation. Créez une connexion par l'affinité.";
+"prompt.friendly_brief" = "Écrivez des réponses rapides et amicales qui semblent personnelles malgré leur brièveté. Soyez chaleureux mais efficace. Allez au cœur de votre réponse rapidement tout en maintenant un ton personnel. Montrez appréciation et connexion en quelques mots bien choisis.";
+"prompt.enthusiastic_engaging" = "Écrivez avec un enthousiasme sincère et une énergie contagieuse. Montrez un enthousiasme authentique pour leur commentaire. Soyez détaillé en exprimant votre appréciation et engagement. Utilisez un langage énergique qui transmet la passion. Faites-les se sentir entendus et valorisés par votre réponse animée.";
+"prompt.casual_witty" = "Écrivez avec de la personnalité, de l'humour intelligent et une ambiance détendue. Soyez joueur mais authentique. Ajoutez de l'esprit et du charme quand approprié, mais soyez toujours authentique. Gardez-le léger et amusant. Montrez de la personnalité par des réponses créatives et intelligentes qui les font sourire.";
+"prompt.casual_brief" = "Écrivez des réponses courtes et décontractées qui semblent sans effort. Soyez détendu et direct. Gardez-le simple et authentique sans trop réfléchir. Utilisez un langage décontracté qui semble naturel. Reconnaissez leur commentaire de manière tranquille et directe.";
+"prompt.warm_supportive" = "Écrivez avec empathie, encouragement et attention sincère. Montrez que vous les voyez et appréciez vraiment. Soyez nourrissant et solidaire dans votre ton. Reconnaissez les émotions et encouragez-les. Faites-les se sentir valorisés, entendus et soutenus par un engagement compatissant.";
+
+/* Keyboard Behavior */
+"keyboard.title" = "Comportement du Clavier";
+"keyboard.auto_generate" = "Auto-Générer au Collage";
+"keyboard.auto_generate.desc" = "Génère automatiquement des réponses lors du collage d'un commentaire.";
+"keyboard.replace_on_regenerate" = "Remplacer l'Entrée lors de la Régénération";
+"keyboard.replace_on_regenerate.desc" = "Effacer tout le champ de texte lors de la régénération d'une réponse.";
+
+/* Custom Instructions */
+"custom_instructions.title" = "Instructions Personnalisées";
+"custom_instructions.footer" = "Ajoutez des instructions spécifiques sur la voix de votre marque, les sujets à éviter ou toute autre préférence.";
+
+/* Privacy & Data */
+"privacy.title" = "Confidentialité et Données";
+"privacy.ai_generation" = "Génération de Réponses par IA";
+"privacy.ai_generation.desc" = "Autoriser le traitement des commentaires par OpenAI";
+"privacy.consent_given" = "Consentement donné";
+"privacy.openai_policy" = "Politique de Confidentialité d'OpenAI";
+
+/* Legal */
+"legal.title" = "Légal";
+"legal.privacy_policy" = "Politique de Confidentialité";
+"legal.terms_of_service" = "Conditions d'Utilisation";
+
+/* About */
+"about.title" = "À Propos";
+"about.version" = "Version";
+"about.replies_generated" = "Réponses Générées";
+"about.reset_settings" = "Réinitialiser les Paramètres";
+"about.log_out" = "Se déconnecter";
+
+/* Common */
+"common.error" = "Erreur";
+"common.success" = "Succès";
+
+/* Onboarding */
+"onboarding.welcome.title" = "Bienvenue sur InstaReply";
+"onboarding.welcome.subtitle" = "Générez des réponses alimentées par IA à vos commentaires sur les réseaux sociaux en quelques secondes.";
+"onboarding.setup.title" = "Configuration Rapide";
+"onboarding.setup.step1" = "Ouvrez **Réglages** → **Clavier** → **Claviers**";
+"onboarding.setup.step2" = "Appuyez sur **Ajouter un Clavier** → Sélectionnez **InstaReply**";
+"onboarding.setup.step3" = "Activez **Autoriser l'accès complet** pour les fonctionnalités IA";
+"onboarding.setup.open_settings" = "Ouvrir les Réglages";
+"onboarding.full_access.title" = "Activer l'Accès Complet";
+"onboarding.full_access.subtitle" = "InstaReply a besoin de l'Accès Complet pour :";
+"onboarding.full_access.feature1" = "Générer des réponses alimentées par IA";
+"onboarding.full_access.feature2" = "Coller des commentaires auxquels répondre";
+"onboarding.full_access.feature3" = "Afficher vos statistiques d'utilisation";
+"onboarding.privacy.title" = "Votre Vie Privée Compte";
+"onboarding.privacy.point1" = "Nous ne stockons jamais vos frappes";
+"onboarding.privacy.point2" = "Les commentaires ne sont envoyés à OpenAI que pour générer des réponses";
+"onboarding.privacy.point3" = "Vos données ne sont jamais partagées ni vendues";
+"onboarding.data.title" = "Comment Nous Traitons Vos Données";
+"onboarding.data.comments.title" = "Commentaires";
+"onboarding.data.comments.description" = "Les commentaires que vous collez sont envoyés à l'API d'OpenAI pour générer des réponses";
+"onboarding.data.privacy.title" = "Confidentialité";
+"onboarding.data.privacy.description" = "Nous ne stockons pas vos commentaires. Ils sont traités en temps réel et supprimés";
+"onboarding.data.keylogging.title" = "Pas d'Enregistrement";
+"onboarding.data.keylogging.description" = "Nous ne traitons que le texte que vous collez explicitement. Aucun suivi des frappes";
+"onboarding.consent.title" = "Je comprends et je consens";
+"onboarding.consent.description" = "En activant ceci, vous acceptez que vos commentaires collés soient traités par l'API d'OpenAI. [En savoir plus](https://openai.com/privacy)";
+"onboarding.final.title" = "Tout est Prêt !";
+"onboarding.final.subtitle" = "Commencez à utiliser InstaReply dans n'importe quelle application en passant au clavier InstaReply.";
+"onboarding.final.privacy_notice" = "Nous ne traitons que les commentaires pour générer des réponses. Lisez notre [Politique de Confidentialité](https://isolated.tech/instareply/privacy) pour en savoir plus.";
+"onboarding.final.button" = "Commencer";
+"onboarding.final.consent_required" = "Veuillez accorder votre consentement sur la page précédente pour continuer";
+
+/* Auth View */
+"auth.welcome_title" = "Bienvenue sur Instarep.ly";
+"auth.subtitle" = "Clavier de Réponses IA";
+"auth.feature.smart_replies" = "Réponses Intelligentes";
+"auth.feature.save_time" = "Gagnez du Temps";
+"auth.feature.secure" = "Sécurisé";
+"auth.continue_google" = "Continuer avec Google";
+"auth.continue_email" = "Continuer avec Email";
+
+/* Email Auth */
+"auth.email.signin_title" = "Se Connecter";
+"auth.email.signup_title" = "Créer un Compte";
+"auth.email.email_label" = "Email";
+"auth.email.email_placeholder" = "votre@email.com";
+"auth.email.password_label" = "Mot de Passe";
+"auth.email.password_placeholder" = "Mot de Passe";
+"auth.email.confirm_password_label" = "Confirmer le Mot de Passe";
+"auth.email.confirm_password_placeholder" = "Confirmer le Mot de Passe";
+"auth.email.password_requirement" = "Au moins 6 caractères";
+"auth.email.passwords_match" = "Les mots de passe correspondent";
+"auth.email.passwords_dont_match" = "Les mots de passe ne correspondent pas";
+"auth.email.signin_button" = "Se Connecter";
+"auth.email.signup_button" = "Créer un Compte";
+"auth.email.forgot_password" = "Mot de passe oublié ?";
+"auth.email.have_account" = "Vous avez déjà un compte ?";
+"auth.email.no_account" = "Vous n'avez pas de compte ?";
+"auth.email.signup_link" = "S'inscrire";
+"auth.email.signin_link" = "Se Connecter";
+"auth.email.legal_notice" = "En continuant, vous acceptez notre [Politique de Confidentialité](https://isolated.tech/instareply/privacy) et [Conditions d'Utilisation](https://isolated.tech/instareply/terms)";
+"auth.email.cancel" = "Annuler";
+"auth.reset.title" = "Réinitialiser le Mot de Passe";
+"auth.reset.description" = "Entrez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.";
+"auth.reset.email_label" = "Email";
+"auth.reset.send_button" = "Envoyer le Lien";
+"auth.reset.success" = "Email de réinitialisation envoyé ! Vérifiez votre boîte de réception.";
+"auth.reset.cancel" = "Annuler";
+
+/* Keyboard View */
+"keyboard.comment_label" = "Commentaire auquel Répondre :";
+"keyboard.paste_button" = "Coller du Presse-papiers";
+"keyboard.generate_button" = "Générer une Réponse";
+"keyboard.generating" = "Génération...";
+"keyboard.success_message" = "Réponse insérée !";
+"keyboard.consent_error" = "La génération par IA nécessite un consentement. Veuillez l'activer dans Réglages > Confidentialité et Données.";
+"keyboard.full_access.title" = "Accès Complet Requis";
+"keyboard.full_access.subtitle" = "Activez dans Réglages > Clavier pour débloquer :";
+"keyboard.full_access.feature1" = "Statistiques d'utilisation";
+"keyboard.full_access.feature2" = "Génération de réponses par IA";
+"keyboard.full_access.feature3" = "Accès au presse-papiers";
+"keyboard.full_access.instructions" = "Allez à : Réglages > Clavier > Claviers > InstaReply";
+"keyboard.no_api_key.title" = "Clé API Requise";
+"keyboard.no_api_key.message" = "Veuillez ouvrir l'application Instarep.ly et ajouter votre clé API OpenAI dans Réglages.";
+"keyboard.not_authenticated.title" = "Connexion Requise";
+"keyboard.not_authenticated.message" = "Veuillez ouvrir l'application Instarep.ly et vous connecter pour utiliser les réponses IA.";
+
+
+/* ContentView */
+"content.app_subtitle" = "Clavier de Réponses Alimenté par IA";
+"content.test_section.title" = "Testez Votre Clavier";
+"content.test_section.comment_label" = "Commentaire auquel Répondre :";
+"content.test_section.generate_button" = "Générer une Réponse";
+"content.test_section.generating" = "Génération...";
+"content.test_section.generated_reply_label" = "Réponse Générée :";
+"content.test_section.copy_button" = "Copier dans le Presse-papiers";
+"content.status.ready" = "Clavier Prêt";
+"content.status.setup_required" = "Configuration Requise";
+"content.status.api_key_needed" = "Ajoutez votre clé API OpenAI dans Réglages pour commencer à générer des réponses.";
+"content.status.sign_in_needed" = "Connectez-vous pour commencer à générer des réponses.";
+"content.status.ready_message" = "Votre clavier est prêt à être utilisé ! Basculez vers lui dans n'importe quelle application.";
+"content.stats.title" = "Statistiques d'Utilisation";
+"content.stats.retry" = "Réessayer";
+"content.stats.credits_remaining" = "Crédits Restants";
+"content.stats.buy_credits" = "· Acheter des Crédits";
+"content.stats.purchased_label" = "Acheté : %d";
+"content.stats.never_expires" = "N'expire jamais";
+"content.stats.free_today_label" = "Gratuit Aujourd'hui : %d/%d";
+"content.stats.resets_label" = "Réinitialisation : %@";
+"content.stats.replies_generated" = "Réponses Générées";
+"content.stats.failed_to_load" = "Échec du chargement des statistiques d'utilisation";
+"content.toast.keyboard_ready" = "Clavier Prêt ! Basculez vers lui dans n'importe quelle application.";
+"content.premium.upgrade_button" = "Passer à Premium";
+
+
+/* PaywallView */
+"paywall.title" = "Acheter des Crédits";
+"paywall.subtitle" = "Achetez des crédits qui n'expirent jamais";
+"paywall.feature1.title" = "Les Crédits N'Expirent Jamais";
+"paywall.feature1.description" = "Utilisez-les quand vous en avez besoin";
+"paywall.feature2.title" = "Instructions Personnalisées";
+"paywall.feature2.description" = "Personnalisez le comportement de l'IA pour correspondre à votre voix";
+"paywall.feature3.title" = "Longueur Étendue";
+"paywall.feature3.description" = "Jusqu'à 2000 caractères par réponse";
+"paywall.feature4.title" = "Accumulez vos Crédits";
+"paywall.feature4.description" = "Achetez plusieurs packs et accumulez des crédits";
+"paywall.loading" = "Chargement des packs de crédits...";
+"paywall.unable_to_load" = "Impossible de Charger les Produits";
+"paywall.no_products" = "Aucun produit disponible";
+"paywall.retry" = "Réessayer";
+"paywall.buy_button" = "Acheter des Crédits";
+"paywall.restore" = "Restaurer les Achats";
+"paywall.free_tier_info" = "Les utilisateurs gratuits reçoivent 3 crédits quotidiens qui se réinitialisent à minuit UTC";
+"paywall.terms" = "Conditions d'Utilisation";
+"paywall.privacy" = "Politique de Confidentialité";
+"paywall.close" = "Fermer";
+"paywall.error" = "Erreur";
+"paywall.ok" = "OK";
+"paywall.best_value" = "MEILLEURE VALEUR";
+"paywall.per_credit_low" = "0,01$ par crédit";
+"paywall.per_credit_high" = "0,02$ par crédit";
+
+/* Account Management */
+"account.delete_account" = "Supprimer le Compte";
+"account.delete_warning.title" = "Supprimer le Compte?";
+"account.delete_warning.message" = "Cela supprimera définitivement votre compte et toutes les données associées. Cette action ne peut pas être annulée.";
+"account.delete_warning.continue" = "Continuer";
+"account.delete_confirm.title" = "Êtes-vous Absolument Sûr?";
+"account.delete_confirm.message" = "Votre compte, tous les crédits et l'historique d'utilisation seront définitivement supprimés. Cela ne peut pas être inversé.";
+"account.delete_confirm.button" = "Supprimer Mon Compte";
+
+/* Common - Cancel */
+"common.cancel" = "Annuler";
