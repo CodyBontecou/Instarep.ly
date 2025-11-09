@@ -109,7 +109,7 @@ struct AuthView: View {
                     .padding(.horizontal, 32)
             }
 
-            Text("auth.email.legal_notice".localized)
+            Text("auth.email.legal_notice")
                 .font(.caption)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
