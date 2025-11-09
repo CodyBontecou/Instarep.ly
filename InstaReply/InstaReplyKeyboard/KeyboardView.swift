@@ -18,6 +18,7 @@ struct KeyboardView: View {
     @State private var userStats: UserUsageStats?
     @State private var showLanguagePicker = false
     @State private var selectedLanguage: AppLanguage = .english
+    @State private var languageRefreshID = UUID()
 
     @Environment(\.openURL) private var openURL
 
@@ -150,6 +151,13 @@ struct KeyboardView: View {
                                     withAnimation {
                                         selectedLanguage = language
                                         storage.saveSelectedLanguage(language.rawValue)
+
+                                        // Update Bundle language for localized strings
+                                        Bundle.setLanguage(language.code)
+
+                                        // Force view refresh by changing ID
+                                        languageRefreshID = UUID()
+
                                         showLanguagePicker = false
                                     }
                                 }
@@ -164,6 +172,7 @@ struct KeyboardView: View {
                 }
             }
         )
+        .id(languageRefreshID) // Force view refresh when language changes
         .onAppear {
             fetchUserStats()
             loadSelectedLanguage()
@@ -174,6 +183,13 @@ struct KeyboardView: View {
         if let savedLanguage = storage.getSelectedLanguage(),
            let language = AppLanguage(rawValue: savedLanguage) {
             selectedLanguage = language
+            // Set Bundle language on load
+            Bundle.setLanguage(language.code)
+            print("🌐 Loaded language: \(language.rawValue) (code: \(language.code))")
+        } else {
+            // Default to English
+            Bundle.setLanguage("en")
+            print("🌐 No saved language, defaulting to English")
         }
     }
 
