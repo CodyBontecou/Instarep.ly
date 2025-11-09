@@ -93,9 +93,19 @@
 "about.reset_settings" = "Restablecer Ajustes";
 "about.log_out" = "Cerrar sesión";
 
+/* Account Management */
+"account.delete_account" = "Eliminar Cuenta";
+"account.delete_warning.title" = "¿Eliminar Cuenta?";
+"account.delete_warning.message" = "Esto eliminará permanentemente tu cuenta y todos los datos asociados. Esta acción no se puede deshacer.";
+"account.delete_warning.continue" = "Continuar";
+"account.delete_confirm.title" = "¿Estás Absolutamente Seguro?";
+"account.delete_confirm.message" = "Tu cuenta, todos los créditos e historial de uso se eliminarán permanentemente. Esto no se puede revertir.";
+"account.delete_confirm.button" = "Eliminar Mi Cuenta";
+
 /* Common */
 "common.error" = "Error";
 "common.success" = "Éxito";
+"common.cancel" = "Cancelar";
 
 /* Onboarding */
 "onboarding.welcome.title" = "Bienvenido a InstaReply";
@@ -128,6 +138,15 @@
 "onboarding.final.privacy_notice" = "Solo procesamos comentarios para generar respuestas. Lee nuestra [Política de Privacidad](https://isolated.tech/instareply/privacy) para más información.";
 "onboarding.final.button" = "Comenzar";
 "onboarding.final.consent_required" = "Por favor, otorga el consentimiento en la página anterior para continuar";
+
+/* Auth View */
+"auth.welcome_title" = "Bienvenido a Instarep.ly";
+"auth.subtitle" = "Teclado de Respuestas con IA";
+"auth.feature.smart_replies" = "Respuestas Inteligentes";
+"auth.feature.save_time" = "Ahorra Tiempo";
+"auth.feature.secure" = "Seguro";
+"auth.continue_google" = "Continuar con Google";
+"auth.continue_email" = "Continuar con Correo";
 
 /* Email Auth */
 "auth.email.signin_title" = "Iniciar Sesión";
@@ -229,4 +248,3 @@
 "paywall.best_value" = "MEJOR VALOR";
 "paywall.per_credit_low" = "$0.01 por crédito";
 "paywall.per_credit_high" = "$0.02 por crédito";
-

@@ -73,7 +73,7 @@ class TokenManager {
             throw TokenManagerError.notAuthenticated
         }
 
-        guard let url = URL(string: "\(APIConfig.baseURL)/api/refresh-token") else {
+        guard let url = URL(string: "\(APIConfig.baseURL)/api/refresh") else {
             print("❌ Invalid refresh token endpoint URL")
             throw TokenManagerError.refreshFailed
         }

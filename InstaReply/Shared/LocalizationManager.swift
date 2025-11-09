@@ -11,8 +11,13 @@ class LocalizationManager: ObservableObject {
             UserDefaults.standard.set(currentLanguage.rawValue, forKey: "selectedLanguage")
             // Update locale for the app
             Bundle.setLanguage(currentLanguage.code)
+            // Trigger view refresh by updating the refresh ID
+            refreshID = UUID()
         }
     }
+
+    /// Use this ID to force views to re-render when language changes
+    @Published var refreshID = UUID()
 
     private init() {
         // Try to get saved language preference
@@ -36,6 +41,10 @@ class LocalizationManager: ObservableObject {
 }
 
 /// Supported app languages
+///
+/// Note: Chinese (zh-Hans) localization was temporarily removed but has been restored.
+/// The localization files were added in commit 30df7e3 to fix mixed Chinese/Russian text issues.
+/// All localization files should remain in sync with the same set of keys.
 enum AppLanguage: String, CaseIterable, Identifiable {
     case english = "English"
     case spanish = "Español"
@@ -126,5 +135,29 @@ extension String {
 
     func localized(_ args: CVarArg...) -> String {
         return String(format: NSLocalizedString(self, comment: ""), arguments: args)
+    }
+}
+
+// SwiftUI View that observes language changes and re-renders
+struct LocalizedText: View {
+    @EnvironmentObject private var localizationManager: LocalizationManager
+
+    let key: String
+    let arguments: [CVarArg]
+
+    init(_ key: String, _ arguments: CVarArg...) {
+        self.key = key
+        self.arguments = arguments
+    }
+
+    var body: some View {
+        // Force view to observe currentLanguage changes
+        let _ = localizationManager.currentLanguage
+
+        if arguments.isEmpty {
+            Text(key.localized)
+        } else {
+            Text(key.localized(arguments))
+        }
     }
 }

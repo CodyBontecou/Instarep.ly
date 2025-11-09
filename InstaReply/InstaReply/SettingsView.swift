@@ -11,7 +11,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @StateObject private var storeKitService = StoreKitService.shared
-    @StateObject private var localizationManager = LocalizationManager.shared
+    @EnvironmentObject private var localizationManager: LocalizationManager
 
     @State private var apiKey: String = ""
     @State private var settings: ReplySettings = ReplySettings(
@@ -28,6 +28,10 @@ struct SettingsView: View {
     @State private var showingPaywall = false
     @State private var shouldShowPermissionsPrompt = true
     @State private var hasDataProcessingConsent = false
+    @State private var showingDeleteAccountAlert = false
+    @State private var showingDeleteAccountConfirmation = false
+    @State private var isDeletingAccount = false
+    @State private var deleteAccountError: String?
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
@@ -337,6 +341,11 @@ struct SettingsView: View {
                             onSignOut?()
                             dismiss()
                         }
+
+                        Button("account.delete_account".localized, role: .destructive) {
+                            showingDeleteAccountAlert = true
+                        }
+                        .disabled(isDeletingAccount)
                     }
                 }
             }
@@ -368,6 +377,22 @@ struct SettingsView: View {
                 PaywallView(onPurchased: {
                     // Purchase completed
                 })
+            }
+            .alert("account.delete_warning.title".localized, isPresented: $showingDeleteAccountAlert) {
+                Button("common.cancel".localized, role: .cancel) { }
+                Button("account.delete_warning.continue".localized, role: .destructive) {
+                    showingDeleteAccountConfirmation = true
+                }
+            } message: {
+                Text("account.delete_warning.message".localized)
+            }
+            .alert("account.delete_confirm.title".localized, isPresented: $showingDeleteAccountConfirmation) {
+                Button("common.cancel".localized, role: .cancel) { }
+                Button("account.delete_confirm.button".localized, role: .destructive) {
+                    deleteAccount()
+                }
+            } message: {
+                Text("account.delete_confirm.message".localized)
             }
         }
     }
@@ -447,8 +472,32 @@ struct SettingsView: View {
             }
         }
     }
+
+    private func deleteAccount() {
+        isDeletingAccount = true
+        deleteAccountError = nil
+
+        Task {
+            do {
+                try await authService.deleteAccount()
+                await MainActor.run {
+                    // Account deleted successfully - the signOut() call in deleteAccount() handles cleanup
+                    onSignOut?()
+                    dismiss()
+                }
+            } catch {
+                await MainActor.run {
+                    isDeletingAccount = false
+                    deleteAccountError = error.localizedDescription
+                    // Show error to user
+                    print("Failed to delete account: \(error.localizedDescription)")
+                }
+            }
+        }
+    }
 }
 
 #Preview {
     SettingsView()
+        .environmentObject(LocalizationManager.shared)
 }

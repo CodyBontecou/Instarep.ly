@@ -410,6 +410,38 @@ class AuthService: NSObject {
         }
     }
 
+    // MARK: - Delete Account
+
+    func deleteAccount() async throws {
+        // Get valid auth token (will refresh if expired)
+        let token = try await TokenManager.shared.getValidToken()
+
+        guard let url = URL(string: "\(APIConfig.baseURL)/api/user/delete") else {
+            throw AuthError.invalidURL
+        }
+
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "DELETE"
+        urlRequest.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+
+        let (data, response) = try await APIClient.shared.dataTask(for: urlRequest, retries: 3)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw AuthError.invalidResponse
+        }
+
+        if httpResponse.statusCode == 200 {
+            // Successfully deleted account - now clear local data
+            signOut()
+        } else {
+            // Try to decode error response
+            if let errorResponse = try? JSONDecoder().decode(ErrorResponse.self, from: data) {
+                throw AuthError._rawError(errorResponse.message ?? errorResponse.error)
+            }
+            throw AuthError.unknownError
+        }
+    }
+
     // MARK: - Sign Out
 
     func signOut() {

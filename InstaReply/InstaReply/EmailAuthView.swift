@@ -9,7 +9,6 @@ import SwiftUI
 
 struct EmailAuthView: View {
     @Environment(\.dismiss) private var dismiss
-    @Binding var isAuthenticated: Bool
 
     @State private var email = ""
     @State private var password = ""
@@ -23,7 +22,7 @@ struct EmailAuthView: View {
     @State private var resetMessage: String?
     @FocusState private var focusedField: Field?
 
-    private let authService = AuthService.shared
+    @ObservedObject private var authService = AuthService.shared
 
     enum Field {
         case email, password, confirmPassword
@@ -259,7 +258,7 @@ struct EmailAuthView: View {
 
                 await MainActor.run {
                     isLoading = false
-                    isAuthenticated = true
+                    // AuthService will update isAuthenticated automatically
                     dismiss()
                 }
             } catch {

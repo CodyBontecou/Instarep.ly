@@ -129,6 +129,15 @@
 "onboarding.final.button" = "始める";
 "onboarding.final.consent_required" = "続行するには前のページで同意を与えてください";
 
+/* Auth View */
+"auth.welcome_title" = "Instarep.lyへようこそ";
+"auth.subtitle" = "AI搭載返信キーボード";
+"auth.feature.smart_replies" = "スマート返信";
+"auth.feature.save_time" = "時間を節約";
+"auth.feature.secure" = "安全";
+"auth.continue_google" = "Googleで続ける";
+"auth.continue_email" = "メールで続ける";
+
 /* Email Auth */
 "auth.email.signin_title" = "サインイン";
 "auth.email.signup_title" = "アカウントを作成";
@@ -229,3 +238,15 @@
 "paywall.per_credit_low" = "クレジットあたり$0.01";
 "paywall.per_credit_high" = "クレジットあたり$0.02";
 
+
+/* Account Management */
+"account.delete_account" = "アカウントを削除";
+"account.delete_warning.title" = "アカウントを削除しますか？";
+"account.delete_warning.message" = "これにより、アカウントと関連するすべてのデータが完全に削除されます。この操作は元に戻せません。";
+"account.delete_warning.continue" = "続行";
+"account.delete_confirm.title" = "本当によろしいですか？";
+"account.delete_confirm.message" = "アカウント、すべてのクレジット、使用履歴が完全に削除されます。これは元に戻せません。";
+"account.delete_confirm.button" = "アカウントを削除";
+
+/* Common - Cancel */
+"common.cancel" = "キャンセル";

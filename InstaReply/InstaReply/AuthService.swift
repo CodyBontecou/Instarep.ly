@@ -297,6 +297,35 @@ class AuthService: ObservableObject {
         print("✅ AuthService: User authenticated with Supabase token")
     }
 
+    func deleteAccount() async throws {
+        // Get current auth token
+        guard let token = authToken else {
+            throw InstaReplyError.networkError("Not authenticated")
+        }
+
+        let url = APIConfig.endpoint("/api/user/delete")
+        var request = URLRequest(url: url)
+        request.httpMethod = "DELETE"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw InstaReplyError.networkError("Invalid response")
+        }
+
+        if httpResponse.statusCode == 200 {
+            // Successfully deleted account - now clear local data
+            signOut()
+        } else {
+            // Try to decode error response
+            if let errorData = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                throw InstaReplyError.networkError(errorData.message ?? errorData.error)
+            }
+            throw InstaReplyError.networkError("Failed to delete account")
+        }
+    }
+
     func signOut() {
         // Sign out from Google if necessary
         GIDSignIn.sharedInstance.signOut()

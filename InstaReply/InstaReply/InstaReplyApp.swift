@@ -14,6 +14,7 @@ struct InstaReplyApp: App {
     @State private var toastMessage = ""
     @State private var toastIsError = false
     @State private var showPaywallFromDeepLink = false
+    @StateObject private var localizationManager = LocalizationManager.shared
 
     init() {
         // Configure StoreKit service on app launch
@@ -31,6 +32,8 @@ struct InstaReplyApp: App {
                     OnboardingView(hasCompletedOnboarding: $hasCompletedOnboarding)
                 }
             }
+            .environmentObject(localizationManager)
+            .id(localizationManager.refreshID) // Force re-render when language changes
             .onOpenURL { url in
                 handleDeepLink(url: url)
             }

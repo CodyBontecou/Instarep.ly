@@ -129,6 +129,15 @@
 "onboarding.final.button" = "Começar";
 "onboarding.final.consent_required" = "Por favor, conceda consentimento na página anterior para continuar";
 
+/* Auth View */
+"auth.welcome_title" = "Bem-vindo ao Instarep.ly";
+"auth.subtitle" = "Teclado de Respostas com IA";
+"auth.feature.smart_replies" = "Respostas Inteligentes";
+"auth.feature.save_time" = "Economize Tempo";
+"auth.feature.secure" = "Seguro";
+"auth.continue_google" = "Continuar com Google";
+"auth.continue_email" = "Continuar com E-mail";
+
 /* Email Auth */
 "auth.email.signin_title" = "Entrar";
 "auth.email.signup_title" = "Criar conta";
@@ -229,3 +238,15 @@
 "paywall.per_credit_low" = "$0,01 por crédito";
 "paywall.per_credit_high" = "$0,02 por crédito";
 
+
+/* Account Management */
+"account.delete_account" = "Excluir Conta";
+"account.delete_warning.title" = "Excluir Conta?";
+"account.delete_warning.message" = "Isso excluirá permanentemente sua conta e todos os dados associados. Esta ação não pode ser desfeita.";
+"account.delete_warning.continue" = "Continuar";
+"account.delete_confirm.title" = "Você Tem Certeza Absoluta?";
+"account.delete_confirm.message" = "Sua conta, todos os créditos e histórico de uso serão excluídos permanentemente. Isso não pode ser revertido.";
+"account.delete_confirm.button" = "Excluir Minha Conta";
+
+/* Common - Cancel */
+"common.cancel" = "Cancelar";

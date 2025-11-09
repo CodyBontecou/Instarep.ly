@@ -12,9 +12,8 @@ struct AuthView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var showEmailAuth = false
-    @Binding var isAuthenticated: Bool
 
-    private let authService = AuthService.shared
+    @ObservedObject private var authService = AuthService.shared
 
     var body: some View {
         VStack(spacing: 24) {
@@ -27,19 +26,19 @@ struct AuthView: View {
                 .frame(width: 120, height: 120)
 
             VStack(spacing: 8) {
-                Text("Welcome to Instarep.ly")
+                Text("auth.welcome_title".localized)
                     .font(.title)
                     .fontWeight(.bold)
 
-                Text("AI-Powered Reply Keyboard")
+                Text("auth.subtitle".localized)
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             }
 
             HStack(spacing: 16) {
-                FeatureBadge(icon: "sparkles", text: "Smart Replies")
-                FeatureBadge(icon: "timer", text: "Save Time")
-                FeatureBadge(icon: "lock.shield", text: "Secure")
+                FeatureBadge(icon: "sparkles", text: "auth.feature.smart_replies".localized)
+                FeatureBadge(icon: "timer", text: "auth.feature.save_time".localized)
+                FeatureBadge(icon: "lock.shield", text: "auth.feature.secure".localized)
             }
             .padding(.vertical)
 
@@ -62,7 +61,7 @@ struct AuthView: View {
                 Button(action: handleGoogleSignIn) {
                     HStack {
                         Image(systemName: "g.circle.fill")
-                        Text("Continue with Google")
+                        Text("auth.continue_google".localized)
                             .fontWeight(.semibold)
                     }
                     .frame(maxWidth: .infinity)
@@ -83,7 +82,7 @@ struct AuthView: View {
                 Button(action: { showEmailAuth = true }) {
                     HStack {
                         Image(systemName: "envelope.fill")
-                        Text("Continue with Email")
+                        Text("auth.continue_email".localized)
                             .fontWeight(.semibold)
                     }
                     .frame(maxWidth: .infinity)
@@ -110,7 +109,7 @@ struct AuthView: View {
                     .padding(.horizontal, 32)
             }
 
-            Text("By continuing, you agree to our [Privacy Policy](https://isolated.tech/instareply/privacy) and [Terms of Service](https://isolated.tech/instareply/terms)")
+            Text("auth.email.legal_notice".localized)
                 .font(.caption)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -120,7 +119,7 @@ struct AuthView: View {
         }
         .background(Color.brandBackground)
         .sheet(isPresented: $showEmailAuth) {
-            EmailAuthView(isAuthenticated: $isAuthenticated)
+            EmailAuthView()
         }
     }
 
@@ -144,7 +143,7 @@ struct AuthView: View {
                     _ = try await authService.authenticateWithBackend(identityToken: identityToken)
                     await MainActor.run {
                         isLoading = false
-                        isAuthenticated = true
+                        // AuthService will update isAuthenticated automatically
                     }
                 } catch {
                     await MainActor.run {
@@ -175,7 +174,8 @@ struct AuthView: View {
 
                 switch result {
                 case .success:
-                    self.isAuthenticated = true
+                    // AuthService will update isAuthenticated automatically
+                    break
                 case .failure(let error):
                     self.errorMessage = error.localizedDescription
                 }

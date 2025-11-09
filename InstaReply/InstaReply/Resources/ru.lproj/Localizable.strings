@@ -129,6 +129,15 @@
 "onboarding.final.button" = "Начать";
 "onboarding.final.consent_required" = "Пожалуйста, дайте согласие на предыдущей странице, чтобы продолжить";
 
+/* Auth View */
+"auth.welcome_title" = "Добро пожаловать в Instarep.ly";
+"auth.subtitle" = "Клавиатура с ответами на основе ИИ";
+"auth.feature.smart_replies" = "Умные ответы";
+"auth.feature.save_time" = "Экономьте время";
+"auth.feature.secure" = "Безопасно";
+"auth.continue_google" = "Продолжить с Google";
+"auth.continue_email" = "Продолжить с Email";
+
 /* Email Auth */
 "auth.email.signin_title" = "Войти";
 "auth.email.signup_title" = "Создать аккаунт";
@@ -229,3 +238,15 @@
 "paywall.per_credit_low" = "$0.01 за кредит";
 "paywall.per_credit_high" = "$0.02 за кредит";
 
+
+/* Account Management */
+"account.delete_account" = "Удалить Аккаунт";
+"account.delete_warning.title" = "Удалить Аккаунт?";
+"account.delete_warning.message" = "Это навсегда удалит ваш аккаунт и все связанные данные. Это действие нельзя отменить.";
+"account.delete_warning.continue" = "Продолжить";
+"account.delete_confirm.title" = "Вы Абсолютно Уверены?";
+"account.delete_confirm.message" = "Ваш аккаунт, все кредиты и история использования будут удалены навсегда. Это невозможно отменить.";
+"account.delete_confirm.button" = "Удалить Мой Аккаунт";
+
+/* Common - Cancel */
+"common.cancel" = "Отмена";

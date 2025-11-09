@@ -129,6 +129,15 @@
 "onboarding.final.button" = "Commencer";
 "onboarding.final.consent_required" = "Veuillez accorder votre consentement sur la page précédente pour continuer";
 
+/* Auth View */
+"auth.welcome_title" = "Bienvenue sur Instarep.ly";
+"auth.subtitle" = "Clavier de Réponses IA";
+"auth.feature.smart_replies" = "Réponses Intelligentes";
+"auth.feature.save_time" = "Gagnez du Temps";
+"auth.feature.secure" = "Sécurisé";
+"auth.continue_google" = "Continuer avec Google";
+"auth.continue_email" = "Continuer avec Email";
+
 /* Email Auth */
 "auth.email.signin_title" = "Se Connecter";
 "auth.email.signup_title" = "Créer un Compte";
@@ -230,3 +239,14 @@
 "paywall.per_credit_low" = "0,01$ par crédit";
 "paywall.per_credit_high" = "0,02$ par crédit";
 
+/* Account Management */
+"account.delete_account" = "Supprimer le Compte";
+"account.delete_warning.title" = "Supprimer le Compte?";
+"account.delete_warning.message" = "Cela supprimera définitivement votre compte et toutes les données associées. Cette action ne peut pas être annulée.";
+"account.delete_warning.continue" = "Continuer";
+"account.delete_confirm.title" = "Êtes-vous Absolument Sûr?";
+"account.delete_confirm.message" = "Votre compte, tous les crédits et l'historique d'utilisation seront définitivement supprimés. Cela ne peut pas être inversé.";
+"account.delete_confirm.button" = "Supprimer Mon Compte";
+
+/* Common - Cancel */
+"common.cancel" = "Annuler";

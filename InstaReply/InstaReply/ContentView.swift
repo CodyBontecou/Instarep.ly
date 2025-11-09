@@ -16,12 +16,11 @@ struct ContentView: View {
     @State private var generatedReply = ""
     @State private var isGenerating = false
     @State private var errorMessage: String?
-    @State private var isAuthenticated = false
     @State private var showKeyboardReadyToast = false
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
-    private let authService = AuthService.shared
+    @ObservedObject private var authService = AuthService.shared
 
     private var canGenerateReply: Bool {
         if openAI.isAPIKeyRequired {
@@ -41,19 +40,17 @@ struct ContentView: View {
 
     var body: some View {
         Group {
-            if !openAI.isAPIKeyRequired && !isAuthenticated {
+            if !openAI.isAPIKeyRequired && !authService.isAuthenticated {
                 // Backend mode requires authentication
-                AuthView(isAuthenticated: $isAuthenticated)
+                AuthView()
             } else {
                 mainView
             }
         }
         .onAppear {
-            // Check if user is already authenticated
+            // Refresh authentication status on appear
             if !openAI.isAPIKeyRequired {
-                isAuthenticated = storage.hasAuthToken()
-            } else {
-                isAuthenticated = true // Direct mode doesn't need auth
+                authService.refreshAuthenticationStatus()
             }
 
             // Show toast if keyboard is ready and hasn't been shown before
@@ -186,7 +183,7 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showingSettings) {
                 SettingsView(onSignOut: {
-                    isAuthenticated = false
+                    // No need to set isAuthenticated - AuthService will handle it
                 })
                 .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.large])
                 .presentationDragIndicator(.visible)
