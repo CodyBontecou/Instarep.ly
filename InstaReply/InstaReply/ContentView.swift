@@ -477,6 +477,7 @@ struct StatisticsCard: View {
                 // Refresh stats after credit purchase
                 if !openAI.isAPIKeyRequired && storage.hasAuthToken() {
                     Task {
+                        // Small delay to allow backend to process, then refresh
                         try? await Task.sleep(nanoseconds: 500_000_000)
                         await fetchUserStatsAsync()
                     }

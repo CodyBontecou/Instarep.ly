@@ -128,10 +128,10 @@ export async function addPurchasedCredits(params: {
 
   return {
     success: result.success,
-    creditBalance: result.credit_balance,
-    transactionId: result.transaction_id,
+    creditBalance: result.new_balance, // Database returns 'new_balance'
+    transactionId: params.transactionId, // Use the input transaction ID
     alreadyProcessed: result.already_processed,
-    errorMessage: result.error_message,
+    errorMessage: undefined, // Not returned by database function
   };
 }
 
