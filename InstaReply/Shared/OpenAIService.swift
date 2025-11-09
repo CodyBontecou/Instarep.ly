@@ -116,10 +116,22 @@ class OpenAIService {
         // Get device ID for rate limiting
         let deviceId = storage.getDeviceID()
 
+        // Get language code for backend to use language-specific prompts
+        let languageCode: String?
+        if let savedLanguage = storage.getSelectedLanguage(),
+           let language = AppLanguage(rawValue: savedLanguage) {
+            languageCode = language.code
+            print("🌐 Sending language code to backend: \(languageCode ?? "nil") (\(language.rawValue))")
+        } else {
+            languageCode = nil
+            print("🌐 No language selected, backend will use default")
+        }
+
         // Create request
         let requestBody = BackendReplyRequest(
             comment: comment,
             deviceId: deviceId,
+            language: languageCode,
             settings: BackendReplyRequest.BackendSettings(
                 preset: settings.preset.rawValue,
                 maxLength: settings.maxLength,
@@ -291,17 +303,8 @@ class OpenAIService {
     // MARK: - Prompt Building
 
     private func buildSystemPrompt(with settings: ReplySettings) -> String {
-        // Get selected language from App Group storage (shared with keyboard extension)
-        // Convert display name (e.g., "Español") to English name (e.g., "Spanish") for AI prompt
-        let languageName: String
-        if let savedLanguage = storage.getSelectedLanguage(),
-           let language = AppLanguage(rawValue: savedLanguage) {
-            languageName = language.englishName
-            print("🌐 Building system prompt with language: \(languageName) (from \(savedLanguage))")
-        } else {
-            languageName = "English"
-            print("🌐 Building system prompt with default language: English")
-        }
+        // NOTE: Language-specific prompts are handled by the backend when using generateReplyViaBackend
+        // This method is only used for direct OpenAI API calls (when useDirectOpenAI = true)
 
         var prompt = """
         You are a helpful assistant for a social media creator. Your job is to generate \
@@ -312,9 +315,6 @@ class OpenAIService {
 
         // Add the preset's detailed system prompt
         prompt += "\n\n\(settings.preset.systemPrompt)"
-
-        // Add language instruction
-        prompt += "\n\nIMPORTANT: Generate the reply in \(languageName). Match the language of the comment if it's in \(languageName), otherwise translate your reply to \(languageName)."
 
         // Add emoji guidance
         prompt += "\n\n"
@@ -335,7 +335,7 @@ class OpenAIService {
         prompt += """
 
         IMPORTANT:
-        - Generate ONLY the reply text in \(languageName), no quotes or explanations
+        - Generate ONLY the reply text, no quotes or explanations
         - Be authentic and human-like
         - Match the energy of the comment
         """
@@ -344,22 +344,15 @@ class OpenAIService {
     }
 
     private func buildUserPrompt(for comment: String, with settings: ReplySettings) -> String {
-        // Get selected language from App Group storage (shared with keyboard extension)
-        // Convert display name (e.g., "Español") to English name (e.g., "Spanish") for AI prompt
-        let languageName: String
-        if let savedLanguage = storage.getSelectedLanguage(),
-           let language = AppLanguage(rawValue: savedLanguage) {
-            languageName = language.englishName
-        } else {
-            languageName = "English"
-        }
+        // NOTE: Language-specific prompts are handled by the backend when using generateReplyViaBackend
+        // This method is only used for direct OpenAI API calls (when useDirectOpenAI = true)
 
         return """
-        Generate a reply to this comment in \(languageName):
+        Generate a reply to this comment:
 
         "\(comment)"
 
-        Reply in the style: \(settings.preset.rawValue), under \(settings.maxLength) characters, in \(languageName).
+        Reply in the style: \(settings.preset.rawValue), under \(settings.maxLength) characters.
         """
     }
 

@@ -224,6 +224,7 @@ enum ReplyStyle: String, Codable, CaseIterable {
 struct BackendReplyRequest: Codable {
     let comment: String
     let deviceId: String
+    let language: String? // Language code (e.g., "es", "fr", "en")
     let settings: BackendSettings?
 
     struct BackendSettings: Codable {
