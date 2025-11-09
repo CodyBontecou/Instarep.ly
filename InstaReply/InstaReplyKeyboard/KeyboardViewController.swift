@@ -8,6 +8,17 @@
 import UIKit
 import SwiftUI
 
+// MARK: - NSLayoutConstraint Extension
+
+extension NSLayoutConstraint {
+    func withPriority(_ priority: UILayoutPriority) -> NSLayoutConstraint {
+        self.priority = priority
+        return self
+    }
+}
+
+// MARK: - KeyboardViewController
+
 class KeyboardViewController: UIInputViewController {
 
     private var keyboardView: KeyboardView!
@@ -25,20 +36,44 @@ class KeyboardViewController: UIInputViewController {
 
         // Add as child view controller
         addChild(hostingController)
-        view.addSubview(hostingController.view)
+
+        // Use inputView instead of view to avoid constraint conflicts
+        // This lets iOS handle system keyboard UI properly
+        guard let inputView = inputView else {
+            // Fallback to regular view if inputView is nil
+            view.addSubview(hostingController.view)
+            hostingController.didMove(toParent: self)
+
+            hostingController.view.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                hostingController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                hostingController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                hostingController.view.topAnchor.constraint(equalTo: view.topAnchor),
+                hostingController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            ])
+
+            hostingController.view.backgroundColor = .clear
+            view.backgroundColor = .clear
+            return
+        }
+
+        inputView.addSubview(hostingController.view)
         hostingController.didMove(toParent: self)
 
-        // Setup constraints
+        // Setup constraints with lower priority to avoid conflicts with system constraints
         hostingController.view.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            hostingController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            hostingController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            hostingController.view.topAnchor.constraint(equalTo: view.topAnchor),
-            hostingController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            hostingController.view.leadingAnchor.constraint(equalTo: inputView.leadingAnchor),
+            hostingController.view.trailingAnchor.constraint(equalTo: inputView.trailingAnchor),
+            hostingController.view.topAnchor.constraint(equalTo: inputView.topAnchor).withPriority(.defaultLow),
+            hostingController.view.bottomAnchor.constraint(equalTo: inputView.bottomAnchor).withPriority(.defaultLow),
+            // Set a preferred height with lower priority to allow flexibility
+            hostingController.view.heightAnchor.constraint(equalToConstant: 280).withPriority(.defaultLow)
         ])
 
         // Use native keyboard background (transparent)
         hostingController.view.backgroundColor = .clear
+        inputView.backgroundColor = .clear
         view.backgroundColor = .clear
     }
 

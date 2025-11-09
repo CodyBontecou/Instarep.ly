@@ -79,8 +79,11 @@ struct PaywallView: View {
 
                     // Credit pack products
                     if storeKitService.isLoadingProducts {
-                        ProgressView("paywall.loading".localized)
-                            .padding()
+                        VStack(spacing: 10) {
+                            ProductCardSkeleton()
+                            ProductCardSkeleton()
+                        }
+                        .padding(.horizontal)
                     } else if let errorMessage = storeKitService.productLoadError {
                         VStack(spacing: 12) {
                             Image(systemName: "exclamationmark.triangle.fill")

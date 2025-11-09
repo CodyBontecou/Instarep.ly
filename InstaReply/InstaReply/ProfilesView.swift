@@ -22,7 +22,7 @@ struct ProfilesView: View {
         NavigationView {
             ZStack {
                 if isLoading && profiles.isEmpty {
-                    ProgressView("Loading profiles...")
+                    skeletonLoader
                 } else if profiles.isEmpty {
                     emptyStateView
                 } else {
@@ -53,6 +53,15 @@ struct ProfilesView: View {
                 await loadProfiles()
             }
         }
+    }
+
+    private var skeletonLoader: some View {
+        List {
+            SkeletonList(count: 4) {
+                ProfileSkeletonRow()
+            }
+        }
+        .listStyle(.insetGrouped)
     }
 
     private var emptyStateView: some View {

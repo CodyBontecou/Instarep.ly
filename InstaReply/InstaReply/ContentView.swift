@@ -300,18 +300,14 @@ struct StatisticsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
+            if isLoading && userStats == nil {
+                // Show full skeleton loader only on initial load
+                StatisticsCardSkeleton()
+            } else if let error = statsError, !openAI.isAPIKeyRequired {
+                // Show error state
                 Text("content.stats.title".localized)
                     .font(.headline)
-                Spacer()
-                if isLoading {
-                    ProgressView()
-                        .scaleEffect(0.8)
-                }
-            }
 
-            if let error = statsError, !openAI.isAPIKeyRequired {
-                // Show error state
                 VStack(spacing: 12) {
                     HStack {
                         Image(systemName: "exclamationmark.triangle.fill")
@@ -338,6 +334,16 @@ struct StatisticsCard: View {
                 .padding()
             } else if let stats = userStats, !openAI.isAPIKeyRequired {
                 // Show backend usage stats with credit system
+                HStack {
+                    Text("content.stats.title".localized)
+                        .font(.headline)
+                    Spacer()
+                    if isLoading {
+                        ProgressView()
+                            .scaleEffect(0.8)
+                    }
+                }
+
                 VStack(spacing: 16) {
                     HStack {
                         VStack(alignment: .leading) {
@@ -437,6 +443,9 @@ struct StatisticsCard: View {
                 }
             } else {
                 // Show local usage count (direct mode)
+                Text("content.stats.title".localized)
+                    .font(.headline)
+
                 HStack {
                     VStack(alignment: .leading) {
                         HStack(alignment: .top, spacing: 4) {
