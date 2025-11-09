@@ -13,6 +13,14 @@ class ProfileService {
     private let storage = AppGroupStorage.shared
     private let baseURL = "https://instareply-backend.vercel.app/api"
 
+    // URLSession with timeout configuration
+    private lazy var urlSession: URLSession = {
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = 30 // 30 seconds timeout
+        config.timeoutIntervalForResource = 60 // 60 seconds total timeout
+        return URLSession(configuration: config)
+    }()
+
     private init() {}
 
     // MARK: - Profile Management
@@ -29,7 +37,8 @@ class ProfileService {
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        print("📡 ProfileService: Fetching profiles...")
+        let (data, response) = try await urlSession.data(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw InstaReplyError.serverError
@@ -58,13 +67,17 @@ class ProfileService {
         language: String? = "en",
         isDefault: Bool = false
     ) async throws -> UserProfile {
+        print("📡 ProfileService: Creating profile '\(name)'...")
+
         guard let token = storage.getAuthToken() else {
+            print("❌ ProfileService: Not authenticated")
             throw InstaReplyError.notAuthenticated
         }
 
         let url = URL(string: "\(baseURL)/profiles")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
+        request.timeoutInterval = 30
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
@@ -80,8 +93,10 @@ class ProfileService {
 
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        print("📡 ProfileService: Sending create profile request to \(url)...")
-        let (data, response) = try await URLSession.shared.data(for: request)
+        print("📡 ProfileService: Sending request to \(url)...")
+
+        let (data, response) = try await urlSession.data(for: request)
+
         print("✅ ProfileService: Received response")
 
         guard let httpResponse = response as? HTTPURLResponse else {
@@ -108,13 +123,14 @@ class ProfileService {
         guard httpResponse.statusCode == 201 else {
             print("❌ ProfileService: Unexpected status code: \(httpResponse.statusCode)")
             if let errorString = String(data: data, encoding: .utf8) {
-                print("❌ ProfileService: Server response: \(errorString)")
+                print("❌ ProfileService: Error response: \(errorString)")
             }
             throw InstaReplyError.serverError
         }
 
         let decoder = JSONDecoder()
         let profileResponse = try decoder.decode(ProfileResponse.self, from: data)
+        print("✅ ProfileService: Profile created successfully: \(profileResponse.profile.name)")
         return profileResponse.profile
     }
 
@@ -150,7 +166,8 @@ class ProfileService {
 
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        print("📡 ProfileService: Fetching profiles...")
+        let (data, response) = try await urlSession.data(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw InstaReplyError.serverError
@@ -200,7 +217,8 @@ class ProfileService {
         let body: [String: Any] = ["profileId": profileId]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        print("📡 ProfileService: Fetching profiles...")
+        let (data, response) = try await urlSession.data(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw InstaReplyError.serverError
@@ -254,7 +272,8 @@ class ProfileService {
         let body: [String: Any] = ["profileId": profileId]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        print("📡 ProfileService: Fetching profiles...")
+        let (data, response) = try await urlSession.data(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw InstaReplyError.serverError
