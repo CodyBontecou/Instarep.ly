@@ -56,6 +56,20 @@ export interface UsageHistory {
   error_message?: string;
 }
 
+export interface UserProfile {
+  id: string;
+  user_id: string;
+  name: string;
+  is_default: boolean;
+  preset: string;
+  max_length: number;
+  include_emojis: boolean;
+  custom_prompt?: string;
+  language?: string;
+  created_at: string;
+  updated_at: string;
+}
+
 // User management functions
 
 /**
@@ -293,4 +307,207 @@ export async function getUserAnalytics(
     month: item.year_month,
     count: item.request_count,
   }));
+}
+
+// Profile management functions
+
+/**
+ * Get all profiles for a user
+ */
+export async function getUserProfiles(userId: string): Promise<UserProfile[]> {
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    console.error('Error fetching user profiles:', error);
+    throw error;
+  }
+
+  return data || [];
+}
+
+/**
+ * Get a specific profile by ID
+ */
+export async function getProfile(profileId: string, userId: string): Promise<UserProfile | null> {
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .select('*')
+    .eq('id', profileId)
+    .eq('user_id', userId)
+    .single();
+
+  if (error) {
+    if (error.code === 'PGRST116') {
+      return null;
+    }
+    console.error('Error fetching profile:', error);
+    throw error;
+  }
+
+  return data;
+}
+
+/**
+ * Get the default profile for a user
+ */
+export async function getDefaultProfile(userId: string): Promise<UserProfile | null> {
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('is_default', true)
+    .single();
+
+  if (error) {
+    if (error.code === 'PGRST116') {
+      return null;
+    }
+    console.error('Error fetching default profile:', error);
+    throw error;
+  }
+
+  return data;
+}
+
+/**
+ * Create a new profile
+ */
+export async function createProfile(params: {
+  userId: string;
+  name: string;
+  preset: string;
+  maxLength: number;
+  includeEmojis: boolean;
+  customPrompt?: string;
+  language?: string;
+  isDefault?: boolean;
+}): Promise<UserProfile> {
+  // If this is set as default, unset other defaults first
+  if (params.isDefault) {
+    await supabase
+      .from('user_profiles')
+      .update({ is_default: false })
+      .eq('user_id', params.userId)
+      .eq('is_default', true);
+  }
+
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .insert({
+      user_id: params.userId,
+      name: params.name,
+      preset: params.preset,
+      max_length: params.maxLength,
+      include_emojis: params.includeEmojis,
+      custom_prompt: params.customPrompt,
+      language: params.language || 'en',
+      is_default: params.isDefault || false,
+    })
+    .select()
+    .single();
+
+  if (error) {
+    console.error('Error creating profile:', error);
+    throw error;
+  }
+
+  return data;
+}
+
+/**
+ * Update a profile
+ */
+export async function updateProfile(params: {
+  profileId: string;
+  userId: string;
+  name?: string;
+  preset?: string;
+  maxLength?: number;
+  includeEmojis?: boolean;
+  customPrompt?: string;
+  language?: string;
+  isDefault?: boolean;
+}): Promise<UserProfile> {
+  // If this is set as default, unset other defaults first
+  if (params.isDefault) {
+    await supabase
+      .from('user_profiles')
+      .update({ is_default: false })
+      .eq('user_id', params.userId)
+      .eq('is_default', true)
+      .neq('id', params.profileId);
+  }
+
+  const updateData: any = {};
+  if (params.name !== undefined) updateData.name = params.name;
+  if (params.preset !== undefined) updateData.preset = params.preset;
+  if (params.maxLength !== undefined) updateData.max_length = params.maxLength;
+  if (params.includeEmojis !== undefined) updateData.include_emojis = params.includeEmojis;
+  if (params.customPrompt !== undefined) updateData.custom_prompt = params.customPrompt;
+  if (params.language !== undefined) updateData.language = params.language;
+  if (params.isDefault !== undefined) updateData.is_default = params.isDefault;
+
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .update(updateData)
+    .eq('id', params.profileId)
+    .eq('user_id', params.userId)
+    .select()
+    .single();
+
+  if (error) {
+    console.error('Error updating profile:', error);
+    throw error;
+  }
+
+  return data;
+}
+
+/**
+ * Delete a profile
+ */
+export async function deleteProfile(profileId: string, userId: string): Promise<void> {
+  const { error } = await supabase
+    .from('user_profiles')
+    .delete()
+    .eq('id', profileId)
+    .eq('user_id', userId);
+
+  if (error) {
+    console.error('Error deleting profile:', error);
+    throw error;
+  }
+}
+
+/**
+ * Set a profile as default
+ */
+export async function setDefaultProfile(profileId: string, userId: string): Promise<UserProfile> {
+  // Unset other defaults
+  await supabase
+    .from('user_profiles')
+    .update({ is_default: false })
+    .eq('user_id', userId)
+    .eq('is_default', true)
+    .neq('id', profileId);
+
+  // Set this one as default
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .update({ is_default: true })
+    .eq('id', profileId)
+    .eq('user_id', userId)
+    .select()
+    .single();
+
+  if (error) {
+    console.error('Error setting default profile:', error);
+    throw error;
+  }
+
+  return data;
 }

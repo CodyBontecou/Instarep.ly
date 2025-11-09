@@ -19,6 +19,9 @@ struct KeyboardView: View {
     @State private var showLanguagePicker = false
     @State private var selectedLanguage: AppLanguage = .english
     @State private var languageRefreshID = UUID()
+    @State private var showProfilePicker = false
+    @State private var profiles: [UserProfile] = []
+    @State private var selectedProfile: UserProfile?
 
     @Environment(\.openURL) private var openURL
 
@@ -69,6 +72,15 @@ struct KeyboardView: View {
                             .foregroundColor(stats.creditBalance > 0 ? .brandPrimary : .secondary)
                             .monospacedDigit()
                     }
+                }
+
+                // Profile Selector Button
+                Button(action: {
+                    showProfilePicker.toggle()
+                }) {
+                    Image(systemName: "person.crop.rectangle")
+                        .font(.caption)
+                        .foregroundColor(selectedProfile != nil ? .brandPrimary : .secondary)
                 }
 
                 // Language Selector Button
@@ -127,7 +139,7 @@ struct KeyboardView: View {
         }
         .background(Color(.systemGray5))
         .overlay(
-            // Language Picker Overlay
+            // Pickers Overlay
             Group {
                 if showLanguagePicker {
                     ZStack {
@@ -167,6 +179,38 @@ struct KeyboardView: View {
                     }
                     .transition(.opacity)
                     .animation(.easeInOut(duration: 0.2), value: showLanguagePicker)
+                } else if showProfilePicker {
+                    ZStack {
+                        // Dimmed background
+                        Color.black.opacity(0.3)
+                            .ignoresSafeArea()
+                            .onTapGesture {
+                                withAnimation {
+                                    showProfilePicker = false
+                                }
+                            }
+
+                        // Profile Picker
+                        VStack {
+                            ProfilePickerView(
+                                profiles: profiles,
+                                selectedProfile: $selectedProfile,
+                                showPicker: $showProfilePicker,
+                                onProfileSelected: { profile in
+                                    withAnimation {
+                                        selectedProfile = profile
+                                        storage.saveActiveProfileId(profile.id)
+                                        showProfilePicker = false
+                                    }
+                                }
+                            )
+                            .padding(.top, 50) // Position below the top bar
+
+                            Spacer()
+                        }
+                    }
+                    .transition(.opacity)
+                    .animation(.easeInOut(duration: 0.2), value: showProfilePicker)
                 }
             }
         )
@@ -174,6 +218,7 @@ struct KeyboardView: View {
         .onAppear {
             fetchUserStats()
             loadSelectedLanguage()
+            loadProfiles()
         }
     }
 
@@ -236,6 +281,27 @@ struct KeyboardView: View {
                 print("Failed to fetch user stats in keyboard: \(error)")
                 // Don't show error to user, just silently fail
             }
+        }
+    }
+
+    private func loadProfiles() {
+        // Try to load cached profiles first
+        if let cachedProfiles = storage.getCachedProfiles() {
+            profiles = cachedProfiles
+            print("✅ Loaded \(cachedProfiles.count) cached profiles")
+
+            // Load active profile
+            if let activeProfileId = storage.getActiveProfileId(),
+               let activeProfile = cachedProfiles.first(where: { $0.id == activeProfileId }) {
+                selectedProfile = activeProfile
+                print("✅ Loaded active profile: \(activeProfile.name)")
+            } else if let defaultProfile = cachedProfiles.first(where: { $0.isDefault }) {
+                selectedProfile = defaultProfile
+                storage.saveActiveProfileId(defaultProfile.id)
+                print("✅ Set default profile as active: \(defaultProfile.name)")
+            }
+        } else {
+            print("⚠️ No cached profiles found")
         }
     }
 }
@@ -860,6 +926,123 @@ struct InsufficientCreditsModal: View {
         if let url = URL(string: "instarep://premium") {
             openURL(url)
         }
+    }
+}
+
+// MARK: - Profile Picker View
+
+struct ProfilePickerView: View {
+    let profiles: [UserProfile]
+    @Binding var selectedProfile: UserProfile?
+    @Binding var showPicker: Bool
+    let onProfileSelected: (UserProfile) -> Void
+
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // Header
+            HStack {
+                Text("Select Profile")
+                    .font(.headline)
+                Spacer()
+                Button(action: {
+                    showPicker = false
+                }) {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(.secondary)
+                }
+            }
+            .padding()
+            .background(Color(.systemBackground))
+
+            Divider()
+
+            // Profiles List
+            if profiles.isEmpty {
+                VStack(spacing: 12) {
+                    Image(systemName: "person.crop.rectangle.stack")
+                        .font(.system(size: 40))
+                        .foregroundColor(.secondary)
+
+                    Text("No Profiles")
+                        .font(.headline)
+
+                    Text("Create profiles in the main app")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+
+                    Button(action: {
+                        if let url = URL(string: "instarep://settings") {
+                            openURL(url)
+                        }
+                    }) {
+                        Text("Open Settings")
+                            .font(.caption)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .background(Color.brandPrimary)
+                            .foregroundColor(.white)
+                            .cornerRadius(8)
+                    }
+                }
+                .padding()
+            } else {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(profiles) { profile in
+                            Button(action: {
+                                onProfileSelected(profile)
+                            }) {
+                                HStack(spacing: 12) {
+                                    Image(systemName: profile.preset.icon)
+                                        .foregroundColor(.brandPrimary)
+                                        .frame(width: 24)
+
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        HStack {
+                                            Text(profile.name)
+                                                .font(.body)
+                                                .foregroundColor(.primary)
+                                            if profile.isDefault {
+                                                Image(systemName: "checkmark.circle.fill")
+                                                    .font(.caption)
+                                                    .foregroundColor(.green)
+                                            }
+                                        }
+
+                                        Text(profile.preset.rawValue)
+                                            .font(.caption)
+                                            .foregroundColor(.secondary)
+                                    }
+
+                                    Spacer()
+
+                                    if selectedProfile?.id == profile.id {
+                                        Image(systemName: "checkmark")
+                                            .foregroundColor(.brandPrimary)
+                                            .fontWeight(.semibold)
+                                    }
+                                }
+                                .padding()
+                                .background(
+                                    selectedProfile?.id == profile.id ?
+                                    Color.brandPrimary.opacity(0.1) : Color.clear
+                                )
+                            }
+
+                            Divider()
+                        }
+                    }
+                }
+                .background(Color(.systemBackground))
+            }
+        }
+        .background(Color(.systemBackground))
+        .cornerRadius(12)
+        .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 2)
+        .frame(maxWidth: 400)
     }
 }
 

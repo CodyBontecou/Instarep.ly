@@ -62,6 +62,17 @@ struct SettingsView: View {
                     Text("language.footer".localized)
                 }
 
+                // Profiles Section
+                Section {
+                    NavigationLink(destination: ProfilesView()) {
+                        Label("Profiles", systemImage: "person.crop.rectangle.stack")
+                    }
+                } header: {
+                    Text("Profiles")
+                } footer: {
+                    Text("Manage multiple profiles with different styles and custom prompts")
+                }
+
                 // API Key Section (only shown when using direct OpenAI mode)
                 if openAI.isAPIKeyRequired {
                     Section {

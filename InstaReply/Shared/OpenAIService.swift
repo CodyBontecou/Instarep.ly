@@ -76,8 +76,26 @@ class OpenAIService {
             throw InstaReplyError.consentRequired
         }
 
-        // Use provided settings or get from storage
-        let replySettings = settings ?? storage.getSettings()
+        // Use provided settings, or check for active profile, or get from storage
+        let replySettings: ReplySettings
+        let profileLanguage: String?
+
+        if let providedSettings = settings {
+            replySettings = providedSettings
+            profileLanguage = nil // Will use global language setting
+        } else if let activeProfileId = storage.getActiveProfileId(),
+                  let cachedProfiles = storage.getCachedProfiles(),
+                  let activeProfile = cachedProfiles.first(where: { $0.id == activeProfileId }) {
+            // Use active profile settings
+            replySettings = activeProfile.toReplySettings()
+            profileLanguage = activeProfile.language
+            print("✅ Using active profile: \(activeProfile.name) with language: \(profileLanguage ?? "default")")
+        } else {
+            // Fallback to stored settings
+            replySettings = storage.getSettings()
+            profileLanguage = nil
+            print("⚠️ No active profile, using stored settings")
+        }
 
         let reply: String
 
@@ -86,7 +104,7 @@ class OpenAIService {
             reply = try await generateReplyDirect(for: comment, settings: replySettings)
         } else {
             // Use backend API (recommended - no API key required)
-            reply = try await generateReplyViaBackend(for: comment, settings: replySettings)
+            reply = try await generateReplyViaBackend(for: comment, settings: replySettings, profileLanguage: profileLanguage)
         }
 
         // Save for history
@@ -100,7 +118,8 @@ class OpenAIService {
 
     private func generateReplyViaBackend(
         for comment: String,
-        settings: ReplySettings
+        settings: ReplySettings,
+        profileLanguage: String? = nil
     ) async throws -> String {
         // Check if we're in a keyboard extension context and verify Full Access
         // Keyboard extensions cannot make network requests without Full Access
@@ -120,11 +139,15 @@ class OpenAIService {
         let deviceId = storage.getDeviceID()
 
         // Get language code for backend to use language-specific prompts
+        // Priority: 1) Profile language, 2) Global language setting
         let languageCode: String?
-        if let savedLanguage = storage.getSelectedLanguage(),
-           let language = AppLanguage(rawValue: savedLanguage) {
+        if let profileLang = profileLanguage {
+            languageCode = profileLang
+            print("🌐 Using profile language: \(languageCode ?? "nil")")
+        } else if let savedLanguage = storage.getSelectedLanguage(),
+                  let language = AppLanguage(rawValue: savedLanguage) {
             languageCode = language.code
-            print("🌐 Sending language code to backend: \(languageCode ?? "nil") (\(language.rawValue))")
+            print("🌐 Using global language setting: \(languageCode ?? "nil") (\(language.rawValue))")
         } else {
             languageCode = nil
             print("🌐 No language selected, backend will use default")

@@ -318,4 +318,70 @@ class AppGroupStorage {
         print("🔍 AppGroupStorage: Retrieved selected language: \(language ?? "nil")")
         return language
     }
+
+    // MARK: - Profile Management
+
+    /// Save the active profile ID (currently selected profile)
+    func saveActiveProfileId(_ profileId: String) {
+        userDefaults?.set(profileId, forKey: "active_profile_id")
+        userDefaults?.synchronize()
+        print("✅ AppGroupStorage: Saved active profile ID: \(profileId)")
+    }
+
+    /// Get the active profile ID
+    func getActiveProfileId() -> String? {
+        let profileId = userDefaults?.string(forKey: "active_profile_id")
+        print("🔍 AppGroupStorage: Retrieved active profile ID: \(profileId ?? "nil")")
+        return profileId
+    }
+
+    /// Clear the active profile ID
+    func clearActiveProfileId() {
+        userDefaults?.removeObject(forKey: "active_profile_id")
+        print("🗑️ AppGroupStorage: Cleared active profile ID")
+    }
+
+    /// Cache profiles list for quick access (especially in keyboard)
+    func cacheProfiles(_ profiles: [UserProfile]) {
+        if let encoded = try? JSONEncoder().encode(profiles) {
+            userDefaults?.set(encoded, forKey: "cached_profiles")
+            userDefaults?.set(Date().timeIntervalSince1970, forKey: "profiles_cache_timestamp")
+            userDefaults?.synchronize()
+            print("✅ AppGroupStorage: Cached \(profiles.count) profiles")
+        }
+    }
+
+    /// Get cached profiles (returns nil if cache is stale or empty)
+    func getCachedProfiles(maxAge: TimeInterval = 300) -> [UserProfile]? {
+        // Check cache timestamp
+        guard let timestamp = userDefaults?.double(forKey: "profiles_cache_timestamp"),
+              timestamp > 0 else {
+            print("⚠️ AppGroupStorage: No profiles cache timestamp")
+            return nil
+        }
+
+        // Check if cache is stale
+        let age = Date().timeIntervalSince1970 - timestamp
+        if age > maxAge {
+            print("⚠️ AppGroupStorage: Profiles cache is stale (age: \(Int(age))s)")
+            return nil
+        }
+
+        // Try to decode cached profiles
+        guard let data = userDefaults?.data(forKey: "cached_profiles"),
+              let profiles = try? JSONDecoder().decode([UserProfile].self, from: data) else {
+            print("⚠️ AppGroupStorage: Failed to decode cached profiles")
+            return nil
+        }
+
+        print("✅ AppGroupStorage: Retrieved \(profiles.count) cached profiles")
+        return profiles
+    }
+
+    /// Clear cached profiles
+    func clearProfilesCache() {
+        userDefaults?.removeObject(forKey: "cached_profiles")
+        userDefaults?.removeObject(forKey: "profiles_cache_timestamp")
+        print("🗑️ AppGroupStorage: Cleared profiles cache")
+    }
 }

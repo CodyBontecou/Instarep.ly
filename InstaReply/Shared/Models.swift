@@ -375,6 +375,132 @@ struct UserUsageStats: Codable {
     }
 }
 
+// MARK: - User Profile Model
+
+struct UserProfile: Codable, Identifiable, Equatable {
+    let id: String
+    let userId: String
+    let name: String
+    var isDefault: Bool
+    var preset: ReplyPreset
+    var maxLength: Int
+    var includeEmojis: Bool
+    var customPrompt: String?
+    var language: String?
+    let createdAt: Date
+    let updatedAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case userId = "user_id"
+        case name
+        case isDefault = "is_default"
+        case preset
+        case maxLength = "max_length"
+        case includeEmojis = "include_emojis"
+        case customPrompt = "custom_prompt"
+        case language
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
+    }
+
+    init(
+        id: String = UUID().uuidString,
+        userId: String,
+        name: String,
+        isDefault: Bool = false,
+        preset: ReplyPreset = .friendlyConversational,
+        maxLength: Int = 100,
+        includeEmojis: Bool = true,
+        customPrompt: String? = nil,
+        language: String? = "en",
+        createdAt: Date = Date(),
+        updatedAt: Date = Date()
+    ) {
+        self.id = id
+        self.userId = userId
+        self.name = name
+        self.isDefault = isDefault
+        self.preset = preset
+        self.maxLength = maxLength
+        self.includeEmojis = includeEmojis
+        self.customPrompt = customPrompt
+        self.language = language
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        userId = try container.decode(String.self, forKey: .userId)
+        name = try container.decode(String.self, forKey: .name)
+        isDefault = try container.decode(Bool.self, forKey: .isDefault)
+        maxLength = try container.decode(Int.self, forKey: .maxLength)
+        includeEmojis = try container.decode(Bool.self, forKey: .includeEmojis)
+        customPrompt = try? container.decode(String.self, forKey: .customPrompt)
+        language = try? container.decode(String.self, forKey: .language)
+
+        // Decode preset from string
+        let presetString = try container.decode(String.self, forKey: .preset)
+        preset = ReplyPreset(rawValue: presetString) ?? .friendlyConversational
+
+        // Decode dates from ISO8601 strings
+        let dateFormatter = ISO8601DateFormatter()
+        if let createdAtString = try? container.decode(String.self, forKey: .createdAt),
+           let date = dateFormatter.date(from: createdAtString) {
+            createdAt = date
+        } else {
+            createdAt = Date()
+        }
+
+        if let updatedAtString = try? container.decode(String.self, forKey: .updatedAt),
+           let date = dateFormatter.date(from: updatedAtString) {
+            updatedAt = date
+        } else {
+            updatedAt = Date()
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(userId, forKey: .userId)
+        try container.encode(name, forKey: .name)
+        try container.encode(isDefault, forKey: .isDefault)
+        try container.encode(preset.rawValue, forKey: .preset)
+        try container.encode(maxLength, forKey: .maxLength)
+        try container.encode(includeEmojis, forKey: .includeEmojis)
+        try container.encodeIfPresent(customPrompt, forKey: .customPrompt)
+        try container.encodeIfPresent(language, forKey: .language)
+
+        // Encode dates as ISO8601 strings
+        let dateFormatter = ISO8601DateFormatter()
+        try container.encode(dateFormatter.string(from: createdAt), forKey: .createdAt)
+        try container.encode(dateFormatter.string(from: updatedAt), forKey: .updatedAt)
+    }
+
+    /// Convert profile to ReplySettings
+    func toReplySettings() -> ReplySettings {
+        return ReplySettings(
+            preset: preset,
+            maxLength: maxLength,
+            includeEmojis: includeEmojis,
+            customPrompt: customPrompt,
+            autoGenerateOnPaste: true,
+            replaceEntireInputOnRegenerate: true
+        )
+    }
+}
+
+struct ProfilesResponse: Codable {
+    let profiles: [UserProfile]
+}
+
+struct ProfileResponse: Codable {
+    let profile: UserProfile
+}
+
 // MARK: - Authentication Models
 
 struct AuthResponse: Codable {
