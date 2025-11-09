@@ -321,7 +321,6 @@ struct KeyboardView: View {
                         }
                     }
                     .onAppear {
-                        lastModalAppearTime = Date()
                         logger.info("🎯 Modal appeared on screen")
                     }
                     .onDisappear {
