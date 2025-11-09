@@ -22,6 +22,7 @@ const MAX_REQUESTS_PER_WINDOW = 10; // 10 requests per minute per device
 interface ReplyRequest {
   comment: string;
   deviceId?: string;
+  language?: string; // Language code (e.g., "es", "fr", "en")
   settings?: {
     preset?: string;
     maxLength?: number;
@@ -76,9 +77,27 @@ function checkRateLimit(deviceId: string): { allowed: boolean; retryAfter?: numb
   return { allowed: true };
 }
 
-// Build system prompt based on settings
-function buildSystemPrompt(settings?: ReplyRequest['settings']): string {
-  let prompt = 'You are a helpful assistant for a social media creator. Your job is to generate engaging, authentic replies to comments on their posts.\n\n';
+// Language name mapping for clear prompts
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: 'English',
+  es: 'Spanish',
+  fr: 'French',
+  de: 'German',
+  it: 'Italian',
+  pt: 'Portuguese',
+  ja: 'Japanese',
+  ko: 'Korean',
+  zh: 'Chinese',
+};
+
+// Build system prompt based on settings and language
+function buildSystemPrompt(settings?: ReplyRequest['settings'], language?: string): string {
+  const languageName = language && LANGUAGE_NAMES[language] ? LANGUAGE_NAMES[language] : 'English';
+
+  let prompt = `You are a helpful assistant for a social media creator. Your job is to generate engaging, authentic replies to comments on their posts.\n\n`;
+
+  // Add language instruction upfront
+  prompt += `IMPORTANT: Generate ALL replies in ${languageName}. The entire response must be in ${languageName}.\n\n`;
 
   // Use preset if available, otherwise fall back to legacy tone/style
   if (settings?.preset) {
@@ -99,9 +118,9 @@ function buildSystemPrompt(settings?: ReplyRequest['settings']): string {
 
   // Add emoji guidance
   if (settings?.includeEmojis) {
-    prompt += '- Use emojis naturally when appropriate to enhance your reply\n';
+    prompt += `- Use emojis naturally when appropriate to enhance your reply\n`;
   } else {
-    prompt += '- Do not use emojis in your reply\n';
+    prompt += `- Do not use emojis in your reply\n`;
   }
 
   // Add character limit
@@ -115,7 +134,8 @@ function buildSystemPrompt(settings?: ReplyRequest['settings']): string {
   }
 
   prompt += '\nIMPORTANT:\n';
-  prompt += '- Generate ONLY the reply text, no quotes or explanations\n';
+  prompt += `- Generate ONLY the reply text in ${languageName}, no quotes or explanations\n`;
+  prompt += `- The entire response MUST be in ${languageName}\n`;
   prompt += '- Be authentic and human-like\n';
   prompt += '- Match the energy of the comment';
 
@@ -188,8 +208,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    // Build system prompt
-    const systemPrompt = buildSystemPrompt(body.settings);
+    // Build system prompt with language
+    const systemPrompt = buildSystemPrompt(body.settings, body.language);
+    const languageName = body.language && LANGUAGE_NAMES[body.language]
+      ? LANGUAGE_NAMES[body.language]
+      : 'English';
+
+    console.log(`[Generate Reply] Language: ${languageName} (${body.language || 'default'})`);
 
     // Call OpenAI API
     const completion = await openai.chat.completions.create({
@@ -198,7 +223,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         { role: 'system', content: systemPrompt },
         {
           role: 'user',
-          content: `Generate a reply to this comment: "${body.comment}"`,
+          content: `Generate a reply to this comment in ${languageName}: "${body.comment}"`,
         },
       ],
       max_tokens: 150,
