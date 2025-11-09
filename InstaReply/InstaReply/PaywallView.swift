@@ -355,16 +355,16 @@ struct CreditPackCard: View {
                     Text(product.displayPrice)
                         .font(.title2)
                         .fontWeight(.bold)
-                        .foregroundColor(.brandMedium)
+                        .foregroundColor(.primary)
 
                     if isBestValue {
                         Text("paywall.per_credit_low".localized)
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.primary.opacity(0.7))
                     } else {
                         Text("paywall.per_credit_high".localized)
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.primary.opacity(0.7))
                     }
                 }
 
