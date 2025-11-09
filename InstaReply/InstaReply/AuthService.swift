@@ -570,48 +570,79 @@ class AuthService: ObservableObject {
 // MARK: - Keychain Helper
 
 private class KeychainHelper {
+    // IMPORTANT: Use same App Group as SecureStorage for consistency
+    private let appGroupID = "group.com.bontecou.InstaReply"
+    private let accessGroup = "group.com.bontecou.InstaReply"
+
     func store(key: String, value: String) {
         let data = Data(value.utf8)
-        
+
+        print("🔐 KeychainHelper: Storing '\(key)' to App Group keychain")
+
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: key,
-            kSecValueData as String: data
+            kSecAttrService as String: appGroupID,
+            kSecAttrAccessGroup as String: accessGroup,
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         ]
-        
+
         // Delete existing item first
-        SecItemDelete(query as CFDictionary)
-        
+        let deleteStatus = SecItemDelete(query as CFDictionary)
+        if deleteStatus == errSecSuccess {
+            print("🗑️  KeychainHelper: Deleted existing '\(key)'")
+        }
+
         // Add new item
-        SecItemAdd(query as CFDictionary, nil)
+        let status = SecItemAdd(query as CFDictionary, nil)
+        if status == errSecSuccess {
+            print("✅ KeychainHelper: Successfully stored '\(key)'")
+        } else {
+            print("❌ KeychainHelper: Failed to store '\(key)'. Status: \(status)")
+        }
     }
-    
+
     func retrieve(key: String) -> String? {
+        print("🔍 KeychainHelper: Retrieving '\(key)' from App Group keychain")
+
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: key,
+            kSecAttrService as String: appGroupID,
+            kSecAttrAccessGroup as String: accessGroup,
             kSecReturnData as String: kCFBooleanTrue!,
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
-        
+
         var dataTypeRef: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &dataTypeRef)
-        
+
         if status == errSecSuccess,
            let data = dataTypeRef as? Data,
            let value = String(data: data, encoding: .utf8) {
+            print("✅ KeychainHelper: Successfully retrieved '\(key)' (length: \(value.count))")
             return value
         }
-        
+
+        if status == errSecItemNotFound {
+            print("⚠️  KeychainHelper: '\(key)' not found")
+        } else {
+            print("❌ KeychainHelper: Failed to retrieve '\(key)'. Status: \(status)")
+        }
+
         return nil
     }
-    
+
     func delete(key: String) {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrAccount as String: key
+            kSecAttrAccount as String: key,
+            kSecAttrService as String: appGroupID,
+            kSecAttrAccessGroup as String: accessGroup
         ]
-        
+
         SecItemDelete(query as CFDictionary)
+        print("🗑️  KeychainHelper: Deleted '\(key)'")
     }
 }

@@ -88,9 +88,17 @@ struct KeyboardView: View {
             if !openAI.isAPIKeyRequired && !storage.hasAuthToken() {
                 // Backend mode requires authentication
                 NotAuthenticatedView()
+                    .onAppear {
+                        print("⚠️  Keyboard: Not authenticated - showing NotAuthenticatedView")
+                        print("   isAPIKeyRequired: \(openAI.isAPIKeyRequired)")
+                        print("   hasAuthToken: \(storage.hasAuthToken())")
+                    }
             } else if openAI.isAPIKeyRequired && !storage.hasAPIKey() {
                 // Direct mode requires API key
                 NoAPIKeyView()
+                    .onAppear {
+                        print("⚠️  Keyboard: No API key - showing NoAPIKeyView")
+                    }
             } else {
                 MainKeyboardView(
                     commentText: $commentText,
@@ -100,6 +108,11 @@ struct KeyboardView: View {
                     controller: controller,
                     onStatsChanged: fetchUserStats
                 )
+                .onAppear {
+                    print("✅ Keyboard: Authenticated - showing MainKeyboardView")
+                    print("   isAPIKeyRequired: \(openAI.isAPIKeyRequired)")
+                    print("   hasAuthToken: \(storage.hasAuthToken())")
+                }
             }
         }
         .background(Color(.systemGray5))
