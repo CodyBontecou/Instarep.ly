@@ -179,12 +179,12 @@ struct KeyboardView: View {
             Group {
                 if showLanguagePicker {
                     ZStack {
-                        // Dimmed background
-                        Color.black.opacity(0.3)
+                        // Transparent background for tap gesture
+                        Color.clear
                             .ignoresSafeArea()
                             .onTapGesture {
                                 withAnimation {
-                                    showLanguagePicker = false
+                                    showProfilePicker = false
                                 }
                             }
 
@@ -845,12 +845,8 @@ struct LanguagePickerView: View {
             // Header
             HStack {
                 Text("Select Language")
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .foregroundColor(.primary)
-
+                    .font(.headline)
                 Spacer()
-
                 Button(action: {
                     showPicker = false
                 }) {
@@ -859,9 +855,7 @@ struct LanguagePickerView: View {
                         .foregroundColor(.secondary)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .background(Color(.systemGray6))
+            .padding()
 
             Divider()
 
@@ -953,7 +947,6 @@ struct InsufficientCreditsModal: View {
                 }
                 .padding(.horizontal, horizontalPadding)
                 .padding(.vertical, 8)
-                .background(Color(.systemGray6))
 
                 Divider()
 
@@ -994,16 +987,6 @@ struct InsufficientCreditsModal: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, buttonPadding)
-                        .background(
-                            LinearGradient(
-                                colors: [
-                                    Color(red: 1.0, green: 0.84, blue: 0.0),
-                                    Color(red: 1.0, green: 0.75, blue: 0.0)
-                                ],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
                         .foregroundColor(.white)
                         .cornerRadius(8)
                     }
