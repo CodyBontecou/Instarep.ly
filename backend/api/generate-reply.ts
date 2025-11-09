@@ -17,7 +17,7 @@ const openai = new OpenAI({
 // Device-based rate limiting (prevents spam even with valid auth)
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
 const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
-const MAX_REQUESTS_PER_WINDOW = 10; // 10 requests per minute per device
+const MAX_REQUESTS_PER_WINDOW = 30; // 30 requests per minute per device (increased for better UX)
 
 interface ReplyRequest {
   comment: string;
@@ -174,6 +174,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const body = req.body as ReplyRequest;
 
+    // Log request details for debugging
+    console.log(`[Generate Reply] Request from user ${userId}`);
+    console.log(`  Language: ${body.language || 'not specified (default: en)'}`);
+    console.log(`  Comment: "${body.comment.substring(0, 50)}${body.comment.length > 50 ? '...' : ''}"`);
+    console.log(`  Preset: ${body.settings?.preset || 'not specified'}`);
+
     // Validate request
     if (!body.comment || typeof body.comment !== 'string') {
       return res.status(400).json({ error: 'Missing or invalid comment field' });
@@ -201,10 +207,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Check device rate limit
     const rateLimit = checkRateLimit(deviceId);
     if (!rateLimit.allowed) {
+      console.log(`[Rate Limit] Device ${deviceId} exceeded limit. Retry after ${rateLimit.retryAfter}s`);
       return res.status(429).json({
-        error: 'Rate limit exceeded',
+        error: 'too_many_requests',
         retryAfter: rateLimit.retryAfter,
-        message: `Too many requests. Please try again in ${rateLimit.retryAfter} seconds.`,
+        message: `You're generating replies too quickly. Please wait ${rateLimit.retryAfter} seconds.`,
       });
     }
 
