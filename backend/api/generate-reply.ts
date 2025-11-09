@@ -17,7 +17,7 @@ const openai = new OpenAI({
 // Device-based rate limiting (prevents spam even with valid auth)
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
 const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
-const MAX_REQUESTS_PER_WINDOW = 30; // 30 requests per minute per device (increased for better UX)
+const MAX_REQUESTS_PER_WINDOW = 100; // 100 requests per minute per device
 
 interface ReplyRequest {
   comment: string;
