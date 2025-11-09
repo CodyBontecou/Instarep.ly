@@ -44,26 +44,24 @@ struct KeyboardView: View {
                 // Usage Stats Display
                 if let stats = userStats {
                     HStack(spacing: 4) {
-                        // Show crown for users without purchased credits
-                        if stats.creditBalance == 0 {
-                            Button(action: {
-                                if let url = URL(string: "instarep://premium") {
-                                    openURL(url)
-                                }
-                            }) {
-                                Image(systemName: "crown.fill")
-                                    .font(.system(size: 10))
-                                    .foregroundStyle(
-                                        LinearGradient(
-                                            colors: [
-                                                Color(red: 1.0, green: 0.84, blue: 0.0),
-                                                Color(red: 1.0, green: 0.75, blue: 0.0)
-                                            ],
-                                            startPoint: .leading,
-                                            endPoint: .trailing
-                                        )
-                                    )
+                        // Crown button to purchase more credits - always available
+                        Button(action: {
+                            if let url = URL(string: "instarep://premium") {
+                                openURL(url)
                             }
+                        }) {
+                            Image(systemName: "crown.fill")
+                                .font(.system(size: 10))
+                                .foregroundStyle(
+                                    LinearGradient(
+                                        colors: [
+                                            Color(red: 1.0, green: 0.84, blue: 0.0),
+                                            Color(red: 1.0, green: 0.75, blue: 0.0)
+                                        ],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    )
+                                )
                         }
 
                         Text("\(stats.totalCreditsAvailable)")

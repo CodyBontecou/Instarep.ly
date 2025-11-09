@@ -362,25 +362,23 @@ struct StatisticsCard: View {
                                     .font(.caption)
                                     .foregroundColor(.secondary)
 
-                                // "Buy Credits" link for users without purchased credits
-                                if stats.creditBalance == 0 {
-                                    Button(action: { showPaywall = true }) {
-                                        Text("content.stats.buy_credits".localized)
-                                            .font(.caption)
-                                            .fontWeight(.medium)
-                                            .foregroundStyle(
-                                                LinearGradient(
-                                                    colors: [
-                                                        Color(red: 1.0, green: 0.84, blue: 0.0),
-                                                        Color(red: 1.0, green: 0.75, blue: 0.0)
-                                                    ],
-                                                    startPoint: .leading,
-                                                    endPoint: .trailing
-                                                )
+                                // "Buy Credits" link - always available
+                                Button(action: { showPaywall = true }) {
+                                    Text("content.stats.buy_credits".localized)
+                                        .font(.caption)
+                                        .fontWeight(.medium)
+                                        .foregroundStyle(
+                                            LinearGradient(
+                                                colors: [
+                                                    Color(red: 1.0, green: 0.84, blue: 0.0),
+                                                    Color(red: 1.0, green: 0.75, blue: 0.0)
+                                                ],
+                                                startPoint: .leading,
+                                                endPoint: .trailing
                                             )
-                                    }
-                                    .buttonStyle(PlainButtonStyle())
+                                        )
                                 }
+                                .buttonStyle(PlainButtonStyle())
                             }
                         }
                         Spacer()
