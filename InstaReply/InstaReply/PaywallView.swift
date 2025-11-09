@@ -248,13 +248,21 @@ struct PaywallView: View {
     }
 
     private func handlePurchase() {
-        guard let product = selectedProduct else { return }
+        guard let product = selectedProduct else {
+            print("[PaywallView] ⚠️ No product selected")
+            return
+        }
 
+        print("[PaywallView] 🎯 User tapped purchase button for: \(product.id)")
+        print("[PaywallView] Using StoreKitService instance: \(ObjectIdentifier(storeKitService))")
+        print("[PaywallView] StoreKitService.shared: \(ObjectIdentifier(StoreKitService.shared))")
         isPurchasing = true
 
         Task {
             do {
-                _ = try await storeKitService.purchase(product: product)
+                print("[PaywallView] Calling storeKitService.purchase...")
+                let transaction = try await storeKitService.purchase(product: product)
+                print("[PaywallView] ✅ Purchase completed successfully, transaction: \(transaction.id)")
 
                 await MainActor.run {
                     isPurchasing = false
@@ -262,10 +270,15 @@ struct PaywallView: View {
                     dismiss()
                 }
             } catch {
+                print("[PaywallView] ❌ Purchase failed with error: \(error)")
+                print("[PaywallView] Error type: \(type(of: error))")
+                print("[PaywallView] Error description: \(error.localizedDescription)")
+
                 await MainActor.run {
                     isPurchasing = false
                     if let error = error as? CreditPurchaseError,
                        error == .purchaseCancelled {
+                        print("[PaywallView] User cancelled purchase")
                         // User cancelled, don't show error
                         return
                     }

@@ -124,17 +124,32 @@ class StoreKitService: ObservableObject {
     // MARK: - Backend Notification
 
     private func notifyBackendOfPurchase(transaction: Transaction, creditAmount: Int) async {
-        // Get the receipt data
-        guard let appStoreReceiptURL = Bundle.main.appStoreReceiptURL,
-              let receiptData = try? Data(contentsOf: appStoreReceiptURL) else {
-            print("[StoreKit] ⚠️ No receipt data available")
-            return
+        // Get the receipt data (may be empty in simulator)
+        var receiptString = ""
+        if let appStoreReceiptURL = Bundle.main.appStoreReceiptURL,
+           let receiptData = try? Data(contentsOf: appStoreReceiptURL) {
+            receiptString = receiptData.base64EncodedString()
+            print("[StoreKit] Receipt data available (length: \(receiptString.count))")
+        } else {
+            print("[StoreKit] ⚠️ No receipt data available (simulator/sandbox mode)")
         }
 
-        let receiptString = receiptData.base64EncodedString()
+        // Get user ID - either from currentUser or extract from token
+        var userId: String?
 
-        // Get user ID from AuthService
-        guard let userId = AuthService.shared.currentUser?.id else {
+        if let user = AuthService.shared.currentUser {
+            userId = user.id
+        } else {
+            // Extract user ID from JWT token if currentUser is nil
+            do {
+                let token = try await TokenManager.shared.getValidToken()
+                userId = extractUserIdFromJWT(token)
+            } catch {
+                print("[StoreKit] ⚠️ Failed to get token: \(error)")
+            }
+        }
+
+        guard let userId = userId else {
             print("[StoreKit] ⚠️ No user ID available")
             return
         }
@@ -201,6 +216,31 @@ class StoreKitService: ObservableObject {
         case .verified(let safe):
             return safe
         }
+    }
+
+    // MARK: - Helper Methods
+
+    private func extractUserIdFromJWT(_ token: String) -> String? {
+        let segments = token.split(separator: ".")
+        guard segments.count > 1 else { return nil }
+
+        let payloadSegment = String(segments[1])
+
+        // Add padding if needed
+        var base64 = payloadSegment
+            .replacingOccurrences(of: "-", with: "+")
+            .replacingOccurrences(of: "_", with: "/")
+
+        let padLength = (4 - base64.count % 4) % 4
+        base64 += String(repeating: "=", count: padLength)
+
+        guard let data = Data(base64Encoded: base64),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let userId = json["userId"] as? String else {
+            return nil
+        }
+
+        return userId
     }
 
     // MARK: - Transaction Listener

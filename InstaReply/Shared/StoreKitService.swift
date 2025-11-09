@@ -110,11 +110,13 @@ class StoreKitService: ObservableObject {
         isLoadingProducts = true
         productLoadError = nil
 
+        print("[StoreKit] 📦 Starting to load products: \(productIds)")
+
         do {
             let products = try await Product.products(for: productIds)
             self.products = products.sorted { $0.price < $1.price }
             isLoadingProducts = false
-            print("[StoreKit] Loaded \(products.count) credit products")
+            print("[StoreKit] ✅ Loaded \(products.count) credit products: \(products.map { $0.id })")
         } catch {
             productLoadError = error.localizedDescription
             isLoadingProducts = false
@@ -125,8 +127,14 @@ class StoreKitService: ObservableObject {
     // MARK: - Purchase
 
     func purchase(product: Product) async throws -> Transaction {
+        print("[StoreKit] 🛒 Starting purchase for product: \(product.id)")
+        print("[StoreKit] Service instance: \(ObjectIdentifier(self))")
+        print("[StoreKit] Product details: \(product.displayName) - \(product.displayPrice)")
+
         // Start the purchase
+        print("[StoreKit] About to call product.purchase()...")
         let result = try await product.purchase()
+        print("[StoreKit] ✅ Purchase result received: \(result)")
 
         switch result {
         case .success(let verification):
@@ -315,13 +323,23 @@ class StoreKitService: ObservableObject {
 
                 request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-                let (_, response) = try await APIClient.shared.dataTask(for: request, retries: 1)
+                let (data, response) = try await APIClient.shared.dataTask(for: request, retries: 1)
 
-                if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 {
-                    print("[StoreKit] Backend credited \(creditAmount) credits for purchase")
-                    // Success - remove from pending queue if it was there
-                    PendingSyncQueue.shared.remove(transactionId: String(transaction.id))
-                    return
+                if let httpResponse = response as? HTTPURLResponse {
+                    print("[StoreKit] Backend response status: \(httpResponse.statusCode)")
+
+                    if let responseString = String(data: data, encoding: .utf8) {
+                        print("[StoreKit] Backend response: \(responseString)")
+                    }
+
+                    if httpResponse.statusCode == 200 {
+                        print("[StoreKit] Backend credited \(creditAmount) credits for purchase")
+                        // Success - remove from pending queue if it was there
+                        PendingSyncQueue.shared.remove(transactionId: String(transaction.id))
+                        return
+                    } else {
+                        throw CreditPurchaseError.networkError
+                    }
                 } else {
                     throw CreditPurchaseError.networkError
                 }
