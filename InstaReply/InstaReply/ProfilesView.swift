@@ -24,55 +24,50 @@ struct ProfilesView: View {
     }
 
     var body: some View {
-        NavigationView {
-            ZStack {
-                if isLoading && profiles.isEmpty {
-                    skeletonLoader
-                } else if profiles.isEmpty {
-                    emptyStateView
-                } else {
-                    profilesList
+        ZStack {
+            if isLoading && profiles.isEmpty {
+                skeletonLoader
+            } else if profiles.isEmpty {
+                emptyStateView
+            } else {
+                profilesList
+            }
+        }
+        .navigationTitle("Profiles")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button(action: { showingCreateProfile = true }) {
+                    Image(systemName: "plus")
+                        .font(.title3)
+                        .foregroundColor(.primary)
                 }
             }
-            .navigationTitle("Profiles")
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: { showingCreateProfile = true }) {
-                        Image(systemName: "plus")
-                    }
-                }
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Done") {
-                        dismiss()
-                    }
-                }
-            }
-            .sheet(isPresented: $showingCreateProfile) {
-                CreateProfileView(onProfileCreated: handleProfileCreated)
-            }
-            .sheet(item: $editingProfile) { profile in
-                EditProfileView(profile: profile, onProfileUpdated: handleProfileUpdated)
-            }
-            .task {
-                await loadProfiles()
+        }
+        .sheet(isPresented: $showingCreateProfile) {
+            CreateProfileView(onProfileCreated: handleProfileCreated)
+        }
+        .sheet(item: $editingProfile) { profile in
+            EditProfileView(profile: profile, onProfileUpdated: handleProfileUpdated)
+        }
+        .task {
+            await loadProfiles()
 
-                // Check if we should show create profile on appear
-                if showCreateProfileOnAppear {
-                    // Delay slightly to let the profiles load
-                    try? await Task.sleep(nanoseconds: 500_000_000) // 0.5 seconds
-                    await MainActor.run {
-                        showingCreateProfile = true
-                        showCreateProfileOnAppear = false
-                    }
-                }
-            }
-            .onChange(of: showCreateProfileOnAppear) { newValue in
-                if newValue {
+            // Check if we should show create profile on appear
+            if showCreateProfileOnAppear {
+                // Delay slightly to let the profiles load
+                try? await Task.sleep(nanoseconds: 500_000_000) // 0.5 seconds
+                await MainActor.run {
                     showingCreateProfile = true
-                    // Reset the binding
                     showCreateProfileOnAppear = false
                 }
+            }
+        }
+        .onChange(of: showCreateProfileOnAppear) { newValue in
+            if newValue {
+                showingCreateProfile = true
+                // Reset the binding
+                showCreateProfileOnAppear = false
             }
         }
     }

@@ -204,15 +204,7 @@ async function handleDeleteProfile(userId: string, body: any, res: VercelRespons
       });
     }
 
-    // Get all profiles to check if this is the last one
-    const allProfiles = await getUserProfiles(userId);
-    if (allProfiles.length === 1) {
-      return res.status(400).json({
-        error: 'Cannot delete last profile',
-        message: 'You must have at least one profile',
-      });
-    }
-
+    // Allow deletion of all profiles - users can use base app defaults
     await deleteProfile(profileId, userId);
 
     return res.status(200).json({ success: true });

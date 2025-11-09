@@ -34,7 +34,7 @@ struct KeyboardView: View {
             HStack(spacing: 12) {
                 // App Branding
                 HStack(spacing: 4) {
-                    Image("AppLogo")
+                    Image("KeyboardIcon")
                         .resizable()
                         .scaledToFit()
                         .frame(width: 14, height: 14)
@@ -233,9 +233,47 @@ struct KeyboardView: View {
                                 selectedProfile: $selectedProfile,
                                 showPicker: $showProfilePicker,
                                 onProfileSelected: { profile in
+                                    Task {
+                                        do {
+                                            // Set as default on backend
+                                            let updatedProfile = try await ProfileService.shared.setDefaultProfile(profileId: profile.id)
+
+                                            await MainActor.run {
+                                                withAnimation {
+                                                    selectedProfile = updatedProfile
+                                                    storage.saveActiveProfileId(updatedProfile.id)
+
+                                                    // Update profiles list to reflect new default
+                                                    if let index = profiles.firstIndex(where: { $0.id == profile.id }) {
+                                                        // Set all as not default
+                                                        for i in 0..<profiles.count {
+                                                            profiles[i].isDefault = false
+                                                        }
+                                                        // Set this one as default
+                                                        profiles[index] = updatedProfile
+                                                        storage.cacheProfiles(profiles)
+                                                    }
+
+                                                    showProfilePicker = false
+                                                }
+                                            }
+                                        } catch {
+                                            print("❌ Failed to set default profile: \(error)")
+                                            // Still update locally as fallback
+                                            await MainActor.run {
+                                                withAnimation {
+                                                    selectedProfile = profile
+                                                    storage.saveActiveProfileId(profile.id)
+                                                    showProfilePicker = false
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                onProfileDeselected: {
                                     withAnimation {
-                                        selectedProfile = profile
-                                        storage.saveActiveProfileId(profile.id)
+                                        selectedProfile = nil
+                                        storage.clearActiveProfileId()
                                         showProfilePicker = false
                                     }
                                 }
@@ -1016,6 +1054,7 @@ struct ProfilePickerView: View {
     @Binding var selectedProfile: UserProfile?
     @Binding var showPicker: Bool
     let onProfileSelected: (UserProfile) -> Void
+    let onProfileDeselected: () -> Void
 
     @Environment(\.openURL) private var openURL
 
@@ -1085,7 +1124,12 @@ struct ProfilePickerView: View {
                     VStack(spacing: 0) {
                         ForEach(profiles) { profile in
                             Button(action: {
-                                onProfileSelected(profile)
+                                // Toggle off if clicking already selected profile
+                                if selectedProfile?.id == profile.id {
+                                    onProfileDeselected()
+                                } else {
+                                    onProfileSelected(profile)
+                                }
                             }) {
                                 HStack(spacing: 12) {
                                     Image(systemName: profile.preset.icon)

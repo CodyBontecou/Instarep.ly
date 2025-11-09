@@ -35,7 +35,7 @@ struct PaywallView: View {
                 VStack(spacing: 20) {
                     // Header
                     VStack(spacing: 8) {
-                        Image("AppLogo")
+                        Image("AppLogoSubtle")
                             .resizable()
                             .scaledToFit()
                             .frame(width: 60, height: 60)

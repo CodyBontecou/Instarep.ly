@@ -195,7 +195,8 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showPaywallFromDeepLink) {
                 PaywallView(onPurchased: {
-                    // Paywall closed after purchase
+                    // Notify StatisticsCard to refresh after purchase
+                    NotificationCenter.default.post(name: NSNotification.Name("CreditPurchaseCompleted"), object: nil)
                 })
                 .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.large])
                 .presentationDragIndicator(.visible)
@@ -501,14 +502,8 @@ struct StatisticsCard: View {
         .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
         .sheet(isPresented: $showPaywall) {
             PaywallView(onPurchased: {
-                // Refresh stats after credit purchase
-                if !openAI.isAPIKeyRequired && storage.hasAuthToken() {
-                    Task {
-                        // Small delay to allow backend to process, then refresh
-                        try? await Task.sleep(nanoseconds: 500_000_000)
-                        await fetchUserStatsAsync()
-                    }
-                }
+                // Notify to refresh stats after purchase
+                NotificationCenter.default.post(name: NSNotification.Name("CreditPurchaseCompleted"), object: nil)
             })
         }
         .onAppear {
@@ -519,6 +514,16 @@ struct StatisticsCard: View {
         .refreshable {
             if !openAI.isAPIKeyRequired && storage.hasAuthToken() {
                 await fetchUserStatsAsync()
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("CreditPurchaseCompleted"))) { _ in
+            // Refresh stats after credit purchase from any view
+            if !openAI.isAPIKeyRequired && storage.hasAuthToken() {
+                Task {
+                    // Delay to allow backend to process purchase, then refresh
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    await fetchUserStatsAsync()
+                }
             }
         }
     }

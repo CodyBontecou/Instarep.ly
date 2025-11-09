@@ -407,7 +407,8 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showingPaywall) {
                 PaywallView(onPurchased: {
-                    // Purchase completed
+                    // Purchase completed - notify ContentView to refresh stats
+                    NotificationCenter.default.post(name: NSNotification.Name("CreditPurchaseCompleted"), object: nil)
                 })
             }
             .alert("account.delete_warning.title".localized, isPresented: $showingDeleteAccountAlert) {
