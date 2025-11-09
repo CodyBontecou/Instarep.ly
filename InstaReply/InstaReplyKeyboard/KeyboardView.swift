@@ -471,16 +471,12 @@ struct MainKeyboardView: View {
                             }
 
                         // Insufficient Credits Modal
-                        VStack {
-                            InsufficientCreditsModal(
-                                controller: controller,
-                                showModal: $showInsufficientCreditsError
-                            )
-                            .padding(.horizontal, 12)
-                            .padding(.top, 50) // Position similar to language picker
-
-                            Spacer()
-                        }
+                        InsufficientCreditsModal(
+                            controller: controller,
+                            showModal: $showInsufficientCreditsError
+                        )
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 16)
                     }
                     .transition(.opacity)
                     .animation(.easeInOut(duration: 0.2), value: showInsufficientCreditsError)
@@ -770,18 +766,18 @@ struct InsufficientCreditsModal: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let horizontalPadding: CGFloat = min(16, geometry.size.width * 0.04)
-            let iconSize: CGFloat = min(40, geometry.size.width * 0.1)
-            let buttonPadding: CGFloat = min(12, geometry.size.width * 0.03)
+            let horizontalPadding: CGFloat = min(12, geometry.size.width * 0.035)
+            let iconSize: CGFloat = min(32, geometry.size.width * 0.08)
+            let buttonPadding: CGFloat = min(10, geometry.size.width * 0.025)
 
             VStack(spacing: 0) {
                 // Header with close button
                 HStack {
                     Text("Out of Credits")
-                        .font(.subheadline)
+                        .font(.footnote)
                         .fontWeight(.semibold)
                         .foregroundColor(.primary)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.7)
                         .lineLimit(1)
 
                     Spacer()
@@ -790,50 +786,50 @@ struct InsufficientCreditsModal: View {
                         showModal = false
                     }) {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 18))
+                            .font(.system(size: 16))
                             .foregroundColor(.secondary)
                     }
                 }
                 .padding(.horizontal, horizontalPadding)
-                .padding(.vertical, 10)
+                .padding(.vertical, 8)
                 .background(Color(.systemGray6))
 
                 Divider()
 
                 // Content
-                VStack(spacing: 12) {
+                VStack(spacing: 8) {
                     // Icon
                     Image(systemName: "creditcard.fill")
                         .font(.system(size: iconSize))
                         .foregroundColor(.orange)
-                        .padding(.top, 8)
+                        .padding(.top, 6)
 
                     // Message
-                    VStack(spacing: 6) {
+                    VStack(spacing: 4) {
                         Text("You've used all your free credits for today")
-                            .font(.callout)
+                            .font(.caption)
                             .foregroundColor(.primary)
                             .multilineTextAlignment(.center)
-                            .minimumScaleFactor(0.8)
+                            .minimumScaleFactor(0.7)
                             .lineLimit(2)
 
                         Text("Free credits reset daily at midnight UTC")
-                            .font(.caption)
+                            .font(.caption2)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
-                            .minimumScaleFactor(0.8)
+                            .minimumScaleFactor(0.7)
                             .lineLimit(1)
                     }
                     .padding(.horizontal, horizontalPadding)
 
                     // CTA Button
                     Button(action: openPaywall) {
-                        HStack(spacing: 6) {
+                        HStack(spacing: 4) {
                             Image(systemName: "cart.fill")
-                                .font(.system(size: 14))
+                                .font(.system(size: 12))
                             Text("Buy Credits")
                                 .fontWeight(.semibold)
-                                .font(.callout)
+                                .font(.caption)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, buttonPadding)
@@ -851,7 +847,7 @@ struct InsufficientCreditsModal: View {
                         .cornerRadius(8)
                     }
                     .padding(.horizontal, horizontalPadding)
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 8)
                 }
                 .background(Color(.systemBackground))
             }
