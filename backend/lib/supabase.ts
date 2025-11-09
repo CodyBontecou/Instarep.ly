@@ -411,7 +411,14 @@ export async function createProfile(params: {
     .single();
 
   if (error) {
-    console.error('Error creating profile:', error);
+    console.error('Error creating profile:', {
+      message: error.message,
+      code: error.code,
+      details: error.details,
+      hint: error.hint,
+      userId: params.userId,
+      profileName: params.name
+    });
     throw error;
   }
 

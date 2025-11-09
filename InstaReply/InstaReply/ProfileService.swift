@@ -80,17 +80,24 @@ class ProfileService {
 
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
+        print("📡 ProfileService: Sending create profile request to \(url)...")
         let (data, response) = try await URLSession.shared.data(for: request)
+        print("✅ ProfileService: Received response")
 
         guard let httpResponse = response as? HTTPURLResponse else {
+            print("❌ ProfileService: Invalid response type")
             throw InstaReplyError.serverError
         }
 
+        print("📊 ProfileService: HTTP Status: \(httpResponse.statusCode)")
+
         if httpResponse.statusCode == 401 {
+            print("❌ ProfileService: Unauthorized (401)")
             throw InstaReplyError.notAuthenticated
         }
 
         if httpResponse.statusCode == 409 {
+            print("⚠️ ProfileService: Conflict - profile name exists (409)")
             throw NSError(
                 domain: "ProfileService",
                 code: 409,
@@ -99,6 +106,10 @@ class ProfileService {
         }
 
         guard httpResponse.statusCode == 201 else {
+            print("❌ ProfileService: Unexpected status code: \(httpResponse.statusCode)")
+            if let errorString = String(data: data, encoding: .utf8) {
+                print("❌ ProfileService: Server response: \(errorString)")
+            }
             throw InstaReplyError.serverError
         }
 

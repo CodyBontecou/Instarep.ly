@@ -73,10 +73,12 @@ async function handleGetProfiles(userId: string, res: VercelResponse) {
 
 async function handleCreateProfile(userId: string, body: any, res: VercelResponse) {
   try {
+    console.log('Creating profile for user:', userId, 'with data:', { name: body.name, preset: body.preset });
     const { name, preset, maxLength, includeEmojis, customPrompt, language, isDefault } = body;
 
     // Validate required fields
     if (!name || !preset) {
+      console.error('Validation error: Missing required fields', { name, preset });
       return res.status(400).json({
         error: 'Validation error',
         message: 'Name and preset are required',
