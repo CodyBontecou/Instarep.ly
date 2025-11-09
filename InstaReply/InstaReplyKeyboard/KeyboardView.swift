@@ -16,6 +16,8 @@ struct KeyboardView: View {
     @State private var errorMessage: String?
     @State private var showSuccess = false
     @State private var userStats: UserUsageStats?
+    @State private var showLanguagePicker = false
+    @State private var selectedLanguage: AppLanguage = .english
 
     @Environment(\.openURL) private var openURL
 
@@ -70,6 +72,15 @@ struct KeyboardView: View {
                     }
                 }
 
+                // Language Selector Button
+                Button(action: {
+                    showLanguagePicker.toggle()
+                }) {
+                    Image(systemName: "globe")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+
                 Button(action: {
                     controller?.switchToNextKeyboard()
                 }) {
@@ -83,6 +94,21 @@ struct KeyboardView: View {
             .background(Color(.systemGray6))
 
             Divider()
+
+            // Language Picker (shown as overlay)
+            if showLanguagePicker {
+                LanguagePickerView(
+                    selectedLanguage: $selectedLanguage,
+                    showPicker: $showLanguagePicker,
+                    onLanguageSelected: { language in
+                        selectedLanguage = language
+                        storage.saveSelectedLanguage(language.rawValue)
+                        showLanguagePicker = false
+                    }
+                )
+                .transition(.move(edge: .top).combined(with: .opacity))
+                .zIndex(100)
+            }
 
             // Main Content
             if !openAI.isAPIKeyRequired && !storage.hasAuthToken() {
@@ -118,6 +144,14 @@ struct KeyboardView: View {
         .background(Color(.systemGray5))
         .onAppear {
             fetchUserStats()
+            loadSelectedLanguage()
+        }
+    }
+
+    private func loadSelectedLanguage() {
+        if let savedLanguage = storage.getSelectedLanguage(),
+           let language = AppLanguage(rawValue: savedLanguage) {
+            selectedLanguage = language
         }
     }
 
@@ -558,6 +592,86 @@ struct NoAPIKeyView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemGray5))
+    }
+}
+
+// MARK: - Language Picker View
+
+struct LanguagePickerView: View {
+    @Binding var selectedLanguage: AppLanguage
+    @Binding var showPicker: Bool
+    let onLanguageSelected: (AppLanguage) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // Header
+            HStack {
+                Text("Select Language")
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.primary)
+
+                Spacer()
+
+                Button(action: {
+                    showPicker = false
+                }) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 18))
+                        .foregroundColor(.secondary)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(Color(.systemGray6))
+
+            Divider()
+
+            // Language List
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Button(action: {
+                            onLanguageSelected(language)
+                        }) {
+                            HStack(spacing: 12) {
+                                Text(language.flag)
+                                    .font(.system(size: 24))
+
+                                Text(language.rawValue)
+                                    .font(.body)
+                                    .foregroundColor(.primary)
+
+                                Spacer()
+
+                                if selectedLanguage == language {
+                                    Image(systemName: "checkmark")
+                                        .font(.system(size: 14, weight: .semibold))
+                                        .foregroundColor(.brandPrimary)
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 12)
+                            .background(
+                                selectedLanguage == language
+                                    ? Color.brandPrimary.opacity(0.1)
+                                    : Color.clear
+                            )
+                        }
+                        .buttonStyle(PlainButtonStyle())
+
+                        Divider()
+                            .padding(.leading, 60)
+                    }
+                }
+            }
+            .frame(maxHeight: 220)
+        }
+        .background(Color(.systemBackground))
+        .cornerRadius(12)
+        .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 2)
+        .padding(.horizontal, 12)
+        .padding(.top, 8)
     }
 }
 
