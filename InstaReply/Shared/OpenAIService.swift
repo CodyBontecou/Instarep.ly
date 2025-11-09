@@ -36,6 +36,9 @@ class OpenAIService {
         print("[OPENAI ERROR] \(errorResponse.error): \(errorResponse.message ?? "")")
 
         switch errorCode {
+        case "insufficient_credits":
+            return .insufficientCredits(message: errorResponse.message)
+
         case "rate_limit_exceeded", "too_many_requests":
             return .rateLimitExceeded(retryAfter: errorResponse.retryAfter)
 
@@ -169,7 +172,7 @@ class OpenAIService {
                     print("[OPENAI] Insufficient credits: \(errorResponse.message ?? "")")
                     throw mapBackendError(errorResponse)
                 }
-                throw InstaReplyError.rateLimitExceeded(retryAfter: nil) // Map to rate limit for now
+                throw InstaReplyError.insufficientCredits(message: nil)
 
             case 429:
                 // Rate limit exceeded (too many requests)

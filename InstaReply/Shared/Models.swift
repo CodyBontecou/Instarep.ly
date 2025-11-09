@@ -438,6 +438,7 @@ enum InstaReplyError: LocalizedError {
     case networkError(String)
     case emptyResponse
     case rateLimitExceeded(retryAfter: Int?)
+    case insufficientCredits(message: String?)
     case serverError
     case consentRequired
     case emailVerificationRequired(String)
@@ -460,6 +461,8 @@ enum InstaReplyError: LocalizedError {
                 return "Too many requests. Try again in \(seconds) seconds."
             }
             return "Too many requests. Please try again in a moment."
+        case .insufficientCredits(let message):
+            return message ?? "You have 0 credits remaining. Free credits reset at midnight UTC."
         case .serverError:
             return "Service temporarily unavailable. Try again later."
         case .consentRequired:
@@ -485,6 +488,8 @@ enum InstaReplyError: LocalizedError {
             return "The AI didn't generate a response. Try rephrasing or try again."
         case .rateLimitExceeded:
             return "Wait a moment before generating more replies."
+        case .insufficientCredits:
+            return "Open the main app to purchase credits or wait for your free credits to reset."
         case .serverError:
             return "Our service is experiencing issues. Please try again shortly."
         default:
