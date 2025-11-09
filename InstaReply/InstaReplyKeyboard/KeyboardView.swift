@@ -249,6 +249,7 @@ struct MainKeyboardView: View {
     @Binding var isGenerating: Bool
     @Binding var errorMessage: String?
     @Binding var showSuccess: Bool
+    @State private var showInsufficientCreditsError = false
 
     weak var controller: KeyboardViewController?
     var onStatsChanged: (() -> Void)?
@@ -355,6 +356,7 @@ struct MainKeyboardView: View {
                         errorMessage = nil
                         showSuccess = false
                         hasGeneratedReply = false
+                        showInsufficientCreditsError = false
                     }
 
                 // Paste Button
@@ -454,6 +456,37 @@ struct MainKeyboardView: View {
 
             Spacer(minLength: 8)
         }
+        .overlay(
+            // Insufficient Credits Modal Overlay
+            Group {
+                if showInsufficientCreditsError {
+                    ZStack {
+                        // Dimmed background
+                        Color.black.opacity(0.3)
+                            .ignoresSafeArea()
+                            .onTapGesture {
+                                withAnimation {
+                                    showInsufficientCreditsError = false
+                                }
+                            }
+
+                        // Insufficient Credits Modal
+                        VStack {
+                            InsufficientCreditsModal(
+                                controller: controller,
+                                showModal: $showInsufficientCreditsError
+                            )
+                            .padding(.horizontal, 12)
+                            .padding(.top, 50) // Position similar to language picker
+
+                            Spacer()
+                        }
+                    }
+                    .transition(.opacity)
+                    .animation(.easeInOut(duration: 0.2), value: showInsufficientCreditsError)
+                }
+            }
+        )
     }
 
     private func pasteFromClipboard() {
@@ -499,6 +532,7 @@ struct MainKeyboardView: View {
         debugStatus = "🚀 Generating reply..."
         errorMessage = nil
         showSuccess = false
+        showInsufficientCreditsError = false
         isGenerating = true
 
         Task {
@@ -528,9 +562,18 @@ struct MainKeyboardView: View {
                 }
             } catch {
                 await MainActor.run {
-                    errorMessage = error.localizedDescription
+                    // Check if this is an insufficient credits error
+                    if let instaReplyError = error as? InstaReplyError,
+                       case .insufficientCredits = instaReplyError {
+                        showInsufficientCreditsError = true
+                        errorMessage = nil
+                        debugStatus = "❌ Insufficient credits"
+                    } else {
+                        errorMessage = error.localizedDescription
+                        showInsufficientCreditsError = false
+                        debugStatus = "❌ Error: \(error.localizedDescription)"
+                    }
                     isGenerating = false
-                    debugStatus = "❌ Error: \(error.localizedDescription)"
                 }
             }
         }
@@ -715,6 +758,114 @@ struct LanguagePickerView: View {
         .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 2)
         .padding(.horizontal, 12)
         .padding(.top, 8)
+    }
+}
+
+// MARK: - Insufficient Credits Modal
+
+struct InsufficientCreditsModal: View {
+    weak var controller: KeyboardViewController?
+    @Binding var showModal: Bool
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        GeometryReader { geometry in
+            let horizontalPadding: CGFloat = min(16, geometry.size.width * 0.04)
+            let iconSize: CGFloat = min(40, geometry.size.width * 0.1)
+            let buttonPadding: CGFloat = min(12, geometry.size.width * 0.03)
+
+            VStack(spacing: 0) {
+                // Header with close button
+                HStack {
+                    Text("Out of Credits")
+                        .font(.subheadline)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.primary)
+                        .minimumScaleFactor(0.8)
+                        .lineLimit(1)
+
+                    Spacer()
+
+                    Button(action: {
+                        showModal = false
+                    }) {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 18))
+                            .foregroundColor(.secondary)
+                    }
+                }
+                .padding(.horizontal, horizontalPadding)
+                .padding(.vertical, 10)
+                .background(Color(.systemGray6))
+
+                Divider()
+
+                // Content
+                VStack(spacing: 12) {
+                    // Icon
+                    Image(systemName: "creditcard.fill")
+                        .font(.system(size: iconSize))
+                        .foregroundColor(.orange)
+                        .padding(.top, 8)
+
+                    // Message
+                    VStack(spacing: 6) {
+                        Text("You've used all your free credits for today")
+                            .font(.callout)
+                            .foregroundColor(.primary)
+                            .multilineTextAlignment(.center)
+                            .minimumScaleFactor(0.8)
+                            .lineLimit(2)
+
+                        Text("Free credits reset daily at midnight UTC")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                            .minimumScaleFactor(0.8)
+                            .lineLimit(1)
+                    }
+                    .padding(.horizontal, horizontalPadding)
+
+                    // CTA Button
+                    Button(action: openPaywall) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "cart.fill")
+                                .font(.system(size: 14))
+                            Text("Buy Credits")
+                                .fontWeight(.semibold)
+                                .font(.callout)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, buttonPadding)
+                        .background(
+                            LinearGradient(
+                                colors: [
+                                    Color(red: 1.0, green: 0.84, blue: 0.0),
+                                    Color(red: 1.0, green: 0.75, blue: 0.0)
+                                ],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .foregroundColor(.white)
+                        .cornerRadius(8)
+                    }
+                    .padding(.horizontal, horizontalPadding)
+                    .padding(.bottom, 12)
+                }
+                .background(Color(.systemBackground))
+            }
+            .background(Color(.systemBackground))
+            .cornerRadius(12)
+            .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 2)
+        }
+    }
+
+    private func openPaywall() {
+        // Open the main app's paywall using deep link
+        if let url = URL(string: "instarep://premium") {
+            openURL(url)
+        }
     }
 }
 
