@@ -323,6 +323,23 @@ struct SettingsView: View {
                     }
                 }
 
+                // Feedback Section
+                Section {
+                    Link(destination: URL(string: "https://feedback.userjot.com/board/b/instarep")!) {
+                        HStack {
+                            Label("Give Feedback", systemImage: "bubble.left.and.bubble.right")
+                            Spacer()
+                            Image(systemName: "arrow.up.forward.square")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                } header: {
+                    Text("Feedback")
+                } footer: {
+                    Text("Share your ideas and vote on features")
+                }
+
                 // About Section
                 Section("about.title".localized) {
                     HStack {

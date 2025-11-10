@@ -51,17 +51,48 @@ struct KeyboardView: View {
 
                 Spacer()
 
-                // Usage Stats Display
-                if let stats = userStats {
-                    HStack(spacing: 4) {
-                        // Crown button to purchase more credits - always available
+                // Credit Counter with Buy Credits Button (fixed width to prevent layout shift)
+                Group {
+                    if let stats = userStats {
                         Button(action: {
+                            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                            if let url = URL(string: "instarep://premium") {
+                                openURL(url)
+                            }
+                        }) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "crown.fill")
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(
+                                        LinearGradient(
+                                            colors: [
+                                                Color(red: 1.0, green: 0.84, blue: 0.0),
+                                                Color(red: 1.0, green: 0.75, blue: 0.0)
+                                            ],
+                                            startPoint: .leading,
+                                            endPoint: .trailing
+                                        )
+                                    )
+
+                                Text("\(stats.totalCreditsAvailable)")
+                                    .font(.system(size: 11))
+                                    .foregroundColor(stats.creditBalance > 0 ? .brandPrimary : .secondary)
+                                    .monospacedDigit()
+                            }
+                            .frame(height: 32)
+                            .contentShape(Rectangle())
+                        }
+                        .transition(.identity)
+                    } else {
+                        // Buy Credits Button (shown when stats aren't available)
+                        Button(action: {
+                            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                             if let url = URL(string: "instarep://premium") {
                                 openURL(url)
                             }
                         }) {
                             Image(systemName: "crown.fill")
-                                .font(.system(size: 10))
+                                .font(.caption)
                                 .foregroundStyle(
                                     LinearGradient(
                                         colors: [
@@ -72,41 +103,21 @@ struct KeyboardView: View {
                                         endPoint: .trailing
                                     )
                                 )
+                                .frame(width: 32, height: 32)
+                                .contentShape(Rectangle())
                         }
-
-                        Text("\(stats.totalCreditsAvailable)")
-                            .font(.system(size: 11))
-                            .foregroundColor(stats.creditBalance > 0 ? .brandPrimary : .secondary)
-                            .monospacedDigit()
+                        .transition(.identity)
                     }
                 }
-
-                // Buy Credits Button
-                Button(action: {
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                    if let url = URL(string: "instarep://premium") {
-                        openURL(url)
-                    }
-                }) {
-                    Image(systemName: "crown.fill")
-                        .font(.caption)
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [
-                                    Color(red: 1.0, green: 0.84, blue: 0.0),
-                                    Color(red: 1.0, green: 0.75, blue: 0.0)
-                                ],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .frame(width: 32, height: 32)
-                        .contentShape(Rectangle())
-                }
+                .frame(minWidth: 32)
 
                 // Profile Selector Button
                 Button(action: {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    // Close language picker if it's open
+                    if showLanguagePicker {
+                        showLanguagePicker = false
+                    }
                     showProfilePicker.toggle()
                 }) {
                     Image(systemName: "person.crop.rectangle")
@@ -115,10 +126,15 @@ struct KeyboardView: View {
                         .frame(width: 32, height: 32)
                         .contentShape(Rectangle())
                 }
+                .id("profile-button")
 
                 // Language Selector Button
                 Button(action: {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    // Close profile picker if it's open
+                    if showProfilePicker {
+                        showProfilePicker = false
+                    }
                     showLanguagePicker.toggle()
                 }) {
                     Image(systemName: "globe")
@@ -127,6 +143,7 @@ struct KeyboardView: View {
                         .frame(width: 32, height: 32)
                         .contentShape(Rectangle())
                 }
+                .id("language-button")
 
                 // Settings Button
                 Button(action: {
@@ -141,6 +158,7 @@ struct KeyboardView: View {
                         .frame(width: 32, height: 32)
                         .contentShape(Rectangle())
                 }
+                .id("settings-button")
 
                 Button(action: {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -152,6 +170,7 @@ struct KeyboardView: View {
                         .frame(width: 32, height: 32)
                         .contentShape(Rectangle())
                 }
+                .id("keyboard-switch-button")
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
@@ -331,21 +350,33 @@ struct KeyboardView: View {
         )
         .id(languageRefreshID) // Force view refresh when language changes
         .task {
-            // Load language synchronously first (it's fast and doesn't block)
-            loadSelectedLanguage()
+            // Defer ALL initialization to avoid blocking keyboard appearance
+            // This ensures the keyboard appears instantly
+            await Task.yield() // Let the UI render first
 
-            // Load cached profiles synchronously for immediate display
-            loadCachedProfiles()
+            // Load language first (fast, but do it async)
+            await Task.detached(priority: .userInitiated) {
+                await MainActor.run {
+                    self.loadSelectedLanguage()
+                }
+            }.value
 
-            // Then fetch fresh data asynchronously without blocking UI
+            // Load cached profiles for immediate display (also async now)
+            await Task.detached(priority: .userInitiated) {
+                await MainActor.run {
+                    self.loadCachedProfiles()
+                }
+            }.value
+
+            // Then fetch fresh data in background with lower priority
             await withTaskGroup(of: Void.self) { group in
                 // Fetch user stats in background
-                group.addTask {
+                group.addTask(priority: .utility) {
                     await self.fetchUserStatsAsync()
                 }
 
                 // Fetch fresh profiles in background
-                group.addTask {
+                group.addTask(priority: .utility) {
                     await self.loadProfilesAsync()
                 }
             }
@@ -672,45 +703,59 @@ struct MainKeyboardView: View {
             }
             .padding(.horizontal, 12)
 
-            // Status Messages
-            if showSuccess {
-                HStack {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(.brandMedium)
-                    Text("keyboard.success_message".localized)
-                        .font(.caption)
-                        .foregroundColor(.brandMedium)
-                }
-                .padding(.vertical, 10)
-                .padding(.horizontal, 12)
-                .frame(maxWidth: .infinity)
-                .background(Color.brandMedium.opacity(0.1))
-                .cornerRadius(12)
-                .padding(.horizontal, 12)
-            }
-
-            if let error = errorMessage {
-                HStack(alignment: .top) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundColor(.brandError)
-                    Text(error)
-                        .font(.caption)
-                        .foregroundColor(.brandError)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.vertical, 10)
-                .padding(.horizontal, 12)
-                .frame(maxWidth: .infinity)
-                .background(Color.brandError.opacity(0.1))
-                .cornerRadius(12)
-                .padding(.horizontal, 12)
-            }
-
             Spacer(minLength: 8)
         }
         .overlay(
-            // Insufficient Credits Modal Overlay
+            // Overlays (don't affect layout)
             Group {
+                // Success Toast
+                if showSuccess {
+                    VStack {
+                        Spacer()
+                        HStack {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundColor(.white)
+                            Text("keyboard.success_message".localized)
+                                .font(.caption)
+                                .foregroundColor(.white)
+                        }
+                        .padding(.vertical, 10)
+                        .padding(.horizontal, 16)
+                        .background(Color.brandMedium.opacity(0.95))
+                        .cornerRadius(20)
+                        .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
+                        .padding(.bottom, 16)
+                    }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .animation(.spring(response: 0.3), value: showSuccess)
+                }
+
+                // Error Toast
+                if let error = errorMessage {
+                    VStack {
+                        Spacer()
+                        HStack(alignment: .top, spacing: 8) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundColor(.white)
+                                .font(.caption)
+                            Text(error)
+                                .font(.caption)
+                                .foregroundColor(.white)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.vertical, 10)
+                        .padding(.horizontal, 16)
+                        .background(Color.brandError.opacity(0.95))
+                        .cornerRadius(20)
+                        .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
+                        .padding(.bottom, 16)
+                        .padding(.horizontal, 16)
+                    }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .animation(.spring(response: 0.3), value: errorMessage != nil)
+                }
+
+                // Insufficient Credits Modal
                 if showInsufficientCreditsError {
                     ZStack {
                         // Dimmed background
