@@ -30,12 +30,16 @@ export interface CreditStats {
 }
 
 /**
- * Credit deduction result
+ * Credit deduction result (ISO-127: Enhanced to return full stats)
  */
 export interface CreditDeductionResult {
   success: boolean;
   creditBalance: number;
   dailyFreeUsed: number;
+  dailyFreeLimit: number;
+  dailyResetAt: number;
+  totalUsedToday: number;
+  hasCredits: boolean;
   errorMessage?: string;
 }
 
@@ -78,6 +82,7 @@ export async function checkUserCredits(userId: string): Promise<CreditStats> {
 
 /**
  * Deduct one credit from user (free first, then paid)
+ * ISO-127: Returns full credit stats to eliminate subsequent checkUserCredits call
  */
 export async function deductCredit(userId: string): Promise<CreditDeductionResult> {
   const { data, error } = await supabase.rpc('deduct_credit', {
@@ -96,6 +101,10 @@ export async function deductCredit(userId: string): Promise<CreditDeductionResul
     success: result.success,
     creditBalance: result.credit_balance,
     dailyFreeUsed: result.daily_free_used,
+    dailyFreeLimit: result.daily_free_limit,
+    dailyResetAt: result.daily_reset_at,
+    totalUsedToday: result.total_used_today,
+    hasCredits: result.has_credits,
     errorMessage: result.error_message,
   };
 }

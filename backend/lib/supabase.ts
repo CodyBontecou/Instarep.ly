@@ -397,14 +397,8 @@ export async function createProfile(params: {
   language?: string;
   isDefault?: boolean;
 }): Promise<UserProfile> {
-  // If this is set as default, unset other defaults first
-  if (params.isDefault) {
-    await supabase
-      .from('user_profiles')
-      .update({ is_default: false })
-      .eq('user_id', params.userId)
-      .eq('is_default', true);
-  }
+  // Database trigger automatically handles unsetting other defaults
+  // ISO-127: Removed N+1 query - trigger ensures single default per user
 
   const { data, error } = await supabase
     .from('user_profiles')
@@ -450,15 +444,8 @@ export async function updateProfile(params: {
   language?: string;
   isDefault?: boolean;
 }): Promise<UserProfile> {
-  // If this is set as default, unset other defaults first
-  if (params.isDefault) {
-    await supabase
-      .from('user_profiles')
-      .update({ is_default: false })
-      .eq('user_id', params.userId)
-      .eq('is_default', true)
-      .neq('id', params.profileId);
-  }
+  // Database trigger automatically handles unsetting other defaults
+  // ISO-127: Removed N+1 query - trigger ensures single default per user
 
   const updateData: any = {};
   if (params.name !== undefined) updateData.name = params.name;

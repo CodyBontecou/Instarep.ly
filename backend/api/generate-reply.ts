@@ -244,7 +244,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       throw new Error('No reply generated');
     }
 
-    // Deduct credit from user
+    // Deduct credit from user (ISO-127: Returns full stats, eliminating need for subsequent query)
     const deductionResult = await deductCredit(userId);
 
     if (!deductionResult.success) {
@@ -254,8 +254,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         error: 'insufficient_credits',
         message: deductionResult.errorMessage || 'Failed to deduct credit',
         creditBalance: deductionResult.creditBalance,
-        dailyFreeRemaining: Math.max(0, 3 - deductionResult.dailyFreeUsed),
-        dailyResetAt: creditStats.dailyResetAt,
+        dailyFreeRemaining: Math.max(0, deductionResult.dailyFreeLimit - deductionResult.dailyFreeUsed),
+        dailyResetAt: deductionResult.dailyResetAt,
       });
     }
 
@@ -270,8 +270,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       success: true,
     });
 
-    // Get updated credit stats
-    const updatedStats = await checkUserCredits(userId);
+    // ISO-127: Use stats from deductionResult instead of making another DB call
+    const updatedStats = {
+      creditBalance: deductionResult.creditBalance,
+      dailyFreeUsed: deductionResult.dailyFreeUsed,
+      dailyFreeLimit: deductionResult.dailyFreeLimit,
+      dailyResetAt: deductionResult.dailyResetAt,
+      totalUsedToday: deductionResult.totalUsedToday,
+      hasCredits: deductionResult.hasCredits,
+    };
 
     // Return successful response
     return res.status(200).json({
