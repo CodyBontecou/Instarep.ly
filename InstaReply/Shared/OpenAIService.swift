@@ -84,7 +84,7 @@ class OpenAIService {
             replySettings = providedSettings
             profileLanguage = nil // Will use global language setting
         } else if let activeProfileId = storage.getActiveProfileId(),
-                  let cachedProfiles = storage.getCachedProfiles(),
+                  let cachedProfiles = await storage.getCachedProfiles(),
                   let activeProfile = cachedProfiles.first(where: { $0.id == activeProfileId }) {
             // Use active profile settings
             replySettings = activeProfile.toReplySettings()

@@ -34,6 +34,7 @@ struct SettingsView: View {
     @State private var isDeletingAccount = false
     @State private var deleteAccountError: String?
     @State private var navigateToProfiles = false
+    @State private var showingFeedback = false
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
@@ -324,16 +325,19 @@ struct SettingsView: View {
                 }
 
                 // Feedback Section
-                Section {
-                    Link(destination: URL(string: "https://feedback.userjot.com/board/b/instarep")!) {
+                Section {   
+                    Button {
+                        showingFeedback = true
+                    } label: {
                         HStack {
                             Label("Give Feedback", systemImage: "bubble.left.and.bubble.right")
                             Spacer()
-                            Image(systemName: "arrow.up.forward.square")
+                            Image(systemName: "chevron.right")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
                     }
+                    .foregroundColor(.primary)
                 } header: {
                     Text("Feedback")
                 } footer: {
@@ -427,6 +431,9 @@ struct SettingsView: View {
                     // Purchase completed - notify ContentView to refresh stats
                     NotificationCenter.default.post(name: NSNotification.Name("CreditPurchaseCompleted"), object: nil)
                 })
+            }
+            .sheet(isPresented: $showingFeedback) {
+                UserJotFeedbackView()
             }
             .alert("account.delete_warning.title".localized, isPresented: $showingDeleteAccountAlert) {
                 Button("common.cancel".localized, role: .cancel) { }

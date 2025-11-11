@@ -377,17 +377,22 @@ class AppGroupStorage {
 
     /// Cache profiles list for quick access (especially in keyboard)
     func cacheProfiles(_ profiles: [UserProfile]) {
-        if let encoded = try? JSONEncoder().encode(profiles) {
-            userDefaults?.set(encoded, forKey: "cached_profiles")
-            userDefaults?.set(Date().timeIntervalSince1970, forKey: "profiles_cache_timestamp")
-            userDefaults?.synchronize()
-            print("✅ AppGroupStorage: Cached \(profiles.count) profiles")
+        // Move JSON encoding to background thread to avoid blocking
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            guard let self = self else { return }
+            if let encoded = try? JSONEncoder().encode(profiles) {
+                self.userDefaults?.set(encoded, forKey: "cached_profiles")
+                self.userDefaults?.set(Date().timeIntervalSince1970, forKey: "profiles_cache_timestamp")
+                self.userDefaults?.synchronize()
+                print("✅ AppGroupStorage: Cached \(profiles.count) profiles")
+            }
         }
     }
 
     /// Get cached profiles (returns nil if cache is stale or empty)
-    func getCachedProfiles(maxAge: TimeInterval = 300) -> [UserProfile]? {
-        // Check cache timestamp
+    /// This method is now async to perform JSON decoding off the main thread
+    func getCachedProfiles(maxAge: TimeInterval = 300) async -> [UserProfile]? {
+        // Check cache timestamp (lightweight, can stay on current thread)
         guard let timestamp = userDefaults?.double(forKey: "profiles_cache_timestamp"),
               timestamp > 0 else {
             print("⚠️ AppGroupStorage: No profiles cache timestamp")
@@ -401,15 +406,24 @@ class AppGroupStorage {
             return nil
         }
 
-        // Try to decode cached profiles
-        guard let data = userDefaults?.data(forKey: "cached_profiles"),
-              let profiles = try? JSONDecoder().decode([UserProfile].self, from: data) else {
-            print("⚠️ AppGroupStorage: Failed to decode cached profiles")
+        // Get data (fast)
+        guard let data = userDefaults?.data(forKey: "cached_profiles") else {
+            print("⚠️ AppGroupStorage: No cached profiles data")
             return nil
         }
 
-        print("✅ AppGroupStorage: Retrieved \(profiles.count) cached profiles")
-        return profiles
+        // Decode on background thread to avoid blocking
+        return await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                if let profiles = try? JSONDecoder().decode([UserProfile].self, from: data) {
+                    print("✅ AppGroupStorage: Retrieved \(profiles.count) cached profiles")
+                    continuation.resume(returning: profiles)
+                } else {
+                    print("⚠️ AppGroupStorage: Failed to decode cached profiles")
+                    continuation.resume(returning: nil)
+                }
+            }
+        }
     }
 
     /// Clear cached profiles

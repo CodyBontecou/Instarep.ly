@@ -362,35 +362,23 @@ struct KeyboardView: View {
         )
         .id(languageRefreshID) // Force view refresh when language changes
         .task {
-            // Defer ALL initialization to avoid blocking keyboard appearance
-            // This ensures the keyboard appears instantly
-            await Task.yield() // Let the UI render first
+            // Fire-and-forget initialization to avoid blocking keyboard appearance
+            // The keyboard UI will render immediately while data loads in background
 
-            // Load language first (fast, but do it async)
-            await Task.detached(priority: .userInitiated) {
-                await MainActor.run {
-                    self.loadSelectedLanguage()
-                }
-            }.value
+            // Load language synchronously (very fast, no I/O)
+            loadSelectedLanguage()
 
-            // Load cached profiles for immediate display (also async now)
-            await Task.detached(priority: .userInitiated) {
-                await MainActor.run {
-                    self.loadCachedProfiles()
-                }
-            }.value
+            // Start background tasks without awaiting them
+            Task(priority: .userInitiated) {
+                await loadCachedProfiles()
+            }
 
-            // Then fetch fresh data in background with lower priority
-            await withTaskGroup(of: Void.self) { group in
-                // Fetch user stats in background
-                group.addTask(priority: .utility) {
-                    await self.fetchUserStatsAsync()
-                }
+            Task(priority: .utility) {
+                await fetchUserStatsAsync()
+            }
 
-                // Fetch fresh profiles in background
-                group.addTask(priority: .utility) {
-                    await self.loadProfilesAsync()
-                }
+            Task(priority: .utility) {
+                await loadProfilesAsync()
             }
         }
     }
@@ -447,7 +435,18 @@ struct KeyboardView: View {
                 let usage: UserUsageStats
             }
 
-            let statsResponse = try JSONDecoder().decode(UserStatsResponse.self, from: data)
+            // Decode JSON on background thread to avoid blocking
+            let statsResponse = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<UserStatsResponse, Error>) in
+                DispatchQueue.global(qos: .utility).async {
+                    do {
+                        let decoded = try JSONDecoder().decode(UserStatsResponse.self, from: data)
+                        continuation.resume(returning: decoded)
+                    } catch {
+                        continuation.resume(throwing: error)
+                    }
+                }
+            }
+
             await MainActor.run {
                 userStats = statsResponse.usage
             }
@@ -457,27 +456,29 @@ struct KeyboardView: View {
         }
     }
 
-    private func loadCachedProfiles() {
-        // Load cached profiles for immediate display (synchronous)
-        if let cachedProfiles = storage.getCachedProfiles() {
-            profiles = cachedProfiles
-            print("✅ Loaded \(cachedProfiles.count) cached profiles")
+    private func loadCachedProfiles() async {
+        // Load cached profiles for immediate display (async to avoid blocking)
+        if let cachedProfiles = await storage.getCachedProfiles() {
+            await MainActor.run {
+                profiles = cachedProfiles
+                print("✅ Loaded \(cachedProfiles.count) cached profiles")
 
-            // Load active profile
-            if let activeProfileId = storage.getActiveProfileId() {
-                // Check for explicit deselection sentinel
-                if activeProfileId == "NONE" {
-                    selectedProfile = nil
-                    print("✅ User explicitly deselected profile")
-                } else if let activeProfile = cachedProfiles.first(where: { $0.id == activeProfileId }) {
-                    selectedProfile = activeProfile
-                    print("✅ Loaded active profile: \(activeProfile.name)")
+                // Load active profile
+                if let activeProfileId = storage.getActiveProfileId() {
+                    // Check for explicit deselection sentinel
+                    if activeProfileId == "NONE" {
+                        selectedProfile = nil
+                        print("✅ User explicitly deselected profile")
+                    } else if let activeProfile = cachedProfiles.first(where: { $0.id == activeProfileId }) {
+                        selectedProfile = activeProfile
+                        print("✅ Loaded active profile: \(activeProfile.name)")
+                    }
+                } else if let defaultProfile = cachedProfiles.first(where: { $0.isDefault }) {
+                    // Only auto-select default if user hasn't explicitly deselected
+                    selectedProfile = defaultProfile
+                    storage.saveActiveProfileId(defaultProfile.id)
+                    print("✅ Set default profile as active: \(defaultProfile.name)")
                 }
-            } else if let defaultProfile = cachedProfiles.first(where: { $0.isDefault }) {
-                // Only auto-select default if user hasn't explicitly deselected
-                selectedProfile = defaultProfile
-                storage.saveActiveProfileId(defaultProfile.id)
-                print("✅ Set default profile as active: \(defaultProfile.name)")
             }
         } else {
             print("⚠️ No cached profiles found")
