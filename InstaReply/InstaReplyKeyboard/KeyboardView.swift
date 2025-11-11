@@ -464,11 +464,17 @@ struct KeyboardView: View {
             print("✅ Loaded \(cachedProfiles.count) cached profiles")
 
             // Load active profile
-            if let activeProfileId = storage.getActiveProfileId(),
-               let activeProfile = cachedProfiles.first(where: { $0.id == activeProfileId }) {
-                selectedProfile = activeProfile
-                print("✅ Loaded active profile: \(activeProfile.name)")
+            if let activeProfileId = storage.getActiveProfileId() {
+                // Check for explicit deselection sentinel
+                if activeProfileId == "NONE" {
+                    selectedProfile = nil
+                    print("✅ User explicitly deselected profile")
+                } else if let activeProfile = cachedProfiles.first(where: { $0.id == activeProfileId }) {
+                    selectedProfile = activeProfile
+                    print("✅ Loaded active profile: \(activeProfile.name)")
+                }
             } else if let defaultProfile = cachedProfiles.first(where: { $0.isDefault }) {
+                // Only auto-select default if user hasn't explicitly deselected
                 selectedProfile = defaultProfile
                 storage.saveActiveProfileId(defaultProfile.id)
                 print("✅ Set default profile as active: \(defaultProfile.name)")
@@ -510,11 +516,17 @@ struct KeyboardView: View {
                 isLoadingProfiles = false
 
                 // Update selected profile if needed
-                if let activeProfileId = storage.getActiveProfileId(),
-                   let activeProfile = fetchedProfiles.first(where: { $0.id == activeProfileId }) {
-                    selectedProfile = activeProfile
-                    print("✅ Keyboard: Updated active profile: \(activeProfile.name)")
+                if let activeProfileId = storage.getActiveProfileId() {
+                    // Check for explicit deselection sentinel
+                    if activeProfileId == "NONE" {
+                        selectedProfile = nil
+                        print("✅ Keyboard: User explicitly deselected profile (persisted)")
+                    } else if let activeProfile = fetchedProfiles.first(where: { $0.id == activeProfileId }) {
+                        selectedProfile = activeProfile
+                        print("✅ Keyboard: Updated active profile: \(activeProfile.name)")
+                    }
                 } else if let defaultProfile = fetchedProfiles.first(where: { $0.isDefault }) {
+                    // Only auto-select default if user hasn't explicitly deselected
                     selectedProfile = defaultProfile
                     storage.saveActiveProfileId(defaultProfile.id)
                     print("✅ Keyboard: Set default profile as active: \(defaultProfile.name)")

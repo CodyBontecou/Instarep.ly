@@ -366,10 +366,13 @@ class AppGroupStorage {
         return profileId
     }
 
-    /// Clear the active profile ID
+    /// Clear the active profile ID (marks as explicitly deselected)
     func clearActiveProfileId() {
-        userDefaults?.removeObject(forKey: "active_profile_id")
-        print("🗑️ AppGroupStorage: Cleared active profile ID")
+        // Use a sentinel value to indicate explicit deselection
+        // This prevents auto-selecting backend default on next load
+        userDefaults?.set("NONE", forKey: "active_profile_id")
+        userDefaults?.synchronize()
+        print("🗑️ AppGroupStorage: Cleared active profile ID (set to NONE)")
     }
 
     /// Cache profiles list for quick access (especially in keyboard)
