@@ -1,9 +1,15 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+
+// Validate environment variables
+if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  throw new Error('Missing required Supabase environment variables');
+}
 
 // Initialize Supabase client (server-side with service role)
-export const supabase = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
+// Service role key bypasses RLS policies automatically
+export const supabase: SupabaseClient = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY,
   {
     auth: {
       autoRefreshToken: false,
@@ -11,6 +17,11 @@ export const supabase = createClient(
     },
   }
 );
+
+// Debug log to verify service role (only in development)
+if (process.env.NODE_ENV !== 'production') {
+  console.log('Supabase client initialized with service role key');
+}
 
 // Database types
 export interface User {
