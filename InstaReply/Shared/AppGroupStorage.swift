@@ -18,6 +18,11 @@ class AppGroupStorage {
     // IMPORTANT: Replace with your actual App Group identifier
     private let appGroupID = "group.com.bontecou.InstaReply"
 
+    // In-memory cache for auth token to avoid repeated Keychain lookups
+    private var cachedAuthToken: String?
+    private var tokenCacheTime: Date?
+    private let tokenCacheDuration: TimeInterval = 60 // Cache for 60 seconds
+
     private var userDefaults: UserDefaults? {
         guard let defaults = UserDefaults(suiteName: appGroupID) else {
             print("⚠️ Failed to initialize UserDefaults with App Group: \(appGroupID)")
@@ -162,14 +167,34 @@ class AppGroupStorage {
 
     func saveAuthToken(_ token: String) {
         _ = SecureStorage.saveToken(token, forKey: "auth_token")
+        // Update cache
+        cachedAuthToken = token
+        tokenCacheTime = Date()
     }
 
     func getAuthToken() -> String? {
-        return SecureStorage.getToken(forKey: "auth_token")
+        // Check if cache is valid
+        if let cached = cachedAuthToken,
+           let cacheTime = tokenCacheTime,
+           Date().timeIntervalSince(cacheTime) < tokenCacheDuration {
+            return cached
+        }
+
+        // Cache miss or expired - fetch from Keychain
+        let token = SecureStorage.getToken(forKey: "auth_token")
+
+        // Update cache
+        cachedAuthToken = token
+        tokenCacheTime = Date()
+
+        return token
     }
 
     func deleteAuthToken() {
         SecureStorage.deleteToken(forKey: "auth_token")
+        // Clear cache
+        cachedAuthToken = nil
+        tokenCacheTime = nil
     }
 
     func hasAuthToken() -> Bool {

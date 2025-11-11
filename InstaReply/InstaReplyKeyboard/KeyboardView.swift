@@ -327,11 +327,23 @@ struct KeyboardView: View {
                                     }
                                 },
                                 onProfileDeselected: {
+                                    logger.info("🎯 Profile deselected")
                                     withAnimation {
                                         selectedProfile = nil
                                         storage.clearActiveProfileId()
+
+                                        // Clear isDefault flag on all cached profiles
+                                        for i in 0..<profiles.count {
+                                            profiles[i].isDefault = false
+                                        }
+                                        storage.cacheProfiles(profiles)
+                                        logger.info("🎯 Cleared isDefault flag on all profiles")
+
                                         showProfilePicker = false
                                     }
+
+                                    // TODO: Sync with backend to clear default profile
+                                    // Currently no backend endpoint exists for clearing defaults
                                 }
                             )
                             .padding(.top, 50) // Position below the top bar

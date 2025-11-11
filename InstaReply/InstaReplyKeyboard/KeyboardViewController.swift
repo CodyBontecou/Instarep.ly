@@ -62,13 +62,23 @@ class KeyboardViewController: UIInputViewController {
 
         // Setup constraints with lower priority to avoid conflicts with system constraints
         hostingController.view.translatesAutoresizingMaskIntoConstraints = false
+
+        // Use very low priorities to let iOS manage the layout
+        let topConstraint = hostingController.view.topAnchor.constraint(equalTo: inputView.topAnchor)
+        topConstraint.priority = .defaultLow - 1 // Even lower priority
+
+        let bottomConstraint = hostingController.view.bottomAnchor.constraint(equalTo: inputView.bottomAnchor)
+        bottomConstraint.priority = .defaultLow - 1
+
+        let heightConstraint = hostingController.view.heightAnchor.constraint(equalToConstant: 280)
+        heightConstraint.priority = .defaultLow - 2 // Lowest priority
+
         NSLayoutConstraint.activate([
             hostingController.view.leadingAnchor.constraint(equalTo: inputView.leadingAnchor),
             hostingController.view.trailingAnchor.constraint(equalTo: inputView.trailingAnchor),
-            hostingController.view.topAnchor.constraint(equalTo: inputView.topAnchor).withPriority(.defaultLow),
-            hostingController.view.bottomAnchor.constraint(equalTo: inputView.bottomAnchor).withPriority(.defaultLow),
-            // Set a preferred height with lower priority to allow flexibility
-            hostingController.view.heightAnchor.constraint(equalToConstant: 280).withPriority(.defaultLow)
+            topConstraint,
+            bottomConstraint,
+            heightConstraint
         ])
 
         // Use native keyboard background (transparent)
