@@ -18,6 +18,38 @@ const APPLE_JWKS_URI = 'https://appleid.apple.com/auth/keys';
 // Google's public key endpoint for verifying Google Sign-In tokens
 const GOOGLE_JWKS_URI = 'https://www.googleapis.com/oauth2/v3/certs';
 
+// JWKS cache with TTL to avoid fetching keys on every request (ISO-128)
+// Apple and Google rarely change their signing keys, so 24-hour cache is safe
+interface JWKSCache {
+  jwks: ReturnType<typeof createRemoteJWKSet>;
+  expiresAt: number;
+}
+
+const JWKS_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+const jwksCache = new Map<string, JWKSCache>();
+
+/**
+ * Get cached JWKS or create new one with TTL
+ * Performance improvement: Eliminates 100-200ms latency per auth request
+ */
+function getCachedJWKS(uri: string): ReturnType<typeof createRemoteJWKSet> {
+  const now = Date.now();
+  const cached = jwksCache.get(uri);
+
+  if (cached && now < cached.expiresAt) {
+    return cached.jwks;
+  }
+
+  // Create new JWKS and cache it
+  const jwks = createRemoteJWKSet(new URL(uri));
+  jwksCache.set(uri, {
+    jwks,
+    expiresAt: now + JWKS_CACHE_TTL,
+  });
+
+  return jwks;
+}
+
 // Usage limits (now managed by Supabase)
 export const USAGE_LIMITS = {
   free: 30, // 30 requests per month
@@ -30,7 +62,8 @@ export async function verifyAppleToken(identityToken: string): Promise<{
   email?: string;
 }> {
   try {
-    const JWKS = createRemoteJWKSet(new URL(APPLE_JWKS_URI));
+    // Use cached JWKS to eliminate 100-200ms latency (ISO-128)
+    const JWKS = getCachedJWKS(APPLE_JWKS_URI);
 
     const { payload } = await jwtVerify(identityToken, JWKS, {
       issuer: 'https://appleid.apple.com',
@@ -53,7 +86,8 @@ export async function verifyGoogleToken(identityToken: string): Promise<{
   email?: string;
 }> {
   try {
-    const JWKS = createRemoteJWKSet(new URL(GOOGLE_JWKS_URI));
+    // Use cached JWKS to eliminate 100-200ms latency (ISO-128)
+    const JWKS = getCachedJWKS(GOOGLE_JWKS_URI);
 
     const { payload } = await jwtVerify(identityToken, JWKS, {
       issuer: ['https://accounts.google.com', 'accounts.google.com'],
