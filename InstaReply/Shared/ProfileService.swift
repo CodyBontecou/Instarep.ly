@@ -59,9 +59,8 @@ class ProfileService {
 
     /// Fetch all profiles for the current user
     func fetchProfiles() async throws -> [UserProfile] {
-        guard let token = storage.getAuthToken() else {
-            throw InstaReplyError.notAuthenticated
-        }
+        // Get valid token (will auto-refresh if expired)
+        let token = try await TokenManager.shared.getValidToken()
 
         let url = URL(string: "\(baseURL)/profiles")!
         var request = URLRequest(url: url)
@@ -108,10 +107,8 @@ class ProfileService {
     ) async throws -> UserProfile {
         print("📡 ProfileService: Creating profile '\(name)'...")
 
-        guard let token = storage.getAuthToken() else {
-            print("❌ ProfileService: Not authenticated")
-            throw InstaReplyError.notAuthenticated
-        }
+        // Get valid token (will auto-refresh if expired)
+        let token = try await TokenManager.shared.getValidToken()
 
         let url = URL(string: "\(baseURL)/profiles")!
         var request = URLRequest(url: url)
@@ -188,9 +185,8 @@ class ProfileService {
         language: String? = nil,
         isDefault: Bool? = nil
     ) async throws -> UserProfile {
-        guard let token = storage.getAuthToken() else {
-            throw InstaReplyError.notAuthenticated
-        }
+        // Get valid token (will auto-refresh if expired)
+        let token = try await TokenManager.shared.getValidToken()
 
         let url = URL(string: "\(baseURL)/profiles")!
         var request = URLRequest(url: url)
@@ -251,9 +247,8 @@ class ProfileService {
 
     /// Delete a profile
     func deleteProfile(profileId: String) async throws {
-        guard let token = storage.getAuthToken() else {
-            throw InstaReplyError.notAuthenticated
-        }
+        // Get valid token (will auto-refresh if expired)
+        let token = try await TokenManager.shared.getValidToken()
 
         let url = URL(string: "\(baseURL)/profiles")!
         var request = URLRequest(url: url)
@@ -310,9 +305,8 @@ class ProfileService {
 
     /// Set a profile as default
     func setDefaultProfile(profileId: String) async throws -> UserProfile {
-        guard let token = storage.getAuthToken() else {
-            throw InstaReplyError.notAuthenticated
-        }
+        // Get valid token (will auto-refresh if expired)
+        let token = try await TokenManager.shared.getValidToken()
 
         let url = URL(string: "\(baseURL)/profiles/default")!
         var request = URLRequest(url: url)
