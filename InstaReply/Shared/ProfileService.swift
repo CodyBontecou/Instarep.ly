@@ -21,7 +21,39 @@ class ProfileService {
         return URLSession(configuration: config)
     }()
 
+    // Track active tasks for cancellation
+    private var activeTasks: [UUID: URLSessionTask] = [:]
+    private let taskLock = NSLock()
+
     private init() {}
+
+    // MARK: - Task Management
+
+    /// Cancel all active tasks (useful when view disappears)
+    func cancelAllTasks() {
+        taskLock.lock()
+        defer { taskLock.unlock() }
+
+        print("📡 ProfileService: Cancelling \(activeTasks.count) active tasks")
+        activeTasks.values.forEach { $0.cancel() }
+        activeTasks.removeAll()
+    }
+
+    /// Track a URLSession task
+    private func trackTask(_ task: URLSessionTask) -> UUID {
+        let id = UUID()
+        taskLock.lock()
+        activeTasks[id] = task
+        taskLock.unlock()
+        return id
+    }
+
+    /// Remove a completed or cancelled task
+    private func removeTask(_ id: UUID) {
+        taskLock.lock()
+        activeTasks.removeValue(forKey: id)
+        taskLock.unlock()
+    }
 
     // MARK: - Profile Management
 
@@ -38,23 +70,30 @@ class ProfileService {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
         print("📡 ProfileService: Fetching profiles...")
-        let (data, response) = try await urlSession.data(for: request)
 
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw InstaReplyError.serverError
+        // Use withTaskCancellationHandler to explicitly cancel URLSession task
+        return try await withTaskCancellationHandler {
+            let (data, response) = try await urlSession.data(for: request)
+
+            guard let httpResponse = response as? HTTPURLResponse else {
+                throw InstaReplyError.serverError
+            }
+
+            if httpResponse.statusCode == 401 {
+                throw InstaReplyError.notAuthenticated
+            }
+
+            guard httpResponse.statusCode == 200 else {
+                throw InstaReplyError.serverError
+            }
+
+            let decoder = JSONDecoder()
+            let profilesResponse = try decoder.decode(ProfilesResponse.self, from: data)
+            return profilesResponse.profiles
+        } onCancel: {
+            // Task is cancelled - any in-flight URLSession request will be cancelled automatically
+            print("📡 ProfileService: fetchProfiles cancelled")
         }
-
-        if httpResponse.statusCode == 401 {
-            throw InstaReplyError.notAuthenticated
-        }
-
-        guard httpResponse.statusCode == 200 else {
-            throw InstaReplyError.serverError
-        }
-
-        let decoder = JSONDecoder()
-        let profilesResponse = try decoder.decode(ProfilesResponse.self, from: data)
-        return profilesResponse.profiles
     }
 
     /// Create a new profile
@@ -95,43 +134,47 @@ class ProfileService {
 
         print("📡 ProfileService: Sending request to \(url)...")
 
-        let (data, response) = try await urlSession.data(for: request)
+        return try await withTaskCancellationHandler {
+            let (data, response) = try await urlSession.data(for: request)
 
-        print("✅ ProfileService: Received response")
+            print("✅ ProfileService: Received response")
 
-        guard let httpResponse = response as? HTTPURLResponse else {
-            print("❌ ProfileService: Invalid response type")
-            throw InstaReplyError.serverError
-        }
-
-        print("📊 ProfileService: HTTP Status: \(httpResponse.statusCode)")
-
-        if httpResponse.statusCode == 401 {
-            print("❌ ProfileService: Unauthorized (401)")
-            throw InstaReplyError.notAuthenticated
-        }
-
-        if httpResponse.statusCode == 409 {
-            print("⚠️ ProfileService: Conflict - profile name exists (409)")
-            throw NSError(
-                domain: "ProfileService",
-                code: 409,
-                userInfo: [NSLocalizedDescriptionKey: "A profile with this name already exists"]
-            )
-        }
-
-        guard httpResponse.statusCode == 201 else {
-            print("❌ ProfileService: Unexpected status code: \(httpResponse.statusCode)")
-            if let errorString = String(data: data, encoding: .utf8) {
-                print("❌ ProfileService: Error response: \(errorString)")
+            guard let httpResponse = response as? HTTPURLResponse else {
+                print("❌ ProfileService: Invalid response type")
+                throw InstaReplyError.serverError
             }
-            throw InstaReplyError.serverError
-        }
 
-        let decoder = JSONDecoder()
-        let profileResponse = try decoder.decode(ProfileResponse.self, from: data)
-        print("✅ ProfileService: Profile created successfully: \(profileResponse.profile.name)")
-        return profileResponse.profile
+            print("📊 ProfileService: HTTP Status: \(httpResponse.statusCode)")
+
+            if httpResponse.statusCode == 401 {
+                print("❌ ProfileService: Unauthorized (401)")
+                throw InstaReplyError.notAuthenticated
+            }
+
+            if httpResponse.statusCode == 409 {
+                print("⚠️ ProfileService: Conflict - profile name exists (409)")
+                throw NSError(
+                    domain: "ProfileService",
+                    code: 409,
+                    userInfo: [NSLocalizedDescriptionKey: "A profile with this name already exists"]
+                )
+            }
+
+            guard httpResponse.statusCode == 201 else {
+                print("❌ ProfileService: Unexpected status code: \(httpResponse.statusCode)")
+                if let errorString = String(data: data, encoding: .utf8) {
+                    print("❌ ProfileService: Error response: \(errorString)")
+                }
+                throw InstaReplyError.serverError
+            }
+
+            let decoder = JSONDecoder()
+            let profileResponse = try decoder.decode(ProfileResponse.self, from: data)
+            print("✅ ProfileService: Profile created successfully: \(profileResponse.profile.name)")
+            return profileResponse.profile
+        } onCancel: {
+            print("📡 ProfileService: createProfile cancelled")
+        }
     }
 
     /// Update an existing profile
@@ -166,40 +209,44 @@ class ProfileService {
 
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        print("📡 ProfileService: Fetching profiles...")
-        let (data, response) = try await urlSession.data(for: request)
+        print("📡 ProfileService: Updating profile...")
+        return try await withTaskCancellationHandler {
+            let (data, response) = try await urlSession.data(for: request)
 
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw InstaReplyError.serverError
+            guard let httpResponse = response as? HTTPURLResponse else {
+                throw InstaReplyError.serverError
+            }
+
+            if httpResponse.statusCode == 401 {
+                throw InstaReplyError.notAuthenticated
+            }
+
+            if httpResponse.statusCode == 404 {
+                throw NSError(
+                    domain: "ProfileService",
+                    code: 404,
+                    userInfo: [NSLocalizedDescriptionKey: "Profile not found"]
+                )
+            }
+
+            if httpResponse.statusCode == 409 {
+                throw NSError(
+                    domain: "ProfileService",
+                    code: 409,
+                    userInfo: [NSLocalizedDescriptionKey: "A profile with this name already exists"]
+                )
+            }
+
+            guard httpResponse.statusCode == 200 else {
+                throw InstaReplyError.serverError
+            }
+
+            let decoder = JSONDecoder()
+            let profileResponse = try decoder.decode(ProfileResponse.self, from: data)
+            return profileResponse.profile
+        } onCancel: {
+            print("📡 ProfileService: updateProfile cancelled")
         }
-
-        if httpResponse.statusCode == 401 {
-            throw InstaReplyError.notAuthenticated
-        }
-
-        if httpResponse.statusCode == 404 {
-            throw NSError(
-                domain: "ProfileService",
-                code: 404,
-                userInfo: [NSLocalizedDescriptionKey: "Profile not found"]
-            )
-        }
-
-        if httpResponse.statusCode == 409 {
-            throw NSError(
-                domain: "ProfileService",
-                code: 409,
-                userInfo: [NSLocalizedDescriptionKey: "A profile with this name already exists"]
-            )
-        }
-
-        guard httpResponse.statusCode == 200 else {
-            throw InstaReplyError.serverError
-        }
-
-        let decoder = JSONDecoder()
-        let profileResponse = try decoder.decode(ProfileResponse.self, from: data)
-        return profileResponse.profile
     }
 
     /// Delete a profile
@@ -217,43 +264,47 @@ class ProfileService {
         let body: [String: Any] = ["profileId": profileId]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        print("📡 ProfileService: Fetching profiles...")
-        let (data, response) = try await urlSession.data(for: request)
+        print("📡 ProfileService: Deleting profile...")
+        try await withTaskCancellationHandler {
+            let (data, response) = try await urlSession.data(for: request)
 
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw InstaReplyError.serverError
-        }
+            guard let httpResponse = response as? HTTPURLResponse else {
+                throw InstaReplyError.serverError
+            }
 
-        if httpResponse.statusCode == 401 {
-            throw InstaReplyError.notAuthenticated
-        }
+            if httpResponse.statusCode == 401 {
+                throw InstaReplyError.notAuthenticated
+            }
 
-        if httpResponse.statusCode == 404 {
-            throw NSError(
-                domain: "ProfileService",
-                code: 404,
-                userInfo: [NSLocalizedDescriptionKey: "Profile not found"]
-            )
-        }
+            if httpResponse.statusCode == 404 {
+                throw NSError(
+                    domain: "ProfileService",
+                    code: 404,
+                    userInfo: [NSLocalizedDescriptionKey: "Profile not found"]
+                )
+            }
 
-        if httpResponse.statusCode == 400 {
-            // Try to decode error message
-            if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+            if httpResponse.statusCode == 400 {
+                // Try to decode error message
+                if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                    throw NSError(
+                        domain: "ProfileService",
+                        code: 400,
+                        userInfo: [NSLocalizedDescriptionKey: errorResponse.message ?? "Cannot delete profile"]
+                    )
+                }
                 throw NSError(
                     domain: "ProfileService",
                     code: 400,
-                    userInfo: [NSLocalizedDescriptionKey: errorResponse.message ?? "Cannot delete profile"]
+                    userInfo: [NSLocalizedDescriptionKey: "Cannot delete last profile"]
                 )
             }
-            throw NSError(
-                domain: "ProfileService",
-                code: 400,
-                userInfo: [NSLocalizedDescriptionKey: "Cannot delete last profile"]
-            )
-        }
 
-        guard httpResponse.statusCode == 200 else {
-            throw InstaReplyError.serverError
+            guard httpResponse.statusCode == 200 else {
+                throw InstaReplyError.serverError
+            }
+        } onCancel: {
+            print("📡 ProfileService: deleteProfile cancelled")
         }
     }
 
@@ -272,31 +323,35 @@ class ProfileService {
         let body: [String: Any] = ["profileId": profileId]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        print("📡 ProfileService: Fetching profiles...")
-        let (data, response) = try await urlSession.data(for: request)
+        print("📡 ProfileService: Setting default profile...")
+        return try await withTaskCancellationHandler {
+            let (data, response) = try await urlSession.data(for: request)
 
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw InstaReplyError.serverError
+            guard let httpResponse = response as? HTTPURLResponse else {
+                throw InstaReplyError.serverError
+            }
+
+            if httpResponse.statusCode == 401 {
+                throw InstaReplyError.notAuthenticated
+            }
+
+            if httpResponse.statusCode == 404 {
+                throw NSError(
+                    domain: "ProfileService",
+                    code: 404,
+                    userInfo: [NSLocalizedDescriptionKey: "Profile not found"]
+                )
+            }
+
+            guard httpResponse.statusCode == 200 else {
+                throw InstaReplyError.serverError
+            }
+
+            let decoder = JSONDecoder()
+            let profileResponse = try decoder.decode(ProfileResponse.self, from: data)
+            return profileResponse.profile
+        } onCancel: {
+            print("📡 ProfileService: setDefaultProfile cancelled")
         }
-
-        if httpResponse.statusCode == 401 {
-            throw InstaReplyError.notAuthenticated
-        }
-
-        if httpResponse.statusCode == 404 {
-            throw NSError(
-                domain: "ProfileService",
-                code: 404,
-                userInfo: [NSLocalizedDescriptionKey: "Profile not found"]
-            )
-        }
-
-        guard httpResponse.statusCode == 200 else {
-            throw InstaReplyError.serverError
-        }
-
-        let decoder = JSONDecoder()
-        let profileResponse = try decoder.decode(ProfileResponse.self, from: data)
-        return profileResponse.profile
     }
 }

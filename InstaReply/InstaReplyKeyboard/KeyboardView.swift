@@ -37,6 +37,9 @@ struct KeyboardView: View {
     private let profilesCacheValidityDuration: TimeInterval = 180 // 3 minutes
     @State private var isFetchingProfiles = false // Request deduplication flag
 
+    // Task management for cancellation
+    @State private var backgroundTasks: [Task<Void, Never>] = []
+
     @Environment(\.openURL) private var openURL
 
     private let storage = AppGroupStorage.shared
@@ -282,7 +285,7 @@ struct KeyboardView: View {
                                 selectedProfile: $selectedProfile,
                                 showPicker: $showProfilePicker,
                                 isLoading: isLoadingProfiles,
-                                onProfileSelected: { profile in
+                                onProfileSelected: { [weak storage] profile in
                                     logger.info("🎯 Profile selected: \(profile.name)")
                                     let startTime = Date()
 
@@ -292,41 +295,49 @@ struct KeyboardView: View {
                                     }
 
                                     // Sync with backend first to get authoritative state
-                                    Task {
+                                    let syncTask = Task { @MainActor in
                                         let syncStart = Date()
                                         logger.info("🎯 Starting background sync...")
                                         do {
                                             let updatedProfile = try await ProfileService.shared.setDefaultProfile(profileId: profile.id)
+
+                                            // Check if task was cancelled
+                                            guard !Task.isCancelled else {
+                                                logger.info("🎯 Background sync cancelled")
+                                                return
+                                            }
+
                                             let syncDuration = Date().timeIntervalSince(syncStart) * 1000
                                             logger.info("🎯 Backend sync completed in \(String(format: "%.2f", syncDuration))ms")
 
                                             // Single batched UI update after network call
-                                            await MainActor.run {
-                                                logger.info("🎯 Applying server response...")
+                                            logger.info("🎯 Applying server response...")
 
-                                                // Batch all state updates together
-                                                selectedProfile = updatedProfile
-                                                storage.saveActiveProfileId(updatedProfile.id)
+                                            // Batch all state updates together
+                                            selectedProfile = updatedProfile
+                                            storage?.saveActiveProfileId(updatedProfile.id)
 
-                                                // Efficiently update profiles using firstIndex
-                                                if let currentIndex = profiles.firstIndex(where: { $0.isDefault }) {
-                                                    profiles[currentIndex].isDefault = false
-                                                }
-                                                if let newIndex = profiles.firstIndex(where: { $0.id == updatedProfile.id }) {
-                                                    profiles[newIndex] = updatedProfile
-                                                }
-
-                                                // Single cache write after all updates
-                                                storage.cacheProfiles(profiles)
-
-                                                let duration = Date().timeIntervalSince(startTime) * 1000
-                                                logger.info("🎯 Update completed in \(String(format: "%.2f", duration))ms")
+                                            // Efficiently update profiles using firstIndex
+                                            if let currentIndex = profiles.firstIndex(where: { $0.isDefault }) {
+                                                profiles[currentIndex].isDefault = false
                                             }
+                                            if let newIndex = profiles.firstIndex(where: { $0.id == updatedProfile.id }) {
+                                                profiles[newIndex] = updatedProfile
+                                            }
+
+                                            // Single cache write after all updates
+                                            storage?.cacheProfiles(profiles)
+
+                                            let duration = Date().timeIntervalSince(startTime) * 1000
+                                            logger.info("🎯 Update completed in \(String(format: "%.2f", duration))ms")
                                         } catch {
                                             let syncDuration = Date().timeIntervalSince(syncStart) * 1000
                                             logger.error("❌ Failed to sync with backend after \(String(format: "%.2f", syncDuration))ms: \(error)")
                                         }
                                     }
+
+                                    // Track task for cancellation
+                                    backgroundTasks.append(syncTask)
                                 },
                                 onProfileDeselected: {
                                     logger.info("🎯 Profile deselected")
@@ -372,17 +383,28 @@ struct KeyboardView: View {
             loadSelectedLanguage()
 
             // Start background tasks without awaiting them
-            Task(priority: .userInitiated) {
+            let task1 = Task(priority: .userInitiated) {
                 await loadCachedProfiles()
             }
 
-            Task(priority: .utility) {
+            let task2 = Task(priority: .utility) {
                 await fetchUserStatsAsync()
             }
 
-            Task(priority: .utility) {
+            let task3 = Task(priority: .utility) {
                 await loadProfilesAsync()
             }
+
+            // Track tasks for cancellation
+            backgroundTasks.append(task1)
+            backgroundTasks.append(task2)
+            backgroundTasks.append(task3)
+        }
+        .onDisappear {
+            // Cancel all background tasks when view disappears
+            print("⌨️ KeyboardView: Cancelling \(backgroundTasks.count) background tasks")
+            backgroundTasks.forEach { $0.cancel() }
+            backgroundTasks.removeAll()
         }
     }
 
@@ -603,6 +625,7 @@ struct MainKeyboardView: View {
     @Binding var selectedProfile: UserProfile?
     @State private var showInsufficientCreditsError = false
     @State private var commentTextDebounceTask: Task<Void, Never>?
+    @State private var delayedTasks: [Task<Void, Never>] = []
 
     weak var controller: KeyboardViewController?
     var onStatsChanged: (() -> Void)?
@@ -870,6 +893,15 @@ struct MainKeyboardView: View {
                 }
             }
         )
+        .onDisappear {
+            // Cancel all delayed tasks when view disappears
+            print("⌨️ MainKeyboardView: Cancelling \(delayedTasks.count) delayed tasks")
+            delayedTasks.forEach { $0.cancel() }
+            delayedTasks.removeAll()
+
+            // Cancel debounce task
+            commentTextDebounceTask?.cancel()
+        }
     }
 
     private func pasteFromClipboard() {
@@ -894,9 +926,20 @@ struct MainKeyboardView: View {
         if settings.autoGenerateOnPaste {
             debugStatus = "Auto-generate enabled, starting generation..."
             // Auto-generate reply after a brief delay to allow UI to update
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            let autoGenerateTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 300_000_000) // 0.3 seconds
+
+                // Check if task was cancelled
+                guard !Task.isCancelled else {
+                    debugStatus = "Auto-generate cancelled"
+                    return
+                }
+
                 generateReply()
             }
+
+            // Track task for cancellation
+            delayedTasks.append(autoGenerateTask)
         }
     }
 
@@ -939,9 +982,17 @@ struct MainKeyboardView: View {
                     onStatsChanged?()
 
                     // Hide success message after short delay
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    let hideSuccessTask = Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 1_500_000_000) // 1.5 seconds
+
+                        // Check if task was cancelled
+                        guard !Task.isCancelled else { return }
+
                         showSuccess = false
                     }
+
+                    // Track task for cancellation
+                    delayedTasks.append(hideSuccessTask)
                 }
             } catch {
                 await MainActor.run {

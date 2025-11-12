@@ -174,17 +174,18 @@ class OpenAIService {
         // Encode request
         urlRequest.httpBody = try JSONEncoder().encode(requestBody)
 
-        // Make request with retry logic
+        // Make request with retry logic and cancellation support
         do {
-            let (data, response) = try await APIClient.shared.dataTask(for: urlRequest, retries: 3)
+            return try await withTaskCancellationHandler {
+                let (data, response) = try await APIClient.shared.dataTask(for: urlRequest, retries: 3)
 
-            guard let httpResponse = response as? HTTPURLResponse else {
-                print("[OPENAI] Invalid HTTP response")
-                throw InstaReplyError.unknownError
-            }
+                guard let httpResponse = response as? HTTPURLResponse else {
+                    print("[OPENAI] Invalid HTTP response")
+                    throw InstaReplyError.unknownError
+                }
 
-            // Handle response
-            switch httpResponse.statusCode {
+                // Handle response
+                switch httpResponse.statusCode {
             case 200:
                 let backendResponse = try JSONDecoder().decode(BackendReplyResponse.self, from: data)
                 return backendResponse.reply
@@ -222,6 +223,9 @@ class OpenAIService {
                     throw mapBackendError(errorResponse)
                 }
                 throw InstaReplyError.unknownError
+                }
+            } onCancel: {
+                print("[OPENAI] generateReplyViaBackend cancelled")
             }
         } catch let error as APIError {
             // Map APIClient errors to InstaReplyError
@@ -306,10 +310,14 @@ class OpenAIService {
             throw InstaReplyError.unknownError
         }
 
-        // Make request with retry logic
+        // Make request with retry logic and cancellation support
         do {
-            let openAIResponse: OpenAIResponse = try await APIClient.shared.request(urlRequest, retries: 3)
-            return openAIResponse
+            return try await withTaskCancellationHandler {
+                let openAIResponse: OpenAIResponse = try await APIClient.shared.request(urlRequest, retries: 3)
+                return openAIResponse
+            } onCancel: {
+                print("[OPENAI] makeAPIRequest cancelled")
+            }
         } catch let error as APIError {
             // Map APIClient errors to InstaReplyError
             switch error {
