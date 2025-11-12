@@ -218,7 +218,7 @@ struct UserUsageStats: Codable {
     let creditBalance: Int // Total purchased credits (never expires)
     let dailyFreeUsed: Int // Used from today's 3 free credits
     let dailyFreeLimit: Int // Always 3 for free users
-    let dailyResetAt: Int // Unix timestamp of next midnight UTC
+    let dailyResetAt: Int // Unix timestamp in milliseconds of next midnight UTC
     let totalUsedToday: Int // Total credits used today (free + paid)
 
     // Custom coding keys to support both camelCase and snake_case

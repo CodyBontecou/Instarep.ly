@@ -552,17 +552,26 @@ class AuthService: ObservableObject {
     // MARK: - Private Methods
     
     private func loadAuthToken() {
-        // First try to get from keychain (more secure)
-        if let token = keychain.retrieve(key: "auth_token") {
-            authToken = token
-            isAuthenticated = true
-            // TODO: Validate token with backend and load user info if needed
-        } else if let token = storage.getAuthToken() {
-            // Fallback to app group storage
-            authToken = token
-            isAuthenticated = true
-            // Also store in keychain for future use
-            keychain.store(key: "auth_token", value: token)
+        // Perform keychain operations asynchronously to avoid blocking main thread
+        Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self = self else { return }
+
+            // First try to get from keychain (more secure)
+            let token = self.keychain.retrieve(key: "auth_token") ?? self.storage.getAuthToken()
+
+            await MainActor.run {
+                if let token = token {
+                    self.authToken = token
+                    self.isAuthenticated = true
+
+                    // If we got token from storage, also store in keychain for future use
+                    if self.keychain.retrieve(key: "auth_token") == nil {
+                        Task.detached {
+                            self.keychain.store(key: "auth_token", value: token)
+                        }
+                    }
+                }
+            }
         }
     }
 }
