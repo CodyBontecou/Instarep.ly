@@ -3,19 +3,19 @@
 //  Instarep.ly
 //
 //  Reusable skeleton loader components for loading states
+//  Uses native iOS redacted modifier for efficient, battery-friendly skeleton screens
 //
 
 import SwiftUI
 
 // MARK: - Skeleton Base View
 
-/// A shimmering skeleton loader view with customizable shape
+/// A lightweight skeleton loader using native iOS redacted modifier
+/// This is much more efficient than custom gradient animations
 struct SkeletonView: View {
     let width: CGFloat?
     let height: CGFloat
     let cornerRadius: CGFloat
-
-    @State private var isAnimating = false
 
     init(
         width: CGFloat? = nil,
@@ -29,46 +29,10 @@ struct SkeletonView: View {
 
     var body: some View {
         Rectangle()
-            .fill(
-                LinearGradient(
-                    colors: [
-                        Color(.systemGray5),
-                        Color(.systemGray6),
-                        Color(.systemGray5)
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            )
+            .fill(Color(.systemGray5))
             .frame(width: width, height: height)
             .cornerRadius(cornerRadius)
-            .overlay(
-                GeometryReader { geometry in
-                    Rectangle()
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(0),
-                                    Color.white.opacity(0.3),
-                                    Color.white.opacity(0)
-                                ],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .frame(width: geometry.size.width * 0.5)
-                        .offset(x: isAnimating ? geometry.size.width : -geometry.size.width * 0.5)
-                }
-            )
-            .cornerRadius(cornerRadius)
-            .onAppear {
-                withAnimation(
-                    .linear(duration: 1.5)
-                    .repeatForever(autoreverses: false)
-                ) {
-                    isAnimating = true
-                }
-            }
+            .redacted(reason: .placeholder)
     }
 }
 
@@ -80,21 +44,30 @@ struct ProfileSkeletonRow: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 8) {
                 // Profile name
-                SkeletonView(width: 150, height: 20, cornerRadius: 4)
+                Text("Loading Profile Name")
+                    .font(.headline)
+                    .frame(width: 150, alignment: .leading)
 
                 // Preset and language info
                 HStack(spacing: 8) {
-                    SkeletonView(width: 100, height: 14, cornerRadius: 3)
-                    SkeletonView(width: 80, height: 14, cornerRadius: 3)
+                    Text("Loading Preset")
+                        .font(.caption)
+                        .frame(width: 100, alignment: .leading)
+                    Text("Language")
+                        .font(.caption)
+                        .frame(width: 80, alignment: .leading)
                 }
             }
 
             Spacer()
 
             // Menu button placeholder
-            SkeletonView(width: 30, height: 30, cornerRadius: 15)
+            Circle()
+                .fill(Color(.systemGray5))
+                .frame(width: 30, height: 30)
         }
         .padding(.vertical, 8)
+        .redacted(reason: .placeholder)
     }
 }
 
@@ -105,21 +78,32 @@ struct StatisticsCardSkeleton: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             // Title
-            SkeletonView(width: 120, height: 18, cornerRadius: 4)
+            Text("Statistics Title")
+                .font(.headline)
+                .frame(width: 120, alignment: .leading)
 
             // Main stat number
-            SkeletonView(width: 80, height: 32, cornerRadius: 6)
+            Text("1234")
+                .font(.largeTitle)
+                .fontWeight(.bold)
+                .frame(width: 80, alignment: .leading)
 
             // Breakdown items
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    SkeletonView(width: 12, height: 12, cornerRadius: 6)
-                    SkeletonView(width: 140, height: 14, cornerRadius: 3)
+                    Circle()
+                        .frame(width: 12, height: 12)
+                    Text("Breakdown item one")
+                        .font(.caption)
+                        .frame(width: 140, alignment: .leading)
                 }
 
                 HStack {
-                    SkeletonView(width: 12, height: 12, cornerRadius: 6)
-                    SkeletonView(width: 160, height: 14, cornerRadius: 3)
+                    Circle()
+                        .frame(width: 12, height: 12)
+                    Text("Breakdown item two text")
+                        .font(.caption)
+                        .frame(width: 160, alignment: .leading)
                 }
             }
         }
@@ -127,6 +111,7 @@ struct StatisticsCardSkeleton: View {
         .background(Color(.systemBackground))
         .cornerRadius(12)
         .shadow(color: Color.black.opacity(0.1), radius: 4, x: 0, y: 2)
+        .redacted(reason: .placeholder)
     }
 }
 
@@ -139,24 +124,33 @@ struct ProductCardSkeleton: View {
             HStack {
                 VStack(alignment: .leading, spacing: 8) {
                     // Product title
-                    SkeletonView(width: 100, height: 20, cornerRadius: 4)
+                    Text("Product Name")
+                        .font(.headline)
+                        .frame(width: 100, alignment: .leading)
 
                     // Price
-                    SkeletonView(width: 60, height: 24, cornerRadius: 4)
+                    Text("$9.99")
+                        .font(.title3)
+                        .fontWeight(.bold)
+                        .frame(width: 60, alignment: .leading)
                 }
 
                 Spacer()
 
                 // Selection indicator
-                SkeletonView(width: 24, height: 24, cornerRadius: 12)
+                Circle()
+                    .frame(width: 24, height: 24)
             }
 
             // Description or additional info
-            SkeletonView(width: nil, height: 14, cornerRadius: 3)
+            Text("Product description text here")
+                .font(.caption)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding()
         .background(Color(.secondarySystemBackground))
         .cornerRadius(12)
+        .redacted(reason: .placeholder)
     }
 }
 
