@@ -19,6 +19,8 @@ struct ContentView: View {
     @State private var isGenerating = false
     @State private var errorMessage: String?
     @State private var showKeyboardReadyToast = false
+    @State private var isInitialLoading = true
+    @FocusState private var isTextEditorFocused: Bool
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
@@ -41,23 +43,27 @@ struct ContentView: View {
                 mainView
             }
         }
-        .onAppear {
-            // Refresh authentication status on appear
+        .task {
+            // Defer non-critical work to avoid blocking UI interaction
             authService.refreshAuthenticationStatus()
+
+            // Short delay to ensure auth state is loaded
+            try? await Task.sleep(nanoseconds: 300_000_000) // 300ms
+            isInitialLoading = false
 
             // Show toast if keyboard is ready and hasn't been shown before
             if isKeyboardReady && !storage.hasShownKeyboardReadyToast() {
-                // Delay slightly to let the view load
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    showKeyboardReadyToast = true
-                    storage.markKeyboardReadyToastAsShown()
-                }
+                // Delay to let the view become fully interactive first
+                try? await Task.sleep(nanoseconds: 200_000_000) // 200ms more
+                showKeyboardReadyToast = true
+                storage.markKeyboardReadyToastAsShown()
             }
         }
     }
 
     private var mainView: some View {
-        NavigationStack {
+        ZStack {
+            NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
                     // Header
@@ -104,6 +110,7 @@ struct ContentView: View {
                                     RoundedRectangle(cornerRadius: 8)
                                         .stroke(Color(.systemGray4), lineWidth: 1)
                                 )
+                                .focused($isTextEditorFocused)
                         }
 
                         Button(action: generateTestReply) {
@@ -165,6 +172,7 @@ struct ContentView: View {
                 .frame(maxWidth: horizontalSizeClass == .regular ? 600 : .infinity)
                 .frame(maxWidth: .infinity)
             }
+            .scrollDismissesKeyboard(.immediately)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -212,6 +220,23 @@ struct ContentView: View {
                 if newValue {
                     showingSettings = true
                     // showCreateProfileFromDeepLink will be handled by SettingsView
+                }
+            }
+        }
+
+            // Loading overlay
+            if isInitialLoading {
+                Color.black.opacity(0.3)
+                    .ignoresSafeArea()
+
+                VStack(spacing: 16) {
+                    ProgressView()
+                        .scaleEffect(1.5)
+                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
+
+                    Text("Loading...")
+                        .foregroundColor(.white)
+                        .font(.subheadline)
                 }
             }
         }
@@ -491,9 +516,12 @@ struct StatisticsCard: View {
                 NotificationCenter.default.post(name: NSNotification.Name("CreditPurchaseCompleted"), object: nil)
             })
         }
-        .onAppear {
+        .task {
+            // Defer stats fetching to avoid blocking UI interaction
             if storage.hasAuthToken() {
-                fetchUserStats()
+                // Small delay to let UI become responsive first
+                try? await Task.sleep(nanoseconds: 100_000_000) // 100ms
+                await fetchUserStatsAsync()
             }
         }
         .refreshable {
@@ -565,36 +593,61 @@ struct StatisticsCard: View {
     }
 
     private func formatResetDate(_ timestamp: Int) -> String {
-        // If timestamp is 0 or invalid, calculate next midnight UTC
+        // Backend sends timestamp in milliseconds (EXTRACT(EPOCH)*1000 from Postgres)
+        // Convert to seconds for Date initialization
         let date: Date
-        if timestamp == 0 {
-            // Calculate next midnight UTC from now
+
+        // Validate timestamp - should be a reasonable Unix timestamp in milliseconds (after year 2000)
+        // Year 2000 in milliseconds: 946684800000
+        let year2000TimestampMs = 946684800000
+
+        if timestamp == 0 || timestamp < year2000TimestampMs {
+            // Invalid timestamp - calculate next midnight UTC (12am UTC, not 12pm)
             let calendar = Calendar(identifier: .gregorian)
-            var components = calendar.dateComponents(in: TimeZone(identifier: "UTC")!, from: Date())
-            components.hour = 0
+            let now = Date()
+            var components = calendar.dateComponents(in: TimeZone(identifier: "UTC")!, from: now)
+            components.hour = 0  // Midnight UTC (12am)
             components.minute = 0
             components.second = 0
             components.nanosecond = 0
 
-            if let midnight = calendar.date(from: components) {
-                // If we're past midnight today, add 1 day
-                if midnight <= Date() {
-                    date = calendar.date(byAdding: .day, value: 1, to: midnight) ?? Date()
+            if let midnightToday = calendar.date(from: components) {
+                // If we're past midnight UTC today, show tomorrow's midnight
+                if midnightToday <= now {
+                    date = calendar.date(byAdding: .day, value: 1, to: midnightToday) ?? now
                 } else {
-                    date = midnight
+                    date = midnightToday
                 }
             } else {
-                date = Date()
+                date = now
             }
         } else {
-            // Backend sends timestamp in seconds, not milliseconds
-            date = Date(timeIntervalSince1970: TimeInterval(timestamp))
+            // Convert milliseconds to seconds
+            date = Date(timeIntervalSince1970: TimeInterval(timestamp) / 1000.0)
         }
 
         let formatter = DateFormatter()
-        formatter.dateStyle = .medium
+        formatter.timeZone = TimeZone.current  // Show in user's local time
+        formatter.dateStyle = .none
         formatter.timeStyle = .short
-        return formatter.string(from: date)
+
+        // Calculate time until reset
+        let timeUntilReset = date.timeIntervalSince(Date())
+
+        if timeUntilReset > 0 && timeUntilReset < 86400 {
+            // Less than 24 hours - show relative time
+            let hours = Int(timeUntilReset / 3600)
+            let minutes = Int((timeUntilReset.truncatingRemainder(dividingBy: 3600)) / 60)
+
+            if hours > 0 {
+                return "\(hours)h \(minutes)m"
+            } else {
+                return "\(minutes)m"
+            }
+        } else {
+            // More than 24 hours or in the past - show time
+            return formatter.string(from: date)
+        }
     }
 }
 
