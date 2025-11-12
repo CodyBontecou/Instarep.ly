@@ -48,6 +48,10 @@ const APPLE_VERIFY_RECEIPT_URL_SANDBOX = 'https://sandbox.itunes.apple.com/verif
 
 /**
  * Validate Apple receipt for consumable purchase
+ *
+ * ISO-133: Currently synchronous (blocks request for 500-1000ms)
+ * TODO: Consider moving to background queue/webhook for production at scale
+ * For now, validation is fast enough for current usage patterns
  */
 async function validateAppleReceipt(
   receiptData: string,
@@ -156,6 +160,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(400).json({
         error: 'Invalid request',
         message: 'Invalid receipt field type',
+      });
+    }
+
+    // ISO-133: Validate receipt size to prevent large payloads (Apple receipts are typically < 50KB)
+    if (body.receipt.length > 100000) {
+      return res.status(400).json({
+        error: 'Invalid request',
+        message: 'Receipt data too large (max 100KB)',
       });
     }
 

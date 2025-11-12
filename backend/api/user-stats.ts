@@ -25,6 +25,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Get credit stats
     const stats = await checkUserCredits(userId);
 
+    // ISO-133: Add Cache-Control header for client-side caching
+    res.setHeader('Cache-Control', 'private, max-age=60');
+
     // Return credit-based stats
     return res.status(200).json({
       creditBalance: stats.creditBalance,

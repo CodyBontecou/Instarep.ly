@@ -61,6 +61,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 async function handleGetProfiles(userId: string, res: VercelResponse) {
   try {
     const profiles = await getUserProfiles(userId);
+
+    // ISO-133: Add Cache-Control header for client-side caching
+    res.setHeader('Cache-Control', 'private, max-age=60');
+
     return res.status(200).json({ profiles });
   } catch (error) {
     console.error('Error fetching profiles:', error);
@@ -90,6 +94,14 @@ async function handleCreateProfile(userId: string, body: any, res: VercelRespons
       return res.status(400).json({
         error: 'Validation error',
         message: 'Name must be 255 characters or less',
+      });
+    }
+
+    // ISO-133: Validate custom prompt length to prevent large payloads
+    if (customPrompt && customPrompt.length > 10000) {
+      return res.status(400).json({
+        error: 'Validation error',
+        message: 'Custom prompt must be 10,000 characters or less',
       });
     }
 
@@ -149,6 +161,14 @@ async function handleUpdateProfile(userId: string, body: any, res: VercelRespons
       return res.status(400).json({
         error: 'Validation error',
         message: 'Name must be 255 characters or less',
+      });
+    }
+
+    // ISO-133: Validate custom prompt length to prevent large payloads
+    if (customPrompt && customPrompt.length > 10000) {
+      return res.status(400).json({
+        error: 'Validation error',
+        message: 'Custom prompt must be 10,000 characters or less',
       });
     }
 

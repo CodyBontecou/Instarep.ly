@@ -5,5 +5,11 @@
       "path": "/api/cron/reset-daily-credits",
       "schedule": "0 0 * * *"
     }
-  ]
+  ],
+  "functions": {
+    "api/**/*.ts": {
+      "maxDuration": 30,
+      "memory": 1024
+    }
+  }
 }

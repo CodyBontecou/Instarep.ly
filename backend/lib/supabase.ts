@@ -8,6 +8,7 @@ if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
 // Initialize Supabase client (server-side with service role)
 // Service role key bypasses RLS policies automatically
 // ISO-128: Added connection pooling configuration for better scalability
+// ISO-133: Query timeout protection via Vercel function timeout (30s in vercel.json)
 export const supabase: SupabaseClient = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -26,6 +27,14 @@ export const supabase: SupabaseClient = createClient(
     },
   }
 );
+
+// ISO-133: Create AbortController for query timeouts (20 second timeout)
+// Used to prevent hung queries from blocking serverless functions
+export function createQueryTimeout(timeoutMs: number = 20000): AbortController {
+  const controller = new AbortController();
+  setTimeout(() => controller.abort(), timeoutMs);
+  return controller;
+}
 
 // Debug log to verify service role (only in development)
 if (process.env.NODE_ENV !== 'production') {
@@ -333,13 +342,21 @@ export async function getUserAnalytics(
 
 /**
  * Get all profiles for a user
+ * ISO-133: Added pagination support to prevent unbounded result sets
  */
-export async function getUserProfiles(userId: string): Promise<UserProfile[]> {
+export async function getUserProfiles(
+  userId: string,
+  options?: { limit?: number; offset?: number }
+): Promise<UserProfile[]> {
+  const limit = options?.limit ?? 100; // Default limit of 100
+  const offset = options?.offset ?? 0;
+
   const { data, error } = await supabase
     .from('user_profiles')
     .select('*')
     .eq('user_id', userId)
-    .order('created_at', { ascending: true });
+    .order('created_at', { ascending: true })
+    .range(offset, offset + limit - 1);
 
   if (error) {
     console.error('Error fetching user profiles:', error);
