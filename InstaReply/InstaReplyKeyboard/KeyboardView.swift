@@ -189,19 +189,12 @@ struct KeyboardView: View {
             .padding(.vertical, 8)
 
             // Main Content
-            if !openAI.isAPIKeyRequired && !storage.hasAuthToken() {
+            if !storage.hasAuthToken() {
                 // Backend mode requires authentication
                 NotAuthenticatedView()
                     .onAppear {
                         print("⚠️  Keyboard: Not authenticated - showing NotAuthenticatedView")
-                        print("   isAPIKeyRequired: \(openAI.isAPIKeyRequired)")
                         print("   hasAuthToken: \(storage.hasAuthToken())")
-                    }
-            } else if openAI.isAPIKeyRequired && !storage.hasAPIKey() {
-                // Direct mode requires API key
-                NoAPIKeyView()
-                    .onAppear {
-                        print("⚠️  Keyboard: No API key - showing NoAPIKeyView")
                     }
             } else {
                 MainKeyboardView(
@@ -219,7 +212,6 @@ struct KeyboardView: View {
                 )
                 .onAppear {
                     print("✅ Keyboard: Authenticated - showing MainKeyboardView")
-                    print("   isAPIKeyRequired: \(openAI.isAPIKeyRequired)")
                     print("   hasAuthToken: \(storage.hasAuthToken())")
                 }
             }
@@ -423,8 +415,8 @@ struct KeyboardView: View {
     }
 
     private func fetchUserStatsAsync() async {
-        // Only fetch stats if using backend mode and authenticated
-        guard !openAI.isAPIKeyRequired, storage.hasAuthToken() else {
+        // Only fetch stats if authenticated
+        guard storage.hasAuthToken() else {
             return
         }
 
@@ -536,8 +528,8 @@ struct KeyboardView: View {
 
     private func loadProfilesAsync() async {
         // Fetch fresh profiles from backend if authenticated and has full access
-        guard !openAI.isAPIKeyRequired, storage.hasAuthToken() else {
-            print("⚠️ Keyboard: Cannot fetch profiles - not in backend mode or not authenticated")
+        guard storage.hasAuthToken() else {
+            print("⚠️ Keyboard: Cannot fetch profiles - not authenticated")
             return
         }
 
@@ -1082,30 +1074,6 @@ struct FullAccessBanner: View {
             .background(Color.orange.opacity(0.1))
             .cornerRadius(12)
         }
-    }
-}
-
-// MARK: - No API Key View
-
-struct NoAPIKeyView: View {
-    var body: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "key.fill")
-                .font(.system(size: 40))
-                .foregroundColor(.brandLight)
-
-            VStack(spacing: 8) {
-                Text("keyboard.no_api_key.title".localized)
-                    .font(.headline)
-
-                Text("keyboard.no_api_key.message".localized)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

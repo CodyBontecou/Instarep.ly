@@ -55,24 +55,6 @@ class AppGroupStorage {
         )
     }
 
-    // MARK: - API Key Management
-
-    func saveAPIKey(_ apiKey: String) {
-        userDefaults?.set(apiKey, forKey: "openai_api_key")
-    }
-
-    func getAPIKey() -> String? {
-        return userDefaults?.string(forKey: "openai_api_key")
-    }
-
-    func deleteAPIKey() {
-        userDefaults?.removeObject(forKey: "openai_api_key")
-    }
-
-    func hasAPIKey() -> Bool {
-        return getAPIKey() != nil && !getAPIKey()!.isEmpty
-    }
-
     // MARK: - Reply Settings Management
 
     func saveSettings(_ settings: ReplySettings) {

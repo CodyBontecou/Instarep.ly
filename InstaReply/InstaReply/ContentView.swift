@@ -25,24 +25,16 @@ struct ContentView: View {
     @ObservedObject private var authService = AuthService.shared
 
     private var canGenerateReply: Bool {
-        if openAI.isAPIKeyRequired {
-            return storage.hasAPIKey()
-        } else {
-            return storage.hasAuthToken()
-        }
+        return storage.hasAuthToken()
     }
 
     private var isKeyboardReady: Bool {
-        if openAI.isAPIKeyRequired {
-            return storage.hasAPIKey()
-        } else {
-            return storage.hasAuthToken()
-        }
+        return storage.hasAuthToken()
     }
 
     var body: some View {
         Group {
-            if !openAI.isAPIKeyRequired && !authService.isAuthenticated {
+            if !authService.isAuthenticated {
                 // Backend mode requires authentication
                 AuthView()
             } else {
@@ -51,9 +43,7 @@ struct ContentView: View {
         }
         .onAppear {
             // Refresh authentication status on appear
-            if !openAI.isAPIKeyRequired {
-                authService.refreshAuthenticationStatus()
-            }
+            authService.refreshAuthenticationStatus()
 
             // Show toast if keyboard is ready and hasn't been shown before
             if isKeyboardReady && !storage.hasShownKeyboardReadyToast() {
@@ -253,14 +243,9 @@ struct ContentView: View {
 
 struct StatusCard: View {
     private let storage = AppGroupStorage.shared
-    private let openAI = OpenAIService.shared
 
     var isReady: Bool {
-        if openAI.isAPIKeyRequired {
-            return storage.hasAPIKey()
-        } else {
-            return storage.hasAuthToken()
-        }
+        return storage.hasAuthToken()
     }
 
     var body: some View {
@@ -274,7 +259,7 @@ struct StatusCard: View {
             }
 
             if !isReady {
-                Text(openAI.isAPIKeyRequired ? "content.status.api_key_needed".localized : "content.status.sign_in_needed".localized)
+                Text("content.status.sign_in_needed".localized)
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -295,7 +280,6 @@ struct StatusCard: View {
 
 struct StatisticsCard: View {
     private let storage = AppGroupStorage.shared
-    private let openAI = OpenAIService.shared
     private let authService = AuthService.shared
 
     @ObservedObject private var storeKitService = StoreKitService.shared
@@ -316,7 +300,7 @@ struct StatisticsCard: View {
             if isLoading && userStats == nil {
                 // Show full skeleton loader only on initial load
                 StatisticsCardSkeleton()
-            } else if let error = statsError, !openAI.isAPIKeyRequired {
+            } else if let error = statsError {
                 // Show error state
                 Text("content.stats.title".localized)
                     .font(.headline)
@@ -345,7 +329,7 @@ struct StatisticsCard: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding()
-            } else if let stats = userStats, !openAI.isAPIKeyRequired {
+            } else if let stats = userStats {
                 // Show backend usage stats with credit system
                 HStack {
                     Text("content.stats.title".localized)
@@ -508,18 +492,18 @@ struct StatisticsCard: View {
             })
         }
         .onAppear {
-            if !openAI.isAPIKeyRequired && storage.hasAuthToken() {
+            if storage.hasAuthToken() {
                 fetchUserStats()
             }
         }
         .refreshable {
-            if !openAI.isAPIKeyRequired && storage.hasAuthToken() {
+            if storage.hasAuthToken() {
                 await fetchUserStatsAsync()
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("CreditPurchaseCompleted"))) { _ in
             // Refresh stats after credit purchase from any view
-            if !openAI.isAPIKeyRequired && storage.hasAuthToken() {
+            if storage.hasAuthToken() {
                 Task {
                     // Delay to allow backend to process purchase, then refresh
                     try? await Task.sleep(nanoseconds: 1_000_000_000)

@@ -14,7 +14,6 @@ struct SettingsView: View {
     @StateObject private var storeKitService = StoreKitService.shared
     @EnvironmentObject private var localizationManager: LocalizationManager
 
-    @State private var apiKey: String = ""
     @State private var settings: ReplySettings = ReplySettings(
         preset: .friendlyConversational,
         maxLength: 100,
@@ -23,9 +22,6 @@ struct SettingsView: View {
         autoGenerateOnPaste: true,
         replaceEntireInputOnRegenerate: true
     )
-    @State private var isValidating = false
-    @State private var validationMessage: String?
-    @State private var showingAPIKey = false
     @State private var showingPaywall = false
     @State private var shouldShowPermissionsPrompt = true
     @State private var hasDataProcessingConsent = false
@@ -77,52 +73,6 @@ struct SettingsView: View {
                     Text("Profiles")
                 } footer: {
                     Text("Manage multiple profiles with different styles and custom prompts")
-                }
-
-                // API Key Section (only shown when using direct OpenAI mode)
-                if openAI.isAPIKeyRequired {
-                    Section {
-                    HStack {
-                        if showingAPIKey {
-                            TextField("sk-...", text: $apiKey)
-                                .autocapitalization(.none)
-                                .autocorrectionDisabled()
-                        } else {
-                            SecureField("sk-...", text: $apiKey)
-                                .autocapitalization(.none)
-                                .autocorrectionDisabled()
-                        }
-
-                        Button(action: { showingAPIKey.toggle() }) {
-                            Image(systemName: showingAPIKey ? "eye.slash.fill" : "eye.fill")
-                                .foregroundColor(.secondary)
-                        }
-                    }
-
-                    Button(action: validateAndSaveAPIKey) {
-                        HStack {
-                            if isValidating {
-                                ProgressView()
-                            } else {
-                                Text("api_key.validate".localized)
-                            }
-                        }
-                    }
-                    .disabled(apiKey.isEmpty || isValidating)
-
-                    if let message = validationMessage {
-                        Text(message)
-                            .font(.caption)
-                            .foregroundColor(message.contains("Success") ? .green : .red)
-                    }
-
-                    Link("api_key.get_key".localized, destination: URL(string: "https://platform.openai.com/api-keys")!)
-                        .font(.caption)
-                } header: {
-                    Text("api_key.title".localized)
-                } footer: {
-                    Text("api_key.footer".localized)
-                }
                 }
 
                 // Keyboard Permissions Section - Always show status
@@ -372,18 +322,16 @@ struct SettingsView: View {
                         saveSettings()
                     }
 
-                    if !openAI.isAPIKeyRequired {
-                        Button("about.log_out".localized, role: .destructive) {
-                            authService.signOut()
-                            onSignOut?()
-                            dismiss()
-                        }
-
-                        Button("account.delete_account".localized, role: .destructive) {
-                            showingDeleteAccountAlert = true
-                        }
-                        .disabled(isDeletingAccount)
+                    Button("about.log_out".localized, role: .destructive) {
+                        authService.signOut()
+                        onSignOut?()
+                        dismiss()
                     }
+
+                    Button("account.delete_account".localized, role: .destructive) {
+                        showingDeleteAccountAlert = true
+                    }
+                    .disabled(isDeletingAccount)
                 }
             }
             .frame(maxWidth: horizontalSizeClass == .regular ? 600 : .infinity)
@@ -491,9 +439,6 @@ struct SettingsView: View {
     }
 
     private func loadSettings() {
-        if let savedKey = storage.getAPIKey() {
-            apiKey = savedKey
-        }
         settings = storage.getSettings()
         hasDataProcessingConsent = storage.hasDataProcessingConsent()
 
@@ -503,31 +448,6 @@ struct SettingsView: View {
 
     private func saveSettings() {
         storage.saveSettings(settings)
-    }
-
-    private func validateAndSaveAPIKey() {
-        guard !apiKey.isEmpty else { return }
-
-        isValidating = true
-        validationMessage = nil
-
-        Task {
-            do {
-                let isValid = try await openAI.validateAPIKey(apiKey)
-                await MainActor.run {
-                    if isValid {
-                        storage.saveAPIKey(apiKey)
-                        validationMessage = "api_key.success".localized
-                    }
-                    isValidating = false
-                }
-            } catch {
-                await MainActor.run {
-                    validationMessage = "common.error".localized + ": \(error.localizedDescription)"
-                    isValidating = false
-                }
-            }
-        }
     }
 
     private func deleteAccount() {

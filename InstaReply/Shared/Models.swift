@@ -7,59 +7,6 @@
 
 import Foundation
 
-// MARK: - OpenAI API Models
-
-struct OpenAIRequest: Codable {
-    let model: String
-    let messages: [Message]
-    let temperature: Double
-    let maxTokens: Int
-
-    enum CodingKeys: String, CodingKey {
-        case model
-        case messages
-        case temperature
-        case maxTokens = "max_tokens"
-    }
-}
-
-struct Message: Codable {
-    let role: String
-    let content: String
-}
-
-struct OpenAIResponse: Codable {
-    let id: String?
-    let object: String?
-    let created: Int?
-    let model: String?
-    let choices: [Choice]
-    let usage: Usage?
-}
-
-struct Choice: Codable {
-    let index: Int?
-    let message: Message
-    let finishReason: String?
-
-    enum CodingKeys: String, CodingKey {
-        case index, message
-        case finishReason = "finish_reason"
-    }
-}
-
-struct Usage: Codable {
-    let promptTokens: Int?
-    let completionTokens: Int?
-    let totalTokens: Int?
-
-    enum CodingKeys: String, CodingKey {
-        case promptTokens = "prompt_tokens"
-        case completionTokens = "completion_tokens"
-        case totalTokens = "total_tokens"
-    }
-}
-
 // MARK: - App Settings
 
 struct ReplySettings: Codable {
@@ -558,8 +505,6 @@ struct AuthUser: Codable {
 // MARK: - Error Types
 
 enum InstaReplyError: LocalizedError {
-    case noAPIKey
-    case invalidAPIKey
     case notAuthenticated
     case networkError(String)
     case emptyResponse
@@ -572,10 +517,6 @@ enum InstaReplyError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .noAPIKey:
-            return "API key not configured. Please add it in Settings."
-        case .invalidAPIKey:
-            return "Invalid API key. Please check your settings."
         case .notAuthenticated:
             return "Please sign in to continue using Instarep.ly."
         case .networkError:
@@ -602,10 +543,6 @@ enum InstaReplyError: LocalizedError {
 
     var recoverySuggestion: String? {
         switch self {
-        case .noAPIKey:
-            return "Open the main app and add your OpenAI API key in Settings."
-        case .invalidAPIKey:
-            return "Check that your API key is correct in Settings."
         case .notAuthenticated:
             return "Open the main app and sign in to your account."
         case .networkError:

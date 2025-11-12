@@ -10,19 +10,7 @@ import Foundation
 class OpenAIService {
     static let shared = OpenAIService()
 
-    private let openAIDirectURL = "https://api.openai.com/v1/chat/completions"
-
     private let storage = AppGroupStorage.shared
-
-    // Toggle between backend and direct OpenAI calls
-    // Set to false to use backend (recommended for production)
-    // Set to true to use direct OpenAI calls (requires user's API key)
-    private let useDirectOpenAI = false
-
-    // Public property to check if API key is required
-    var isAPIKeyRequired: Bool {
-        return useDirectOpenAI
-    }
 
     private init() {}
 
@@ -44,12 +32,6 @@ class OpenAIService {
 
         case "not_authenticated", "invalid_token", "token_expired":
             return .notAuthenticated
-
-        case "invalid_api_key", "api_key_invalid":
-            return .invalidAPIKey
-
-        case "no_api_key", "api_key_missing":
-            return .noAPIKey
 
         case "server_error", "internal_error", "service_unavailable":
             return .serverError
@@ -97,15 +79,8 @@ class OpenAIService {
             print("⚠️ No active profile, using stored settings")
         }
 
-        let reply: String
-
-        if useDirectOpenAI {
-            // Use direct OpenAI API (requires user's API key)
-            reply = try await generateReplyDirect(for: comment, settings: replySettings)
-        } else {
-            // Use backend API (recommended - no API key required)
-            reply = try await generateReplyViaBackend(for: comment, settings: replySettings, profileLanguage: profileLanguage)
-        }
+        // Use backend API
+        let reply = try await generateReplyViaBackend(for: comment, settings: replySettings, profileLanguage: profileLanguage)
 
         // Save for history
         storage.saveLastReply(reply, for: comment)
@@ -238,179 +213,6 @@ class OpenAIService {
                 throw InstaReplyError.unknownError
             }
         }
-    }
-
-    // MARK: - Direct OpenAI API Call
-
-    private func generateReplyDirect(
-        for comment: String,
-        settings: ReplySettings
-    ) async throws -> String {
-        // Check if we're in a keyboard extension context and verify Full Access
-        // Keyboard extensions cannot make network requests without Full Access
-        if isKeyboardExtension() {
-            guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
-                print("[OpenAI] Cannot make network request: Full Access not enabled")
-                throw InstaReplyError.networkError("Full Access is required. Enable in Settings > Keyboard > Keyboards > InstaReply")
-            }
-        }
-
-        // Get API key from shared storage
-        guard let apiKey = storage.getAPIKey(), !apiKey.isEmpty else {
-            throw InstaReplyError.noAPIKey
-        }
-
-        // Build the prompt
-        let systemPrompt = buildSystemPrompt(with: settings)
-        let userPrompt = buildUserPrompt(for: comment, with: settings)
-
-        // Create request
-        let request = OpenAIRequest(
-            model: "gpt-4o-mini",
-            messages: [
-                Message(role: "system", content: systemPrompt),
-                Message(role: "user", content: userPrompt)
-            ],
-            temperature: 0.7,
-            maxTokens: settings.maxLength * 2
-        )
-
-        // Make API call
-        let response = try await makeAPIRequest(request: request, apiKey: apiKey)
-
-        // Extract reply
-        guard let reply = response.choices.first?.message.content else {
-            throw InstaReplyError.emptyResponse
-        }
-
-        return reply
-    }
-
-    // MARK: - API Request
-
-    private func makeAPIRequest(
-        request: OpenAIRequest,
-        apiKey: String
-    ) async throws -> OpenAIResponse {
-        guard let url = URL(string: openAIDirectURL) else {
-            print("[OPENAI] Invalid URL")
-            throw InstaReplyError.unknownError
-        }
-
-        var urlRequest = URLRequest(url: url)
-        urlRequest.httpMethod = "POST"
-        urlRequest.addValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
-
-        // Encode request body
-        do {
-            urlRequest.httpBody = try JSONEncoder().encode(request)
-        } catch {
-            print("[OPENAI] Failed to encode request: \(error)")
-            throw InstaReplyError.unknownError
-        }
-
-        // Make request with retry logic and cancellation support
-        do {
-            return try await withTaskCancellationHandler {
-                let openAIResponse: OpenAIResponse = try await APIClient.shared.request(urlRequest, retries: 3)
-                return openAIResponse
-            } onCancel: {
-                print("[OPENAI] makeAPIRequest cancelled")
-            }
-        } catch let error as APIError {
-            // Map APIClient errors to InstaReplyError
-            switch error {
-            case .serverError(let code):
-                if code == 401 {
-                    throw InstaReplyError.invalidAPIKey
-                } else if code == 429 {
-                    throw InstaReplyError.rateLimitExceeded(retryAfter: nil)
-                } else if code >= 500 {
-                    throw InstaReplyError.serverError
-                }
-                throw InstaReplyError.unknownError
-            case .networkError:
-                throw InstaReplyError.networkError("Network connection failed")
-            case .maxRetriesExceeded:
-                throw InstaReplyError.serverError
-            case .invalidResponse:
-                throw InstaReplyError.unknownError
-            }
-        } catch {
-            print("[OPENAI] Request failed: \(error)")
-            throw InstaReplyError.unknownError
-        }
-    }
-
-    // MARK: - Prompt Building
-
-    private func buildSystemPrompt(with settings: ReplySettings) -> String {
-        // NOTE: Language-specific prompts are handled by the backend when using generateReplyViaBackend
-        // This method is only used for direct OpenAI API calls (when useDirectOpenAI = true)
-
-        var prompt = """
-        You are a helpful assistant for a social media creator. Your job is to generate \
-        engaging, authentic replies to comments on their posts.
-
-        Reply Style: \(settings.preset.rawValue)
-        """
-
-        // Add the preset's detailed system prompt
-        prompt += "\n\n\(settings.preset.systemPrompt)"
-
-        // Add emoji guidance
-        prompt += "\n\n"
-        if settings.includeEmojis {
-            prompt += "- Use emojis naturally when appropriate to enhance your reply\n"
-        } else {
-            prompt += "- Do not use emojis in your reply\n"
-        }
-
-        // Add character limit
-        prompt += "- Keep replies under \(settings.maxLength) characters\n"
-
-        // Add custom instructions if provided
-        if let customPrompt = settings.customPrompt, !customPrompt.isEmpty {
-            prompt += "\nAdditional Custom Instructions:\n\(customPrompt)\n"
-        }
-
-        prompt += """
-
-        IMPORTANT:
-        - Generate ONLY the reply text, no quotes or explanations
-        - Be authentic and human-like
-        - Match the energy of the comment
-        """
-
-        return prompt
-    }
-
-    private func buildUserPrompt(for comment: String, with settings: ReplySettings) -> String {
-        // NOTE: Language-specific prompts are handled by the backend when using generateReplyViaBackend
-        // This method is only used for direct OpenAI API calls (when useDirectOpenAI = true)
-
-        return """
-        Generate a reply to this comment:
-
-        "\(comment)"
-
-        Reply in the style: \(settings.preset.rawValue), under \(settings.maxLength) characters.
-        """
-    }
-
-    // MARK: - Validation
-
-    func validateAPIKey(_ apiKey: String) async throws -> Bool {
-        let testRequest = OpenAIRequest(
-            model: "gpt-4o-mini",
-            messages: [Message(role: "user", content: "test")],
-            temperature: 0.5,
-            maxTokens: 5
-        )
-
-        _ = try await makeAPIRequest(request: testRequest, apiKey: apiKey)
-        return true
     }
 
     // MARK: - Helper Methods
