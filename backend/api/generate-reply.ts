@@ -8,14 +8,14 @@ import {
   getDailyFreeRemaining,
   getTotalAvailableCredits,
 } from '../lib/credit-system';
+import { checkRateLimit } from '../lib/redis';
 
 // Initialize OpenAI client
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-// Device-based rate limiting (prevents spam even with valid auth)
-const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+// Device-based rate limiting configuration (ISO-128: Now using distributed Redis)
 const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
 const MAX_REQUESTS_PER_WINDOW = 100; // 100 requests per minute per device
 
@@ -54,28 +54,6 @@ const PRESET_PROMPTS: Record<string, string> = {
     'Write with empathy, encouragement, and genuine care. Show that you truly see and appreciate them. Be nurturing and supportive in your tone. Acknowledge emotions and build them up. Make them feel valued, heard, and supported through compassionate engagement.',
 };
 
-// Rate limiting helper
-function checkRateLimit(deviceId: string): { allowed: boolean; retryAfter?: number } {
-  const now = Date.now();
-  const record = rateLimitMap.get(deviceId);
-
-  if (!record || now > record.resetTime) {
-    // Reset or create new record
-    rateLimitMap.set(deviceId, {
-      count: 1,
-      resetTime: now + RATE_LIMIT_WINDOW,
-    });
-    return { allowed: true };
-  }
-
-  if (record.count >= MAX_REQUESTS_PER_WINDOW) {
-    const retryAfter = Math.ceil((record.resetTime - now) / 1000);
-    return { allowed: false, retryAfter };
-  }
-
-  record.count++;
-  return { allowed: true };
-}
 
 // Language name mapping for clear prompts
 const LANGUAGE_NAMES: Record<string, string> = {
@@ -205,8 +183,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Get device ID for rate limiting (prevents spam)
     const deviceId = body.deviceId || req.headers['x-forwarded-for'] as string || 'unknown';
 
-    // Check device rate limit
-    const rateLimit = checkRateLimit(deviceId);
+    // Check device rate limit using distributed Redis (ISO-128)
+    const rateLimit = await checkRateLimit(deviceId, MAX_REQUESTS_PER_WINDOW, RATE_LIMIT_WINDOW);
     if (!rateLimit.allowed) {
       console.log(`[Rate Limit] Device ${deviceId} exceeded limit. Retry after ${rateLimit.retryAfter}s`);
       return res.status(429).json({
