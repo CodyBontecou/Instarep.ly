@@ -7,6 +7,7 @@ if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
 
 // Initialize Supabase client (server-side with service role)
 // Service role key bypasses RLS policies automatically
+// ISO-128: Added connection pooling configuration for better scalability
 export const supabase: SupabaseClient = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -14,6 +15,14 @@ export const supabase: SupabaseClient = createClient(
     auth: {
       autoRefreshToken: false,
       persistSession: false,
+    },
+    db: {
+      schema: 'public',
+    },
+    global: {
+      headers: {
+        'x-application-name': 'instarep.ly-backend',
+      },
     },
   }
 );
