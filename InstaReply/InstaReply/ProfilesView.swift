@@ -16,6 +16,11 @@ struct ProfilesView: View {
     @State private var showingCreateProfile = false
     @State private var editingProfile: UserProfile?
 
+    // Cache management
+    @State private var lastFetchTime: Date?
+    private let cacheValidityDuration: TimeInterval = 180 // 3 minutes cache
+    @State private var isFetchingProfiles = false // Request deduplication flag
+
     private let storage = AppGroupStorage.shared
     private let profileService = ProfileService.shared
 
@@ -51,7 +56,7 @@ struct ProfilesView: View {
             EditProfileView(profile: profile, onProfileUpdated: handleProfileUpdated)
         }
         .task {
-            await loadProfiles()
+            await loadProfiles(forceRefresh: false)
 
             // Check if we should show create profile on appear
             if showCreateProfileOnAppear {
@@ -120,7 +125,7 @@ struct ProfilesView: View {
         }
         .listStyle(.insetGrouped)
         .refreshable {
-            await loadProfiles()
+            await loadProfiles(forceRefresh: true)
         }
         .overlay {
             if let errorMessage = errorMessage {
@@ -140,7 +145,26 @@ struct ProfilesView: View {
 
     // MARK: - Actions
 
-    private func loadProfiles() async {
+    private func loadProfiles(forceRefresh: Bool = false) async {
+        // Check cache validity if not forced refresh
+        if !forceRefresh, let lastFetch = lastFetchTime,
+           Date().timeIntervalSince(lastFetch) < cacheValidityDuration,
+           !profiles.isEmpty {
+            #if DEBUG
+            print("👥 ProfilesView: Using cached profiles (age: \(String(format: "%.1f", Date().timeIntervalSince(lastFetch)))s)")
+            #endif
+            return
+        }
+
+        // Request deduplication: avoid multiple concurrent fetches
+        guard !isFetchingProfiles else {
+            #if DEBUG
+            print("👥 ProfilesView: Profile fetch already in progress, skipping...")
+            #endif
+            return
+        }
+
+        isFetchingProfiles = true
         isLoading = true
         errorMessage = nil
 
@@ -149,6 +173,7 @@ struct ProfilesView: View {
             await MainActor.run {
                 profiles = fetchedProfiles
                 storage.cacheProfiles(fetchedProfiles)
+                lastFetchTime = Date()
 
                 // If there's a default profile, save it as active
                 if let defaultProfile = fetchedProfiles.first(where: { $0.isDefault }) {
@@ -156,25 +181,27 @@ struct ProfilesView: View {
                 }
 
                 isLoading = false
+                isFetchingProfiles = false
             }
         } catch {
             await MainActor.run {
                 errorMessage = "Failed to load profiles: \(error.localizedDescription)"
                 isLoading = false
+                isFetchingProfiles = false
             }
         }
     }
 
     private func handleProfileCreated(_ profile: UserProfile) {
         Task {
-            await loadProfiles()
+            await loadProfiles(forceRefresh: true)
         }
         showingCreateProfile = false
     }
 
     private func handleProfileUpdated(_ profile: UserProfile) {
         Task {
-            await loadProfiles()
+            await loadProfiles(forceRefresh: true)
         }
         editingProfile = nil
     }

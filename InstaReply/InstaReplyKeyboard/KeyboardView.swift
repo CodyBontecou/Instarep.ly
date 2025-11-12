@@ -27,6 +27,16 @@ struct KeyboardView: View {
     @State private var selectedProfile: UserProfile?
     @State private var isLoadingProfiles = false
 
+    // Cache management for stats
+    @State private var lastStatsFetchTime: Date?
+    private let statsCacheValidityDuration: TimeInterval = 180 // 3 minutes
+    @State private var isFetchingStats = false // Request deduplication flag
+
+    // Cache management for profiles
+    @State private var lastProfilesFetchTime: Date?
+    private let profilesCacheValidityDuration: TimeInterval = 180 // 3 minutes
+    @State private var isFetchingProfiles = false // Request deduplication flag
+
     @Environment(\.openURL) private var openURL
 
     private let storage = AppGroupStorage.shared
@@ -275,33 +285,13 @@ struct KeyboardView: View {
                                 onProfileSelected: { profile in
                                     logger.info("🎯 Profile selected: \(profile.name)")
                                     let startTime = Date()
-                                    // Update UI immediately for responsive feel
+
+                                    // Close modal immediately for instant feedback
                                     withAnimation {
-                                        logger.info("🎯 Starting UI update...")
-                                        selectedProfile = profile
-                                        storage.saveActiveProfileId(profile.id)
-                                        logger.info("🎯 Saved active profile ID")
-
-                                        // Update profiles list locally
-                                        if let index = profiles.firstIndex(where: { $0.id == profile.id }) {
-                                            // Set all as not default
-                                            for i in 0..<profiles.count {
-                                                profiles[i].isDefault = false
-                                            }
-                                            // Set this one as default
-                                            profiles[index].isDefault = true
-                                            storage.cacheProfiles(profiles)
-                                            logger.info("🎯 Updated local profiles cache")
-                                        }
-
-                                        // Close modal immediately
-                                        logger.info("🎯 Closing modal...")
                                         showProfilePicker = false
-                                        let duration = Date().timeIntervalSince(startTime) * 1000
-                                        logger.info("🎯 UI update completed in \(String(format: "%.2f", duration))ms")
                                     }
 
-                                    // Sync with backend in background (non-blocking)
+                                    // Sync with backend first to get authoritative state
                                     Task {
                                         let syncStart = Date()
                                         logger.info("🎯 Starting background sync...")
@@ -310,15 +300,27 @@ struct KeyboardView: View {
                                             let syncDuration = Date().timeIntervalSince(syncStart) * 1000
                                             logger.info("🎯 Backend sync completed in \(String(format: "%.2f", syncDuration))ms")
 
-                                            // Update with server response if different
+                                            // Single batched UI update after network call
                                             await MainActor.run {
-                                                selectedProfile = updatedProfile
+                                                logger.info("🎯 Applying server response...")
 
-                                                if let index = profiles.firstIndex(where: { $0.id == profile.id }) {
-                                                    profiles[index] = updatedProfile
-                                                    storage.cacheProfiles(profiles)
+                                                // Batch all state updates together
+                                                selectedProfile = updatedProfile
+                                                storage.saveActiveProfileId(updatedProfile.id)
+
+                                                // Efficiently update profiles using firstIndex
+                                                if let currentIndex = profiles.firstIndex(where: { $0.isDefault }) {
+                                                    profiles[currentIndex].isDefault = false
                                                 }
-                                                logger.info("🎯 Server response applied")
+                                                if let newIndex = profiles.firstIndex(where: { $0.id == updatedProfile.id }) {
+                                                    profiles[newIndex] = updatedProfile
+                                                }
+
+                                                // Single cache write after all updates
+                                                storage.cacheProfiles(profiles)
+
+                                                let duration = Date().timeIntervalSince(startTime) * 1000
+                                                logger.info("🎯 Update completed in \(String(format: "%.2f", duration))ms")
                                             }
                                         } catch {
                                             let syncDuration = Date().timeIntervalSince(syncStart) * 1000
@@ -329,15 +331,16 @@ struct KeyboardView: View {
                                 onProfileDeselected: {
                                     logger.info("🎯 Profile deselected")
                                     withAnimation {
+                                        // Batch all state updates together
                                         selectedProfile = nil
                                         storage.clearActiveProfileId()
 
-                                        // Clear isDefault flag on all cached profiles
-                                        for i in 0..<profiles.count {
-                                            profiles[i].isDefault = false
+                                        // Efficiently clear isDefault flag using firstIndex
+                                        if let defaultIndex = profiles.firstIndex(where: { $0.isDefault }) {
+                                            profiles[defaultIndex].isDefault = false
                                         }
                                         storage.cacheProfiles(profiles)
-                                        logger.info("🎯 Cleared isDefault flag on all profiles")
+                                        logger.info("🎯 Cleared isDefault flag")
 
                                         showProfilePicker = false
                                     }
@@ -403,6 +406,24 @@ struct KeyboardView: View {
             return
         }
 
+        // Check cache validity
+        if let lastFetch = lastStatsFetchTime,
+           Date().timeIntervalSince(lastFetch) < statsCacheValidityDuration,
+           userStats != nil {
+            #if DEBUG
+            print("⌨️ KeyboardView: Using cached stats (age: \(String(format: "%.1f", Date().timeIntervalSince(lastFetch)))s)")
+            #endif
+            return
+        }
+
+        // Request deduplication: avoid multiple concurrent fetches
+        guard !isFetchingStats else {
+            #if DEBUG
+            print("⌨️ KeyboardView: Stats fetch already in progress, skipping...")
+            #endif
+            return
+        }
+
         // CHECK FULL ACCESS FIRST!
         // iOS keyboard extensions cannot make network requests without Full Access enabled
         guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
@@ -412,6 +433,8 @@ struct KeyboardView: View {
             }
             return
         }
+
+        isFetchingStats = true
 
         do {
             // Get valid token (will refresh if expired)
@@ -427,6 +450,7 @@ struct KeyboardView: View {
 
             guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
                 print("Failed to fetch user stats: HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)")
+                isFetchingStats = false
                 return
             }
 
@@ -449,9 +473,12 @@ struct KeyboardView: View {
 
             await MainActor.run {
                 userStats = statsResponse.usage
+                lastStatsFetchTime = Date()
+                isFetchingStats = false
             }
         } catch {
             print("Failed to fetch user stats in keyboard: \(error)")
+            isFetchingStats = false
             // Don't show error to user, just silently fail
         }
     }
@@ -492,10 +519,30 @@ struct KeyboardView: View {
             return
         }
 
+        // Check cache validity
+        if let lastFetch = lastProfilesFetchTime,
+           Date().timeIntervalSince(lastFetch) < profilesCacheValidityDuration,
+           !profiles.isEmpty {
+            #if DEBUG
+            print("⌨️ KeyboardView: Using cached profiles (age: \(String(format: "%.1f", Date().timeIntervalSince(lastFetch)))s)")
+            #endif
+            return
+        }
+
+        // Request deduplication: avoid multiple concurrent fetches
+        guard !isFetchingProfiles else {
+            #if DEBUG
+            print("⌨️ KeyboardView: Profile fetch already in progress, skipping...")
+            #endif
+            return
+        }
+
         guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
             print("⚠️ Keyboard: Cannot fetch profiles - Full Access not enabled")
             return
         }
+
+        isFetchingProfiles = true
 
         // Only show loading state if we don't have cached profiles
         await MainActor.run {
@@ -514,7 +561,9 @@ struct KeyboardView: View {
 
             await MainActor.run {
                 profiles = fetchedProfiles
+                lastProfilesFetchTime = Date()
                 isLoadingProfiles = false
+                isFetchingProfiles = false
 
                 // Update selected profile if needed
                 if let activeProfileId = storage.getActiveProfileId() {
@@ -537,6 +586,7 @@ struct KeyboardView: View {
             print("❌ Keyboard: Failed to fetch profiles: \(error)")
             await MainActor.run {
                 isLoadingProfiles = false
+                isFetchingProfiles = false
             }
             // Continue using cached profiles on error
         }
@@ -552,6 +602,7 @@ struct MainKeyboardView: View {
     @Binding var showSuccess: Bool
     @Binding var selectedProfile: UserProfile?
     @State private var showInsufficientCreditsError = false
+    @State private var commentTextDebounceTask: Task<Void, Never>?
 
     weak var controller: KeyboardViewController?
     var onStatsChanged: (() -> Void)?
@@ -660,10 +711,24 @@ struct MainKeyboardView: View {
                     )
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .onChange(of: commentText) { _ in
-                        errorMessage = nil
-                        showSuccess = false
-                        hasGeneratedReply = false
-                        showInsufficientCreditsError = false
+                        // Cancel any existing debounce task
+                        commentTextDebounceTask?.cancel()
+
+                        // Create a new debounced task (300ms delay)
+                        commentTextDebounceTask = Task {
+                            try? await Task.sleep(nanoseconds: 300_000_000) // 300ms
+
+                            // Check if task was cancelled
+                            guard !Task.isCancelled else { return }
+
+                            // Update state after debounce
+                            await MainActor.run {
+                                errorMessage = nil
+                                showSuccess = false
+                                hasGeneratedReply = false
+                                showInsufficientCreditsError = false
+                            }
+                        }
                     }
 
                 // Paste Button

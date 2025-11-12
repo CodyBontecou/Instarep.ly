@@ -308,7 +308,8 @@ struct StatisticsCard: View {
 
     // Cache management
     @State private var lastFetchTime: Date?
-    private let cacheValidityDuration: TimeInterval = 30 // 30 seconds cache
+    private let cacheValidityDuration: TimeInterval = 180 // 3 minutes cache (improved from 30s)
+    @State private var isFetchingStats = false // Request deduplication flag
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -539,9 +540,19 @@ struct StatisticsCard: View {
             return
         }
 
+        // Request deduplication: avoid multiple concurrent fetches
+        guard !isFetchingStats else {
+            #if DEBUG
+            print("📊 ContentView: Stats fetch already in progress, skipping...")
+            #endif
+            return
+        }
+
         isLoading = true
+        isFetchingStats = true
         Task {
             await fetchUserStatsAsync()
+            isFetchingStats = false
         }
     }
 

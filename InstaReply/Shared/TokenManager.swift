@@ -29,6 +29,11 @@ class TokenManager {
 
     private let storage = AppGroupStorage.shared
 
+    // Token refresh lock to prevent concurrent refresh requests
+    private var isRefreshing = false
+    private var refreshTask: Task<String, Error>?
+    private let refreshLock = NSLock()
+
     private init() {}
 
     // MARK: - Token Validation
@@ -61,7 +66,38 @@ class TokenManager {
 
         // Token is expired, need to refresh
         print("🔄 Access token expired, refreshing...")
-        return try await refreshAccessToken()
+
+        // Check if a refresh is already in progress
+        refreshLock.lock()
+        if let existingTask = refreshTask {
+            refreshLock.unlock()
+            #if DEBUG
+            print("🔄 TokenManager: Waiting for existing refresh to complete...")
+            #endif
+            return try await existingTask.value
+        }
+
+        // Start a new refresh task
+        let task = Task<String, Error> {
+            try await refreshAccessToken()
+        }
+        refreshTask = task
+        refreshLock.unlock()
+
+        do {
+            let token = try await task.value
+            // Clear the task on success
+            refreshLock.lock()
+            refreshTask = nil
+            refreshLock.unlock()
+            return token
+        } catch {
+            // Clear the task on failure
+            refreshLock.lock()
+            refreshTask = nil
+            refreshLock.unlock()
+            throw error
+        }
     }
 
     // MARK: - Token Refresh

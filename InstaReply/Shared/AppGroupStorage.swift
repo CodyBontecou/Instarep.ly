@@ -23,6 +23,9 @@ class AppGroupStorage {
     private var tokenCacheTime: Date?
     private let tokenCacheDuration: TimeInterval = 60 // Cache for 60 seconds
 
+    // Thread safety for token cache access
+    private let tokenCacheLock = NSLock()
+
     private var userDefaults: UserDefaults? {
         guard let defaults = UserDefaults(suiteName: appGroupID) else {
             print("⚠️ Failed to initialize UserDefaults with App Group: \(appGroupID)")
@@ -167,12 +170,17 @@ class AppGroupStorage {
 
     func saveAuthToken(_ token: String) {
         _ = SecureStorage.saveToken(token, forKey: "auth_token")
-        // Update cache
+        // Update cache with thread safety
+        tokenCacheLock.lock()
+        defer { tokenCacheLock.unlock() }
         cachedAuthToken = token
         tokenCacheTime = Date()
     }
 
     func getAuthToken() -> String? {
+        tokenCacheLock.lock()
+        defer { tokenCacheLock.unlock() }
+
         // Check if cache is valid
         if let cached = cachedAuthToken,
            let cacheTime = tokenCacheTime,
@@ -192,7 +200,9 @@ class AppGroupStorage {
 
     func deleteAuthToken() {
         SecureStorage.deleteToken(forKey: "auth_token")
-        // Clear cache
+        // Clear cache with thread safety
+        tokenCacheLock.lock()
+        defer { tokenCacheLock.unlock() }
         cachedAuthToken = nil
         tokenCacheTime = nil
     }
