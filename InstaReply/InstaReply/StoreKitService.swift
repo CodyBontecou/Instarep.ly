@@ -124,6 +124,16 @@ class StoreKitService: ObservableObject {
     // MARK: - Backend Notification
 
     private func notifyBackendOfPurchase(transaction: Transaction, creditAmount: Int) async {
+        // Sync with App Store to refresh receipt with latest transactions
+        print("[StoreKit] Syncing receipt with App Store...")
+        do {
+            try await AppStore.sync()
+            print("[StoreKit] Receipt synced successfully")
+        } catch {
+            print("[StoreKit] ⚠️ Receipt sync failed: \(error)")
+            // Continue anyway - receipt might still be valid
+        }
+
         // Get the receipt data (may be empty in simulator)
         var receiptString = ""
         if let appStoreReceiptURL = Bundle.main.appStoreReceiptURL,
