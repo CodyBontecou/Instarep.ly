@@ -298,8 +298,11 @@ class AuthService: ObservableObject {
     }
 
     func deleteAccount() async throws {
-        // Get current auth token
-        guard let token = authToken else {
+        // Get valid auth token (will refresh if expired)
+        let token: String
+        do {
+            token = try await TokenManager.shared.getValidToken()
+        } catch {
             throw InstaReplyError.networkError("Not authenticated")
         }
 
@@ -344,9 +347,13 @@ class AuthService: ObservableObject {
     }
     
     func getUserStats() async throws -> UserUsageStats {
-        guard let token = authToken else {
+        // Get valid auth token (will refresh if expired)
+        let token: String
+        do {
+            token = try await TokenManager.shared.getValidToken()
+        } catch {
             #if DEBUG
-            print("❌ getUserStats: No auth token")
+            print("❌ getUserStats: Failed to get valid token: \(error)")
             #endif
             throw InstaReplyError.notAuthenticated
         }

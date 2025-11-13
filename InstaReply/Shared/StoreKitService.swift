@@ -309,9 +309,9 @@ class StoreKitService: ObservableObject {
                 request.httpMethod = "POST"
                 request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
-                if let token = AuthService.shared.currentToken {
-                    request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-                }
+                // Get valid auth token (will refresh if expired)
+                let token = try await TokenManager.shared.getValidToken()
+                request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
 
                 let body: [String: Any] = [
                     "userId": userId,

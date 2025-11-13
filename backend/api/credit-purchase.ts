@@ -96,7 +96,7 @@ async function validateAppleReceipt(
     }
 
     // Verify bundle ID matches (optional but recommended)
-    const expectedBundleId = process.env.APPLE_BUNDLE_ID || 'ly.instarep.InstaReply';
+    const expectedBundleId = process.env.APPLE_BUNDLE_ID || 'com.bontecou.InstaReply';
     if (data.receipt?.bundle_id !== expectedBundleId) {
       console.log(`[Receipt Validation] Bundle ID mismatch: expected ${expectedBundleId}, got ${data.receipt?.bundle_id}`);
       return { valid: false, error: 'Bundle ID mismatch' };
