@@ -77,7 +77,7 @@ async function validateAppleReceipt(
       body: JSON.stringify(requestBody),
     });
 
-    let data: ReceiptValidationResponse = await response.json();
+    let data = (await response.json()) as ReceiptValidationResponse;
 
     // If status is 21007, receipt is from sandbox
     if (data.status === 21007) {
@@ -86,30 +86,41 @@ async function validateAppleReceipt(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody),
       });
-      data = await response.json();
+      data = (await response.json()) as ReceiptValidationResponse;
     }
 
     // Check status
     if (data.status !== 0) {
+      console.log(`[Receipt Validation] Failed with status ${data.status}`);
       return { valid: false, error: `Receipt validation failed: status ${data.status}` };
-    }
-
-    // Verify transaction exists in receipt
-    const inAppTransactions = data.receipt?.in_app || [];
-    const transaction = inAppTransactions.find(
-      (t) => t.transaction_id === transactionId && t.product_id === productId
-    );
-
-    if (!transaction) {
-      return { valid: false, error: 'Transaction not found in receipt' };
     }
 
     // Verify bundle ID matches (optional but recommended)
     const expectedBundleId = process.env.APPLE_BUNDLE_ID || 'ly.instarep.InstaReply';
     if (data.receipt?.bundle_id !== expectedBundleId) {
+      console.log(`[Receipt Validation] Bundle ID mismatch: expected ${expectedBundleId}, got ${data.receipt?.bundle_id}`);
       return { valid: false, error: 'Bundle ID mismatch' };
     }
 
+    // Verify transaction exists in receipt
+    const inAppTransactions = data.receipt?.in_app || [];
+    console.log(`[Receipt Validation] Receipt contains ${inAppTransactions.length} transaction(s)`);
+
+    if (inAppTransactions.length > 0) {
+      console.log(`[Receipt Validation] Transaction IDs in receipt: ${inAppTransactions.map(t => t.transaction_id).join(', ')}`);
+      console.log(`[Receipt Validation] Looking for transaction ID: ${transactionId}, product ID: ${productId}`);
+    }
+
+    const transaction = inAppTransactions.find(
+      (t) => t.transaction_id === transactionId && t.product_id === productId
+    );
+
+    if (!transaction) {
+      console.log(`[Receipt Validation] Transaction ${transactionId} not found in receipt`);
+      return { valid: false, error: 'Transaction not found in receipt' };
+    }
+
+    console.log(`[Receipt Validation] Transaction ${transactionId} validated successfully`);
     return { valid: true };
   } catch (error) {
     console.error('Receipt validation error:', error);
@@ -234,10 +245,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
 
     if (!result.success) {
+      console.error(`[Credit Purchase] Failed to add credits for user ${userId}, transaction ${body.transactionId}: ${result.errorMessage}`);
       return res.status(500).json({
         error: 'Purchase failed',
         message: result.errorMessage || 'Failed to process credit purchase',
       });
+    }
+
+    if (result.alreadyProcessed) {
+      console.log(`[Credit Purchase] Transaction ${body.transactionId} already processed (idempotent), balance: ${result.creditBalance}`);
+    } else {
+      console.log(`[Credit Purchase] Successfully added ${body.creditAmount} credits for user ${userId}, new balance: ${result.creditBalance}`);
     }
 
     // Return success response

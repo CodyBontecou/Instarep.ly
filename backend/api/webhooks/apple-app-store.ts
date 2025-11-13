@@ -1,6 +1,6 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import { supabase } from '../../lib/supabase';
-import { addCreditsToUser } from '../../lib/credit-system';
+import { addPurchasedCredits } from '../../lib/credit-system';
 import { getCreditAmountByProductId } from '../../lib/subscription-tiers';
 
 /**
@@ -148,24 +148,27 @@ async function processNotification(
     return;
   }
 
-  // Find user by original transaction ID
-  // Note: You'll need to store this mapping when users first purchase
-  const { data: users, error } = await supabase
-    .from('users')
-    .select('*')
-    .eq('apple_original_transaction_id', transactionInfo.originalTransactionId);
+  // Find user by looking up the transaction in credit_transactions table
+  // The /api/credit-purchase endpoint creates this record when processing purchases
+  const { data: transaction, error } = await supabase
+    .from('credit_transactions')
+    .select('user_id, product_id, credit_amount')
+    .eq('transaction_id', transactionInfo.transactionId)
+    .single();
 
-  if (error || !users || users.length === 0) {
-    console.log(`[Apple] User not found for transaction ${transactionInfo.originalTransactionId}`);
+  if (error || !transaction) {
+    console.log(`[Apple] User not found for transaction ${transactionInfo.transactionId} - purchase may not have been processed via direct API yet`);
     return;
   }
 
-  const user = users[0];
-  const userId = user.id;
+  const userId = transaction.user_id;
 
   switch (payload.notificationType) {
     case 'CONSUMPTION_REQUEST':
+    case 'ONE_TIME_CHARGE':
       // Consumable purchase completed
+      // Use idempotent credit addition (will skip if already processed)
+      console.log(`[Apple] Processing ${payload.notificationType} for user ${userId}, transaction ${transactionInfo.transactionId}`);
       await handleCreditPurchase(userId, transactionInfo);
       break;
 
@@ -198,21 +201,21 @@ async function handleCreditPurchase(
     return;
   }
 
-  // Add credits to user's balance
+  // Add credits using idempotent function (will skip if transaction already processed)
   try {
-    await addCreditsToUser(userId, creditInfo.credits);
+    const result = await addPurchasedCredits({
+      userId,
+      transactionId: transactionInfo.transactionId,
+      productId: transactionInfo.productId,
+      creditAmount: creditInfo.credits,
+      receiptData: '', // Webhook doesn't have receipt data
+    });
 
-    // Update user's transaction info
-    await supabase
-      .from('users')
-      .update({
-        apple_product_id: transactionInfo.productId,
-        apple_transaction_id: transactionInfo.transactionId,
-        apple_original_transaction_id: transactionInfo.originalTransactionId
-      })
-      .eq('id', userId);
-
-    console.log(`[Apple] Added ${creditInfo.credits} credits to user ${userId} for ${transactionInfo.productId}`);
+    if (result.alreadyProcessed) {
+      console.log(`[Apple] Credits already added for transaction ${transactionInfo.transactionId} (idempotent check)`);
+    } else {
+      console.log(`[Apple] Added ${creditInfo.credits} credits to user ${userId} for ${transactionInfo.productId} (new balance: ${result.creditBalance})`);
+    }
   } catch (error) {
     console.error('[Apple] Failed to add credits:', error);
   }
