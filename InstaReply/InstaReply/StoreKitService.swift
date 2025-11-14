@@ -134,14 +134,64 @@ class StoreKitService: ObservableObject {
             // Continue anyway - receipt might still be valid
         }
 
-        // Get the receipt data (may be empty in simulator)
-        var receiptString = ""
-        if let appStoreReceiptURL = Bundle.main.appStoreReceiptURL,
-           let receiptData = try? Data(contentsOf: appStoreReceiptURL) {
-            receiptString = receiptData.base64EncodedString()
-            print("[StoreKit] Receipt data available (length: \(receiptString.count))")
+        // Check receipt URL immediately
+        if let receiptURL = Bundle.main.appStoreReceiptURL {
+            print("[StoreKit] Receipt URL: \(receiptURL.path)")
+            let fileExists = FileManager.default.fileExists(atPath: receiptURL.path)
+            print("[StoreKit] Receipt file exists: \(fileExists)")
+            if fileExists {
+                if let attrs = try? FileManager.default.attributesOfItem(atPath: receiptURL.path),
+                   let size = attrs[.size] as? Int {
+                    print("[StoreKit] Receipt file size BEFORE sync: \(size) bytes")
+                }
+            }
         } else {
-            print("[StoreKit] ⚠️ No receipt data available (simulator/sandbox mode)")
+            print("[StoreKit] ⚠️ Bundle.main.appStoreReceiptURL is nil")
+        }
+
+        // Wait a moment for receipt to be written to disk after sync
+        print("[StoreKit] Waiting for receipt to be written to disk...")
+        try? await Task.sleep(nanoseconds: 1_000_000_000) // 1 second delay
+
+        // Get the receipt data with retry mechanism
+        var receiptData: Data?
+        var receiptAttempt = 0
+        let maxReceiptAttempts = 6
+
+        while receiptAttempt < maxReceiptAttempts && receiptData == nil {
+            if let appStoreReceiptURL = Bundle.main.appStoreReceiptURL {
+                let fileExists = FileManager.default.fileExists(atPath: appStoreReceiptURL.path)
+                print("[StoreKit] Attempt \(receiptAttempt + 1): Receipt file exists: \(fileExists)")
+
+                if fileExists, let attrs = try? FileManager.default.attributesOfItem(atPath: appStoreReceiptURL.path),
+                   let size = attrs[.size] as? Int {
+                    print("[StoreKit] Attempt \(receiptAttempt + 1): Receipt file size: \(size) bytes")
+                }
+
+                if let data = try? Data(contentsOf: appStoreReceiptURL), data.count > 0 {
+                    receiptData = data
+                    print("[StoreKit] ✅ Receipt data loaded (\(data.count) bytes) on attempt \(receiptAttempt + 1)")
+                    break
+                }
+            }
+
+            receiptAttempt += 1
+            if receiptAttempt < maxReceiptAttempts {
+                print("[StoreKit] ⏳ Receipt not available yet (attempt \(receiptAttempt)/\(maxReceiptAttempts)), retrying...")
+                // Exponential backoff: 1s, 2s, 4s, 8s, 16s
+                let delay = UInt64(pow(2.0, Double(receiptAttempt - 1)) * 1_000_000_000)
+                print("[StoreKit] Waiting \(Double(delay) / 1_000_000_000)s before retry...")
+                try? await Task.sleep(nanoseconds: delay)
+            }
+        }
+
+        var receiptString = ""
+        if let receiptData = receiptData {
+            receiptString = receiptData.base64EncodedString()
+            print("[StoreKit] Receipt string length: \(receiptString.count) characters")
+            print("[StoreKit] Receipt will \(receiptString.count < 100 ? "NOT be validated (too short)" : "be validated") by backend")
+        } else {
+            print("[StoreKit] ❌ No receipt data available after \(maxReceiptAttempts) attempts")
         }
 
         // Get user ID - either from currentUser or extract from token
@@ -190,7 +240,7 @@ class StoreKitService: ObservableObject {
 
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-            print("[StoreKit] Sending purchase to backend...")
+            print("[StoreKit] Sending purchase to backend - Transaction: \(transaction.id), Product: \(transaction.productID), Credits: \(creditAmount)")
             let (data, response) = try await URLSession.shared.data(for: request)
 
             if let httpResponse = response as? HTTPURLResponse {

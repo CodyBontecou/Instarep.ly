@@ -108,7 +108,13 @@ async function validateAppleReceipt(
 
     if (inAppTransactions.length > 0) {
       console.log(`[Receipt Validation] Transaction IDs in receipt: ${inAppTransactions.map(t => t.transaction_id).join(', ')}`);
+      console.log(`[Receipt Validation] Product IDs in receipt: ${inAppTransactions.map(t => t.product_id).join(', ')}`);
       console.log(`[Receipt Validation] Looking for transaction ID: ${transactionId}, product ID: ${productId}`);
+
+      // Log detailed info about each transaction for debugging
+      inAppTransactions.forEach((t, index) => {
+        console.log(`[Receipt Validation] Transaction ${index + 1}: id=${t.transaction_id}, product=${t.product_id}, date=${t.purchase_date}`);
+      });
     }
 
     const transaction = inAppTransactions.find(
@@ -116,7 +122,15 @@ async function validateAppleReceipt(
     );
 
     if (!transaction) {
-      console.log(`[Receipt Validation] Transaction ${transactionId} not found in receipt`);
+      console.log(`[Receipt Validation] ❌ Transaction ${transactionId} with product ${productId} not found in receipt`);
+
+      // Check if transaction exists with different product ID
+      const transactionWithDifferentProduct = inAppTransactions.find(t => t.transaction_id === transactionId);
+      if (transactionWithDifferentProduct) {
+        console.log(`[Receipt Validation] ⚠️ Transaction found but product mismatch: expected ${productId}, got ${transactionWithDifferentProduct.product_id}`);
+        return { valid: false, error: `Product ID mismatch: expected ${productId}, got ${transactionWithDifferentProduct.product_id}` };
+      }
+
       return { valid: false, error: 'Transaction not found in receipt' };
     }
 
