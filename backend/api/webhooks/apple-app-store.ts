@@ -41,6 +41,29 @@ interface TransactionInfo {
   revocationReason?: number;
 }
 
+/**
+ * Determine if an error is retryable (transient) or permanent
+ */
+function isRetryableError(error: Error): boolean {
+  const errorMessage = error.message.toLowerCase();
+
+  // Network/database errors - retryable
+  if (errorMessage.includes('timeout')) return true;
+  if (errorMessage.includes('econnreset')) return true;
+  if (errorMessage.includes('econnrefused')) return true;
+  if (errorMessage.includes('network')) return true;
+  if (errorMessage.includes('database')) return true;
+  if (errorMessage.includes('unavailable')) return true;
+
+  // Parsing/validation errors - non-retryable
+  if (errorMessage.includes('invalid')) return false;
+  if (errorMessage.includes('parse')) return false;
+  if (errorMessage.includes('malformed')) return false;
+
+  // Default to retryable for unknown errors (safer to retry)
+  return true;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -83,9 +106,35 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ received: true });
   } catch (error) {
     console.error('[Apple] Webhook error:', error);
-    return res.status(500).json({
-      error: 'Internal server error',
-      message: error instanceof Error ? error.message : 'Unknown error'
+
+    // Differentiate between retryable and non-retryable errors
+    // Apple will retry webhooks that return 5xx status codes (up to 6 times over 72 hours)
+    // Apple will NOT retry webhooks that return 4xx status codes
+    if (error instanceof Error) {
+      if (isRetryableError(error)) {
+        // Return 503 (Service Unavailable) for transient errors
+        // This signals Apple to retry the webhook
+        return res.status(503).json({
+          error: 'Service temporarily unavailable',
+          message: error.message,
+          retryable: true
+        });
+      } else {
+        // Return 400 (Bad Request) for permanent errors
+        // This signals Apple NOT to retry (data is invalid)
+        return res.status(400).json({
+          error: 'Bad request',
+          message: error.message,
+          retryable: false
+        });
+      }
+    }
+
+    // Unknown error type - default to retryable
+    return res.status(503).json({
+      error: 'Service temporarily unavailable',
+      message: 'Unknown error',
+      retryable: true
     });
   }
 }
@@ -131,6 +180,42 @@ async function storeNotificationUUID(notificationUUID: string): Promise<void> {
 }
 
 /**
+ * Find transaction with retry logic to handle race conditions
+ * Retries with exponential backoff when transaction not found (webhook arriving before purchase endpoint)
+ */
+async function findTransactionWithRetry(
+  transactionId: string,
+  maxRetries: number = 3
+): Promise<{ user_id: string; product_id: string; credit_amount: number } | null> {
+  const initialDelayMs = 500;
+
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    const { data: transaction, error } = await supabase
+      .from('credit_transactions')
+      .select('user_id, product_id, credit_amount')
+      .eq('transaction_id', transactionId)
+      .single();
+
+    if (!error && transaction) {
+      if (attempt > 0) {
+        console.log(`[Apple] Transaction ${transactionId} found on attempt ${attempt + 1}`);
+      }
+      return transaction;
+    }
+
+    // If not the last attempt, wait before retrying
+    if (attempt < maxRetries - 1) {
+      const delayMs = initialDelayMs * Math.pow(2, attempt); // 500ms, 1s, 2s
+      console.log(`[Apple] Transaction ${transactionId} not found, retrying in ${delayMs}ms (attempt ${attempt + 1}/${maxRetries})`);
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+    }
+  }
+
+  console.log(`[Apple] Transaction ${transactionId} not found after ${maxRetries} attempts - purchase may not have been processed via direct API yet`);
+  return null;
+}
+
+/**
  * Process notification based on type
  */
 async function processNotification(
@@ -148,16 +233,13 @@ async function processNotification(
     return;
   }
 
-  // Find user by looking up the transaction in credit_transactions table
+  // Find user by looking up the transaction in credit_transactions table with retry
   // The /api/credit-purchase endpoint creates this record when processing purchases
-  const { data: transaction, error } = await supabase
-    .from('credit_transactions')
-    .select('user_id, product_id, credit_amount')
-    .eq('transaction_id', transactionInfo.transactionId)
-    .single();
+  // Retry logic handles race condition where webhook arrives before purchase endpoint completes
+  const transaction = await findTransactionWithRetry(transactionInfo.transactionId);
 
-  if (error || !transaction) {
-    console.log(`[Apple] User not found for transaction ${transactionInfo.transactionId} - purchase may not have been processed via direct API yet`);
+  if (!transaction) {
+    console.log(`[Apple] User not found for transaction ${transactionInfo.transactionId} after retries - skipping notification`);
     return;
   }
 
