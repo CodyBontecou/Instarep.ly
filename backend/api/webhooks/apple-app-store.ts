@@ -2,6 +2,8 @@ import { VercelRequest, VercelResponse } from '@vercel/node';
 import { supabase } from '../../lib/supabase';
 import { addPurchasedCredits } from '../../lib/credit-system';
 import { getCreditAmountByProductId } from '../../lib/subscription-tiers';
+import { jwtVerify, createRemoteJWKSet } from 'jose';
+import { webhookLogger, creditLogger } from '../../lib/logger';
 
 /**
  * Apple App Store Server Notifications V2
@@ -65,6 +67,8 @@ function isRetryableError(error: Error): boolean {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  const startTime = Date.now();
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -73,20 +77,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const notification = req.body as AppleNotification;
 
     if (!notification.signedPayload) {
+      webhookLogger.warn('Missing signedPayload in Apple webhook');
       return res.status(400).json({ error: 'Missing signedPayload' });
     }
 
-    // Decode the signed payload (in production, you should verify the JWS signature)
-    // For now, we'll decode the base64 payload without verification
-    // TODO: Implement full JWS verification using Apple's public keys
-    const payload = decodeJWS(notification.signedPayload);
+    // Verify and decode the signed payload using Apple's public keys
+    // In production, signature verification is enforced for security
+    const payload = await verifyAndDecodeJWS(notification.signedPayload);
 
-    console.log(`[Apple] Notification received: ${payload.notificationType}, subtype: ${payload.subtype || 'none'}, UUID: ${payload.notificationUUID}`);
+    webhookLogger.webhook({
+      provider: 'apple',
+      type: payload.notificationType,
+      status: 'received',
+      context: {
+        subtype: payload.subtype,
+        uuid: payload.notificationUUID,
+        environment: payload.data.environment,
+      },
+    });
 
     // Check for duplicate notifications using UUID
     const isDuplicate = await checkDuplicateNotification(payload.notificationUUID);
     if (isDuplicate) {
-      console.log(`[Apple] Duplicate notification ${payload.notificationUUID}, skipping`);
+      webhookLogger.webhook({
+        provider: 'apple',
+        type: payload.notificationType,
+        status: 'duplicate',
+        context: { uuid: payload.notificationUUID },
+      });
       return res.status(200).json({ received: true, duplicate: true });
     }
 
@@ -94,7 +112,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     let transactionInfo: TransactionInfo | null = null;
 
     if (payload.data.signedTransactionInfo) {
-      transactionInfo = decodeJWS(payload.data.signedTransactionInfo);
+      transactionInfo = await verifyAndDecodeJWS(payload.data.signedTransactionInfo);
     }
 
     // Process notification based on type
@@ -103,9 +121,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Store notification UUID to prevent duplicates
     await storeNotificationUUID(payload.notificationUUID);
 
+    // Log successful processing with performance metrics
+    const durationMs = Date.now() - startTime;
+    webhookLogger.webhook({
+      provider: 'apple',
+      type: payload.notificationType,
+      status: 'processed',
+      context: {
+        uuid: payload.notificationUUID,
+        durationMs,
+      },
+    });
+
     return res.status(200).json({ received: true });
   } catch (error) {
-    console.error('[Apple] Webhook error:', error);
+    const durationMs = Date.now() - startTime;
+    webhookLogger.error('Apple webhook processing failed', error, { durationMs });
 
     // Differentiate between retryable and non-retryable errors
     // Apple will retry webhooks that return 5xx status codes (up to 6 times over 72 hours)
@@ -114,6 +145,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (isRetryableError(error)) {
         // Return 503 (Service Unavailable) for transient errors
         // This signals Apple to retry the webhook
+        webhookLogger.security({
+          type: 'suspicious_activity',
+          message: 'Retryable webhook error',
+          context: { error: error.message, retryable: true },
+        });
+
         return res.status(503).json({
           error: 'Service temporarily unavailable',
           message: error.message,
@@ -122,6 +159,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       } else {
         // Return 400 (Bad Request) for permanent errors
         // This signals Apple NOT to retry (data is invalid)
+        webhookLogger.security({
+          type: 'invalid_signature',
+          message: 'Non-retryable webhook error',
+          context: { error: error.message, retryable: false },
+        });
+
         return res.status(400).json({
           error: 'Bad request',
           message: error.message,
@@ -140,19 +183,55 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 }
 
 /**
- * Decode JWS (JSON Web Signature) - Basic Base64 decoding
- * In production, you should verify the signature using Apple's public keys
+ * Apple's JWK Set URL for App Store Server API
+ * https://developer.apple.com/documentation/appstoreservernotifications/jwsdecodedheader
  */
-function decodeJWS(jws: string): any {
-  const parts = jws.split('.');
-  if (parts.length !== 3) {
-    throw new Error('Invalid JWS format');
+const APPLE_JWKS_URL = 'https://appleid.apple.com/auth/keys';
+const JWKS = createRemoteJWKSet(new URL(APPLE_JWKS_URL));
+
+/**
+ * Verify and decode JWS (JSON Web Signature) using Apple's public keys
+ * Production: Verifies signature for security
+ * Development: Can skip verification for testing
+ */
+async function verifyAndDecodeJWS(jws: string): Promise<any> {
+  const isProduction = process.env.NODE_ENV === 'production';
+  const skipVerification = process.env.SKIP_APPLE_JWS_VERIFICATION === 'true';
+
+  // In production, ALWAYS verify unless explicitly disabled (dangerous!)
+  if (isProduction && !skipVerification) {
+    try {
+      const { payload } = await jwtVerify(jws, JWKS, {
+        issuer: 'https://appleid.apple.com',
+      });
+      console.log('[Apple] ✓ JWS signature verified');
+      return payload;
+    } catch (error) {
+      console.error('[Apple] ❌ JWS signature verification failed:', error);
+      throw new Error('Invalid JWS signature');
+    }
   }
 
-  // Decode the payload (second part)
-  const payload = parts[1];
-  const decodedPayload = Buffer.from(payload, 'base64').toString('utf-8');
-  return JSON.parse(decodedPayload);
+  // Development mode: Basic decoding without verification
+  // WARNING: Only use in development/testing!
+  if (!isProduction || skipVerification) {
+    if (skipVerification) {
+      console.warn('[Apple] ⚠️ WARNING: Skipping JWS verification (DANGEROUS in production!)');
+    } else {
+      console.log('[Apple] Development mode: Decoding JWS without verification');
+    }
+
+    const parts = jws.split('.');
+    if (parts.length !== 3) {
+      throw new Error('Invalid JWS format');
+    }
+
+    const payload = parts[1];
+    const decodedPayload = Buffer.from(payload, 'base64').toString('utf-8');
+    return JSON.parse(decodedPayload);
+  }
+
+  throw new Error('JWS verification configuration error');
 }
 
 /**
@@ -279,7 +358,10 @@ async function handleCreditPurchase(
   const creditInfo = getCreditAmountByProductId(transactionInfo.productId);
 
   if (!creditInfo) {
-    console.error(`[Apple] Unknown product ID: ${transactionInfo.productId}`);
+    webhookLogger.error('Unknown product ID in webhook', undefined, {
+      productId: transactionInfo.productId,
+      transactionId: transactionInfo.transactionId,
+    });
     return;
   }
 
@@ -294,12 +376,27 @@ async function handleCreditPurchase(
     });
 
     if (result.alreadyProcessed) {
-      console.log(`[Apple] Credits already added for transaction ${transactionInfo.transactionId} (idempotent check)`);
+      webhookLogger.info('Credits already added (idempotent)', {
+        userId,
+        transactionId: transactionInfo.transactionId,
+        creditAmount: creditInfo.credits,
+        balance: result.creditBalance,
+      });
     } else {
-      console.log(`[Apple] Added ${creditInfo.credits} credits to user ${userId} for ${transactionInfo.productId} (new balance: ${result.creditBalance})`);
+      creditLogger.creditTransaction({
+        action: 'purchase',
+        userId,
+        transactionId: transactionInfo.transactionId,
+        creditAmount: creditInfo.credits,
+        balance: result.creditBalance,
+        source: 'webhook',
+      });
     }
   } catch (error) {
-    console.error('[Apple] Failed to add credits:', error);
+    webhookLogger.error('Failed to add credits via webhook', error, {
+      userId,
+      transactionId: transactionInfo.transactionId,
+    });
   }
 }
 

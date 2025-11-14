@@ -5,6 +5,7 @@ import {
   validateProductId,
   CREDIT_CONFIG,
 } from '../lib/credit-system';
+import { creditLogger, apiLogger } from '../lib/logger';
 
 /**
  * Apple Receipt Validation (simplified for consumables)
@@ -150,6 +151,8 @@ async function validateAppleReceipt(
  * Process Apple StoreKit credit purchases
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  const startTime = Date.now();
+
   // Only allow POST requests
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -226,12 +229,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    // Validate Apple receipt (skip for simulator/sandbox testing)
-    // Real Apple receipts are hundreds of characters when base64 encoded
-    // Empty or very short receipts indicate simulator testing
-    const skipValidation = !body.receipt || body.receipt.length < 100;
+    // Validate Apple receipt
+    // In production, ALWAYS validate receipts for security
+    // In development/sandbox, allow empty receipts for testing (simulator, unit tests)
+    const isProduction = process.env.NODE_ENV === 'production';
+    const hasReceipt = body.receipt && body.receipt.length >= 100;
 
-    if (!skipValidation) {
+    if (isProduction && !hasReceipt) {
+      console.error('[Credit Purchase] ❌ PRODUCTION: Receipt required but missing or too short');
+      return res.status(400).json({
+        error: 'Invalid receipt',
+        message: 'Receipt validation required in production',
+      });
+    }
+
+    if (hasReceipt) {
       const receiptValidation = await validateAppleReceipt(
         body.receipt,
         body.transactionId,
@@ -239,14 +251,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       );
 
       if (!receiptValidation.valid) {
-        console.log('[Credit Purchase] Receipt validation failed:', receiptValidation.error);
+        console.error('[Credit Purchase] Receipt validation failed:', receiptValidation.error);
         return res.status(400).json({
           error: 'Invalid receipt',
           message: receiptValidation.error || 'Receipt validation failed',
         });
       }
+      console.log('[Credit Purchase] ✓ Receipt validated successfully');
     } else {
-      console.log('[Credit Purchase] ⚠️ Skipping receipt validation (simulator/sandbox - no valid receipt provided)');
+      // Only allowed in development/sandbox
+      console.warn('[Credit Purchase] ⚠️ DEVELOPMENT: Skipping receipt validation (simulator/sandbox testing)');
     }
 
     // Add purchased credits (with idempotency)
@@ -267,10 +281,33 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (result.alreadyProcessed) {
-      console.log(`[Credit Purchase] Transaction ${body.transactionId} already processed (idempotent), balance: ${result.creditBalance}`);
+      apiLogger.info('Transaction already processed (idempotent)', {
+        userId,
+        transactionId: body.transactionId,
+        creditBalance: result.creditBalance,
+      });
     } else {
-      console.log(`[Credit Purchase] Successfully added ${body.creditAmount} credits for user ${userId}, new balance: ${result.creditBalance}`);
+      creditLogger.creditTransaction({
+        action: 'purchase',
+        userId,
+        transactionId: body.transactionId,
+        creditAmount: body.creditAmount,
+        balance: result.creditBalance,
+        source: 'api',
+      });
     }
+
+    // Log performance metrics
+    const durationMs = Date.now() - startTime;
+    apiLogger.performance({
+      operation: 'credit_purchase',
+      durationMs,
+      context: {
+        userId,
+        productId: body.productId,
+        creditAmount: body.creditAmount,
+      },
+    });
 
     // Return success response
     return res.status(200).json({
@@ -280,7 +317,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       alreadyProcessed: result.alreadyProcessed,
     });
   } catch (error) {
-    console.error('Credit purchase error:', error);
+    const durationMs = Date.now() - startTime;
+    apiLogger.error('Credit purchase failed', error, { durationMs });
 
     // Check if it's a duplicate transaction error (409)
     if (error instanceof Error && error.message.includes('duplicate')) {
