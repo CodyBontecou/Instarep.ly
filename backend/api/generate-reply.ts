@@ -95,9 +95,12 @@ function buildSystemPrompt(settings?: ReplyRequest['settings'], language?: strin
   }
 
   // Add emoji guidance
-  if (settings?.includeEmojis) {
+  if (settings?.includeEmojis === true) {
     prompt += `- Use emojis naturally when appropriate to enhance your reply\n`;
+  } else if (settings?.includeEmojis === false) {
+    prompt += `- CRITICAL: Absolutely do NOT include any emojis in your reply. No emojis whatsoever.\n`;
   } else {
+    // Default behavior when not specified - no emojis
     prompt += `- Do not use emojis in your reply\n`;
   }
 
@@ -114,6 +117,12 @@ function buildSystemPrompt(settings?: ReplyRequest['settings'], language?: strin
   prompt += '\nIMPORTANT:\n';
   prompt += `- Generate ONLY the reply text in ${languageName}, no quotes or explanations\n`;
   prompt += `- The entire response MUST be in ${languageName}\n`;
+
+  // Reinforce the emoji instruction in the IMPORTANT section
+  if (settings?.includeEmojis === false) {
+    prompt += '- REMINDER: Do NOT use ANY emojis. This is a strict requirement.\n';
+  }
+
   prompt += '- Be authentic and human-like\n';
   prompt += '- Match the energy of the comment';
 
@@ -157,6 +166,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     console.log(`  Language: ${body.language || 'not specified (default: en)'}`);
     console.log(`  Comment: "${body.comment.substring(0, 50)}${body.comment.length > 50 ? '...' : ''}"`);
     console.log(`  Preset: ${body.settings?.preset || 'not specified'}`);
+    console.log(`  Include Emojis: ${body.settings?.includeEmojis ?? 'not specified (undefined)'} (type: ${typeof body.settings?.includeEmojis})`);
 
     // Validate request
     if (!body.comment || typeof body.comment !== 'string') {
