@@ -406,7 +406,7 @@ struct GetStartedPage: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(hasDataProcessingConsent ? Color.brandPrimary : Color.gray)
+                    .background(hasDataProcessingConsent ? Color.green : Color.gray)
                     .cornerRadius(12)
             }
             .disabled(!hasDataProcessingConsent)
