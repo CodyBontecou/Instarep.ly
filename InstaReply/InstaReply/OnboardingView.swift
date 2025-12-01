@@ -131,7 +131,7 @@ struct SetupPage: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(Color.brandPrimary)
+                .background(Color.red)
                 .cornerRadius(12)
             }
             .padding(.horizontal, 32)
