@@ -232,7 +232,7 @@ class StoreKitService: ObservableObject {
 
             let body: [String: Any] = [
                 "userId": userId,
-                "transactionJWS": transaction.jwsRepresentation,  // StoreKit 2 JWS token (modern)
+                "transactionJWS": String(data: transaction.jsonRepresentation, encoding: .utf8) ?? "",  // StoreKit 2 JWS token (modern)
                 "receipt": receiptString,                         // Legacy receipt (fallback)
                 "transactionId": String(transaction.id),
                 "productId": transaction.productID,
