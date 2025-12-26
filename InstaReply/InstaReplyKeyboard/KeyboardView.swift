@@ -71,7 +71,7 @@ struct KeyboardView: View {
             )
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
-            .background(Color.keyboardBackground.opacity(0.95))
+            .background(Color.clear)
 
             // Native-style QWERTY Keyboard
             if storage.hasAuthToken() {
@@ -83,7 +83,7 @@ struct KeyboardView: View {
                 NotAuthenticatedView()
             }
         }
-        .background(Color.keyboardBackground)
+        .background(Color.clear)
         .overlay(
             // Overlays
             Group {
@@ -584,7 +584,7 @@ struct QWERTYKeyboardView: View {
             .padding(.vertical, 8)
             .padding(.horizontal, 3)
         }
-        .background(Color.keyboardBackground)
+        .background(Color.clear)
     }
 
     private func getCurrentWord() -> String? {
