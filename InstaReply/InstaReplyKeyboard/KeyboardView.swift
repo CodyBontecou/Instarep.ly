@@ -29,6 +29,7 @@ struct KeyboardView: View {
     @State private var selectedProfile: UserProfile?
     @State private var isLoadingProfiles = false
     @State private var showInsufficientCreditsError = false
+    @State private var currentSuggestions: [String] = []
 
     // Cache management for stats
     @State private var lastStatsFetchTime: Date?
@@ -54,13 +55,19 @@ struct KeyboardView: View {
             CompactToolbarView(
                 selectedProfile: selectedProfile,
                 isGenerating: $isGenerating,
+                currentSuggestions: currentSuggestions,
+                controller: controller,
                 onProfileTap: {
                     // Open app to profile management
                     if let url = URL(string: "instarep://settings/profiles") {
                         openURL(url)
                     }
                 },
-                onGenerateTap: generateReplyFromClipboard
+                onGenerateTap: generateReplyFromClipboard,
+                onSuggestionTap: { suggestion in
+                    replaceCurrentWord(with: suggestion)
+                    currentSuggestions = []
+                }
             )
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
@@ -68,7 +75,10 @@ struct KeyboardView: View {
 
             // Native-style QWERTY Keyboard
             if storage.hasAuthToken() {
-                QWERTYKeyboardView(controller: controller)
+                QWERTYKeyboardView(
+                    controller: controller,
+                    currentSuggestions: $currentSuggestions
+                )
             } else {
                 NotAuthenticatedView()
             }
@@ -170,6 +180,28 @@ struct KeyboardView: View {
             backgroundTasks.forEach { $0.cancel() }
             backgroundTasks.removeAll()
         }
+    }
+
+    private func replaceCurrentWord(with suggestion: String) {
+        guard let currentWord = getCurrentWord() else { return }
+
+        // Delete the current word
+        for _ in 0..<currentWord.count {
+            controller?.deleteBackward()
+        }
+
+        // Insert the suggestion
+        controller?.insertText(suggestion)
+    }
+
+    private func getCurrentWord() -> String? {
+        guard let textBefore = controller?.textDocumentProxy.documentContextBeforeInput else {
+            return nil
+        }
+
+        // Get the last word (split by spaces)
+        let components = textBefore.components(separatedBy: CharacterSet.whitespacesAndNewlines)
+        return components.last?.filter { $0.isLetter }
     }
 
     private func generateReplyFromClipboard() {
@@ -395,44 +427,69 @@ struct KeyboardView: View {
 struct CompactToolbarView: View {
     let selectedProfile: UserProfile?
     @Binding var isGenerating: Bool
+    let currentSuggestions: [String]
+    weak var controller: KeyboardViewController?
     let onProfileTap: () -> Void
     let onGenerateTap: () -> Void
+    let onSuggestionTap: (String) -> Void
 
     var body: some View {
         HStack(spacing: 12) {
-            // Profile Avatar (Left)
-            Button(action: onProfileTap) {
-                HStack(spacing: 6) {
-                    if let profile = selectedProfile {
-                        Image(systemName: profile.preset.icon)
-                            .font(.system(size: 14))
-                            .foregroundColor(.white)
-                            .frame(width: 28, height: 28)
-                            .background(
-                                LinearGradient(
-                                    colors: [Color.brandPrimary, Color.brandMedium],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
+            // Show suggestions OR profile avatar (Left)
+            if !currentSuggestions.isEmpty {
+                // Suggestions
+                HStack(spacing: 8) {
+                    ForEach(currentSuggestions.prefix(3), id: \.self) { suggestion in
+                        Button(action: {
+                            triggerHaptic()
+                            onSuggestionTap(suggestion)
+                        }) {
+                            Text(suggestion)
+                                .font(.system(size: 14, weight: .regular))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Color.keyboardLetterKey)
+                                .cornerRadius(6)
+                                .shadow(color: .black.opacity(0.2), radius: 1, x: 0, y: 0.5)
+                        }
+                    }
+                }
+            } else {
+                // Profile Avatar
+                Button(action: onProfileTap) {
+                    HStack(spacing: 6) {
+                        if let profile = selectedProfile {
+                            Image(systemName: profile.preset.icon)
+                                .font(.system(size: 14))
+                                .foregroundColor(.white)
+                                .frame(width: 28, height: 28)
+                                .background(
+                                    LinearGradient(
+                                        colors: [Color.brandPrimary, Color.brandMedium],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
                                 )
-                            )
-                            .clipShape(Circle())
+                                .clipShape(Circle())
 
-                        Text(profile.name)
-                            .font(.caption)
-                            .foregroundColor(.primary)
-                            .lineLimit(1)
-                    } else {
-                        Image(systemName: "person.crop.circle")
-                            .font(.system(size: 14))
-                            .foregroundColor(.secondary)
-                            .frame(width: 28, height: 28)
-                            .background(Color(.systemGray4))
-                            .clipShape(Circle())
+                            Text(profile.name)
+                                .font(.caption)
+                                .foregroundColor(.primary)
+                                .lineLimit(1)
+                        } else {
+                            Image(systemName: "person.crop.circle")
+                                .font(.system(size: 14))
+                                .foregroundColor(.secondary)
+                                .frame(width: 28, height: 28)
+                                .background(Color(.systemGray4))
+                                .clipShape(Circle())
 
-                        Text("No Profile")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .lineLimit(1)
+                            Text("No Profile")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                                .lineLimit(1)
+                        }
                     }
                 }
             }
@@ -487,10 +544,10 @@ enum KeyboardMode {
 
 struct QWERTYKeyboardView: View {
     weak var controller: KeyboardViewController?
+    @Binding var currentSuggestions: [String]
     @State private var isShifted = false
     @State private var isCapsLock = false
     @State private var keyboardMode: KeyboardMode = .letters
-    @State private var currentSuggestions: [String] = []
 
     private let textChecker = UITextChecker()
 
@@ -514,11 +571,6 @@ struct QWERTYKeyboardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Autocorrect suggestions bar
-            if !currentSuggestions.isEmpty && keyboardMode == .letters {
-                suggestionBar
-            }
-
             Group {
                 switch keyboardMode {
                 case .letters:
@@ -533,45 +585,6 @@ struct QWERTYKeyboardView: View {
             .padding(.horizontal, 3)
         }
         .background(Color.keyboardBackground)
-    }
-
-    // MARK: - Autocorrect Suggestion Bar
-
-    private var suggestionBar: some View {
-        HStack(spacing: 8) {
-            ForEach(currentSuggestions.prefix(3), id: \.self) { suggestion in
-                Button(action: {
-                    triggerHaptic()
-                    replaceCurrentWord(with: suggestion)
-                    currentSuggestions = []
-                }) {
-                    Text(suggestion)
-                        .font(.system(size: 14, weight: .regular))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(Color.keyboardLetterKey)
-                        .cornerRadius(6)
-                        .shadow(color: .black.opacity(0.2), radius: 1, x: 0, y: 0.5)
-                }
-            }
-            Spacer()
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(Color.keyboardBackground.opacity(0.95))
-    }
-
-    private func replaceCurrentWord(with suggestion: String) {
-        guard let currentWord = getCurrentWord() else { return }
-
-        // Delete the current word
-        for _ in 0..<currentWord.count {
-            controller?.deleteBackward()
-        }
-
-        // Insert the suggestion
-        controller?.insertText(suggestion)
     }
 
     private func getCurrentWord() -> String? {
