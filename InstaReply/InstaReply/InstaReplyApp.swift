@@ -16,6 +16,7 @@ struct InstaReplyApp: App {
     @State private var showPaywallFromDeepLink = false
     @State private var showSettingsFromDeepLink = false
     @State private var showCreateProfileFromDeepLink = false
+    @State private var showProfilesFromDeepLink = false
     @StateObject private var localizationManager = LocalizationManager.shared
 
     init() {
@@ -32,7 +33,8 @@ struct InstaReplyApp: App {
                     ContentView(
                         showPaywallFromDeepLink: $showPaywallFromDeepLink,
                         showSettingsFromDeepLink: $showSettingsFromDeepLink,
-                        showCreateProfileFromDeepLink: $showCreateProfileFromDeepLink
+                        showCreateProfileFromDeepLink: $showCreateProfileFromDeepLink,
+                        showProfilesFromDeepLink: $showProfilesFromDeepLink
                     )
                 } else {
                     OnboardingView(hasCompletedOnboarding: $hasCompletedOnboarding)
@@ -224,6 +226,9 @@ struct InstaReplyApp: App {
         if path == "/profiles/new" {
             print("📝 Navigate to create profile")
             showCreateProfileFromDeepLink = true
+        } else if path == "/profiles" {
+            print("📝 Navigate to profiles")
+            showProfilesFromDeepLink = true
         } else {
             showSettingsFromDeepLink = true
         }

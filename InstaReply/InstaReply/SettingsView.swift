@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Binding var showCreateProfileFromDeepLink: Bool
+    @Binding var showProfilesFromDeepLink: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @StateObject private var storeKitService = StoreKitService.shared
@@ -355,10 +356,14 @@ struct SettingsView: View {
                 loadSettings()
 
                 // Check if we should navigate to profiles on appear
-                if showCreateProfileFromDeepLink {
+                if showCreateProfileFromDeepLink || showProfilesFromDeepLink {
                     // Delay slightly to let the view hierarchy settle
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                         navigateToProfiles = true
+                        // Reset the showProfilesFromDeepLink flag (showCreateProfileFromDeepLink is handled by ProfilesView)
+                        if showProfilesFromDeepLink {
+                            showProfilesFromDeepLink = false
+                        }
                     }
                 }
             }
@@ -367,6 +372,15 @@ struct SettingsView: View {
                     // Navigate to profiles when deep link triggers it
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                         navigateToProfiles = true
+                    }
+                }
+            }
+            .onChange(of: showProfilesFromDeepLink) { newValue in
+                if newValue {
+                    // Navigate to profiles when deep link triggers it
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        navigateToProfiles = true
+                        showProfilesFromDeepLink = false
                     }
                 }
             }
@@ -475,6 +489,9 @@ struct SettingsView: View {
 }
 
 #Preview {
-    SettingsView(showCreateProfileFromDeepLink: .constant(false))
-        .environmentObject(LocalizationManager.shared)
+    SettingsView(
+        showCreateProfileFromDeepLink: .constant(false),
+        showProfilesFromDeepLink: .constant(false)
+    )
+    .environmentObject(LocalizationManager.shared)
 }

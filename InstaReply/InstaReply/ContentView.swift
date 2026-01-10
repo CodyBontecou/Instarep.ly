@@ -11,6 +11,7 @@ struct ContentView: View {
     @Binding var showPaywallFromDeepLink: Bool
     @Binding var showSettingsFromDeepLink: Bool
     @Binding var showCreateProfileFromDeepLink: Bool
+    @Binding var showProfilesFromDeepLink: Bool
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var showingSettings = false
@@ -184,6 +185,7 @@ struct ContentView: View {
             .sheet(isPresented: $showingSettings) {
                 SettingsView(
                     showCreateProfileFromDeepLink: $showCreateProfileFromDeepLink,
+                    showProfilesFromDeepLink: $showProfilesFromDeepLink,
                     onSignOut: {
                         // No need to set isAuthenticated - AuthService will handle it
                     }
@@ -220,6 +222,13 @@ struct ContentView: View {
                 if newValue {
                     showingSettings = true
                     // showCreateProfileFromDeepLink will be handled by SettingsView
+                }
+            }
+            .onChange(of: showProfilesFromDeepLink) { newValue in
+                // Show settings when profiles deep link triggers it
+                if newValue {
+                    showingSettings = true
+                    // showProfilesFromDeepLink will be handled by SettingsView
                 }
             }
         }
@@ -746,6 +755,7 @@ extension View {
     ContentView(
         showPaywallFromDeepLink: .constant(false),
         showSettingsFromDeepLink: .constant(false),
-        showCreateProfileFromDeepLink: .constant(false)
+        showCreateProfileFromDeepLink: .constant(false),
+        showProfilesFromDeepLink: .constant(false)
     )
 }
