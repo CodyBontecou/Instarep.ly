@@ -29,6 +29,7 @@ struct KeyboardView: View {
     @State private var selectedProfile: UserProfile?
     @State private var isLoadingProfiles = false
     @State private var showInsufficientCreditsError = false
+    @State private var showSignInRequired = false
     @State private var showProfilePicker = false
     @State private var currentSuggestions: [String] = []
 
@@ -60,6 +61,7 @@ struct KeyboardView: View {
                 showProfilePicker: $showProfilePicker,
                 currentSuggestions: currentSuggestions,
                 controller: controller,
+                isAuthenticated: storage.hasAuthToken(),
                 onProfileTap: {
                     // Open app to profile management
                     if let url = URL(string: "instarep://settings/profiles") {
@@ -70,21 +72,22 @@ struct KeyboardView: View {
                 onSuggestionTap: { suggestion in
                     replaceCurrentWord(with: suggestion)
                     currentSuggestions = []
+                },
+                onAuthRequired: {
+                    withAnimation {
+                        showSignInRequired = true
+                    }
                 }
             )
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
             .background(Color.clear)
 
-            // Native-style QWERTY Keyboard
-            if storage.hasAuthToken() {
-                QWERTYKeyboardView(
-                    controller: controller,
-                    currentSuggestions: $currentSuggestions
-                )
-            } else {
-                NotAuthenticatedView()
-            }
+            // Native-style QWERTY Keyboard (always shown, even when not authenticated)
+            QWERTYKeyboardView(
+                controller: controller,
+                currentSuggestions: $currentSuggestions
+            )
         }
         .background(Color.clear)
         .overlay(
@@ -159,6 +162,27 @@ struct KeyboardView: View {
                     .animation(.easeInOut(duration: 0.2), value: showInsufficientCreditsError)
                 }
 
+                // Sign In Required Modal
+                if showSignInRequired {
+                    ZStack {
+                        Color.black.opacity(0.3)
+                            .ignoresSafeArea()
+                            .onTapGesture {
+                                withAnimation {
+                                    showSignInRequired = false
+                                }
+                            }
+
+                        SignInRequiredModal(
+                            showModal: $showSignInRequired
+                        )
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 16)
+                    }
+                    .transition(.opacity)
+                    .animation(.easeInOut(duration: 0.2), value: showSignInRequired)
+                }
+
                 // Profile Picker Dropdown
                 if showProfilePicker {
                     ProfilePickerView(
@@ -225,6 +249,14 @@ struct KeyboardView: View {
     }
 
     private func generateReplyFromClipboard() {
+        // Check authentication first
+        guard storage.hasAuthToken() else {
+            withAnimation {
+                showSignInRequired = true
+            }
+            return
+        }
+
         // Check clipboard access
         guard UIPasteboard.general.hasStrings,
               let clipboardText = UIPasteboard.general.string,
@@ -618,9 +650,11 @@ struct CompactToolbarView: View {
     @Binding var showProfilePicker: Bool
     let currentSuggestions: [String]
     weak var controller: KeyboardViewController?
+    let isAuthenticated: Bool
     let onProfileTap: () -> Void
     let onGenerateTap: () -> Void
     let onSuggestionTap: (String) -> Void
+    let onAuthRequired: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
@@ -648,6 +682,11 @@ struct CompactToolbarView: View {
                 // Profile Selector with dropdown chevron
                 Button(action: {
                     triggerHaptic()
+                    // Require auth to access profile features
+                    guard isAuthenticated else {
+                        onAuthRequired()
+                        return
+                    }
                     withAnimation(.easeInOut(duration: 0.2)) {
                         showProfilePicker.toggle()
                     }
@@ -1287,6 +1326,67 @@ struct KeyButton: View {
         .background(isSpecialKey ? Color.keyboardSpecialKey : Color.keyboardLetterKey)
         .cornerRadius(6)
         .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
+    }
+}
+
+// MARK: - Sign In Required Modal
+
+struct SignInRequiredModal: View {
+    @Binding var showModal: Bool
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(spacing: 16) {
+            // Icon
+            Image(systemName: "person.circle.fill")
+                .font(.system(size: 40))
+                .foregroundColor(.blue)
+
+            // Message
+            VStack(spacing: 8) {
+                Text("Sign In Required")
+                    .font(.headline)
+                    .foregroundColor(.primary)
+
+                Text("Sign in to the InstaReply app to use AI features and manage your profiles.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            // CTA Button
+            Button(action: {
+                if let url = URL(string: "instarep://") {
+                    openURL(url)
+                }
+            }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.right.circle.fill")
+                    Text("Open InstaReply")
+                        .fontWeight(.semibold)
+                }
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Color.brandPrimary)
+                .cornerRadius(10)
+            }
+
+            // Dismiss Button
+            Button(action: {
+                withAnimation {
+                    showModal = false
+                }
+            }) {
+                Text("Maybe Later")
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .padding(24)
+        .background(Color(.systemBackground))
+        .cornerRadius(16)
+        .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 4)
     }
 }
 
