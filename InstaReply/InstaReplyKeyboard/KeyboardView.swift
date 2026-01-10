@@ -446,7 +446,7 @@ struct CompactToolbarView: View {
                         }) {
                             Text(suggestion)
                                 .font(.system(size: 14, weight: .regular))
-                                .foregroundColor(.white)
+                                .foregroundColor(.keyboardKeyText)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
                                 .background(Color.keyboardLetterKey)
@@ -526,9 +526,31 @@ struct CompactToolbarView: View {
 // MARK: - Keyboard Colors
 
 extension Color {
-    // Native iOS keyboard colors for dark mode
-    static let keyboardLetterKey = Color(red: 0.23, green: 0.23, blue: 0.24) // #3A3A3C
-    static let keyboardSpecialKey = Color(red: 0.27, green: 0.27, blue: 0.28) // Slightly lighter for shift/delete/etc
+    // Native iOS keyboard colors - adaptive for light/dark mode
+    static let keyboardLetterKey = Color(UIColor { traitCollection in
+        if traitCollection.userInterfaceStyle == .dark {
+            return UIColor(red: 0.26, green: 0.26, blue: 0.28, alpha: 1.0) // Dark mode: #424246
+        } else {
+            return UIColor.white // Light mode: white keys
+        }
+    })
+
+    static let keyboardSpecialKey = Color(UIColor { traitCollection in
+        if traitCollection.userInterfaceStyle == .dark {
+            return UIColor(red: 0.37, green: 0.37, blue: 0.39, alpha: 1.0) // Dark mode: #5E5E63
+        } else {
+            return UIColor(red: 0.68, green: 0.70, blue: 0.74, alpha: 1.0) // Light mode: #AEB3BD
+        }
+    })
+
+    static let keyboardKeyText = Color(UIColor { traitCollection in
+        if traitCollection.userInterfaceStyle == .dark {
+            return UIColor.white
+        } else {
+            return UIColor.black
+        }
+    })
+
     static let keyboardBackground = Color(red: 0.11, green: 0.11, blue: 0.12) // Dark background
 }
 
@@ -689,11 +711,11 @@ struct QWERTYKeyboardView: View {
                 }) {
                     Image(systemName: isCapsLock ? "capslock.fill" : (isShifted ? "shift.fill" : "shift"))
                         .font(.system(size: 18, weight: .light))
-                        .foregroundColor(.white)
+                        .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 42)
-                .background(Color.keyboardSpecialKey)
+                .background(Color.keyboardLetterKey)
                 .cornerRadius(6)
                 .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
 
@@ -725,11 +747,11 @@ struct QWERTYKeyboardView: View {
                 }) {
                     Image(systemName: "delete.left")
                         .font(.system(size: 18, weight: .light))
-                        .foregroundColor(.white)
+                        .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 42)
-                .background(Color.keyboardSpecialKey)
+                .background(Color.keyboardLetterKey)
                 .cornerRadius(6)
                 .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
             }
@@ -746,11 +768,11 @@ struct QWERTYKeyboardView: View {
                 }) {
                     Text("123")
                         .font(.system(size: 16, weight: .regular))
-                        .foregroundColor(.white)
+                        .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 42)
-                .background(Color.keyboardSpecialKey)
+                .background(Color.keyboardLetterKey)
                 .cornerRadius(6)
                 .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
 
@@ -763,7 +785,7 @@ struct QWERTYKeyboardView: View {
                 }) {
                     Text("space")
                         .font(.system(size: 16, weight: .regular))
-                        .foregroundColor(.white)
+                        .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 42)
@@ -837,11 +859,11 @@ struct QWERTYKeyboardView: View {
                 }) {
                     Text("#+=")
                         .font(.system(size: 16, weight: .regular))
-                        .foregroundColor(.white)
+                        .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 42)
-                .background(Color.keyboardSpecialKey)
+                .background(Color.keyboardLetterKey)
                 .cornerRadius(6)
                 .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
 
@@ -861,11 +883,11 @@ struct QWERTYKeyboardView: View {
                 }) {
                     Image(systemName: "delete.left")
                         .font(.system(size: 18, weight: .light))
-                        .foregroundColor(.white)
+                        .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 42)
-                .background(Color.keyboardSpecialKey)
+                .background(Color.keyboardLetterKey)
                 .cornerRadius(6)
                 .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
             }
@@ -880,11 +902,11 @@ struct QWERTYKeyboardView: View {
                 }) {
                     Text("ABC")
                         .font(.system(size: 16, weight: .regular))
-                        .foregroundColor(.white)
+                        .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 42)
-                .background(Color.keyboardSpecialKey)
+                .background(Color.keyboardLetterKey)
                 .cornerRadius(6)
                 .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
 
@@ -895,7 +917,7 @@ struct QWERTYKeyboardView: View {
                 }) {
                     Text("space")
                         .font(.system(size: 16, weight: .regular))
-                        .foregroundColor(.white)
+                        .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 42)
@@ -967,11 +989,11 @@ struct QWERTYKeyboardView: View {
                 }) {
                     Text("123")
                         .font(.system(size: 16, weight: .regular))
-                        .foregroundColor(.white)
+                        .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 42)
-                .background(Color.keyboardSpecialKey)
+                .background(Color.keyboardLetterKey)
                 .cornerRadius(6)
                 .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
 
@@ -991,11 +1013,11 @@ struct QWERTYKeyboardView: View {
                 }) {
                     Image(systemName: "delete.left")
                         .font(.system(size: 18, weight: .light))
-                        .foregroundColor(.white)
+                        .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 42)
-                .background(Color.keyboardSpecialKey)
+                .background(Color.keyboardLetterKey)
                 .cornerRadius(6)
                 .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
             }
@@ -1010,11 +1032,11 @@ struct QWERTYKeyboardView: View {
                 }) {
                     Text("ABC")
                         .font(.system(size: 16, weight: .regular))
-                        .foregroundColor(.white)
+                        .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 42)
-                .background(Color.keyboardSpecialKey)
+                .background(Color.keyboardLetterKey)
                 .cornerRadius(6)
                 .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
 
@@ -1025,7 +1047,7 @@ struct QWERTYKeyboardView: View {
                 }) {
                     Text("space")
                         .font(.system(size: 16, weight: .regular))
-                        .foregroundColor(.white)
+                        .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 42)
@@ -1075,7 +1097,7 @@ struct KeyButton: View {
         }) {
             Text(title)
                 .font(.system(size: 20, weight: .regular))
-                .foregroundColor(.white)
+                .foregroundColor(.keyboardKeyText)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(height: 42)
