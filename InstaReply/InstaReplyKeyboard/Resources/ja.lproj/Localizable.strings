@@ -82,7 +82,6 @@
 /* About */
 "about.title" = "アプリについて";
 "about.version" = "バージョン";
-"about.replies_generated" = "生成された返信数";
 "about.reset_settings" = "設定をリセット";
 "about.log_out" = "ログアウト";
 
@@ -198,7 +197,6 @@
 "content.stats.never_expires" = "無期限";
 "content.stats.free_today_label" = "今日の無料：%d/%d";
 "content.stats.resets_label" = "リセット：%@";
-"content.stats.replies_generated" = "生成された返信";
 "content.stats.failed_to_load" = "使用統計の読み込みに失敗しました";
 "content.toast.keyboard_ready" = "キーボード準備完了！任意のアプリで切り替えてください。";
 "content.premium.upgrade_button" = "プレミアムにアップグレード";

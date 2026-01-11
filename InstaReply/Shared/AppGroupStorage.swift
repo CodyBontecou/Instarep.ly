@@ -121,17 +121,6 @@ class AppGroupStorage {
         }
     }
 
-    // MARK: - Usage Statistics (Optional)
-
-    func incrementUsageCount() {
-        let current = userDefaults?.integer(forKey: "usage_count") ?? 0
-        userDefaults?.set(current + 1, forKey: "usage_count")
-    }
-
-    func getUsageCount() -> Int {
-        return userDefaults?.integer(forKey: "usage_count") ?? 0
-    }
-
     // MARK: - Device ID Management (Keychain-backed for persistence)
 
     private let deviceIdKeychainKey = "device_id"

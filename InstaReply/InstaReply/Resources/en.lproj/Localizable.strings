@@ -82,7 +82,6 @@
 /* About */
 "about.title" = "About";
 "about.version" = "Version";
-"about.replies_generated" = "Replies Generated";
 "about.reset_settings" = "Reset Settings";
 "about.log_out" = "Log out";
 
@@ -208,7 +207,6 @@
 "content.stats.never_expires" = "Never expires";
 "content.stats.free_today_label" = "Free Today: %d/%d";
 "content.stats.resets_label" = "Resets: %@";
-"content.stats.replies_generated" = "Replies Generated";
 "content.stats.failed_to_load" = "Failed to load usage stats";
 "content.toast.keyboard_ready" = "Keyboard Ready! Switch to it in any app.";
 "content.premium.upgrade_button" = "Upgrade to Premium";

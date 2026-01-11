@@ -82,7 +82,6 @@
 /* About */
 "about.title" = "О приложении";
 "about.version" = "Версия";
-"about.replies_generated" = "Ответов сгенерировано";
 "about.reset_settings" = "Сбросить настройки";
 "about.log_out" = "Выйти";
 
@@ -198,7 +197,6 @@
 "content.stats.never_expires" = "Никогда не истекает";
 "content.stats.free_today_label" = "Бесплатно сегодня: %d/%d";
 "content.stats.resets_label" = "Сброс: %@";
-"content.stats.replies_generated" = "Ответов сгенерировано";
 "content.stats.failed_to_load" = "Не удалось загрузить статистику использования";
 "content.toast.keyboard_ready" = "Клавиатура готова! Переключитесь на неё в любом приложении.";
 "content.premium.upgrade_button" = "Перейти на премиум";

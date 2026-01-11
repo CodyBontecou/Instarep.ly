@@ -82,7 +82,6 @@
 /* About */
 "about.title" = "Sobre";
 "about.version" = "Versão";
-"about.replies_generated" = "Respostas geradas";
 "about.reset_settings" = "Redefinir configurações";
 "about.log_out" = "Sair";
 
@@ -198,7 +197,6 @@
 "content.stats.never_expires" = "Nunca expira";
 "content.stats.free_today_label" = "Grátis hoje: %d/%d";
 "content.stats.resets_label" = "Reinicia: %@";
-"content.stats.replies_generated" = "Respostas geradas";
 "content.stats.failed_to_load" = "Falha ao carregar estatísticas de uso";
 "content.toast.keyboard_ready" = "Teclado pronto! Alterne para ele em qualquer aplicativo.";
 "content.premium.upgrade_button" = "Atualizar para Premium";

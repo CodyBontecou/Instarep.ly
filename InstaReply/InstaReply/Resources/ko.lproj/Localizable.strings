@@ -82,7 +82,6 @@
 /* About */
 "about.title" = "정보";
 "about.version" = "버전";
-"about.replies_generated" = "생성된 답변";
 "about.reset_settings" = "설정 초기화";
 "about.log_out" = "로그아웃";
 
@@ -198,7 +197,6 @@
 "content.stats.never_expires" = "무기한";
 "content.stats.free_today_label" = "오늘 무료: %d/%d";
 "content.stats.resets_label" = "초기화: %@";
-"content.stats.replies_generated" = "생성된 답변";
 "content.stats.failed_to_load" = "사용 통계 로드 실패";
 "content.toast.keyboard_ready" = "키보드 준비 완료! 모든 앱에서 전환하세요.";
 "content.premium.upgrade_button" = "프리미엄으로 업그레이드";

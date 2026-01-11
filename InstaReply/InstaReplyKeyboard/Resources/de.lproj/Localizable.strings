@@ -82,7 +82,6 @@
 /* About */
 "about.title" = "Über";
 "about.version" = "Version";
-"about.replies_generated" = "Generierte Antworten";
 "about.reset_settings" = "Einstellungen zurücksetzen";
 "about.log_out" = "Abmelden";
 
@@ -198,7 +197,6 @@
 "content.stats.never_expires" = "Läuft nie ab";
 "content.stats.free_today_label" = "Kostenlos heute: %d/%d";
 "content.stats.resets_label" = "Zurücksetzung: %@";
-"content.stats.replies_generated" = "Generierte Antworten";
 "content.stats.failed_to_load" = "Nutzungsstatistiken konnten nicht geladen werden";
 "content.toast.keyboard_ready" = "Tastatur bereit! Wechseln Sie in jeder App zu ihr.";
 "content.premium.upgrade_button" = "Auf Premium upgraden";

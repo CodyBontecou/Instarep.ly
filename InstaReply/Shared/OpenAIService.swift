@@ -79,7 +79,6 @@ class OpenAIService {
 
         // Save for history
         storage.saveLastReply(reply, for: comment)
-        storage.incrementUsageCount()
 
         return reply.trimmingCharacters(in: .whitespacesAndNewlines)
     }

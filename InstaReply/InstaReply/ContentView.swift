@@ -81,9 +81,6 @@ struct ContentView: View {
 
                         // Profiles Section
                         profilesSection
-
-                        // Quick Stats
-                        quickStatsRow
                     }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 24)
@@ -416,58 +413,6 @@ struct ContentView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 24)
-    }
-
-    // MARK: - Quick Stats Row
-
-    private var quickStatsRow: some View {
-        HStack(spacing: 12) {
-            // Replies generated stat
-            statCard(
-                value: "\(storage.getUsageCount())",
-                label: "Replies",
-                icon: "text.bubble.fill",
-                color: .brandPrimary
-            )
-
-            // Profiles count stat
-            statCard(
-                value: "\(profiles.count)",
-                label: "Profiles",
-                icon: "person.2.fill",
-                color: .brandMedium
-            )
-        }
-    }
-
-    private func statCard(value: String, label: String, icon: String, color: Color) -> some View {
-        HStack(spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(color.opacity(0.12))
-                    .frame(width: 40, height: 40)
-
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(color)
-            }
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(value)
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(.primary)
-
-                Text(label)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(.secondary)
-            }
-
-            Spacer()
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity)
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     // MARK: - Data Loading
