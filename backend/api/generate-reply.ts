@@ -1,13 +1,7 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import OpenAI from 'openai';
-import { verifyJWT } from '../lib/auth';
 import { logUsageHistory } from '../lib/supabase';
-import {
-  checkUserCredits,
-  deductCredit,
-  getDailyFreeRemaining,
-  getTotalAvailableCredits,
-} from '../lib/credit-system';
+import { isSubscriptionActive } from '../lib/subscription-system';
 import { checkRateLimit } from '../lib/redis';
 
 // Initialize OpenAI client
@@ -126,34 +120,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  let userId: string | undefined;
+  let deviceId: string | undefined;
 
   try {
-    // Verify authentication
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({
-        error: 'Unauthorized',
-        message: 'Missing or invalid authorization header',
-      });
-    }
+    // Extract device ID from header (new subscription-based auth)
+    deviceId = req.headers['x-device-id'] as string;
 
-    // Extract and verify token
-    const token = authHeader.substring(7); // Remove 'Bearer ' prefix
-    try {
-      const decoded = verifyJWT(token);
-      userId = decoded.userId;
-    } catch (error) {
+    if (!deviceId) {
       return res.status(401).json({
         error: 'Unauthorized',
-        message: 'Invalid or expired token',
+        message: 'Missing X-Device-ID header',
       });
     }
 
     const body = req.body as ReplyRequest;
 
     // Log request details for debugging
-    console.log(`[Generate Reply] Request from user ${userId}`);
+    console.log(`[Generate Reply] Request from device ${deviceId}`);
     console.log(`  Language: ${body.language || 'not specified (default: en)'}`);
     console.log(`  Comment: "${body.comment.substring(0, 50)}${body.comment.length > 50 ? '...' : ''}"`);
     console.log(`  Preset: ${body.settings?.preset || 'not specified'}`);
@@ -163,25 +146,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(400).json({ error: 'Missing or invalid comment field' });
     }
 
-    // Check user credit balance
-    const creditStats = await checkUserCredits(userId);
-    const dailyFreeRemaining = getDailyFreeRemaining(creditStats);
-    const totalAvailable = getTotalAvailableCredits(creditStats);
+    // Check subscription status
+    const hasSubscription = await isSubscriptionActive(deviceId);
 
-    if (totalAvailable <= 0) {
-      console.log(`[Insufficient Credits] User ${userId} has 0 credits available`);
+    if (!hasSubscription) {
+      console.log(`[Subscription Required] Device ${deviceId} does not have an active subscription`);
       return res.status(402).json({
-        error: 'insufficient_credits',
-        message:
-          'You have 0 credits remaining. Free credits reset at midnight UTC or purchase more credits.',
-        creditBalance: creditStats.creditBalance,
-        dailyFreeRemaining: 0,
-        dailyResetAt: creditStats.dailyResetAt,
+        error: 'subscription_required',
+        message: 'Subscribe to generate replies',
       });
     }
-
-    // Get device ID for rate limiting (prevents spam)
-    const deviceId = body.deviceId || req.headers['x-forwarded-for'] as string || 'unknown';
 
     // Check device rate limit using distributed Redis (ISO-128)
     const rateLimit = await checkRateLimit(deviceId, MAX_REQUESTS_PER_WINDOW, RATE_LIMIT_WINDOW);
@@ -222,43 +196,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       throw new Error('No reply generated');
     }
 
-    // Deduct credit from user (ISO-127: Returns full stats, eliminating need for subsequent query)
-    const deductionResult = await deductCredit(userId);
-
-    if (!deductionResult.success) {
-      // This shouldn't happen since we checked credits above, but handle it
-      console.log(`[Deduction Failed] User ${userId} - ${deductionResult.errorMessage}`);
-      return res.status(402).json({
-        error: 'insufficient_credits',
-        message: deductionResult.errorMessage || 'Failed to deduct credit',
-        creditBalance: deductionResult.creditBalance,
-        dailyFreeRemaining: Math.max(0, deductionResult.dailyFreeLimit - deductionResult.dailyFreeUsed),
-        dailyResetAt: deductionResult.dailyResetAt,
-      });
-    }
-
-    // Log successful usage to history
+    // Log successful usage to history (using deviceId as user identifier)
     await logUsageHistory({
-      userId,
+      userId: deviceId, // Using deviceId as the identifier
       endpoint: '/api/generate-reply',
       tokensUsed: completion.usage?.total_tokens,
-      deviceId: body.deviceId,
+      deviceId: deviceId,
       ipAddress: (req.headers['x-forwarded-for'] as string) || undefined,
       userAgent: req.headers['user-agent'],
       success: true,
     });
 
-    // ISO-127: Use stats from deductionResult instead of making another DB call
-    const updatedStats = {
-      creditBalance: deductionResult.creditBalance,
-      dailyFreeUsed: deductionResult.dailyFreeUsed,
-      dailyFreeLimit: deductionResult.dailyFreeLimit,
-      dailyResetAt: deductionResult.dailyResetAt,
-      totalUsedToday: deductionResult.totalUsedToday,
-      hasCredits: deductionResult.hasCredits,
-    };
-
-    // Return successful response
+    // Return successful response (no credit info needed with subscription model)
     return res.status(200).json({
       reply,
       usage: {
@@ -266,19 +215,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         completionTokens: completion.usage?.completion_tokens,
         totalTokens: completion.usage?.total_tokens,
       },
-      creditBalance: updatedStats.creditBalance,
-      dailyFreeRemaining: getDailyFreeRemaining(updatedStats),
-      dailyResetAt: updatedStats.dailyResetAt,
     });
   } catch (error) {
     console.error('Error generating reply:', error);
 
     // Log error to usage history
-    if (userId) {
+    if (deviceId) {
       await logUsageHistory({
-        userId,
+        userId: deviceId,
         endpoint: '/api/generate-reply',
-        deviceId: (req.body as ReplyRequest).deviceId,
+        deviceId: deviceId,
         ipAddress: (req.headers['x-forwarded-for'] as string) || undefined,
         userAgent: req.headers['user-agent'],
         success: false,

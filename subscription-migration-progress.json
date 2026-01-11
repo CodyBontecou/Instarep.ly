@@ -1,0 +1,313 @@
+{
+  "migration_version": "1.0",
+  "started_at": "2026-01-11T10:34:00Z",
+  "completed_at": null,
+  "current_phase": "ios_core",
+  "session_count": 1,
+  "features": [
+    {
+      "id": "INIT-001",
+      "phase": "initialization",
+      "name": "Create progress tracking file",
+      "description": "Initialize the subscription-migration-progress.json file with all features listed",
+      "status": "completed",
+      "completed_at": "2025-01-11",
+      "session_notes": "File created as part of initial planning",
+      "verification": "File exists and contains valid JSON"
+    },
+    {
+      "id": "INIT-002",
+      "phase": "initialization",
+      "name": "Create feature branch",
+      "description": "Create git branch 'feature/subscription-migration' from main",
+      "status": "completed",
+      "completed_at": "2026-01-11T10:34:00Z",
+      "session_notes": "Branch created successfully from main",
+      "verification": "git branch shows feature/subscription-migration as current"
+    },
+    {
+      "id": "DB-001",
+      "phase": "database",
+      "name": "Create subscriptions table",
+      "description": "Create new database table 'subscriptions' with columns: id (UUID), device_id (TEXT, indexed), original_transaction_id (TEXT, unique), product_id (TEXT), expires_at (TIMESTAMPTZ), status (TEXT with CHECK constraint for 'active'|'expired'|'revoked'), created_at (TIMESTAMPTZ), updated_at (TIMESTAMPTZ). Add indexes on device_id and expires_at.",
+      "status": "completed",
+      "completed_at": "2026-01-11T10:36:00Z",
+      "session_notes": "Created migration file with table, indexes, RLS, and helper functions (is_subscription_active, upsert_subscription, expire_subscription, revoke_subscription)",
+      "verification": "Run SQL query to verify table exists with correct schema",
+      "files": ["backend/migrations/20260111_create_subscriptions.sql"]
+    },
+    {
+      "id": "BE-001",
+      "phase": "backend",
+      "name": "Create subscription-system.ts",
+      "description": "Create new file backend/lib/subscription-system.ts with functions: isSubscriptionActive(deviceId) returns Promise<boolean>, upsertSubscription(deviceId, originalTransactionId, productId, expiresAt) returns Promise<void>, expireSubscription(originalTransactionId) returns Promise<void>. Use Supabase client for database queries.",
+      "status": "completed",
+      "completed_at": "2026-01-11T10:40:00Z",
+      "session_notes": "Created with isSubscriptionActive, upsertSubscription, expireSubscription, revokeSubscription, getActiveSubscription functions",
+      "verification": "File exists, TypeScript compiles without errors",
+      "files": ["backend/lib/subscription-system.ts"]
+    },
+    {
+      "id": "BE-002",
+      "phase": "backend",
+      "name": "Create Apple JWS verification utility",
+      "description": "Create backend/lib/apple-verification.ts with function verifyAppleJWS(jwsToken) that verifies StoreKit 2 JWS tokens using Apple's public keys from https://appleid.apple.com/auth/keys. Return decoded transaction payload on success, throw on invalid signature. Handle both production and sandbox environments.",
+      "status": "completed",
+      "completed_at": "2026-01-11T10:41:00Z",
+      "session_notes": "Created with verifyAppleJWS, verifyAppleNotification, extractTransactionFromNotification, validateBundleId, isSubscriptionTransaction, getExpirationDate functions",
+      "verification": "TypeScript compiles, function signature matches spec",
+      "files": ["backend/lib/apple-verification.ts"]
+    },
+    {
+      "id": "BE-003",
+      "phase": "backend",
+      "name": "Create verify-subscription endpoint",
+      "description": "Create POST /api/verify-subscription endpoint in backend/api/verify-subscription.ts. Accept body: {deviceId: string, transactionJWS: string}. Verify JWS with Apple, validate bundle ID matches 'com.isotech.InstaReply', extract expiration date, call upsertSubscription(), return {success: true, expiresAt: ISO string}. Return 400 for invalid requests.",
+      "status": "completed",
+      "completed_at": "2026-01-11T10:42:00Z",
+      "session_notes": "Created endpoint with full JWS verification, bundle ID validation, and subscription upsert",
+      "verification": "Endpoint responds to POST requests, rejects invalid JWS",
+      "files": ["backend/api/verify-subscription.ts"]
+    },
+    {
+      "id": "BE-004",
+      "phase": "backend",
+      "name": "Create subscription-webhook endpoint",
+      "description": "Create POST /api/subscription-webhook endpoint for App Store Server Notifications V2. Handle notification types: SUBSCRIBED, DID_RENEW (call upsertSubscription), EXPIRED, DID_FAIL_TO_RENEW, REVOKE, REFUND (call expireSubscription). Verify signed payload from Apple. Return 200 on success.",
+      "status": "completed",
+      "completed_at": "2026-01-11T10:43:00Z",
+      "session_notes": "Created endpoint handling all App Store notification types for subscription lifecycle",
+      "verification": "Endpoint exists and handles POST requests",
+      "files": ["backend/api/subscription-webhook.ts"]
+    },
+    {
+      "id": "BE-005",
+      "phase": "backend",
+      "name": "Modify generate-reply.ts for subscription check",
+      "description": "Modify backend/api/generate-reply.ts: Remove all credit checking logic (checkUserCredits, deductCredit calls). Add X-Device-ID header extraction. Call isSubscriptionActive(deviceId). If false, return 402 with {error: 'subscription_required', message: 'Subscribe to generate replies'}. If true, proceed with OpenAI generation without any deduction. Keep existing OpenAI integration intact.",
+      "status": "completed",
+      "completed_at": "2026-01-11T10:44:00Z",
+      "session_notes": "Replaced JWT auth with X-Device-ID header, replaced credit checking with subscription check, returns 402 for unsubscribed devices",
+      "verification": "Endpoint returns 402 for unsubscribed device, 200 for subscribed device",
+      "files": ["backend/api/generate-reply.ts"]
+    },
+    {
+      "id": "BE-006",
+      "phase": "backend",
+      "name": "Delete deprecated backend files",
+      "description": "Delete the following files that are no longer needed: backend/lib/credit-system.ts, backend/api/credit-purchase.ts, backend/api/user-stats.ts, backend/api/login.ts (if exists), backend/api/register.ts (if exists), backend/api/refresh.ts (if exists). Verify no imports reference these files.",
+      "status": "completed",
+      "completed_at": "2026-01-11T10:45:00Z",
+      "session_notes": "Deleted credit-system.ts, credit-purchase.ts, user-stats.ts, reset-daily-credits.ts, apple-app-store.ts. TypeScript compiles successfully.",
+      "verification": "Files deleted, backend still compiles/runs",
+      "files_to_delete": [
+        "backend/lib/credit-system.ts",
+        "backend/api/credit-purchase.ts",
+        "backend/api/user-stats.ts"
+      ]
+    },
+    {
+      "id": "IOS-001",
+      "phase": "ios_core",
+      "name": "Create DeviceIdentity.swift",
+      "description": "Create InstaReply/Shared/DeviceIdentity.swift. Implement singleton class DeviceIdentity with: static let shared, private keychainKey = 'com.instarep.deviceId', computed property deviceId: String that returns existing ID from Keychain or generates new UUID and saves it. Use Security framework for Keychain access. Ensure ID persists across app reinstalls.",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "File compiles, deviceId returns consistent value across calls",
+      "files": ["InstaReply/Shared/DeviceIdentity.swift"],
+      "manual_step": "Add file to Xcode project in Shared group"
+    },
+    {
+      "id": "IOS-002",
+      "phase": "ios_core",
+      "name": "Create APIClient.swift",
+      "description": "Create InstaReply/Shared/APIClient.swift. Implement singleton APIClient with: baseURL property, generic post<T: Decodable>(path, body) async throws -> T method. Add X-Device-ID header from DeviceIdentity.shared.deviceId to all requests. Handle response codes: 200-299 success, 402 throws APIError.notSubscribed, others throw APIError.serverError(code). Define APIError enum with cases: invalidResponse, notSubscribed, serverError(Int).",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "File compiles without errors",
+      "files": ["InstaReply/Shared/APIClient.swift"],
+      "manual_step": "Add file to Xcode project in Shared group"
+    },
+    {
+      "id": "IOS-003",
+      "phase": "ios_core",
+      "name": "Create SubscriptionService.swift",
+      "description": "Create InstaReply/InstaReply/SubscriptionService.swift. Implement @MainActor ObservableObject singleton with: @Published isSubscribed: Bool, @Published products: [Product], productIds = ['premium_monthly', 'premium_yearly']. Methods: loadProducts() async, checkEntitlements() async (iterate Transaction.currentEntitlements), purchase(Product) async throws, restore() async throws, syncWithBackend(Transaction) async (POST to /api/verify-subscription), listenForTransactions() (Task listening to Transaction.updates).",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "File compiles, imports StoreKit correctly",
+      "files": ["InstaReply/InstaReply/SubscriptionService.swift"],
+      "manual_step": "Add file to Xcode project"
+    },
+    {
+      "id": "IOS-004",
+      "phase": "ios_core",
+      "name": "Create SubscriptionStatus model",
+      "description": "Add to InstaReply/Shared/Models.swift a new struct SubscriptionStatus: Codable with properties: isActive: Bool, expiresAt: Date?, productId: String?. Remove or comment out UserUsageStats struct (keep for reference during migration but mark deprecated).",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "Models.swift compiles",
+      "files": ["InstaReply/Shared/Models.swift"]
+    },
+    {
+      "id": "IOS-005",
+      "phase": "ios_ui",
+      "name": "Rewrite PaywallView.swift for subscriptions",
+      "description": "Completely rewrite InstaReply/InstaReply/PaywallView.swift. Remove all credit pack UI. New UI: Title 'Unlimited Replies', subtitle about AI replies. ForEach over SubscriptionService.shared.products showing monthly/yearly options with Apple's localized pricing. Purchase button calls subscription.purchase(product). Restore purchases button calls subscription.restore(). Add Terms and Privacy links at bottom. Show loading state during purchase. Dismiss on successful purchase.",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "View compiles and displays products (test in simulator)",
+      "files": ["InstaReply/InstaReply/PaywallView.swift"]
+    },
+    {
+      "id": "IOS-006",
+      "phase": "ios_ui",
+      "name": "Replace StatisticsCard in ContentView.swift",
+      "description": "In InstaReply/InstaReply/ContentView.swift, replace the entire StatisticsCard view with a new SubscriptionCard view. If subscribed: show 'Premium' badge with checkmark.seal.fill icon in green, 'Manage Subscription' button linking to App Store subscriptions URL. If not subscribed: show 'Free Plan' text, 'Upgrade to Premium' button that opens PaywallView sheet. Remove all credit balance display, daily free tracking, and reset time display.",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "ContentView compiles and shows correct subscription state",
+      "files": ["InstaReply/InstaReply/ContentView.swift"]
+    },
+    {
+      "id": "IOS-007",
+      "phase": "ios_ui",
+      "name": "Update KeyboardView.swift error handling",
+      "description": "In InstaReplyKeyboard/KeyboardView.swift: Replace @State showInsufficientCreditsError with @State showSubscriptionRequired. In generateReply() function, catch APIError.notSubscribed and set showSubscriptionRequired = true. Replace the insufficient credits modal with subscription required modal: star.circle.fill icon, 'Subscribe to Continue' title, 'Get unlimited AI replies with Premium' subtitle, 'View Plans' button that opens instarep://premium URL.",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "KeyboardView compiles, modal displays correctly",
+      "files": ["InstaReplyKeyboard/KeyboardView.swift"]
+    },
+    {
+      "id": "IOS-008",
+      "phase": "ios_ui",
+      "name": "Update InstaReplyApp.swift initialization",
+      "description": "Modify InstaReply/InstaReply/InstaReplyApp.swift: In init(), call SubscriptionService.shared.listenForTransactions(). In body's WindowGroup, add .task modifier that awaits SubscriptionService.shared.loadProducts() and SubscriptionService.shared.checkEntitlements(). Remove any auth-related initialization code.",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "App launches without crashes",
+      "files": ["InstaReply/InstaReply/InstaReplyApp.swift"]
+    },
+    {
+      "id": "IOS-009",
+      "phase": "ios_core",
+      "name": "Update OpenAIService.swift for new API client",
+      "description": "Modify InstaReply/Shared/OpenAIService.swift: Replace existing HTTP request logic with calls to APIClient.shared. Update error handling to use APIError cases. Remove JWT token handling - requests now use X-Device-ID header automatically from APIClient. Keep the OpenAI response parsing logic intact.",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "OpenAIService compiles and uses APIClient",
+      "files": ["InstaReply/Shared/OpenAIService.swift"]
+    },
+    {
+      "id": "IOS-010",
+      "phase": "ios_cleanup",
+      "name": "Delete deprecated iOS files",
+      "description": "Delete the following files that are no longer needed: InstaReply/InstaReply/AuthService.swift, InstaReply/Shared/TokenManager.swift, InstaReply/InstaReply/StoreKitService.swift (replaced by SubscriptionService). Remove these files from Xcode project. Fix any resulting import errors in other files.",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "Project compiles after file removal",
+      "files_to_delete": [
+        "InstaReply/InstaReply/AuthService.swift",
+        "InstaReply/Shared/TokenManager.swift",
+        "InstaReply/InstaReply/StoreKitService.swift"
+      ],
+      "manual_step": "Remove files from Xcode project navigator"
+    },
+    {
+      "id": "IOS-011",
+      "phase": "ios_cleanup",
+      "name": "Clean up AppGroupStorage.swift",
+      "description": "Modify InstaReply/Shared/AppGroupStorage.swift: Remove all auth token methods (saveAuthToken, getAuthToken, hasAuthToken, saveRefreshToken, getRefreshToken, saveTokenExpiration). Keep only device-related storage if any. Remove token cache properties and locks. File should be significantly smaller.",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "AppGroupStorage compiles, no unused token methods",
+      "files": ["InstaReply/Shared/AppGroupStorage.swift"]
+    },
+    {
+      "id": "IOS-012",
+      "phase": "ios_cleanup",
+      "name": "Remove UserUsageStats references",
+      "description": "Search entire iOS codebase for references to UserUsageStats, creditBalance, dailyFreeUsed, dailyFreeLimit, dailyFreeRemaining, totalCreditsAvailable. Remove or replace all occurrences. This includes ContentView stats fetching, any caching logic, and notification observers for credit updates.",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "No references to old credit system remain, project compiles",
+      "files": ["multiple"]
+    },
+    {
+      "id": "TEST-001",
+      "phase": "testing",
+      "name": "Test subscription purchase flow in sandbox",
+      "description": "Configure App Store Connect sandbox tester account. Test complete flow: 1) Fresh app install, 2) Device ID generated, 3) Paywall displays products, 4) Purchase subscription (sandbox), 5) Backend receives and validates receipt, 6) App shows subscribed state, 7) Generate reply succeeds. Document any issues found.",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "Full purchase flow works end-to-end in sandbox"
+    },
+    {
+      "id": "TEST-002",
+      "phase": "testing",
+      "name": "Test subscription restore flow",
+      "description": "Test restore purchases: 1) Uninstall app, 2) Reinstall app, 3) New device ID generated, 4) Tap 'Restore Purchases', 5) Previous subscription restored, 6) Backend updates subscription with new device ID, 7) App shows subscribed state.",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "Restore flow works, subscription transfers to new device ID"
+    },
+    {
+      "id": "TEST-003",
+      "phase": "testing",
+      "name": "Test unsubscribed user flow",
+      "description": "Test flow for users without subscription: 1) Fresh install without purchasing, 2) Attempt to generate reply, 3) Backend returns 402, 4) App shows 'Subscribe to Continue' modal, 5) Tapping 'View Plans' opens paywall.",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "Unsubscribed users see appropriate paywall, cannot generate replies"
+    },
+    {
+      "id": "FINAL-001",
+      "phase": "finalization",
+      "name": "Update CLAUDE.md with new architecture",
+      "description": "Update project CLAUDE.md to document new subscription-based architecture. Remove references to credits/tokens. Document: DeviceIdentity for anonymous auth, SubscriptionService for StoreKit, X-Device-ID header for API requests, subscription check in generate-reply endpoint.",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "CLAUDE.md accurately reflects new architecture",
+      "files": ["CLAUDE.md"]
+    },
+    {
+      "id": "FINAL-002",
+      "phase": "finalization",
+      "name": "Create PR for subscription migration",
+      "description": "Create pull request from feature/subscription-migration to main. PR description should include: Summary of changes, list of deleted files, list of new files, testing notes, App Store Connect setup requirements (subscription products, server notifications URL).",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "PR created with comprehensive description"
+    },
+    {
+      "id": "FINAL-003",
+      "phase": "finalization",
+      "name": "Document App Store Connect setup",
+      "description": "Create APPSTORE_SETUP.md with instructions for: 1) Creating subscription group 'Premium Access', 2) Creating products premium_monthly and premium_yearly, 3) Configuring 7-day free trial on both, 4) Setting App Store Server Notifications V2 URL to /api/subscription-webhook, 5) Creating sandbox tester accounts.",
+      "status": "pending",
+      "completed_at": null,
+      "session_notes": null,
+      "verification": "Setup document is complete and accurate",
+      "files": ["APPSTORE_SETUP.md"]
+    }
+  ],
+  "session_log": []
+}
