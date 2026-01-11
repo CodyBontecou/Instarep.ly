@@ -2,6 +2,10 @@ This is an iOS keyboard application enabling users to generate reply's for the t
 
 - We have a profile system so that users can replicate identities for their usecase (i.e. family, work, different-languages, etc.)
 
+## Keyboard Design Guidelines
+
+- Do NOT use special key colors (keyboardSpecialKey) for shift, delete, 123/ABC, emoji, or return keys. All keys should use the same white color (keyboardLetterKey).
+
 Essential Rules for iOS work with
 
 @claudeai

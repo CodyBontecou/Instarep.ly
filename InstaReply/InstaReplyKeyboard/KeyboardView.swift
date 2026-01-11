@@ -1204,63 +1204,76 @@ struct QWERTYKeyboardView: View {
     // MARK: - Shared Bottom Row
 
     private func bottomRow(modeKeyLabel: String, targetMode: KeyboardMode) -> some View {
-        HStack(spacing: 6) {
-            // Mode Key (123/ABC)
-            Button(action: {
-                triggerHaptic()
-                keyboardMode = targetMode
-                currentSuggestions = []
-            }) {
-                Text(modeKeyLabel)
-                    .font(.system(size: 16, weight: .regular))
-                    .foregroundColor(.keyboardKeyText)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .frame(height: 46)
-            .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
+        GeometryReader { geometry in
+            let totalWidth = geometry.size.width - 6 // Account for padding
+            let spacing: CGFloat = 6
+            let numSpaces: CGFloat = 3 // 3 gaps between 4 buttons
+            let availableWidth = totalWidth - (spacing * numSpaces)
 
-            // Emoji Key (switch keyboards)
-            Button(action: {
-                triggerHaptic()
-                controller?.switchToNextKeyboard()
-            }) {
-                Image(systemName: "face.smiling")
-                    .font(.system(size: 22, weight: .regular))
-                    .foregroundColor(.keyboardKeyText)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .frame(width: 46, height: 46)
-            .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
+            // Native iOS proportions (approximate):
+            // 123: ~11%, Emoji: ~11%, Space: ~55%, Return: ~23%
+            let modeKeyWidth = availableWidth * 0.11
+            let emojiWidth = availableWidth * 0.11
+            let returnWidth = availableWidth * 0.23
+            let spaceWidth = availableWidth - modeKeyWidth - emojiWidth - returnWidth
 
-            // Space Bar
-            Button(action: {
-                triggerHaptic()
-                controller?.insertText(" ")
-                currentSuggestions = []
-            }) {
-                Text("space")
-                    .font(.system(size: 16, weight: .regular))
-                    .foregroundColor(.keyboardKeyText)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .frame(height: 46)
-            .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
+            HStack(spacing: spacing) {
+                // Mode Key (123/ABC) - narrow like native
+                Button(action: {
+                    triggerHaptic()
+                    keyboardMode = targetMode
+                    currentSuggestions = []
+                }) {
+                    Text(modeKeyLabel)
+                        .font(.system(size: 16, weight: .regular))
+                        .foregroundColor(.keyboardKeyText)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .frame(width: modeKeyWidth, height: 46)
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
 
-            // Return Key
-            Button(action: {
-                triggerHaptic(style: .medium)
-                controller?.insertText("\n")
-                currentSuggestions = []
-            }) {
-                Image(systemName: "return")
-                    .font(.system(size: 20, weight: .regular))
-                    .foregroundColor(.keyboardKeyText)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // Emoji Key (switch keyboards) - small square like native
+                Button(action: {
+                    triggerHaptic()
+                    controller?.switchToNextKeyboard()
+                }) {
+                    Image(systemName: "face.smiling")
+                        .font(.system(size: 22, weight: .regular))
+                        .foregroundColor(.keyboardKeyText)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .frame(width: emojiWidth, height: 46)
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
+
+                // Space Bar - wide like native, no text label
+                Button(action: {
+                    triggerHaptic()
+                    controller?.insertText(" ")
+                    currentSuggestions = []
+                }) {
+                    Color.clear
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .frame(width: spaceWidth, height: 46)
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
+
+                // Return Key - narrow like native
+                Button(action: {
+                    triggerHaptic(style: .medium)
+                    controller?.insertText("\n")
+                    currentSuggestions = []
+                }) {
+                    Image(systemName: "return")
+                        .font(.system(size: 20, weight: .regular))
+                        .foregroundColor(.keyboardKeyText)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .frame(width: returnWidth, height: 46)
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
             }
-            .frame(height: 46)
-            .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
+            .padding(.horizontal, 3)
         }
-        .padding(.horizontal, 3)
+        .frame(height: 46)
     }
 }
 
