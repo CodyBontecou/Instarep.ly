@@ -303,22 +303,26 @@ class ProfileService {
         }
     }
 
-    /// Ensures a default profile exists for the user
-    /// Creates one with preset settings if no profiles exist
+    /// Ensures a "Default" profile always exists for the user
+    /// Creates one with preset settings if missing
     func ensureDefaultProfileExists() async throws {
-        print("📡 ProfileService: Checking if default profile exists...")
+        print("📡 ProfileService: Checking if Default profile exists...")
 
         do {
             let profiles = try await fetchProfiles()
 
-            if profiles.isEmpty {
-                print("📡 ProfileService: No profiles found, creating default profile...")
+            // Check if a profile named "Default" exists
+            let hasDefaultProfile = profiles.contains { $0.name == "Default" }
+
+            if !hasDefaultProfile {
+                print("📡 ProfileService: Default profile not found, creating...")
                 // Create a default profile with specified settings:
                 // - Name: "Default"
                 // - Preset: "Friendly & Conversational"
+                // - Language: "English"
                 // - Max Length: 100
                 // - Emojis: Off
-                // - Is Default: true
+                // - Is Default: true (only if no other profiles exist)
                 let defaultProfile = try await createProfile(
                     name: "Default",
                     preset: .friendlyConversational,
@@ -326,17 +330,23 @@ class ProfileService {
                     includeEmojis: false,
                     customPrompt: nil,
                     language: "en",
-                    isDefault: true
+                    isDefault: profiles.isEmpty // Only set as default if no other profiles
                 )
 
-                // Cache the profile and set it as active
+                // Update cache with the new profile
                 let storage = AppGroupStorage.shared
-                storage.cacheProfiles([defaultProfile])
-                storage.saveActiveProfileId(defaultProfile.id)
+                var updatedProfiles = profiles
+                updatedProfiles.append(defaultProfile)
+                storage.cacheProfiles(updatedProfiles)
+
+                // Set as active if no active profile or if it's the only profile
+                if storage.getActiveProfileId() == nil || profiles.isEmpty {
+                    storage.saveActiveProfileId(defaultProfile.id)
+                }
 
                 print("✅ ProfileService: Default profile created successfully")
             } else {
-                print("✅ ProfileService: User already has \(profiles.count) profile(s)")
+                print("✅ ProfileService: Default profile already exists")
             }
         } catch {
             print("❌ ProfileService: Failed to ensure default profile: \(error.localizedDescription)")

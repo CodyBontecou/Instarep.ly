@@ -311,10 +311,13 @@ struct ProfileRowView: View {
                     Label("Edit", systemImage: "pencil")
                 }
 
-                Divider()
+                // Don't allow deletion of the "Default" profile
+                if profile.name != "Default" {
+                    Divider()
 
-                Button(role: .destructive, action: { showingDeleteConfirmation = true }) {
-                    Label("Delete", systemImage: "trash")
+                    Button(role: .destructive, action: { showingDeleteConfirmation = true }) {
+                        Label("Delete", systemImage: "trash")
+                    }
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")
@@ -424,6 +427,15 @@ struct CreateProfileView: View {
         isCreating = true
         errorMessage = nil
 
+        // Prevent creating a profile named "Default" (reserved name)
+        if name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "default" {
+            await MainActor.run {
+                errorMessage = "The name 'Default' is reserved. Please choose a different name."
+                isCreating = false
+            }
+            return
+        }
+
         do {
             let profile = try await profileService.createProfile(
                 name: name,
@@ -487,8 +499,18 @@ struct EditProfileView: View {
         NavigationView {
             Form {
                 Section("Profile Details") {
-                    TextField("Profile Name", text: $name)
-                        .autocorrectionDisabled()
+                    if profile.name == "Default" {
+                        // Don't allow renaming the Default profile
+                        HStack {
+                            Text("Profile Name")
+                                .foregroundColor(.secondary)
+                            Spacer()
+                            Text("Default")
+                        }
+                    } else {
+                        TextField("Profile Name", text: $name)
+                            .autocorrectionDisabled()
+                    }
                 }
 
                 Section("Reply Settings") {
@@ -547,6 +569,15 @@ struct EditProfileView: View {
     private func updateProfile() async {
         isUpdating = true
         errorMessage = nil
+
+        // Prevent renaming to "Default" (reserved name) unless this is already the Default profile
+        if profile.name != "Default" && name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "default" {
+            await MainActor.run {
+                errorMessage = "The name 'Default' is reserved. Please choose a different name."
+                isUpdating = false
+            }
+            return
+        }
 
         do {
             let updatedProfile = try await profileService.updateProfile(
