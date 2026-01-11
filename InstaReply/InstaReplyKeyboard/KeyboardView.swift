@@ -77,6 +77,9 @@ struct KeyboardView: View {
                     withAnimation {
                         showSignInRequired = true
                     }
+                },
+                onProfileSelected: { profile in
+                    selectProfile(profile)
                 }
             )
             .padding(.horizontal, 8)
@@ -655,6 +658,25 @@ struct CompactToolbarView: View {
     let onGenerateTap: () -> Void
     let onSuggestionTap: (String) -> Void
     let onAuthRequired: () -> Void
+    let onProfileSelected: (UserProfile) -> Void
+
+    private var currentProfileIndex: Int? {
+        guard let selected = selectedProfile else { return nil }
+        return profiles.firstIndex(where: { $0.id == selected.id })
+    }
+
+    private var canGoBack: Bool {
+        guard !profiles.isEmpty, selectedProfile != nil else { return false }
+        guard let index = currentProfileIndex else { return false }
+        return index > 0
+    }
+
+    private var canGoForward: Bool {
+        guard !profiles.isEmpty else { return false }
+        if selectedProfile == nil { return true }
+        guard let index = currentProfileIndex else { return true }
+        return index < profiles.count - 1
+    }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -679,40 +701,68 @@ struct CompactToolbarView: View {
                     }
                 }
             } else {
-                // Profile Selector with dropdown chevron
-                Button(action: {
-                    triggerHaptic()
-                    // Require auth to access profile features
-                    guard isAuthenticated else {
-                        onAuthRequired()
-                        return
-                    }
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        showProfilePicker.toggle()
-                    }
-                }) {
-                    HStack(spacing: 4) {
-                        if let profile = selectedProfile {
-                            Text(profile.name)
-                                .font(.system(size: 15, weight: .medium))
-                                .foregroundColor(.primary)
-                                .lineLimit(1)
-                        } else {
-                            Text("Select Profile")
-                                .font(.system(size: 15, weight: .medium))
-                                .foregroundColor(.secondary)
-                                .lineLimit(1)
+                // Compact Arrow-based Profile Selector
+                HStack(spacing: 0) {
+                    // Arrow selector pill
+                    HStack(spacing: 0) {
+                        // Left arrow
+                        Button(action: {
+                            triggerHaptic()
+                            guard isAuthenticated else {
+                                onAuthRequired()
+                                return
+                            }
+                            selectPreviousProfile()
+                        }) {
+                            Image(systemName: "chevron.left")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundColor(canGoBack && isAuthenticated ? .white.opacity(0.9) : .white.opacity(0.3))
+                                .frame(width: 32, height: 32)
+                                .contentShape(Rectangle())
                         }
+                        .disabled(!canGoBack || !isAuthenticated)
 
-                        Image(systemName: showProfilePicker ? "chevron.up" : "chevron.down")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.secondary)
+                        // Profile icon
+                        Group {
+                            if let profile = selectedProfile {
+                                Image(systemName: profile.preset.icon)
+                                    .font(.system(size: 16))
+                                    .foregroundColor(.white)
+                            } else {
+                                Image(systemName: "person.crop.rectangle")
+                                    .font(.system(size: 16))
+                                    .foregroundColor(.white.opacity(0.6))
+                            }
+                        }
+                        .frame(width: 24, height: 32)
+
+                        // Right arrow
+                        Button(action: {
+                            triggerHaptic()
+                            guard isAuthenticated else {
+                                onAuthRequired()
+                                return
+                            }
+                            selectNextProfile()
+                        }) {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundColor(canGoForward && isAuthenticated ? .white.opacity(0.9) : .white.opacity(0.3))
+                                .frame(width: 32, height: 32)
+                                .contentShape(Rectangle())
+                        }
+                        .disabled(!canGoForward || !isAuthenticated)
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
                     .background(Color.keyboardLetterKey)
                     .cornerRadius(8)
-                    .shadow(color: .black.opacity(0.15), radius: 1, x: 0, y: 0.5)
+
+                    // Profile name label
+                    if let profile = selectedProfile {
+                        Text(profile.name)
+                            .font(.system(size: 15, weight: .regular))
+                            .foregroundColor(.secondary)
+                            .padding(.leading, 8)
+                    }
                 }
             }
 
@@ -741,6 +791,29 @@ struct CompactToolbarView: View {
                 .cornerRadius(20)
             }
             .disabled(isGenerating)
+        }
+    }
+
+    private func selectPreviousProfile() {
+        guard !profiles.isEmpty else { return }
+
+        if let index = currentProfileIndex, index > 0 {
+            let newProfile = profiles[index - 1]
+            onProfileSelected(newProfile)
+        }
+    }
+
+    private func selectNextProfile() {
+        guard !profiles.isEmpty else { return }
+
+        if selectedProfile == nil {
+            // Select first profile
+            if let firstProfile = profiles.first {
+                onProfileSelected(firstProfile)
+            }
+        } else if let index = currentProfileIndex, index < profiles.count - 1 {
+            let newProfile = profiles[index + 1]
+            onProfileSelected(newProfile)
         }
     }
 }
@@ -1387,104 +1460,6 @@ struct SignInRequiredModal: View {
         .background(Color(.systemBackground))
         .cornerRadius(16)
         .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 4)
-    }
-}
-
-// MARK: - Profile Arrow Selector
-
-struct ProfileArrowSelector: View {
-    let profiles: [UserProfile]
-    @Binding var selectedProfile: UserProfile?
-    let onProfileChanged: (UserProfile) -> Void
-
-    private var currentIndex: Int? {
-        guard let selected = selectedProfile else { return nil }
-        return profiles.firstIndex(where: { $0.id == selected.id })
-    }
-
-    var body: some View {
-        HStack(spacing: 4) {
-            // Left arrow
-            Button(action: {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                selectPreviousProfile()
-            }) {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundColor(canGoBack ? .secondary : .secondary.opacity(0.3))
-                    .frame(width: 20, height: 32)
-                    .contentShape(Rectangle())
-            }
-            .disabled(!canGoBack)
-
-            // Profile icon
-            if let profile = selectedProfile {
-                Image(systemName: profile.preset.icon)
-                    .font(.system(size: 12))
-                    .foregroundColor(.brandPrimary)
-                    .frame(width: 20, height: 32)
-            } else {
-                Image(systemName: "person.crop.rectangle")
-                    .font(.system(size: 12))
-                    .foregroundColor(.secondary)
-                    .frame(width: 20, height: 32)
-            }
-
-            // Right arrow
-            Button(action: {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                selectNextProfile()
-            }) {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundColor(canGoForward ? .secondary : .secondary.opacity(0.3))
-                    .frame(width: 20, height: 32)
-                    .contentShape(Rectangle())
-            }
-            .disabled(!canGoForward)
-        }
-        .frame(height: 32)
-        .contentShape(Rectangle())
-    }
-
-    private var canGoBack: Bool {
-        guard !profiles.isEmpty else { return false }
-        if selectedProfile == nil { return false }
-        guard let index = currentIndex else { return false }
-        return index > 0
-    }
-
-    private var canGoForward: Bool {
-        guard !profiles.isEmpty else { return false }
-        // If no profile selected, can go forward to select first
-        if selectedProfile == nil { return true }
-        guard let index = currentIndex else { return true }
-        return index < profiles.count - 1
-    }
-
-    private func selectPreviousProfile() {
-        guard !profiles.isEmpty else { return }
-
-        if let index = currentIndex, index > 0 {
-            let newProfile = profiles[index - 1]
-            selectedProfile = newProfile
-            onProfileChanged(newProfile)
-        }
-    }
-
-    private func selectNextProfile() {
-        guard !profiles.isEmpty else { return }
-
-        if selectedProfile == nil {
-            // Select first profile
-            let firstProfile = profiles[0]
-            selectedProfile = firstProfile
-            onProfileChanged(firstProfile)
-        } else if let index = currentIndex, index < profiles.count - 1 {
-            let newProfile = profiles[index + 1]
-            selectedProfile = newProfile
-            onProfileChanged(newProfile)
-        }
     }
 }
 

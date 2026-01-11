@@ -245,6 +245,7 @@ struct SettingsView: View {
                                     )
                                 }
                                 .buttonStyle(.plain)
+                                .foregroundColor(.primary)
 
                                 Divider()
                                     .padding(.leading, 50)
