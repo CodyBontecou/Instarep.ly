@@ -102,8 +102,7 @@ class ProfileService {
         maxLength: Int = 100,
         includeEmojis: Bool = true,
         customPrompt: String? = nil,
-        language: String? = "en",
-        isDefault: Bool = false
+        language: String? = "en"
     ) async throws -> UserProfile {
         print("📡 ProfileService: Creating profile '\(name)'...")
 
@@ -123,8 +122,7 @@ class ProfileService {
             "maxLength": maxLength,
             "includeEmojis": includeEmojis,
             "customPrompt": customPrompt as Any,
-            "language": language ?? "en",
-            "isDefault": isDefault
+            "language": language ?? "en"
         ]
 
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -182,8 +180,7 @@ class ProfileService {
         maxLength: Int? = nil,
         includeEmojis: Bool? = nil,
         customPrompt: String? = nil,
-        language: String? = nil,
-        isDefault: Bool? = nil
+        language: String? = nil
     ) async throws -> UserProfile {
         // Get valid token (will auto-refresh if expired)
         let token = try await TokenManager.shared.getValidToken()
@@ -201,7 +198,6 @@ class ProfileService {
         if let includeEmojis = includeEmojis { body["includeEmojis"] = includeEmojis }
         if let customPrompt = customPrompt { body["customPrompt"] = customPrompt }
         if let language = language { body["language"] = language }
-        if let isDefault = isDefault { body["isDefault"] = isDefault }
 
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
@@ -322,15 +318,13 @@ class ProfileService {
                 // - Language: "English"
                 // - Max Length: 100
                 // - Emojis: Off
-                // - Is Default: true (only if no other profiles exist)
                 let defaultProfile = try await createProfile(
                     name: "Default",
                     preset: .friendlyConversational,
                     maxLength: 100,
                     includeEmojis: false,
                     customPrompt: nil,
-                    language: "en",
-                    isDefault: profiles.isEmpty // Only set as default if no other profiles
+                    language: "en"
                 )
 
                 // Update cache with the new profile
@@ -351,52 +345,6 @@ class ProfileService {
         } catch {
             print("❌ ProfileService: Failed to ensure default profile: \(error.localizedDescription)")
             throw error
-        }
-    }
-
-    /// Set a profile as default
-    func setDefaultProfile(profileId: String) async throws -> UserProfile {
-        // Get valid token (will auto-refresh if expired)
-        let token = try await TokenManager.shared.getValidToken()
-
-        let url = URL(string: "\(baseURL)/profiles/default")!
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-
-        let body: [String: Any] = ["profileId": profileId]
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-
-        print("📡 ProfileService: Setting default profile...")
-        return try await withTaskCancellationHandler {
-            let (data, response) = try await urlSession.data(for: request)
-
-            guard let httpResponse = response as? HTTPURLResponse else {
-                throw InstaReplyError.serverError
-            }
-
-            if httpResponse.statusCode == 401 {
-                throw InstaReplyError.notAuthenticated
-            }
-
-            if httpResponse.statusCode == 404 {
-                throw NSError(
-                    domain: "ProfileService",
-                    code: 404,
-                    userInfo: [NSLocalizedDescriptionKey: "Profile not found"]
-                )
-            }
-
-            guard httpResponse.statusCode == 200 else {
-                throw InstaReplyError.serverError
-            }
-
-            let decoder = JSONDecoder()
-            let profileResponse = try decoder.decode(ProfileResponse.self, from: data)
-            return profileResponse.profile
-        } onCancel: {
-            print("📡 ProfileService: setDefaultProfile cancelled")
         }
     }
 }

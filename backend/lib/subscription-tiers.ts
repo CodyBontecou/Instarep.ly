@@ -1,86 +1,53 @@
 /**
- * DEPRECATED: This file is kept for backward compatibility during migration.
- * The app now uses a credit-based system instead of subscriptions.
- * See lib/credit-system.ts for the new credit configuration.
+ * Subscription configuration for Instarep.ly
+ *
+ * Business model: Premium-only with 7-day free trial
+ * - No free tier
+ * - 7-day free trial that converts to monthly premium
+ * - Monthly and yearly subscription options
  */
 
 export interface SubscriptionTier {
-  id: 'free' | 'premium';
+  id: 'premium';
   name: string;
-  monthlyLimit: number;
-  price?: {
+  price: {
     monthly: number;
     yearly: number;
   };
+  trialDays: number;
   features: string[];
 }
 
 /**
- * @deprecated Use CREDIT_CONFIG from lib/credit-system.ts instead
+ * Premium subscription configuration
  */
-export const SUBSCRIPTION_TIERS: Record<string, SubscriptionTier> = {
-  free: {
-    id: 'free',
-    name: 'Free',
-    monthlyLimit: 30, // Legacy: now 10 credits per day
-    features: [
-      '10 AI-generated replies per day',
-      'All tones and styles',
-      'Standard support',
-    ],
+export const SUBSCRIPTION_CONFIG: SubscriptionTier = {
+  id: 'premium',
+  name: 'Premium',
+  price: {
+    monthly: 4.99,
+    yearly: 49.99,
   },
-  premium: {
-    id: 'premium',
-    name: 'Premium (Legacy)',
-    monthlyLimit: 1000, // Legacy: now credit-based purchases
-    price: {
-      monthly: 4.99,
-      yearly: 49.99,
-    },
-    features: [
-      'Purchase credits that never expire',
-      '$0.99 for 50 credits',
-      '$9.99 for 1000 credits',
-      'All tones and styles',
-      'Standard support',
-    ],
-  },
+  trialDays: 7,
+  features: [
+    'Unlimited AI-generated replies',
+    'All tones and styles',
+    'Custom instructions',
+    'Extended reply length (up to 2000 chars)',
+    'Priority support',
+  ],
 };
 
 /**
- * @deprecated Use getDailyFreeRemaining from lib/credit-system.ts instead
+ * Valid subscription product IDs
  */
-export function getTierLimit(tier: 'free' | 'premium'): number {
-  return SUBSCRIPTION_TIERS[tier].monthlyLimit;
-}
+export const VALID_PRODUCT_IDS = ['premium_monthly', 'premium_yearly'] as const;
 
 /**
- * @deprecated Credit purchases use product IDs: credits_50, credits_1000
+ * Check if a product ID is a valid subscription product
  */
-export function getTierByProductId(productId: string): 'free' | 'premium' {
-  // Map Apple product IDs to tiers
-  // These must match the product IDs defined in StoreKitService.swift
-  if (
-    productId === 'premium_monthly' ||
-    productId === 'premium_yearly' ||
-    productId.includes('premium')
-  ) {
-    return 'premium';
-  }
-  return 'free';
-}
-
-/**
- * Map new credit product IDs to credit amounts
- */
-export function getCreditAmountByProductId(
-  productId: string
-): { credits: number; price: number } | null {
-  if (productId === 'credits_50') {
-    return { credits: 50, price: 0.99 };
-  }
-  if (productId === 'credits_1000') {
-    return { credits: 1000, price: 9.99 };
-  }
-  return null;
+export function isValidSubscriptionProduct(productId: string): boolean {
+  return VALID_PRODUCT_IDS.includes(
+    productId as (typeof VALID_PRODUCT_IDS)[number]
+  );
 }

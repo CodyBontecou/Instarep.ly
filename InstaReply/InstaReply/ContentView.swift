@@ -2,7 +2,7 @@
 //  ContentView.swift
 //  Instarep.ly
 //
-//  Main app view
+//  Main app view - Home screen with profiles and keyboard setup
 //
 
 import SwiftUI
@@ -13,55 +13,48 @@ struct ContentView: View {
     @Binding var showCreateProfileFromDeepLink: Bool
     @Binding var showProfilesFromDeepLink: Bool
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var showingSettings = false
-    @State private var testComment = ""
-    @State private var generatedReply = ""
-    @State private var isGenerating = false
-    @State private var errorMessage: String?
     @State private var showKeyboardReadyToast = false
     @State private var isInitialLoading = true
-    @FocusState private var isTextEditorFocused: Bool
+    @State private var shouldShowPermissionsPrompt = true
+    @State private var profiles: [UserProfile] = []
+    @State private var isLoadingProfiles = false
+    @State private var showingCreateProfile = false
+    @State private var editingProfile: UserProfile?
 
     private let storage = AppGroupStorage.shared
-    private let openAI = OpenAIService.shared
     private let profileService = ProfileService.shared
+    private let permissionsChecker = KeyboardPermissionsChecker.shared
     @ObservedObject private var authService = AuthService.shared
 
-    private var canGenerateReply: Bool {
-        return storage.hasAuthToken()
-    }
-
     private var isKeyboardReady: Bool {
-        return storage.hasAuthToken()
+        return storage.hasAuthToken() && !shouldShowPermissionsPrompt
     }
 
     var body: some View {
         Group {
             if !authService.isAuthenticated {
-                // Backend mode requires authentication
                 AuthView()
             } else {
                 mainView
             }
         }
         .task {
-            // Defer non-critical work to avoid blocking UI interaction
             authService.refreshAuthenticationStatus()
-
-            // Short delay to ensure auth state is loaded
-            try? await Task.sleep(nanoseconds: 300_000_000) // 300ms
+            try? await Task.sleep(nanoseconds: 300_000_000)
             isInitialLoading = false
 
-            // Ensure default profile exists for authenticated users
             if authService.isAuthenticated {
                 try? await profileService.ensureDefaultProfileExists()
+                await loadProfiles()
             }
 
-            // Show toast if keyboard is ready and hasn't been shown before
+            shouldShowPermissionsPrompt = permissionsChecker.shouldShowPermissionsPrompt()
+
             if isKeyboardReady && !storage.hasShownKeyboardReadyToast() {
-                // Delay to let the view become fully interactive first
-                try? await Task.sleep(nanoseconds: 200_000_000) // 200ms more
+                try? await Task.sleep(nanoseconds: 200_000_000)
                 showKeyboardReadyToast = true
                 storage.markKeyboardReadyToastAsShown()
             }
@@ -70,174 +63,100 @@ struct ContentView: View {
 
     private var mainView: some View {
         ZStack {
+            // Background
+            Color(.systemGroupedBackground)
+                .ignoresSafeArea()
+
             NavigationStack {
-            ScrollView {
-                VStack(spacing: 24) {
-                    // Header
-                    VStack(spacing: 8) {
-                        Image("AppLogo")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 80, height: 80)
+                ScrollView {
+                    VStack(spacing: 20) {
+                        // Hero Header
+                        heroHeader
+                            .padding(.top, 8)
 
-                        Text("Instarep.ly")
-                            .font(.title)
-                            .fontWeight(.bold)
-
-                        Text("content.app_subtitle".localized)
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                    }
-                    .padding(.top, 20)
-
-                    // Usage Statistics (moved to top)
-                    StatisticsCard()
-
-                    // Status Card (only show when setup is not complete)
-                    if !isKeyboardReady {
-                        StatusCard()
-                    }
-
-                    // Test Section
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text("content.test_section.title".localized)
-                            .font(.headline)
-
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("content.test_section.comment_label".localized)
-                                .font(.subheadline)
-                                .foregroundColor(.secondary)
-
-                            TextEditor(text: $testComment)
-                                .frame(height: 100)
-                                .padding(8)
-                                .background(Color(.systemGray6))
-                                .cornerRadius(8)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 8)
-                                        .stroke(Color(.systemGray4), lineWidth: 1)
-                                )
-                                .focused($isTextEditorFocused)
+                        // Full Access Banner (when needed)
+                        if shouldShowPermissionsPrompt {
+                            fullAccessBanner
                         }
 
-                        Button(action: generateTestReply) {
-                            HStack {
-                                if isGenerating {
-                                    ProgressView()
-                                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                                } else {
-                                    Image(systemName: "sparkles")
-                                }
-                                Text(isGenerating ? "content.test_section.generating".localized : "content.test_section.generate_button".localized)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(canGenerateReply ? Color.brandPrimary : Color.gray)
-                            .foregroundColor(.white)
-                            .cornerRadius(10)
-                        }
-                        .disabled(!canGenerateReply || testComment.isEmpty || isGenerating)
+                        // Profiles Section
+                        profilesSection
 
-                        if let error = errorMessage {
-                            Text(error)
-                                .font(.caption)
-                                .foregroundColor(.brandError)
-                                .padding(8)
-                                .background(Color.brandError.opacity(0.1))
-                                .cornerRadius(8)
-                        }
-
-                        if !generatedReply.isEmpty {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("content.test_section.generated_reply_label".localized)
-                                    .font(.subheadline)
-                                    .foregroundColor(.secondary)
-
-                                Text(generatedReply)
-                                    .padding()
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .background(Color.brandLight.opacity(0.2))
-                                    .cornerRadius(8)
-
-                                Button(action: {
-                                    UIPasteboard.general.string = generatedReply
-                                }) {
-                                    Label("content.test_section.copy_button".localized, systemImage: "doc.on.doc")
-                                        .font(.subheadline)
-                                }
-                            }
+                        // Quick Stats
+                        quickStatsRow
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 24)
+                    .frame(maxWidth: horizontalSizeClass == .regular ? 600 : .infinity)
+                    .frame(maxWidth: .infinity)
+                }
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button(action: { showingSettings = true }) {
+                            Image(systemName: "gearshape.fill")
+                                .font(.system(size: 17, weight: .medium))
+                                .foregroundColor(.primary)
                         }
                     }
-                    .padding()
-                    .background(Color.brandBackground)
-                    .cornerRadius(12)
-                    .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
-
-                    Spacer()
                 }
-                .padding()
-                .frame(maxWidth: horizontalSizeClass == .regular ? 600 : .infinity)
-                .frame(maxWidth: .infinity)
-            }
-            .scrollDismissesKeyboard(.immediately)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: { showingSettings = true }) {
-                        Image(systemName: "gearshape.fill")
+                .sheet(isPresented: $showingSettings) {
+                    SettingsView(
+                        showCreateProfileFromDeepLink: $showCreateProfileFromDeepLink,
+                        showProfilesFromDeepLink: $showProfilesFromDeepLink,
+                        onSignOut: {}
+                    )
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+                }
+                .sheet(isPresented: $showPaywallFromDeepLink) {
+                    PaywallView(onPurchased: {
+                        NotificationCenter.default.post(name: NSNotification.Name("CreditPurchaseCompleted"), object: nil)
+                    })
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+                }
+                .sheet(isPresented: $showingCreateProfile) {
+                    CreateProfileView(onProfileCreated: { _ in
+                        Task { await loadProfiles() }
+                        showingCreateProfile = false
+                    })
+                }
+                .sheet(item: $editingProfile) { profile in
+                    EditProfileView(profile: profile, onProfileUpdated: { _ in
+                        Task { await loadProfiles() }
+                        editingProfile = nil
+                    })
+                }
+                .toast(isShowing: $showKeyboardReadyToast, message: "content.toast.keyboard_ready".localized, icon: "checkmark.circle.fill", duration: 3.0)
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+                    shouldShowPermissionsPrompt = permissionsChecker.shouldShowPermissionsPrompt()
+                    Task { await loadProfiles() }
+                }
+                .onChange(of: isKeyboardReady) { newValue in
+                    if newValue && !storage.hasShownKeyboardReadyToast() {
+                        showKeyboardReadyToast = true
+                        storage.markKeyboardReadyToastAsShown()
+                    }
+                }
+                .onChange(of: showSettingsFromDeepLink) { newValue in
+                    if newValue {
+                        showingSettings = true
+                        showSettingsFromDeepLink = false
+                    }
+                }
+                .onChange(of: showCreateProfileFromDeepLink) { newValue in
+                    if newValue {
+                        showingCreateProfile = true
+                        showCreateProfileFromDeepLink = false
+                    }
+                }
+                .onChange(of: showProfilesFromDeepLink) { newValue in
+                    if newValue {
+                        showProfilesFromDeepLink = false
                     }
                 }
             }
-            .sheet(isPresented: $showingSettings) {
-                SettingsView(
-                    showCreateProfileFromDeepLink: $showCreateProfileFromDeepLink,
-                    showProfilesFromDeepLink: $showProfilesFromDeepLink,
-                    onSignOut: {
-                        // No need to set isAuthenticated - AuthService will handle it
-                    }
-                )
-                .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.large])
-                .presentationDragIndicator(.visible)
-            }
-            .sheet(isPresented: $showPaywallFromDeepLink) {
-                PaywallView(onPurchased: {
-                    // Notify StatisticsCard to refresh after purchase
-                    NotificationCenter.default.post(name: NSNotification.Name("CreditPurchaseCompleted"), object: nil)
-                })
-                .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.large])
-                .presentationDragIndicator(.visible)
-            }
-            .toast(isShowing: $showKeyboardReadyToast, message: "content.toast.keyboard_ready".localized, icon: "checkmark.circle.fill", duration: 3.0)
-            .onChange(of: isKeyboardReady) { newValue in
-                // Show toast when keyboard becomes ready and hasn't been shown before
-                if newValue && !storage.hasShownKeyboardReadyToast() {
-                    showKeyboardReadyToast = true
-                    storage.markKeyboardReadyToastAsShown()
-                }
-            }
-            .onChange(of: showSettingsFromDeepLink) { newValue in
-                // Show settings when deep link triggers it
-                if newValue {
-                    showingSettings = true
-                    // Reset the binding
-                    showSettingsFromDeepLink = false
-                }
-            }
-            .onChange(of: showCreateProfileFromDeepLink) { newValue in
-                // Show settings when create profile deep link triggers it
-                if newValue {
-                    showingSettings = true
-                    // showCreateProfileFromDeepLink will be handled by SettingsView
-                }
-            }
-            .onChange(of: showProfilesFromDeepLink) { newValue in
-                // Show settings when profiles deep link triggers it
-                if newValue {
-                    showingSettings = true
-                    // showProfilesFromDeepLink will be handled by SettingsView
-                }
-            }
-        }
 
             // Loading overlay
             if isInitialLoading {
@@ -257,197 +176,356 @@ struct ContentView: View {
         }
     }
 
-    private func generateTestReply() {
-        errorMessage = nil
-        generatedReply = ""
-        isGenerating = true
+    // MARK: - Hero Header
 
-        Task {
-            do {
-                let reply = try await openAI.generateReply(for: testComment)
-                await MainActor.run {
-                    generatedReply = reply
-                    isGenerating = false
-                }
-            } catch {
-                await MainActor.run {
-                    errorMessage = error.localizedDescription
-                    isGenerating = false
-                }
-            }
-        }
-    }
-}
-
-// MARK: - Status Card
-
-struct StatusCard: View {
-    private let storage = AppGroupStorage.shared
-
-    var isReady: Bool {
-        return storage.hasAuthToken()
-    }
-
-    var body: some View {
+    private var heroHeader: some View {
         VStack(spacing: 12) {
-            HStack {
-                Image(systemName: isReady ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                    .foregroundColor(isReady ? .brandMedium : .brandLight)
-                Text(isReady ? "content.status.ready".localized : "content.status.setup_required".localized)
-                    .fontWeight(.semibold)
-                Spacer()
-            }
+            // App Icon with subtle shadow
+            Image("AppLogo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 72, height: 72)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
 
-            if !isReady {
-                Text("content.status.sign_in_needed".localized)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                Text("content.status.ready_message".localized)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .padding()
-        .background(isReady ? Color.brandMedium.opacity(0.1) : Color.brandLight.opacity(0.1))
-        .cornerRadius(12)
-    }
-}
-
-// MARK: - Statistics Card
-
-struct StatisticsCard: View {
-    @ObservedObject private var subscription = SubscriptionService.shared
-    @Environment(\.colorScheme) var colorScheme
-    @Environment(\.openURL) private var openURL
-
-    @State private var showPaywall = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Subscription Status")
-                .font(.headline)
-
-            if subscription.isSubscribed {
-                // Subscribed state
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "checkmark.seal.fill")
-                                .font(.title2)
-                                .foregroundColor(.green)
-
-                            Text("Premium Active")
-                                .font(.title3)
-                                .fontWeight(.bold)
-                                .foregroundColor(colorScheme == .dark ? .white : .primary)
-                        }
-
-                        Text("Unlimited AI replies")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                    Spacer()
-                }
-
-                // Manage subscription button
-                Button(action: {
-                    if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
-                        openURL(url)
-                    }
-                }) {
-                    HStack {
-                        Image(systemName: "gear")
-                        Text("Manage Subscription")
-                    }
-                    .font(.subheadline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(Color(UIColor.secondarySystemBackground))
+            VStack(spacing: 4) {
+                Text("Instarep.ly")
+                    .font(.system(size: 28, weight: .bold, design: .rounded))
                     .foregroundColor(.primary)
-                    .cornerRadius(8)
-                }
-            } else {
-                // Free state
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Free Plan")
-                            .font(.title3)
-                            .fontWeight(.bold)
-                            .foregroundColor(colorScheme == .dark ? .white : .primary)
 
-                        Text("Subscribe for unlimited replies")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                    Spacer()
-                }
-
-                // Upgrade button
-                Button(action: { showPaywall = true }) {
-                    HStack {
-                        Image(systemName: "star.fill")
-                        Text("Upgrade to Premium")
-                    }
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(Color.brandPrimary)
-                    .foregroundColor(.white)
-                    .cornerRadius(8)
-                }
+                Text("content.app_subtitle".localized)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundColor(.secondary)
             }
         }
-        .padding()
-        .background(Color.brandBackground)
-        .cornerRadius(12)
-        .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
-        .sheet(isPresented: $showPaywall) {
-            PaywallView(onPurchased: {
-                // Refresh subscription status after purchase
-                Task {
-                    await subscription.checkEntitlements()
-                }
-            })
-        }
-        .task {
-            // Check subscription entitlements on appear
-            await subscription.checkEntitlements()
-        }
+        .padding(.vertical, 8)
     }
-}
 
-// MARK: - Premium CTA Button
+    // MARK: - Full Access Banner
 
-struct PremiumCTAButton: View {
-    @Binding var showPaywall: Bool
-
-    var body: some View {
-        Button(action: { showPaywall = true }) {
-            HStack(spacing: 4) {
-                Image(systemName: "crown.fill")
-                    .font(.system(size: 14))
-                    .rotationEffect(.degrees(-15))
-
-                Text("content.premium.upgrade_button".localized)
-                    .font(.caption)
-                    .fontWeight(.medium)
+    private var fullAccessBanner: some View {
+        Button(action: {
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(url)
             }
-            .foregroundStyle(
-                LinearGradient(
-                    colors: [
-                        Color(red: 1.0, green: 0.84, blue: 0.0),
-                        Color(red: 1.0, green: 0.75, blue: 0.0)
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
+        }) {
+            HStack(spacing: 16) {
+                // Animated icon container
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.orange.opacity(0.2), Color.orange.opacity(0.1)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 52, height: 52)
+
+                    Image(systemName: "keyboard.badge.exclamationmark")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundColor(.orange)
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("permissions.required".localized)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundColor(.primary)
+
+                    Text("permissions.enable_message".localized)
+                        .font(.system(size: 13))
+                        .foregroundColor(.secondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer()
+
+                // CTA Button
+                Text("Enable")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(
+                        LinearGradient(
+                            colors: [Color.orange, Color.orange.opacity(0.85)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .clipShape(Capsule())
+            }
+            .padding(16)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color(.secondarySystemGroupedBackground))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(Color.orange.opacity(0.3), lineWidth: 1)
+                    )
             )
         }
-        .buttonStyle(PlainButtonStyle())
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Profiles Section
+
+    private var profilesSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            // Section Header
+            HStack {
+                Text("Profiles")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(.secondary)
+                    .textCase(.uppercase)
+                    .tracking(0.5)
+
+                Spacer()
+
+                Button(action: { showingCreateProfile = true }) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 12, weight: .bold))
+                        Text("New")
+                            .font(.system(size: 13, weight: .semibold))
+                    }
+                    .foregroundColor(.brandPrimary)
+                }
+            }
+            .padding(.horizontal, 4)
+
+            // Profiles Card
+            VStack(spacing: 0) {
+                if isLoadingProfiles && profiles.isEmpty {
+                    // Skeleton loading
+                    ForEach(0..<2, id: \.self) { index in
+                        if index > 0 {
+                            Divider()
+                                .padding(.leading, 60)
+                        }
+                        profileSkeletonRow
+                    }
+                } else if profiles.isEmpty {
+                    // Empty state
+                    emptyProfilesState
+                } else {
+                    // Profile rows
+                    ForEach(Array(profiles.enumerated()), id: \.element.id) { index, profile in
+                        if index > 0 {
+                            Divider()
+                                .padding(.leading, 60)
+                        }
+                        profileRow(profile)
+                    }
+                }
+            }
+            .padding(4)
+            .background(Color(.secondarySystemGroupedBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+    }
+
+    private func profileRow(_ profile: UserProfile) -> some View {
+        Button(action: { editingProfile = profile }) {
+            HStack(spacing: 14) {
+                // Profile avatar
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(colors: [.brandPrimary, .brandMedium], startPoint: .topLeading, endPoint: .bottomTrailing)
+                        )
+                        .frame(width: 44, height: 44)
+
+                    Text(String(profile.name.prefix(1)).uppercased())
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
+                }
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(profile.name)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(.primary)
+
+                    HStack(spacing: 4) {
+                        Text(profile.preset.rawValue)
+                            .font(.system(size: 13))
+                            .foregroundColor(.secondary)
+
+                        if let langCode = profile.language {
+                            let language = AppLanguage.fromSystemCode(langCode)
+                            Text("•")
+                                .foregroundColor(.secondary)
+                            Text(language.flag)
+                                .font(.system(size: 12))
+                        }
+                    }
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(Color(.tertiaryLabel))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var profileSkeletonRow: some View {
+        HStack(spacing: 14) {
+            Circle()
+                .fill(Color(.systemGray5))
+                .frame(width: 44, height: 44)
+
+            VStack(alignment: .leading, spacing: 6) {
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(Color(.systemGray5))
+                    .frame(width: 100, height: 14)
+
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(Color(.systemGray6))
+                    .frame(width: 140, height: 12)
+            }
+
+            Spacer()
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 14)
+        .shimmering()
+    }
+
+    private var emptyProfilesState: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "person.crop.rectangle.stack")
+                .font(.system(size: 32))
+                .foregroundColor(.secondary)
+
+            Text("No profiles yet")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundColor(.secondary)
+
+            Button(action: { showingCreateProfile = true }) {
+                Text("Create Your First Profile")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(.brandPrimary)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 24)
+    }
+
+    // MARK: - Quick Stats Row
+
+    private var quickStatsRow: some View {
+        HStack(spacing: 12) {
+            // Replies generated stat
+            statCard(
+                value: "\(storage.getUsageCount())",
+                label: "Replies",
+                icon: "text.bubble.fill",
+                color: .brandPrimary
+            )
+
+            // Profiles count stat
+            statCard(
+                value: "\(profiles.count)",
+                label: "Profiles",
+                icon: "person.2.fill",
+                color: .brandMedium
+            )
+        }
+    }
+
+    private func statCard(value: String, label: String, icon: String, color: Color) -> some View {
+        HStack(spacing: 12) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(color.opacity(0.12))
+                    .frame(width: 40, height: 40)
+
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(color)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(value)
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .foregroundColor(.primary)
+
+                Text(label)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(.secondary)
+            }
+
+            Spacer()
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity)
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    // MARK: - Data Loading
+
+    private func loadProfiles() async {
+        isLoadingProfiles = true
+        do {
+            let fetchedProfiles = try await profileService.fetchProfiles()
+            await MainActor.run {
+                profiles = fetchedProfiles
+                storage.cacheProfiles(fetchedProfiles)
+                isLoadingProfiles = false
+            }
+        } catch {
+            await MainActor.run {
+                isLoadingProfiles = false
+            }
+        }
+    }
+}
+
+// MARK: - Shimmer Effect
+
+struct ShimmerModifier: ViewModifier {
+    @State private var phase: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(
+                GeometryReader { geometry in
+                    LinearGradient(
+                        gradient: Gradient(colors: [
+                            .clear,
+                            Color.white.opacity(0.4),
+                            .clear
+                        ]),
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                    .frame(width: geometry.size.width * 2)
+                    .offset(x: -geometry.size.width + (geometry.size.width * 2 * phase))
+                }
+            )
+            .clipped()
+            .onAppear {
+                withAnimation(
+                    Animation.linear(duration: 1.5)
+                        .repeatForever(autoreverses: false)
+                ) {
+                    phase = 1
+                }
+            }
+    }
+}
+
+extension View {
+    func shimmering() -> some View {
+        modifier(ShimmerModifier())
     }
 }
 

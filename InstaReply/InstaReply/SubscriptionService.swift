@@ -47,6 +47,7 @@ class SubscriptionService: ObservableObject {
     /// Check current subscription entitlements
     func checkEntitlements() async {
         var hasActiveSubscription = false
+        var latestExpirationDate: Date? = nil
 
         // Iterate through all current entitlements
         for await result in Transaction.currentEntitlements {
@@ -59,6 +60,7 @@ class SubscriptionService: ObservableObject {
                 // Verify the subscription is still valid
                 if transaction.revocationDate == nil {
                     hasActiveSubscription = true
+                    latestExpirationDate = transaction.expirationDate
                     // Sync with backend
                     await syncWithBackend(transaction)
                 }
@@ -66,7 +68,14 @@ class SubscriptionService: ObservableObject {
         }
 
         isSubscribed = hasActiveSubscription
-        print("[SubscriptionService] Subscription status: \(isSubscribed)")
+
+        // Save subscription status to AppGroupStorage for keyboard fallback
+        AppGroupStorage.shared.saveSubscriptionStatus(
+            isActive: hasActiveSubscription,
+            expiresAt: latestExpirationDate
+        )
+
+        print("[SubscriptionService] Subscription status: \(isSubscribed), expires: \(latestExpirationDate?.description ?? "nil")")
     }
 
     // MARK: - Purchase
@@ -93,6 +102,13 @@ class SubscriptionService: ObservableObject {
 
                 // Update subscription status
                 isSubscribed = true
+
+                // Save to AppGroupStorage for keyboard fallback
+                AppGroupStorage.shared.saveSubscriptionStatus(
+                    isActive: true,
+                    expiresAt: transaction.expirationDate
+                )
+
                 print("[SubscriptionService] Purchase successful: \(product.id)")
 
             case .userCancelled:
@@ -140,6 +156,9 @@ class SubscriptionService: ObservableObject {
 
     // MARK: - Backend Sync
 
+    /// Track if last sync was successful
+    @Published private(set) var lastSyncSuccessful: Bool = false
+
     /// Sync transaction with backend server
     func syncWithBackend(_ transaction: Transaction) async {
         do {
@@ -152,23 +171,55 @@ class SubscriptionService: ObservableObject {
                 expiresAt = nil
             }
 
+            let deviceId = AppGroupStorage.shared.getDeviceID()
+            print("[SubscriptionService] Syncing subscription to backend...")
+            print("[SubscriptionService] Device ID: \(deviceId)")
+            print("[SubscriptionService] Product ID: \(transaction.productID)")
+            print("[SubscriptionService] Original Transaction ID: \(transaction.originalID)")
+            print("[SubscriptionService] Expires At: \(expiresAt ?? "nil")")
+
             let request = VerifySubscriptionRequest(
-                deviceId: AppGroupStorage.shared.getDeviceID(),
+                deviceId: deviceId,
                 originalTransactionId: String(transaction.originalID),
                 productId: transaction.productID,
                 expiresAt: expiresAt
             )
 
-            let _: VerifySubscriptionResponse = try await APIClient.shared.post(
+            let response: VerifySubscriptionResponse = try await APIClient.shared.post(
                 path: "/api/verify-subscription",
                 body: request
             )
 
-            print("[SubscriptionService] Backend sync successful")
+            lastSyncSuccessful = response.success
+            print("[SubscriptionService] Backend sync successful! Expires: \(response.expiresAt ?? "unknown")")
         } catch {
-            // Log but don't fail - local entitlements are the source of truth
-            print("[SubscriptionService] Backend sync failed: \(error)")
+            lastSyncSuccessful = false
+            // Log detailed error info
+            print("[SubscriptionService] Backend sync FAILED!")
+            print("[SubscriptionService] Error: \(error)")
+            print("[SubscriptionService] Error type: \(type(of: error))")
+            if let localizedError = error as? LocalizedError {
+                print("[SubscriptionService] Localized description: \(localizedError.localizedDescription)")
+                print("[SubscriptionService] Failure reason: \(localizedError.failureReason ?? "none")")
+            }
         }
+    }
+
+    /// Force a sync of current entitlements - useful for retry
+    func forceSyncEntitlements() async {
+        print("[SubscriptionService] Force syncing entitlements...")
+        for await result in Transaction.currentEntitlements {
+            guard case .verified(let transaction) = result else {
+                continue
+            }
+
+            if productIds.contains(transaction.productID) {
+                if transaction.revocationDate == nil {
+                    await syncWithBackend(transaction)
+                }
+            }
+        }
+        print("[SubscriptionService] Force sync complete. Success: \(lastSyncSuccessful)")
     }
 
     // MARK: - Transaction Listener
@@ -188,12 +239,17 @@ class SubscriptionService: ObservableObject {
                         // Subscription was revoked
                         await MainActor.run {
                             isSubscribed = false
+                            AppGroupStorage.shared.saveSubscriptionStatus(isActive: false, expiresAt: nil)
                         }
                     } else {
                         // Subscription is active
                         await syncWithBackend(transaction)
                         await MainActor.run {
                             isSubscribed = true
+                            AppGroupStorage.shared.saveSubscriptionStatus(
+                                isActive: true,
+                                expiresAt: transaction.expirationDate
+                            )
                         }
                     }
 

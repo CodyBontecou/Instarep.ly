@@ -130,7 +130,7 @@
 "onboarding.final.subtitle" = "Start using InstaReply in any app by switching to the InstaReply keyboard.";
 "onboarding.final.privacy_notice" = "We only process comments to generate replies. Read our [Privacy Policy](https://isolated.tech/instareply/privacy) to learn more.";
 "onboarding.final.button" = "Get Started";
-"onboarding.final.consent_required" = "Please grant consent on the previous page to continue";
+"onboarding.final.consent_notice" = "By tapping Get Started, you agree to our data processing as described above.";
 
 /* Auth View */
 "auth.welcome_title" = "Welcome to Instarep.ly";
@@ -229,15 +229,41 @@
 "paywall.unable_to_load" = "Unable to Load Products";
 "paywall.no_products" = "No products available";
 "paywall.retry" = "Retry";
-"paywall.buy_button" = "Buy Credits";
+"paywall.subscribe_button" = "Start Free Trial";
 "paywall.restore" = "Restore Purchases";
-"paywall.free_tier_info" = "Free users get 3 credits daily that reset at midnight UTC";
+"paywall.trial_info" = "Start your 7-day free trial. Cancel anytime.";
 "paywall.terms" = "Terms of Service";
 "paywall.privacy" = "Privacy Policy";
 "paywall.close" = "Close";
 "paywall.error" = "Error";
 "paywall.ok" = "OK";
 "paywall.best_value" = "BEST VALUE";
-"paywall.per_credit_low" = "$0.01 per credit";
-"paywall.per_credit_high" = "$0.02 per credit";
+
+/* Onboarding Paywall */
+"onboarding.paywall.headline" = "Stop typing.";
+"onboarding.paywall.headline2" = "Start creating.";
+"onboarding.paywall.subheadline" = "AI-powered replies in seconds, not minutes";
+"onboarding.paywall.feature1.title" = "Unlimited AI Replies";
+"onboarding.paywall.feature1.subtitle" = "Generate as many responses as you need";
+"onboarding.paywall.feature2.title" = "Multiple Profiles";
+"onboarding.paywall.feature2.subtitle" = "Switch voices for work, friends, and more";
+"onboarding.paywall.feature3.title" = "Works Everywhere";
+"onboarding.paywall.feature3.subtitle" = "Use in any app with our custom keyboard";
+"onboarding.paywall.feature4.title" = "Private & Secure";
+"onboarding.paywall.feature4.subtitle" = "Your data is never stored or shared";
+"onboarding.paywall.monthly" = "Monthly";
+"onboarding.paywall.yearly" = "Yearly";
+"onboarding.paywall.save_badge" = "Save 50%";
+"onboarding.paywall.cta" = "Start 7-Day Free Trial";
+"onboarding.paywall.trial_info" = "No payment today. Cancel anytime during trial.";
+"onboarding.paywall.restore" = "Restore Purchases";
+
+/* Expired Subscription */
+"expired.title" = "Welcome Back";
+"expired.subtitle" = "Your subscription has ended";
+"expired.resubscribe" = "Resubscribe to unlock:";
+"expired.feature1" = "Unlimited AI replies";
+"expired.feature2" = "Multiple profiles";
+"expired.feature3" = "Custom keyboard";
+"expired.cta" = "Continue with Premium";
 

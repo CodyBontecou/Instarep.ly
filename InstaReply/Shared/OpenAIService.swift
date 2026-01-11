@@ -53,11 +53,6 @@ class OpenAIService {
         for comment: String,
         settings: ReplySettings? = nil
     ) async throws -> String {
-        // Check consent first
-        guard storage.hasDataProcessingConsent() else {
-            throw InstaReplyError.consentRequired
-        }
-
         // Use provided settings, or check for active profile, or get from storage
         let replySettings: ReplySettings
         let profileLanguage: String?

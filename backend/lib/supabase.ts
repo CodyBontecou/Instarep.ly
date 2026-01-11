@@ -389,28 +389,6 @@ export async function getProfile(profileId: string, userId: string): Promise<Use
 }
 
 /**
- * Get the default profile for a user
- */
-export async function getDefaultProfile(userId: string): Promise<UserProfile | null> {
-  const { data, error } = await supabase
-    .from('user_profiles')
-    .select('*')
-    .eq('user_id', userId)
-    .eq('is_default', true)
-    .single();
-
-  if (error) {
-    if (error.code === 'PGRST116') {
-      return null;
-    }
-    console.error('Error fetching default profile:', error);
-    throw error;
-  }
-
-  return data;
-}
-
-/**
  * Create a new profile
  */
 export async function createProfile(params: {
@@ -421,11 +399,7 @@ export async function createProfile(params: {
   includeEmojis: boolean;
   customPrompt?: string;
   language?: string;
-  isDefault?: boolean;
 }): Promise<UserProfile> {
-  // Database trigger automatically handles unsetting other defaults
-  // ISO-127: Removed N+1 query - trigger ensures single default per user
-
   const { data, error } = await supabase
     .from('user_profiles')
     .insert({
@@ -436,7 +410,7 @@ export async function createProfile(params: {
       include_emojis: params.includeEmojis,
       custom_prompt: params.customPrompt,
       language: params.language || 'en',
-      is_default: params.isDefault || false,
+      is_default: false,
     })
     .select()
     .single();
@@ -468,11 +442,7 @@ export async function updateProfile(params: {
   includeEmojis?: boolean;
   customPrompt?: string;
   language?: string;
-  isDefault?: boolean;
 }): Promise<UserProfile> {
-  // Database trigger automatically handles unsetting other defaults
-  // ISO-127: Removed N+1 query - trigger ensures single default per user
-
   const updateData: any = {};
   if (params.name !== undefined) updateData.name = params.name;
   if (params.preset !== undefined) updateData.preset = params.preset;
@@ -480,7 +450,6 @@ export async function updateProfile(params: {
   if (params.includeEmojis !== undefined) updateData.include_emojis = params.includeEmojis;
   if (params.customPrompt !== undefined) updateData.custom_prompt = params.customPrompt;
   if (params.language !== undefined) updateData.language = params.language;
-  if (params.isDefault !== undefined) updateData.is_default = params.isDefault;
 
   const { data, error } = await supabase
     .from('user_profiles')
@@ -514,31 +483,3 @@ export async function deleteProfile(profileId: string, userId: string): Promise<
   }
 }
 
-/**
- * Set a profile as default
- */
-export async function setDefaultProfile(profileId: string, userId: string): Promise<UserProfile> {
-  // Unset other defaults
-  await supabase
-    .from('user_profiles')
-    .update({ is_default: false })
-    .eq('user_id', userId)
-    .eq('is_default', true)
-    .neq('id', profileId);
-
-  // Set this one as default
-  const { data, error } = await supabase
-    .from('user_profiles')
-    .update({ is_default: true })
-    .eq('id', profileId)
-    .eq('user_id', userId)
-    .select()
-    .single();
-
-  if (error) {
-    console.error('Error setting default profile:', error);
-    throw error;
-  }
-
-  return data;
-}

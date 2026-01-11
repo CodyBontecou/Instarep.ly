@@ -117,7 +117,6 @@ struct ProfilesView: View {
             ForEach(profiles) { profile in
                 ProfileRowView(
                     profile: profile,
-                    onSetDefault: { await setDefaultProfile(profile) },
                     onEdit: { editingProfile = profile },
                     onDelete: { await deleteProfile(profile) }
                 )
@@ -174,12 +173,6 @@ struct ProfilesView: View {
                 profiles = fetchedProfiles
                 storage.cacheProfiles(fetchedProfiles)
                 lastFetchTime = Date()
-
-                // If there's a default profile, save it as active
-                if let defaultProfile = fetchedProfiles.first(where: { $0.isDefault }) {
-                    storage.saveActiveProfileId(defaultProfile.id)
-                }
-
                 isLoading = false
                 isFetchingProfiles = false
             }
@@ -206,29 +199,6 @@ struct ProfilesView: View {
         editingProfile = nil
     }
 
-    private func setDefaultProfile(_ profile: UserProfile) async {
-        do {
-            let updatedProfile = try await profileService.setDefaultProfile(profileId: profile.id)
-            await MainActor.run {
-                // Update all profiles
-                if let index = profiles.firstIndex(where: { $0.id == profile.id }) {
-                    // Set all as not default
-                    for i in 0..<profiles.count {
-                        profiles[i].isDefault = false
-                    }
-                    // Set this one as default
-                    profiles[index] = updatedProfile
-                }
-                storage.saveActiveProfileId(profile.id)
-                storage.cacheProfiles(profiles)
-            }
-        } catch {
-            await MainActor.run {
-                errorMessage = "Failed to set default profile: \(error.localizedDescription)"
-            }
-        }
-    }
-
     private func deleteProfile(_ profile: UserProfile) async {
         do {
             try await profileService.deleteProfile(profileId: profile.id)
@@ -236,14 +206,15 @@ struct ProfilesView: View {
                 profiles.removeAll { $0.id == profile.id }
                 storage.cacheProfiles(profiles)
 
-                // If deleted profile was active, clear it
+                // If deleted profile was active, set another profile as active
                 if storage.getActiveProfileId() == profile.id {
-                    storage.clearActiveProfileId()
-                    // Set another profile as active if available
-                    if let newDefault = profiles.first(where: { $0.isDefault }) {
-                        storage.saveActiveProfileId(newDefault.id)
+                    // Try to find the "Default" profile first, otherwise use first profile
+                    if let defaultProfile = profiles.first(where: { $0.name == "Default" }) {
+                        storage.saveActiveProfileId(defaultProfile.id)
                     } else if let firstProfile = profiles.first {
                         storage.saveActiveProfileId(firstProfile.id)
+                    } else {
+                        storage.clearActiveProfileId()
                     }
                 }
             }
@@ -259,7 +230,6 @@ struct ProfilesView: View {
 
 struct ProfileRowView: View {
     let profile: UserProfile
-    let onSetDefault: () async -> Void
     let onEdit: () -> Void
     let onDelete: () async -> Void
 
@@ -268,15 +238,8 @@ struct ProfileRowView: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(profile.name)
-                        .font(.headline)
-                    if profile.isDefault {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundColor(.green)
-                            .font(.caption)
-                    }
-                }
+                Text(profile.name)
+                    .font(.headline)
 
                 HStack {
                     Text(profile.preset.rawValue)
@@ -301,12 +264,6 @@ struct ProfileRowView: View {
             Spacer()
 
             Menu {
-                if !profile.isDefault {
-                    Button(action: { Task { await onSetDefault() } }) {
-                        Label("Set as Default", systemImage: "checkmark.circle")
-                    }
-                }
-
                 Button(action: onEdit) {
                     Label("Edit", systemImage: "pencil")
                 }
@@ -352,7 +309,6 @@ struct CreateProfileView: View {
     @State private var includeEmojis = false
     @State private var customPrompt = ""
     @State private var selectedLanguage: AppLanguage = .english
-    @State private var setAsDefault = false
     @State private var isCreating = false
     @State private var errorMessage: String?
 
@@ -391,10 +347,6 @@ struct CreateProfileView: View {
                 Section("Custom Prompt (Optional)") {
                     TextEditor(text: $customPrompt)
                         .frame(minHeight: 100)
-                }
-
-                Section {
-                    Toggle("Set as Default Profile", isOn: $setAsDefault)
                 }
 
                 if let errorMessage = errorMessage {
@@ -443,8 +395,7 @@ struct CreateProfileView: View {
                 maxLength: maxLength,
                 includeEmojis: includeEmojis,
                 customPrompt: customPrompt.isEmpty ? nil : customPrompt,
-                language: selectedLanguage.code,
-                isDefault: setAsDefault
+                language: selectedLanguage.code
             )
 
             await MainActor.run {

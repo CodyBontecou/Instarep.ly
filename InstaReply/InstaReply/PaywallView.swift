@@ -33,16 +33,16 @@ struct PaywallView: View {
                 VStack(spacing: 20) {
                     // Header
                     VStack(spacing: 8) {
-                        Image(systemName: "star.circle.fill")
+                        Image(systemName: "sparkles")
                             .font(.system(size: 60))
                             .foregroundColor(.brandPrimary)
                             .padding(.top, 10)
 
-                        Text("Unlimited Replies")
+                        Text("Try Premium Free")
                             .font(.title)
                             .fontWeight(.bold)
 
-                        Text("Generate AI-powered replies without limits")
+                        Text("7 days free, then unlimited AI-powered replies")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
@@ -101,14 +101,14 @@ struct PaywallView: View {
 
                     Spacer()
 
-                    // Subscribe button
+                    // Start trial button
                     Button(action: handlePurchase) {
                         HStack {
                             if subscription.isPurchasing {
                                 ProgressView()
                                     .progressViewStyle(CircularProgressViewStyle(tint: .white))
                             } else {
-                                Text("Subscribe Now")
+                                Text("Start 7-Day Free Trial")
                                     .fontWeight(.semibold)
                             }
                         }
@@ -120,6 +120,13 @@ struct PaywallView: View {
                     }
                     .disabled(selectedProduct == nil || subscription.isPurchasing)
                     .padding(.horizontal)
+
+                    // Trial disclaimer
+                    Text("No charge until your trial ends. Cancel anytime.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
 
                     // Footer links
                     VStack(spacing: 8) {
@@ -276,6 +283,21 @@ struct SubscriptionCard: View {
         return product.id == "premium_yearly"
     }
 
+    private var hasIntroOffer: Bool {
+        return product.subscription?.introductoryOffer != nil
+    }
+
+    private var introOfferDescription: String? {
+        guard let offer = product.subscription?.introductoryOffer else { return nil }
+        switch offer.paymentMode {
+        case .freeTrial:
+            let days = offer.period.value * (offer.period.unit == .day ? 1 : offer.period.unit == .week ? 7 : 30)
+            return "\(days)-day free trial"
+        default:
+            return nil
+        }
+    }
+
     var body: some View {
         Button(action: onSelect) {
             HStack {
@@ -301,7 +323,14 @@ struct SubscriptionCard: View {
                         .fontWeight(.bold)
                         .foregroundColor(.primary)
 
-                    Text(product.periodDescription)
+                    if let trialText = introOfferDescription {
+                        Text(trialText)
+                            .font(.caption)
+                            .fontWeight(.medium)
+                            .foregroundColor(.green)
+                    }
+
+                    Text("then \(product.periodDescription)")
                         .font(.caption)
                         .foregroundColor(.primary.opacity(0.7))
                 }

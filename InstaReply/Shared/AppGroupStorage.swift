@@ -437,4 +437,77 @@ class AppGroupStorage {
         userDefaults?.removeObject(forKey: "profiles_cache_timestamp")
         print("🗑️ AppGroupStorage: Cleared profiles cache")
     }
+
+    // MARK: - Subscription Status Management
+
+    /// Save subscription status locally (for keyboard fallback when backend sync fails)
+    func saveSubscriptionStatus(isActive: Bool, expiresAt: Date?) {
+        userDefaults?.set(isActive, forKey: "subscription_is_active")
+        if let expiresAt = expiresAt {
+            userDefaults?.set(expiresAt.timeIntervalSince1970, forKey: "subscription_expires_at")
+        } else {
+            userDefaults?.removeObject(forKey: "subscription_expires_at")
+        }
+        userDefaults?.set(Date().timeIntervalSince1970, forKey: "subscription_status_timestamp")
+        userDefaults?.synchronize()
+        print("✅ AppGroupStorage: Saved subscription status - active: \(isActive), expires: \(expiresAt?.description ?? "nil")")
+    }
+
+    /// Get locally cached subscription status
+    /// Returns nil if no status is cached or if it's stale (older than 24 hours)
+    func getSubscriptionStatus() -> (isActive: Bool, expiresAt: Date?)? {
+        // Check if we have a status timestamp
+        guard let timestamp = userDefaults?.double(forKey: "subscription_status_timestamp"),
+              timestamp > 0 else {
+            print("⚠️ AppGroupStorage: No subscription status cached")
+            return nil
+        }
+
+        // Check if status is stale (older than 24 hours)
+        let age = Date().timeIntervalSince1970 - timestamp
+        if age > 86400 { // 24 hours
+            print("⚠️ AppGroupStorage: Subscription status is stale (age: \(Int(age))s)")
+            return nil
+        }
+
+        let isActive = userDefaults?.bool(forKey: "subscription_is_active") ?? false
+
+        // Check expiration
+        var expiresAt: Date? = nil
+        if let expiresTimestamp = userDefaults?.double(forKey: "subscription_expires_at"),
+           expiresTimestamp > 0 {
+            expiresAt = Date(timeIntervalSince1970: expiresTimestamp)
+
+            // If expired, return inactive
+            if expiresAt! < Date() {
+                print("⚠️ AppGroupStorage: Cached subscription has expired")
+                return (isActive: false, expiresAt: expiresAt)
+            }
+        }
+
+        print("✅ AppGroupStorage: Retrieved subscription status - active: \(isActive), expires: \(expiresAt?.description ?? "nil")")
+        return (isActive: isActive, expiresAt: expiresAt)
+    }
+
+    /// Check if user has an active subscription based on local cache
+    func hasActiveSubscription() -> Bool {
+        guard let status = getSubscriptionStatus() else {
+            return false
+        }
+
+        // Double-check expiration
+        if let expiresAt = status.expiresAt, expiresAt < Date() {
+            return false
+        }
+
+        return status.isActive
+    }
+
+    /// Clear subscription status cache
+    func clearSubscriptionStatus() {
+        userDefaults?.removeObject(forKey: "subscription_is_active")
+        userDefaults?.removeObject(forKey: "subscription_expires_at")
+        userDefaults?.removeObject(forKey: "subscription_status_timestamp")
+        print("🗑️ AppGroupStorage: Cleared subscription status")
+    }
 }

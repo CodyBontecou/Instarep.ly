@@ -17,7 +17,9 @@ struct InstaReplyApp: App {
     @State private var showSettingsFromDeepLink = false
     @State private var showCreateProfileFromDeepLink = false
     @State private var showProfilesFromDeepLink = false
+    @State private var isCheckingSubscription = true
     @StateObject private var localizationManager = LocalizationManager.shared
+    @StateObject private var subscription = SubscriptionService.shared
 
     init() {
         // Start subscription transaction listener on app launch
@@ -31,16 +33,31 @@ struct InstaReplyApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if hasCompletedOnboarding {
+                if !hasCompletedOnboarding {
+                    // First-time users: show full onboarding with paywall at end
+                    OnboardingView(hasCompletedOnboarding: $hasCompletedOnboarding)
+                } else if isCheckingSubscription {
+                    // Checking subscription status
+                    SubscriptionCheckView()
+                } else if !subscription.isSubscribed {
+                    // Subscription expired: show paywall to resubscribe
+                    ExpiredSubscriptionPaywallView(onSubscribed: {
+                        // Subscription restored, allow access
+                    })
+                } else {
+                    // Active subscriber: show main content
                     ContentView(
                         showPaywallFromDeepLink: $showPaywallFromDeepLink,
                         showSettingsFromDeepLink: $showSettingsFromDeepLink,
                         showCreateProfileFromDeepLink: $showCreateProfileFromDeepLink,
                         showProfilesFromDeepLink: $showProfilesFromDeepLink
                     )
-                } else {
-                    OnboardingView(hasCompletedOnboarding: $hasCompletedOnboarding)
                 }
+            }
+            .task {
+                // Check subscription status on launch
+                await subscription.checkEntitlements()
+                isCheckingSubscription = false
             }
             .environmentObject(localizationManager)
             .id(localizationManager.refreshID) // Force re-render when language changes
@@ -235,4 +252,5 @@ struct InstaReplyApp: App {
             showSettingsFromDeepLink = true
         }
     }
+
 }

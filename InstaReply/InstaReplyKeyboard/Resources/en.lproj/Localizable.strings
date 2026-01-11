@@ -229,15 +229,13 @@
 "paywall.unable_to_load" = "Unable to Load Products";
 "paywall.no_products" = "No products available";
 "paywall.retry" = "Retry";
-"paywall.buy_button" = "Buy Credits";
+"paywall.subscribe_button" = "Start Free Trial";
 "paywall.restore" = "Restore Purchases";
-"paywall.free_tier_info" = "Free users get 3 credits daily that reset at midnight UTC";
+"paywall.trial_info" = "Start your 7-day free trial. Cancel anytime.";
 "paywall.terms" = "Terms of Service";
 "paywall.privacy" = "Privacy Policy";
 "paywall.close" = "Close";
 "paywall.error" = "Error";
 "paywall.ok" = "OK";
 "paywall.best_value" = "BEST VALUE";
-"paywall.per_credit_low" = "$0.01 per credit";
-"paywall.per_credit_high" = "$0.02 per credit";
 

@@ -5,7 +5,6 @@ import {
   createProfile,
   updateProfile,
   deleteProfile,
-  setDefaultProfile,
   getProfile,
 } from '../lib/supabase';
 
@@ -78,7 +77,7 @@ async function handleGetProfiles(userId: string, res: VercelResponse) {
 async function handleCreateProfile(userId: string, body: any, res: VercelResponse) {
   try {
     console.log('Creating profile for user:', userId, 'with data:', { name: body.name, preset: body.preset });
-    const { name, preset, maxLength, includeEmojis, customPrompt, language, isDefault } = body;
+    const { name, preset, maxLength, includeEmojis, customPrompt, language } = body;
 
     // Validate required fields
     if (!name || !preset) {
@@ -113,7 +112,6 @@ async function handleCreateProfile(userId: string, body: any, res: VercelRespons
       includeEmojis: includeEmojis ?? true,
       customPrompt,
       language: language ?? 'en',
-      isDefault: isDefault ?? false,
     });
 
     return res.status(201).json({ profile });
@@ -137,7 +135,7 @@ async function handleCreateProfile(userId: string, body: any, res: VercelRespons
 
 async function handleUpdateProfile(userId: string, body: any, res: VercelResponse) {
   try {
-    const { profileId, name, preset, maxLength, includeEmojis, customPrompt, language, isDefault } = body;
+    const { profileId, name, preset, maxLength, includeEmojis, customPrompt, language } = body;
 
     // Validate required fields
     if (!profileId) {
@@ -181,7 +179,6 @@ async function handleUpdateProfile(userId: string, body: any, res: VercelRespons
       includeEmojis,
       customPrompt,
       language,
-      isDefault,
     });
 
     return res.status(200).json({ profile });

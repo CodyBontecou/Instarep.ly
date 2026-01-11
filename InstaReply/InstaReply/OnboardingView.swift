@@ -15,37 +15,48 @@ struct OnboardingView: View {
     private let storage = AppGroupStorage.shared
 
     var body: some View {
-        TabView(selection: $currentPage) {
-            // Page 1: Welcome
-            WelcomePage()
-                .tag(0)
+        ZStack {
+            Color.brandBackground
+                .ignoresSafeArea()
 
-            // Page 2: Setup Instructions
-            SetupPage()
-                .tag(1)
+            if currentPage < 4 {
+                // Onboarding pages (swipeable)
+                TabView(selection: $currentPage) {
+                    // Page 1: Welcome
+                    WelcomePage()
+                        .tag(0)
 
-            // Page 3: Full Access Explanation
-            FullAccessPage()
-                .tag(2)
+                    // Page 2: Setup Instructions
+                    SetupPage()
+                        .tag(1)
 
-            // Page 4: Data Processing Consent
-            DataProcessingConsentView(hasConsented: $hasDataProcessingConsent)
-                .tag(3)
+                    // Page 3: Full Access Explanation
+                    FullAccessPage()
+                        .tag(2)
 
-            // Page 5: Get Started
-            GetStartedPage(
-                hasCompletedOnboarding: $hasCompletedOnboarding,
-                hasDataProcessingConsent: $hasDataProcessingConsent
-            )
-                .tag(4)
+                    // Page 4: Data Processing Consent
+                    DataProcessingConsentPage(
+                        hasConsented: $hasDataProcessingConsent,
+                        onContinue: {
+                            withAnimation {
+                                currentPage = 4
+                            }
+                        }
+                    )
+                        .tag(3)
+                }
+                .tabViewStyle(.page)
+                .indexViewStyle(.page(backgroundDisplayMode: .always))
+            } else {
+                // Page 5: Paywall (final gatekeeping step)
+                OnboardingPaywallView(hasCompletedOnboarding: $hasCompletedOnboarding)
+                    .transition(.opacity.combined(with: .move(edge: .trailing)))
+            }
         }
-        .tabViewStyle(.page)
-        .indexViewStyle(.page(backgroundDisplayMode: .always))
-        .background(Color.brandBackground)
         .onChange(of: hasCompletedOnboarding) { isCompleted in
             if isCompleted {
-                // Save consent preference when onboarding completes
-                storage.saveDataProcessingConsent(hasDataProcessingConsent)
+                // Consent is implicit when user completes onboarding
+                storage.saveDataProcessingConsent(true)
                 // Reset the page tracker when onboarding is complete
                 currentPage = 0
             }
@@ -261,8 +272,9 @@ struct OnboardingFeatureRow: View {
 }
 
 // MARK: - Data Processing Consent Page
-struct DataProcessingConsentView: View {
+struct DataProcessingConsentPage: View {
     @Binding var hasConsented: Bool
+    var onContinue: () -> Void
 
     var body: some View {
         VStack(spacing: 32) {
@@ -301,27 +313,18 @@ struct DataProcessingConsentView: View {
                 .padding(.horizontal, 24)
             }
 
-            Divider()
-                .padding(.horizontal, 32)
-
-            VStack(spacing: 12) {
-                Toggle(isOn: $hasConsented) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("onboarding.consent.title".localized)
-                            .font(.subheadline)
-                            .fontWeight(.semibold)
-
-                        Text(.init("onboarding.consent.description".localized))
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .tint(.blue)
-                    }
-                }
-                .toggleStyle(SwitchToggleStyle(tint: .brandPrimary))
+            Button {
+                hasConsented = true
+                onContinue()
+            } label: {
+                Text("Continue")
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.brandPrimary)
+                    .cornerRadius(12)
             }
-            .padding()
-            .background(Color(.systemGray6))
-            .cornerRadius(8)
             .padding(.horizontal, 32)
 
             Spacer()
@@ -353,76 +356,6 @@ struct InfoRow: View {
                     .foregroundColor(.secondary)
             }
         }
-    }
-}
-
-// MARK: - Get Started Page
-struct GetStartedPage: View {
-    @Binding var hasCompletedOnboarding: Bool
-    @Binding var hasDataProcessingConsent: Bool
-
-    var body: some View {
-        VStack(spacing: 40) {
-            Spacer()
-
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 80))
-                .foregroundStyle(Color.brandMedium)
-                .symbolRenderingMode(.hierarchical)
-
-            VStack(spacing: 16) {
-                Text("onboarding.final.title".localized)
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-
-                Text("onboarding.final.subtitle".localized)
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-            }
-
-            VStack(spacing: 8) {
-                Text("onboarding.privacy.title".localized)
-                    .font(.caption)
-                    .fontWeight(.semibold)
-
-                Text(.init("onboarding.final.privacy_notice".localized))
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .tint(.blue)
-            }
-            .padding()
-            .background(Color(.systemGray6))
-            .cornerRadius(8)
-            .padding(.horizontal, 32)
-
-            Button {
-                hasCompletedOnboarding = true
-            } label: {
-                Text("onboarding.final.button".localized)
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(hasDataProcessingConsent ? Color.brandPrimary : Color.gray)
-                    .cornerRadius(12)
-            }
-            .disabled(!hasDataProcessingConsent)
-            .padding(.horizontal, 32)
-
-            if !hasDataProcessingConsent {
-                Text("onboarding.final.consent_required".localized)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-            }
-
-            Spacer()
-        }
-        .padding()
     }
 }
 

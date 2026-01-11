@@ -28,7 +28,9 @@ struct KeyboardView: View {
     @State private var selectedProfile: UserProfile?
     @State private var isLoadingProfiles = false
     @State private var showSubscriptionRequiredError = false
+    @State private var showSyncRequiredError = false
     @State private var showSignInRequired = false
+    @State private var showFullAccessRequired = false
     @State private var showProfilePicker = false
     @State private var currentSuggestions: [String] = []
 
@@ -137,7 +139,7 @@ struct KeyboardView: View {
                     .animation(.spring(response: 0.3), value: errorMessage != nil)
                 }
 
-                // Insufficient Credits Modal
+                // Subscription Required Modal
                 if showSubscriptionRequiredError {
                     ZStack {
                         Color.black.opacity(0.3)
@@ -148,7 +150,7 @@ struct KeyboardView: View {
                                 }
                             }
 
-                        InsufficientCreditsModal(
+                        SubscriptionRequiredModal(
                             controller: controller,
                             showModal: $showSubscriptionRequiredError
                         )
@@ -157,6 +159,28 @@ struct KeyboardView: View {
                     }
                     .transition(.opacity)
                     .animation(.easeInOut(duration: 0.2), value: showSubscriptionRequiredError)
+                }
+
+                // Sync Required Modal (user has local subscription but backend doesn't know)
+                if showSyncRequiredError {
+                    ZStack {
+                        Color.black.opacity(0.3)
+                            .ignoresSafeArea()
+                            .onTapGesture {
+                                withAnimation {
+                                    showSyncRequiredError = false
+                                }
+                            }
+
+                        SyncRequiredModal(
+                            controller: controller,
+                            showModal: $showSyncRequiredError
+                        )
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 16)
+                    }
+                    .transition(.opacity)
+                    .animation(.easeInOut(duration: 0.2), value: showSyncRequiredError)
                 }
 
                 // Sign In Required Modal
@@ -178,6 +202,27 @@ struct KeyboardView: View {
                     }
                     .transition(.opacity)
                     .animation(.easeInOut(duration: 0.2), value: showSignInRequired)
+                }
+
+                // Full Access Required Modal
+                if showFullAccessRequired {
+                    ZStack {
+                        Color.black.opacity(0.3)
+                            .ignoresSafeArea()
+                            .onTapGesture {
+                                withAnimation {
+                                    showFullAccessRequired = false
+                                }
+                            }
+
+                        FullAccessRequiredModal(
+                            showModal: $showFullAccessRequired
+                        )
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 16)
+                    }
+                    .transition(.opacity)
+                    .animation(.easeInOut(duration: 0.2), value: showFullAccessRequired)
                 }
 
                 // Profile Picker Dropdown
@@ -241,7 +286,15 @@ struct KeyboardView: View {
     }
 
     private func generateReplyFromClipboard() {
-        // Check authentication first
+        // Check full access first - without it we can't access shared storage or clipboard
+        guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
+            withAnimation {
+                showFullAccessRequired = true
+            }
+            return
+        }
+
+        // Check authentication
         guard storage.hasAuthToken() else {
             withAnimation {
                 showSignInRequired = true
@@ -263,15 +316,10 @@ struct KeyboardView: View {
             return
         }
 
-        // Check consent
-        guard storage.hasDataProcessingConsent() else {
-            errorMessage = "Please accept data processing consent in app settings"
-            return
-        }
-
         errorMessage = nil
         showSuccess = false
         showSubscriptionRequiredError = false
+        showSyncRequiredError = false
         isGenerating = true
 
         Task {
@@ -298,11 +346,22 @@ struct KeyboardView: View {
                     // Check if this is a subscription required error
                     if let instaReplyError = error as? InstaReplyError,
                        case .subscriptionRequired = instaReplyError {
-                        showSubscriptionRequiredError = true
+                        // Check if user has a local subscription that wasn't synced
+                        if storage.hasActiveSubscription() {
+                            // User has local subscription but backend doesn't know
+                            // Ask them to open the main app to sync
+                            showSyncRequiredError = true
+                            showSubscriptionRequiredError = false
+                            logger.warning("Backend subscription mismatch - user has local subscription but backend returned subscription_required")
+                        } else {
+                            showSubscriptionRequiredError = true
+                            showSyncRequiredError = false
+                        }
                         errorMessage = nil
                     } else {
                         errorMessage = error.localizedDescription
                         showSubscriptionRequiredError = false
+                        showSyncRequiredError = false
                     }
                     isGenerating = false
                 }
@@ -324,10 +383,16 @@ struct KeyboardView: View {
                         selectedProfile = activeProfile
                         logger.info("Loaded active profile: \(activeProfile.name)")
                     }
-                } else if let defaultProfile = cachedProfiles.first(where: { $0.isDefault }) {
+                } else if let defaultProfile = cachedProfiles.first(where: { $0.name == "Default" }) {
+                    // Fall back to "Default" named profile
                     selectedProfile = defaultProfile
                     storage.saveActiveProfileId(defaultProfile.id)
-                    logger.info("Set default profile as active: \(defaultProfile.name)")
+                    logger.info("Set Default profile as active")
+                } else if let firstProfile = cachedProfiles.first {
+                    // Fall back to first profile
+                    selectedProfile = firstProfile
+                    storage.saveActiveProfileId(firstProfile.id)
+                    logger.info("Set first profile as active: \(firstProfile.name)")
                 }
             }
         }
@@ -380,9 +445,14 @@ struct KeyboardView: View {
                     } else if let activeProfile = fetchedProfiles.first(where: { $0.id == activeProfileId }) {
                         selectedProfile = activeProfile
                     }
-                } else if let defaultProfile = fetchedProfiles.first(where: { $0.isDefault }) {
+                } else if let defaultProfile = fetchedProfiles.first(where: { $0.name == "Default" }) {
+                    // Fall back to "Default" named profile
                     selectedProfile = defaultProfile
                     storage.saveActiveProfileId(defaultProfile.id)
+                } else if let firstProfile = fetchedProfiles.first {
+                    // Fall back to first profile
+                    selectedProfile = firstProfile
+                    storage.saveActiveProfileId(firstProfile.id)
                 }
             }
         } catch {
@@ -525,21 +595,9 @@ struct ProfilePickerRowView: View {
                     .clipShape(Circle())
 
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(profile.name)
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(.primary)
-
-                        if profile.isDefault {
-                            Text("Default")
-                                .font(.system(size: 10, weight: .medium))
-                                .foregroundColor(.secondary)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(Color(.systemGray5))
-                                .cornerRadius(4)
-                        }
-                    }
+                    Text(profile.name)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(.primary)
 
                     Text(profile.preset.rawValue.capitalized)
                         .font(.system(size: 12))
@@ -2095,9 +2153,95 @@ struct SignInRequiredModal: View {
     }
 }
 
-// MARK: - Insufficient Credits Modal
+// MARK: - Full Access Required Modal
 
-struct InsufficientCreditsModal: View {
+struct FullAccessRequiredModal: View {
+    @Binding var showModal: Bool
+
+    var body: some View {
+        VStack(spacing: 16) {
+            // Message
+            VStack(spacing: 8) {
+                Text("Full Access Required")
+                    .font(.headline)
+                    .foregroundColor(.primary)
+
+                Text("Enable Full Access to use AI replies and access your clipboard.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            // Instructions box
+            VStack(alignment: .leading, spacing: 6) {
+                Text("How to enable:")
+                    .font(.caption)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.primary)
+
+                HStack(alignment: .top, spacing: 8) {
+                    Text("1.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Text("Open Settings app")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                HStack(alignment: .top, spacing: 8) {
+                    Text("2.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Text("General → Keyboard → Keyboards")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                HStack(alignment: .top, spacing: 8) {
+                    Text("3.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Text("Tap InstaReply")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                HStack(alignment: .top, spacing: 8) {
+                    Text("4.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Text("Enable \"Allow Full Access\"")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.secondarySystemBackground))
+            .cornerRadius(8)
+
+            // Dismiss Button
+            Button(action: {
+                withAnimation {
+                    showModal = false
+                }
+            }) {
+                Text("Got It")
+                    .fontWeight(.semibold)
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Color.brandPrimary)
+                    .cornerRadius(10)
+            }
+        }
+        .padding(24)
+        .background(Color(.systemBackground))
+        .cornerRadius(16)
+        .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 4)
+    }
+}
+
+// MARK: - Subscription Required Modal
+
+struct SubscriptionRequiredModal: View {
     weak var controller: KeyboardViewController?
     @Binding var showModal: Bool
     @Environment(\.openURL) private var openURL
@@ -2105,23 +2249,18 @@ struct InsufficientCreditsModal: View {
     var body: some View {
         VStack(spacing: 16) {
             // Icon
-            Image(systemName: "creditcard.fill")
+            Image(systemName: "star.circle.fill")
                 .font(.system(size: 32))
-                .foregroundColor(.orange)
+                .foregroundColor(.blue)
 
             // Message
             VStack(spacing: 8) {
-                Text("Out of Credits")
+                Text("Subscription Required")
                     .font(.headline)
                     .foregroundColor(.primary)
 
-                Text("You've used all your free credits for today")
+                Text("Subscribe to unlock unlimited reply generation")
                     .font(.caption)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-
-                Text("Free credits reset daily at midnight UTC")
-                    .font(.caption2)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -2133,14 +2272,65 @@ struct InsufficientCreditsModal: View {
                 }
             }) {
                 HStack(spacing: 6) {
-                    Image(systemName: "cart.fill")
-                    Text("Buy Credits")
+                    Image(systemName: "star.fill")
+                    Text("Subscribe Now")
                         .fontWeight(.semibold)
                 }
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .background(Color.blue)
+                .cornerRadius(10)
+            }
+        }
+        .padding(24)
+        .background(Color(.systemBackground))
+        .cornerRadius(16)
+        .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 4)
+    }
+}
+
+// MARK: - Sync Required Modal
+
+struct SyncRequiredModal: View {
+    weak var controller: KeyboardViewController?
+    @Binding var showModal: Bool
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(spacing: 16) {
+            // Icon
+            Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
+                .font(.system(size: 32))
+                .foregroundColor(.orange)
+
+            // Message
+            VStack(spacing: 8) {
+                Text("Sync Required")
+                    .font(.headline)
+                    .foregroundColor(.primary)
+
+                Text("Your subscription needs to sync with the server. Please open the main app briefly.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            // CTA Button
+            Button(action: {
+                if let url = URL(string: "instarep://settings") {
+                    openURL(url)
+                }
+            }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.right.circle.fill")
+                    Text("Open App to Sync")
+                        .fontWeight(.semibold)
+                }
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Color.orange)
                 .cornerRadius(10)
             }
         }

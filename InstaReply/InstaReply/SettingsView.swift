@@ -184,7 +184,8 @@ struct SettingsView: View {
     @Binding var showProfilesFromDeepLink: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @StateObject private var storeKitService = StoreKitService.shared
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.openURL) private var openURL
     @EnvironmentObject private var localizationManager: LocalizationManager
 
     @State private var settings: ReplySettings = ReplySettings(
@@ -194,19 +195,18 @@ struct SettingsView: View {
         customPrompt: nil
     )
     @State private var showingPaywall = false
-    @State private var shouldShowPermissionsPrompt = true
     @State private var showingDeleteAccountAlert = false
     @State private var showingDeleteAccountConfirmation = false
     @State private var isDeletingAccount = false
     @State private var deleteAccountError: String?
-    @State private var navigateToProfiles = false
     @State private var showingFeedback = false
     @State private var showLanguagePicker = false
+    @State private var isSyncing = false
+    @State private var syncStatusMessage: String?
 
     private let storage = AppGroupStorage.shared
-    private let openAI = OpenAIService.shared
     private let authService = AuthService.shared
-    private let permissionsChecker = KeyboardPermissionsChecker.shared
+    @ObservedObject private var subscription = SubscriptionService.shared
 
     var onSignOut: (() -> Void)? = nil
 
@@ -214,49 +214,22 @@ struct SettingsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
-                    // Permission Banner (only when needed)
-                    PermissionBanner(
-                        isEnabled: !shouldShowPermissionsPrompt,
-                        onTap: {
-                            if let url = URL(string: UIApplication.openSettingsURLString) {
-                                UIApplication.shared.open(url)
-                            }
-                        }
-                    )
-                    .padding(.top, 8)
+                    // Subscription Status Section
+                    subscriptionSection
+                        .padding(.top, 8)
 
-                    // Quick Actions
+                    // Preferences
                     VStack(alignment: .leading, spacing: 12) {
-                        SettingsSectionHeader(title: "Quick Access")
+                        SettingsSectionHeader(title: "Preferences")
 
                         SettingsCard {
-                            VStack(spacing: 0) {
-                                NavigationLink(
-                                    destination: ProfilesView(showCreateProfileOnAppear: $showCreateProfileFromDeepLink),
-                                    isActive: $navigateToProfiles
-                                ) {
-                                    SettingsRow(
-                                        icon: "person.crop.rectangle.stack.fill",
-                                        iconColor: .brandPrimary,
-                                        title: "Profiles",
-                                        subtitle: "Reply styles & preferences"
-                                    )
-                                }
-                                .buttonStyle(.plain)
-                                .foregroundColor(.primary)
-
-                                Divider()
-                                    .padding(.leading, 50)
-                                    .padding(.vertical, 12)
-
-                                SettingsRow(
-                                    icon: "globe",
-                                    iconColor: .brandPrimary,
-                                    title: "language.title".localized,
-                                    subtitle: localizationManager.currentLanguage.flag + " " + localizationManager.currentLanguage.rawValue,
-                                    action: { showLanguagePicker = true }
-                                )
-                            }
+                            SettingsRow(
+                                icon: "globe",
+                                iconColor: .brandPrimary,
+                                title: "language.title".localized,
+                                subtitle: localizationManager.currentLanguage.flag + " " + localizationManager.currentLanguage.rawValue,
+                                action: { showLanguagePicker = true }
+                            )
                         }
                     }
 
@@ -448,39 +421,10 @@ struct SettingsView: View {
             }
             .onAppear {
                 loadSettings()
-
-                // Check if we should navigate to profiles on appear
-                if showCreateProfileFromDeepLink || showProfilesFromDeepLink {
-                    // Delay slightly to let the view hierarchy settle
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        navigateToProfiles = true
-                        // Reset the showProfilesFromDeepLink flag (showCreateProfileFromDeepLink is handled by ProfilesView)
-                        if showProfilesFromDeepLink {
-                            showProfilesFromDeepLink = false
-                        }
-                    }
-                }
             }
-            .onChange(of: showCreateProfileFromDeepLink) { newValue in
-                if newValue {
-                    // Navigate to profiles when deep link triggers it
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        navigateToProfiles = true
-                    }
-                }
-            }
-            .onChange(of: showProfilesFromDeepLink) { newValue in
-                if newValue {
-                    // Navigate to profiles when deep link triggers it
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        navigateToProfiles = true
-                        showProfilesFromDeepLink = false
-                    }
-                }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
-                // Refresh permissions status when user returns from Settings
-                shouldShowPermissionsPrompt = permissionsChecker.shouldShowPermissionsPrompt()
+            .task {
+                // Check subscription entitlements on appear
+                await subscription.checkEntitlements()
             }
             .sheet(isPresented: $showingPaywall) {
                 PaywallView(onPurchased: {
@@ -515,9 +459,6 @@ struct SettingsView: View {
 
     private func loadSettings() {
         settings = storage.getSettings()
-
-        // Check if we should show the permissions prompt
-        shouldShowPermissionsPrompt = permissionsChecker.shouldShowPermissionsPrompt()
     }
 
     private func saveSettings() {
@@ -542,6 +483,144 @@ struct SettingsView: View {
                     deleteAccountError = error.localizedDescription
                     // Show error to user
                     print("Failed to delete account: \(error.localizedDescription)")
+                }
+            }
+        }
+    }
+
+    // MARK: - Subscription Section
+
+    private var subscriptionSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SettingsSectionHeader(title: "Subscription")
+
+            SettingsCard {
+                VStack(spacing: 16) {
+                    if subscription.isSubscribed {
+                        // Subscribed state
+                        HStack(spacing: 14) {
+                            ZStack {
+                                Circle()
+                                    .fill(Color.green.opacity(0.15))
+                                    .frame(width: 48, height: 48)
+
+                                Image(systemName: "checkmark.seal.fill")
+                                    .font(.system(size: 22, weight: .semibold))
+                                    .foregroundColor(.green)
+                            }
+
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Premium Active")
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .foregroundColor(.primary)
+
+                                Text("Unlimited AI replies")
+                                    .font(.system(size: 13))
+                                    .foregroundColor(.secondary)
+                            }
+
+                            Spacer()
+                        }
+
+                        HStack(spacing: 12) {
+                            Button(action: {
+                                if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
+                                    openURL(url)
+                                }
+                            }) {
+                                HStack {
+                                    Image(systemName: "arrow.up.forward.square")
+                                        .font(.system(size: 14, weight: .semibold))
+                                    Text("Manage")
+                                        .font(.system(size: 14, weight: .semibold))
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .background(Color(.tertiarySystemFill))
+                                .foregroundColor(.primary)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+
+                            Button(action: {
+                                Task {
+                                    isSyncing = true
+                                    await subscription.forceSyncEntitlements()
+                                    isSyncing = false
+                                    syncStatusMessage = subscription.lastSyncSuccessful ? "Synced!" : "Sync failed"
+                                    // Clear message after 3 seconds
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                                        syncStatusMessage = nil
+                                    }
+                                }
+                            }) {
+                                HStack {
+                                    if isSyncing {
+                                        ProgressView()
+                                            .scaleEffect(0.8)
+                                    } else {
+                                        Image(systemName: "arrow.triangle.2.circlepath")
+                                            .font(.system(size: 14, weight: .semibold))
+                                    }
+                                    Text(syncStatusMessage ?? "Sync")
+                                        .font(.system(size: 14, weight: .semibold))
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .background(subscription.lastSyncSuccessful ? Color.green.opacity(0.15) : Color(.tertiarySystemFill))
+                                .foregroundColor(subscription.lastSyncSuccessful ? .green : .primary)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(isSyncing)
+                        }
+                    } else {
+                        // Not subscribed state
+                        HStack(spacing: 14) {
+                            ZStack {
+                                Circle()
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [Color.brandPrimary.opacity(0.2), Color.brandMedium.opacity(0.1)],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                    .frame(width: 48, height: 48)
+
+                                Image(systemName: "sparkles")
+                                    .font(.system(size: 22, weight: .semibold))
+                                    .foregroundColor(.brandPrimary)
+                            }
+
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Start Free Trial")
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .foregroundColor(.primary)
+
+                                Text("7 days free, then unlimited replies")
+                                    .font(.system(size: 13))
+                                    .foregroundColor(.secondary)
+                            }
+
+                            Spacer()
+                        }
+
+                        Button(action: { showingPaywall = true }) {
+                            HStack {
+                                Image(systemName: "sparkles")
+                                    .font(.system(size: 14, weight: .semibold))
+                                Text("Start 7-Day Free Trial")
+                                    .font(.system(size: 14, weight: .bold))
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(Color.brandPrimary)
+                            .foregroundColor(.white)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
             }
         }

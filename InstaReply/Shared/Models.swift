@@ -520,7 +520,6 @@ enum InstaReplyError: LocalizedError {
     case rateLimitExceeded(retryAfter: Int?)
     case subscriptionRequired
     case serverError
-    case consentRequired
     case emailVerificationRequired(String)
     case unknownError
 
@@ -541,8 +540,6 @@ enum InstaReplyError: LocalizedError {
             return "Subscribe to generate unlimited replies."
         case .serverError:
             return "Service temporarily unavailable. Try again later."
-        case .consentRequired:
-            return "AI generation requires consent. Enable in Settings > Privacy."
         case .emailVerificationRequired(let message):
             return message
         case .unknownError:
