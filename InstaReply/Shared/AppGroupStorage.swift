@@ -299,9 +299,9 @@ class AppGroupStorage {
             return false
         }
 
-        // If the last check is older than 5 minutes, consider it stale
+        // If the last check is older than 7 days, consider it stale
         let timeSinceLastCheck = Date().timeIntervalSince1970 - lastCheck
-        if timeSinceLastCheck > 300 { // 5 minutes
+        if timeSinceLastCheck > 604800 { // 7 days
             // Status is stale - assume not configured to be safe
             return false
         }
