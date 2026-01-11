@@ -346,7 +346,7 @@ struct CreateProfileView: View {
     @State private var name = ""
     @State private var selectedPreset: ReplyPreset = .friendlyConversational
     @State private var maxLength = 100
-    @State private var includeEmojis = true
+    @State private var includeEmojis = false
     @State private var customPrompt = ""
     @State private var selectedLanguage: AppLanguage = .english
     @State private var setAsDefault = false
