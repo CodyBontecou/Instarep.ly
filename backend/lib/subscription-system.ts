@@ -50,25 +50,47 @@ export async function upsertSubscription(
   productId: string,
   expiresAt: Date
 ): Promise<void> {
+  // For sandbox testing, transaction ID might be 0 or a small number
+  // Make it unique by appending device ID if it's a sandbox transaction
+  const effectiveTransactionId =
+    originalTransactionId === '0'
+      ? `sandbox_${deviceId}_${Date.now()}`
+      : originalTransactionId;
+
+  console.log('[upsertSubscription] Upserting subscription:', {
+    deviceId,
+    originalTransactionId,
+    effectiveTransactionId,
+    productId,
+    expiresAt: expiresAt.toISOString(),
+  });
+
   const { data, error } = await supabase.rpc('upsert_subscription', {
     p_device_id: deviceId,
-    p_original_transaction_id: originalTransactionId,
+    p_original_transaction_id: effectiveTransactionId,
     p_product_id: productId,
     p_expires_at: expiresAt.toISOString(),
   });
 
   if (error) {
-    console.error('Error upserting subscription:', error);
-    throw new Error('Failed to save subscription');
+    console.error('[upsertSubscription] Supabase RPC error:', {
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+    });
+    throw new Error(`Failed to save subscription: ${error.message}`);
   }
 
   const result = Array.isArray(data) ? data[0] : data;
+  console.log('[upsertSubscription] RPC result:', result);
 
   if (!result?.success) {
-    throw new Error('Failed to save subscription');
+    console.error('[upsertSubscription] RPC returned failure:', result);
+    throw new Error('Failed to save subscription: RPC returned failure');
   }
 
-  console.log(`Subscription ${result.is_new ? 'created' : 'updated'} for device ${deviceId}`);
+  console.log(`[upsertSubscription] Subscription ${result.is_new ? 'created' : 'updated'} for device ${deviceId}`);
 }
 
 /**
