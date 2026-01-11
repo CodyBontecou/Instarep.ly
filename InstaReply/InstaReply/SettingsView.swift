@@ -7,6 +7,178 @@
 
 import SwiftUI
 
+// MARK: - Settings Card Style
+struct SettingsCard<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .padding(16)
+            .background(Color(.secondarySystemGroupedBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
+// MARK: - Settings Row
+struct SettingsRow: View {
+    let icon: String
+    let iconColor: Color
+    let title: String
+    var subtitle: String? = nil
+    var trailing: AnyView? = nil
+    var action: (() -> Void)? = nil
+
+    var body: some View {
+        Button(action: { action?() }) {
+            HStack(spacing: 14) {
+                // Icon container
+                ZStack {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(iconColor.opacity(0.15))
+                        .frame(width: 36, height: 36)
+
+                    Image(systemName: icon)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(iconColor)
+                }
+
+                // Text content
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(.primary)
+
+                    if let subtitle = subtitle {
+                        Text(subtitle)
+                            .font(.system(size: 13))
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+
+                Spacer()
+
+                // Trailing content
+                if let trailing = trailing {
+                    trailing
+                } else if action != nil {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(Color(.tertiaryLabel))
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .disabled(action == nil)
+    }
+}
+
+// MARK: - Section Header
+struct SettingsSectionHeader: View {
+    let title: String
+
+    var body: some View {
+        Text(title.uppercased())
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundColor(.secondary)
+            .tracking(0.5)
+            .padding(.horizontal, 4)
+    }
+}
+
+// MARK: - Permission Banner
+struct PermissionBanner: View {
+    let isEnabled: Bool
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(isEnabled ? Color.green.opacity(0.15) : Color.orange.opacity(0.15))
+                        .frame(width: 44, height: 44)
+
+                    Image(systemName: isEnabled ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundColor(isEnabled ? .green : .orange)
+                }
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(isEnabled ? "permissions.enabled".localized : "permissions.required".localized)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(.primary)
+
+                    Text(isEnabled ? "permissions.all_unlocked".localized : "permissions.enable_message".localized)
+                        .font(.system(size: 13))
+                        .foregroundColor(.secondary)
+                        .lineLimit(2)
+                }
+
+                Spacer()
+
+                if !isEnabled {
+                    Text("Fix")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(Color.brandPrimary)
+                        .clipShape(Capsule())
+                }
+            }
+            .padding(16)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(isEnabled ? Color.green.opacity(0.08) : Color.orange.opacity(0.08))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(isEnabled ? Color.green.opacity(0.2) : Color.orange.opacity(0.2), lineWidth: 1)
+                    )
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(isEnabled)
+    }
+}
+
+// MARK: - Toggle Row
+struct SettingsToggleRow: View {
+    let icon: String
+    let iconColor: Color
+    let title: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        HStack(spacing: 14) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(iconColor.opacity(0.15))
+                    .frame(width: 36, height: 36)
+
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(iconColor)
+            }
+
+            Text(title)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundColor(.primary)
+
+            Spacer()
+
+            Toggle("", isOn: $isOn)
+                .labelsHidden()
+                .tint(.brandPrimary)
+        }
+    }
+}
+
+// MARK: - Main Settings View
 struct SettingsView: View {
     @Binding var showCreateProfileFromDeepLink: Bool
     @Binding var showProfilesFromDeepLink: Bool
@@ -25,13 +197,13 @@ struct SettingsView: View {
     )
     @State private var showingPaywall = false
     @State private var shouldShowPermissionsPrompt = true
-    @State private var hasDataProcessingConsent = false
     @State private var showingDeleteAccountAlert = false
     @State private var showingDeleteAccountConfirmation = false
     @State private var isDeletingAccount = false
     @State private var deleteAccountError: String?
     @State private var navigateToProfiles = false
     @State private var showingFeedback = false
+    @State private var showLanguagePicker = false
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
@@ -42,246 +214,247 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                // Language Selection Section
-                Section {
-                    Picker("", selection: $localizationManager.currentLanguage) {
-                        ForEach(AppLanguage.allCases) { language in
-                            HStack {
-                                Text(language.flag)
-                                Text(language.rawValue)
+            ScrollView {
+                VStack(spacing: 24) {
+                    // Permission Banner (only when needed)
+                    PermissionBanner(
+                        isEnabled: !shouldShowPermissionsPrompt,
+                        onTap: {
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                UIApplication.shared.open(url)
                             }
-                            .tag(language)
                         }
-                    }
-                    .pickerStyle(.navigationLink)
-                    .labelsHidden()
-                } header: {
-                    Text("language.title".localized)
-                } footer: {
-                    Text("language.footer".localized)
-                }
+                    )
+                    .padding(.top, 8)
 
-                // Profiles Section
-                Section {
-                    NavigationLink(
-                        destination: ProfilesView(showCreateProfileOnAppear: $showCreateProfileFromDeepLink),
-                        isActive: $navigateToProfiles
-                    ) {
-                        Label("Profiles", systemImage: "person.crop.rectangle.stack")
-                    }
-                } header: {
-                    Text("Profiles")
-                } footer: {
-                    Text("Configure reply styles, custom instructions, and language preferences per profile")
-                }
-
-                // Keyboard Permissions Section - Always show status
-                Section {
+                    // Quick Actions
                     VStack(alignment: .leading, spacing: 12) {
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: shouldShowPermissionsPrompt ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                                .foregroundColor(shouldShowPermissionsPrompt ? .orange : .green)
+                        SettingsSectionHeader(title: "Quick Access")
 
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(shouldShowPermissionsPrompt ? "permissions.required".localized : "permissions.enabled".localized)
-                                    .font(.subheadline)
-                                    .fontWeight(.medium)
+                        SettingsCard {
+                            VStack(spacing: 0) {
+                                NavigationLink(
+                                    destination: ProfilesView(showCreateProfileOnAppear: $showCreateProfileFromDeepLink),
+                                    isActive: $navigateToProfiles
+                                ) {
+                                    SettingsRow(
+                                        icon: "person.crop.rectangle.stack.fill",
+                                        iconColor: .brandPrimary,
+                                        title: "Profiles",
+                                        subtitle: "Reply styles & preferences"
+                                    )
+                                }
+                                .buttonStyle(.plain)
 
-                                if shouldShowPermissionsPrompt {
-                                    Text("permissions.enable_message".localized)
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
+                                Divider()
+                                    .padding(.leading, 50)
+                                    .padding(.vertical, 12)
 
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        HStack(spacing: 4) {
-                                            Image(systemName: "sparkles")
-                                                .font(.caption2)
-                                            Text("permissions.feature.ai".localized)
-                                                .font(.caption2)
-                                        }
-                                        HStack(spacing: 4) {
-                                            Image(systemName: "doc.on.clipboard")
-                                                .font(.caption2)
-                                            Text("permissions.feature.clipboard".localized)
-                                                .font(.caption2)
-                                        }
-                                        HStack(spacing: 4) {
-                                            Image(systemName: "chart.bar")
-                                                .font(.caption2)
-                                            Text("permissions.feature.stats".localized)
-                                                .font(.caption2)
-                                        }
-                                    }
+                                SettingsRow(
+                                    icon: "globe",
+                                    iconColor: .brandPrimary,
+                                    title: "language.title".localized,
+                                    subtitle: localizationManager.currentLanguage.flag + " " + localizationManager.currentLanguage.rawValue,
+                                    action: { showLanguagePicker = true }
+                                )
+                            }
+                        }
+                    }
+
+                    // Keyboard Behavior
+                    VStack(alignment: .leading, spacing: 12) {
+                        SettingsSectionHeader(title: "keyboard.title".localized)
+
+                        SettingsCard {
+                            VStack(spacing: 16) {
+                                SettingsToggleRow(
+                                    icon: "sparkles",
+                                    iconColor: .brandPrimary,
+                                    title: "keyboard.auto_generate".localized,
+                                    isOn: $settings.autoGenerateOnPaste
+                                )
+
+                                Divider()
+                                    .padding(.leading, 50)
+
+                                SettingsToggleRow(
+                                    icon: "arrow.triangle.2.circlepath",
+                                    iconColor: .brandPrimary,
+                                    title: "keyboard.replace_on_regenerate".localized,
+                                    isOn: $settings.replaceEntireInputOnRegenerate
+                                )
+                            }
+                        }
+                    }
+
+                    // Support & Feedback
+                    VStack(alignment: .leading, spacing: 12) {
+                        SettingsSectionHeader(title: "Support")
+
+                        SettingsCard {
+                            SettingsRow(
+                                icon: "bubble.left.and.bubble.right.fill",
+                                iconColor: .brandPrimary,
+                                title: "Give Feedback",
+                                subtitle: "Ideas, bugs & feature requests",
+                                action: { showingFeedback = true }
+                            )
+                        }
+                    }
+
+                    // Legal Links
+                    VStack(alignment: .leading, spacing: 12) {
+                        SettingsSectionHeader(title: "legal.title".localized)
+
+                        SettingsCard {
+                            VStack(spacing: 0) {
+                                Link(destination: URL(string: "https://openai.com/privacy")!) {
+                                    SettingsRow(
+                                        icon: "brain",
+                                        iconColor: .secondary,
+                                        title: "privacy.openai_policy".localized,
+                                        trailing: AnyView(
+                                            Image(systemName: "arrow.up.forward")
+                                                .font(.system(size: 12, weight: .semibold))
+                                                .foregroundColor(Color(.tertiaryLabel))
+                                        )
+                                    )
+                                }
+                                .buttonStyle(.plain)
+
+                                Divider()
+                                    .padding(.leading, 50)
+                                    .padding(.vertical, 12)
+
+                                Link(destination: URL(string: "https://isolated.tech/instareply/privacy")!) {
+                                    SettingsRow(
+                                        icon: "hand.raised.fill",
+                                        iconColor: .secondary,
+                                        title: "legal.privacy_policy".localized,
+                                        trailing: AnyView(
+                                            Image(systemName: "arrow.up.forward")
+                                                .font(.system(size: 12, weight: .semibold))
+                                                .foregroundColor(Color(.tertiaryLabel))
+                                        )
+                                    )
+                                }
+                                .buttonStyle(.plain)
+
+                                Divider()
+                                    .padding(.leading, 50)
+                                    .padding(.vertical, 12)
+
+                                Link(destination: URL(string: "https://isolated.tech/instareply/terms")!) {
+                                    SettingsRow(
+                                        icon: "doc.text.fill",
+                                        iconColor: .secondary,
+                                        title: "legal.terms_of_service".localized,
+                                        trailing: AnyView(
+                                            Image(systemName: "arrow.up.forward")
+                                                .font(.system(size: 12, weight: .semibold))
+                                                .foregroundColor(Color(.tertiaryLabel))
+                                        )
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+
+                    // App Info
+                    VStack(alignment: .leading, spacing: 12) {
+                        SettingsSectionHeader(title: "about.title".localized)
+
+                        HStack(spacing: 24) {
+                            // Version pill
+                            VStack(spacing: 4) {
+                                Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
+                                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                                    .foregroundColor(.primary)
+                                Text("Version")
+                                    .font(.system(size: 11, weight: .medium))
                                     .foregroundColor(.secondary)
-                                    .padding(.top, 4)
-                                } else {
-                                    Text("permissions.all_unlocked".localized)
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                            .background(Color(.secondarySystemGroupedBackground))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+                            // Replies count pill
+                            VStack(spacing: 4) {
+                                Text("\(storage.getUsageCount())")
+                                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                                    .foregroundColor(.brandPrimary)
+                                Text("Replies")
+                                    .font(.system(size: 11, weight: .medium))
+                                    .foregroundColor(.secondary)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                            .background(Color(.secondarySystemGroupedBackground))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        }
+                    }
+
+                    // Account Actions
+                    VStack(alignment: .leading, spacing: 12) {
+                        SettingsSectionHeader(title: "Account")
+
+                        SettingsCard {
+                            VStack(spacing: 0) {
+                                SettingsRow(
+                                    icon: "arrow.counterclockwise",
+                                    iconColor: .secondary,
+                                    title: "about.reset_settings".localized,
+                                    action: {
+                                        settings = ReplySettings(
+                                            preset: .friendlyConversational,
+                                            maxLength: 100,
+                                            includeEmojis: true,
+                                            customPrompt: nil,
+                                            autoGenerateOnPaste: true,
+                                            replaceEntireInputOnRegenerate: true
+                                        )
+                                        saveSettings()
+                                    }
+                                )
+
+                                Divider()
+                                    .padding(.leading, 50)
+                                    .padding(.vertical, 12)
+
+                                SettingsRow(
+                                    icon: "rectangle.portrait.and.arrow.right",
+                                    iconColor: .red,
+                                    title: "about.log_out".localized,
+                                    action: {
+                                        authService.signOut()
+                                        onSignOut?()
+                                        dismiss()
+                                    }
+                                )
+
+                                Divider()
+                                    .padding(.leading, 50)
+                                    .padding(.vertical, 12)
+
+                                SettingsRow(
+                                    icon: "trash.fill",
+                                    iconColor: .red,
+                                    title: "account.delete_account".localized,
+                                    action: { showingDeleteAccountAlert = true }
+                                )
+                                .disabled(isDeletingAccount)
                             }
                         }
+                    }
 
-                        if shouldShowPermissionsPrompt {
-                            Button(action: {
-                                if let url = URL(string: UIApplication.openSettingsURLString) {
-                                    UIApplication.shared.open(url)
-                                }
-                            }) {
-                                Label("permissions.open_settings".localized, systemImage: "gear")
-                                    .font(.caption)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 8)
-                                    .background(Color.brandPrimary)
-                                    .foregroundColor(.white)
-                                    .cornerRadius(6)
-                            }
-                        }
-                    }
-                } header: {
-                    Text("permissions.title".localized)
-                } footer: {
-                    if shouldShowPermissionsPrompt {
-                        Text("permissions.footer_prompt".localized)
-                    } else {
-                        Text("permissions.footer_enabled".localized)
-                    }
+                    Spacer(minLength: 20)
                 }
-
-                Section {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Toggle("keyboard.auto_generate".localized, isOn: $settings.autoGenerateOnPaste)
-                        Text("keyboard.auto_generate.desc".localized)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .padding(.leading, 0)
-                    }
-                    .padding(.vertical, 4)
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Toggle("keyboard.replace_on_regenerate".localized, isOn: $settings.replaceEntireInputOnRegenerate)
-                        Text("keyboard.replace_on_regenerate.desc".localized)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .padding(.leading, 0)
-                    }
-                    .padding(.vertical, 4)
-                } header: {
-                    Text("keyboard.title".localized)
-                }
-
-                // Privacy & Data Section
-                Section(header: Text("privacy.title".localized)) {
-                    Toggle(isOn: $hasDataProcessingConsent) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("privacy.ai_generation".localized)
-                            Text("privacy.ai_generation.desc".localized)
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    .onChange(of: hasDataProcessingConsent) { newValue in
-                        storage.saveDataProcessingConsent(newValue)
-                    }
-
-                    if let consentDate = storage.getConsentTimestamp() {
-                        HStack {
-                            Text("privacy.consent_given".localized)
-                            Spacer()
-                            Text(consentDate, style: .date)
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-
-                    Link("privacy.openai_policy".localized, destination: URL(string: "https://openai.com/privacy")!)
-                        .font(.caption)
-                }
-
-                // Legal Section
-                Section(header: Text("legal.title".localized)) {
-                    Link(destination: URL(string: "https://isolated.tech/instareply/privacy")!) {
-                        HStack {
-                            Text("legal.privacy_policy".localized)
-                            Spacer()
-                            Image(systemName: "arrow.up.forward.square")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-
-                    Link(destination: URL(string: "https://isolated.tech/instareply/terms")!) {
-                        HStack {
-                            Text("legal.terms_of_service".localized)
-                            Spacer()
-                            Image(systemName: "arrow.up.forward.square")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                }
-
-                // Feedback Section
-                Section {   
-                    Button {
-                        showingFeedback = true
-                    } label: {
-                        HStack {
-                            Label("Give Feedback", systemImage: "bubble.left.and.bubble.right")
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    .foregroundColor(.primary)
-                } header: {
-                    Text("Feedback")
-                } footer: {
-                    Text("Share your ideas and vote on features")
-                }
-
-                // About Section
-                Section("about.title".localized) {
-                    HStack {
-                        Text("about.version".localized)
-                        Spacer()
-                        Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
-                            .foregroundColor(.secondary)
-                    }
-
-                    HStack {
-                        Text("about.replies_generated".localized)
-                        Spacer()
-                        Text("\(storage.getUsageCount())")
-                            .foregroundColor(.secondary)
-                    }
-
-                    Button("about.reset_settings".localized, role: .destructive) {
-                        settings = ReplySettings(
-                            preset: .friendlyConversational,
-                            maxLength: 100,
-                            includeEmojis: true,
-                            customPrompt: nil,
-                            autoGenerateOnPaste: true,
-                            replaceEntireInputOnRegenerate: true
-                        )
-                        saveSettings()
-                    }
-
-                    Button("about.log_out".localized, role: .destructive) {
-                        authService.signOut()
-                        onSignOut?()
-                        dismiss()
-                    }
-
-                    Button("account.delete_account".localized, role: .destructive) {
-                        showingDeleteAccountAlert = true
-                    }
-                    .disabled(isDeletingAccount)
-                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 20)
             }
+            .background(Color(.systemGroupedBackground))
             .frame(maxWidth: horizontalSizeClass == .regular ? 600 : .infinity)
             .frame(maxWidth: .infinity)
             .navigationTitle("settings.title".localized)
@@ -291,12 +464,15 @@ struct SettingsView: View {
                     Button("settings.cancel".localized) {
                         dismiss()
                     }
+                    .foregroundColor(.primary)
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("settings.save".localized) {
                         saveSettings()
                         dismiss()
                     }
+                    .fontWeight(.semibold)
+                    .foregroundColor(.primary)
                 }
             }
             .onAppear {
@@ -344,6 +520,9 @@ struct SettingsView: View {
             .sheet(isPresented: $showingFeedback) {
                 UserJotFeedbackView()
             }
+            .sheet(isPresented: $showLanguagePicker) {
+                LanguagePickerSheet(selectedLanguage: $localizationManager.currentLanguage)
+            }
             .alert("account.delete_warning.title".localized, isPresented: $showingDeleteAccountAlert) {
                 Button("common.cancel".localized, role: .cancel) { }
                 Button("account.delete_warning.continue".localized, role: .destructive) {
@@ -365,7 +544,6 @@ struct SettingsView: View {
 
     private func loadSettings() {
         settings = storage.getSettings()
-        hasDataProcessingConsent = storage.hasDataProcessingConsent()
 
         // Check if we should show the permissions prompt
         shouldShowPermissionsPrompt = permissionsChecker.shouldShowPermissionsPrompt()
@@ -396,6 +574,56 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - Language Picker Sheet
+struct LanguagePickerSheet: View {
+    @Binding var selectedLanguage: AppLanguage
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(AppLanguage.allCases) { language in
+                    Button {
+                        selectedLanguage = language
+                        dismiss()
+                    } label: {
+                        HStack(spacing: 14) {
+                            Text(language.flag)
+                                .font(.system(size: 28))
+
+                            Text(language.rawValue)
+                                .font(.system(size: 17, weight: .medium))
+                                .foregroundColor(.primary)
+
+                            Spacer()
+
+                            if selectedLanguage == language {
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundColor(.primary)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+            }
+            .navigationTitle("language.title".localized)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                    .fontWeight(.semibold)
+                    .foregroundColor(.primary)
+                }
+            }
+        }
+        .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
     }
 }
 
