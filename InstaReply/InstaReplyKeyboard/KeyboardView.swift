@@ -22,10 +22,8 @@ struct KeyboardView: View {
     @State private var showLanguagePicker = false
     @State private var selectedLanguage: AppLanguage = .english
     @State private var languageRefreshID = UUID()
-    @State private var showProfilePicker = false
     @State private var profiles: [UserProfile] = []
     @State private var selectedProfile: UserProfile?
-    @State private var isLoadingProfiles = false
 
     // Cache management for stats
     @State private var lastStatsFetchTime: Date?
@@ -124,22 +122,38 @@ struct KeyboardView: View {
                 }
                 .frame(minWidth: 32)
 
-                // Profile Selector Button
-                Button(action: {
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                    // Close language picker if it's open
-                    if showLanguagePicker {
-                        showLanguagePicker = false
+                // Profile Selector with Arrows
+                ProfileArrowSelector(
+                    profiles: profiles,
+                    selectedProfile: $selectedProfile,
+                    onProfileChanged: { profile in
+                        // Close language picker if it's open
+                        if showLanguagePicker {
+                            showLanguagePicker = false
+                        }
+
+                        // Sync with backend
+                        Task { @MainActor in
+                            do {
+                                let updatedProfile = try await ProfileService.shared.setDefaultProfile(profileId: profile.id)
+                                selectedProfile = updatedProfile
+                                storage.saveActiveProfileId(updatedProfile.id)
+
+                                // Update profiles list
+                                if let currentIndex = profiles.firstIndex(where: { $0.isDefault }) {
+                                    profiles[currentIndex].isDefault = false
+                                }
+                                if let newIndex = profiles.firstIndex(where: { $0.id == updatedProfile.id }) {
+                                    profiles[newIndex] = updatedProfile
+                                }
+                                storage.cacheProfiles(profiles)
+                            } catch {
+                                logger.error("❌ Failed to sync profile: \(error)")
+                            }
+                        }
                     }
-                    showProfilePicker.toggle()
-                }) {
-                    Image(systemName: "person.crop.rectangle")
-                        .font(.caption)
-                        .foregroundColor(showProfilePicker ? .blue : .secondary)
-                        .frame(width: 32, height: 32)
-                        .contentShape(Rectangle())
-                }
-                .id("profile-button")
+                )
+                .id("profile-selector")
 
                 // Language Selector Button
                 Button(action: {
@@ -258,112 +272,6 @@ struct KeyboardView: View {
                     }
                     .transition(.opacity)
                     .animation(.easeInOut(duration: 0.2), value: showLanguagePicker)
-                } else if showProfilePicker {
-                    ZStack {
-                        // Transparent background for tap gesture
-                        Color.clear
-                            .ignoresSafeArea()
-                            .onTapGesture {
-                                logger.info("🎯 Background tapped - closing modal")
-                                withAnimation {
-                                    showProfilePicker = false
-                                }
-                            }
-
-                        // Profile Picker
-                        VStack {
-                            ProfilePickerView(
-                                profiles: profiles,
-                                selectedProfile: $selectedProfile,
-                                showPicker: $showProfilePicker,
-                                isLoading: isLoadingProfiles,
-                                onProfileSelected: { [weak storage] profile in
-                                    logger.info("🎯 Profile selected: \(profile.name)")
-                                    let startTime = Date()
-
-                                    // Close modal immediately for instant feedback
-                                    withAnimation {
-                                        showProfilePicker = false
-                                    }
-
-                                    // Sync with backend first to get authoritative state
-                                    let syncTask = Task { @MainActor in
-                                        let syncStart = Date()
-                                        logger.info("🎯 Starting background sync...")
-                                        do {
-                                            let updatedProfile = try await ProfileService.shared.setDefaultProfile(profileId: profile.id)
-
-                                            // Check if task was cancelled
-                                            guard !Task.isCancelled else {
-                                                logger.info("🎯 Background sync cancelled")
-                                                return
-                                            }
-
-                                            let syncDuration = Date().timeIntervalSince(syncStart) * 1000
-                                            logger.info("🎯 Backend sync completed in \(String(format: "%.2f", syncDuration))ms")
-
-                                            // Single batched UI update after network call
-                                            logger.info("🎯 Applying server response...")
-
-                                            // Batch all state updates together
-                                            selectedProfile = updatedProfile
-                                            storage?.saveActiveProfileId(updatedProfile.id)
-
-                                            // Efficiently update profiles using firstIndex
-                                            if let currentIndex = profiles.firstIndex(where: { $0.isDefault }) {
-                                                profiles[currentIndex].isDefault = false
-                                            }
-                                            if let newIndex = profiles.firstIndex(where: { $0.id == updatedProfile.id }) {
-                                                profiles[newIndex] = updatedProfile
-                                            }
-
-                                            // Single cache write after all updates
-                                            storage?.cacheProfiles(profiles)
-
-                                            let duration = Date().timeIntervalSince(startTime) * 1000
-                                            logger.info("🎯 Update completed in \(String(format: "%.2f", duration))ms")
-                                        } catch {
-                                            let syncDuration = Date().timeIntervalSince(syncStart) * 1000
-                                            logger.error("❌ Failed to sync with backend after \(String(format: "%.2f", syncDuration))ms: \(error)")
-                                        }
-                                    }
-
-                                    // Track task for cancellation
-                                    backgroundTasks.append(syncTask)
-                                },
-                                onProfileDeselected: {
-                                    logger.info("🎯 Profile deselected")
-                                    withAnimation {
-                                        // Batch all state updates together
-                                        selectedProfile = nil
-                                        storage.clearActiveProfileId()
-
-                                        // Efficiently clear isDefault flag using firstIndex
-                                        if let defaultIndex = profiles.firstIndex(where: { $0.isDefault }) {
-                                            profiles[defaultIndex].isDefault = false
-                                        }
-                                        storage.cacheProfiles(profiles)
-                                        logger.info("🎯 Cleared isDefault flag")
-
-                                        showProfilePicker = false
-                                    }
-
-                                    // TODO: Sync with backend to clear default profile
-                                    // Currently no backend endpoint exists for clearing defaults
-                                }
-                            )
-                            .padding(.top, 50) // Position below the top bar
-
-                            Spacer()
-                        }
-                    }
-                    .onAppear {
-                        logger.info("🎯 Modal appeared on screen")
-                    }
-                    .onDisappear {
-                        logger.info("🎯 Modal disappeared from screen")
-                    }
-                }
             }
         )
         .id(languageRefreshID) // Force view refresh when language changes
@@ -558,13 +466,6 @@ struct KeyboardView: View {
 
         isFetchingProfiles = true
 
-        // Only show loading state if we don't have cached profiles
-        await MainActor.run {
-            if profiles.isEmpty {
-                isLoadingProfiles = true
-            }
-        }
-
         do {
             print("📡 Keyboard: Fetching profiles from backend...")
             let fetchedProfiles = try await ProfileService.shared.fetchProfiles()
@@ -576,7 +477,6 @@ struct KeyboardView: View {
             await MainActor.run {
                 profiles = fetchedProfiles
                 lastProfilesFetchTime = Date()
-                isLoadingProfiles = false
                 isFetchingProfiles = false
 
                 // Update selected profile if needed
@@ -599,7 +499,6 @@ struct KeyboardView: View {
         } catch {
             print("❌ Keyboard: Failed to fetch profiles: \(error)")
             await MainActor.run {
-                isLoadingProfiles = false
                 isFetchingProfiles = false
             }
             // Continue using cached profiles on error
@@ -1153,6 +1052,104 @@ struct LanguagePickerView: View {
         .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 2)
         .padding(.horizontal, 12)
         .padding(.top, 8)
+    }
+}
+
+// MARK: - Profile Arrow Selector
+
+struct ProfileArrowSelector: View {
+    let profiles: [UserProfile]
+    @Binding var selectedProfile: UserProfile?
+    let onProfileChanged: (UserProfile) -> Void
+
+    private var currentIndex: Int? {
+        guard let selected = selectedProfile else { return nil }
+        return profiles.firstIndex(where: { $0.id == selected.id })
+    }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            // Left arrow
+            Button(action: {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                selectPreviousProfile()
+            }) {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundColor(canGoBack ? .secondary : .secondary.opacity(0.3))
+                    .frame(width: 20, height: 32)
+                    .contentShape(Rectangle())
+            }
+            .disabled(!canGoBack)
+
+            // Profile icon
+            if let profile = selectedProfile {
+                Image(systemName: profile.preset.icon)
+                    .font(.system(size: 12))
+                    .foregroundColor(.brandPrimary)
+                    .frame(width: 20, height: 32)
+            } else {
+                Image(systemName: "person.crop.rectangle")
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+                    .frame(width: 20, height: 32)
+            }
+
+            // Right arrow
+            Button(action: {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                selectNextProfile()
+            }) {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundColor(canGoForward ? .secondary : .secondary.opacity(0.3))
+                    .frame(width: 20, height: 32)
+                    .contentShape(Rectangle())
+            }
+            .disabled(!canGoForward)
+        }
+        .frame(height: 32)
+        .contentShape(Rectangle())
+    }
+
+    private var canGoBack: Bool {
+        guard !profiles.isEmpty else { return false }
+        if selectedProfile == nil { return false }
+        guard let index = currentIndex else { return false }
+        return index > 0
+    }
+
+    private var canGoForward: Bool {
+        guard !profiles.isEmpty else { return false }
+        // If no profile selected, can go forward to select first
+        if selectedProfile == nil { return true }
+        guard let index = currentIndex else { return true }
+        return index < profiles.count - 1
+    }
+
+    private func selectPreviousProfile() {
+        guard !profiles.isEmpty else { return }
+
+        if let index = currentIndex, index > 0 {
+            let newProfile = profiles[index - 1]
+            selectedProfile = newProfile
+            onProfileChanged(newProfile)
+        }
+    }
+
+    private func selectNextProfile() {
+        guard !profiles.isEmpty else { return }
+
+        if selectedProfile == nil {
+            // Select first profile
+            let firstProfile = profiles[0]
+            selectedProfile = firstProfile
+            onProfileChanged(firstProfile)
+        } else if let index = currentIndex, index < profiles.count - 1 {
+            let newProfile = profiles[index + 1]
+            selectedProfile = newProfile
+            onProfileChanged(newProfile)
+        }
     }
 }
 
