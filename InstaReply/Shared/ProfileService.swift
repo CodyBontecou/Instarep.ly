@@ -303,6 +303,47 @@ class ProfileService {
         }
     }
 
+    /// Ensures a default profile exists for the user
+    /// Creates one with preset settings if no profiles exist
+    func ensureDefaultProfileExists() async throws {
+        print("📡 ProfileService: Checking if default profile exists...")
+
+        do {
+            let profiles = try await fetchProfiles()
+
+            if profiles.isEmpty {
+                print("📡 ProfileService: No profiles found, creating default profile...")
+                // Create a default profile with specified settings:
+                // - Name: "Default"
+                // - Preset: "Friendly & Conversational"
+                // - Max Length: 100
+                // - Emojis: Off
+                // - Is Default: true
+                let defaultProfile = try await createProfile(
+                    name: "Default",
+                    preset: .friendlyConversational,
+                    maxLength: 100,
+                    includeEmojis: false,
+                    customPrompt: nil,
+                    language: "en",
+                    isDefault: true
+                )
+
+                // Cache the profile and set it as active
+                let storage = AppGroupStorage.shared
+                storage.cacheProfiles([defaultProfile])
+                storage.saveActiveProfileId(defaultProfile.id)
+
+                print("✅ ProfileService: Default profile created successfully")
+            } else {
+                print("✅ ProfileService: User already has \(profiles.count) profile(s)")
+            }
+        } catch {
+            print("❌ ProfileService: Failed to ensure default profile: \(error.localizedDescription)")
+            throw error
+        }
+    }
+
     /// Set a profile as default
     func setDefaultProfile(profileId: String) async throws -> UserProfile {
         // Get valid token (will auto-refresh if expired)

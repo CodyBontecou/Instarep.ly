@@ -24,6 +24,7 @@ struct ContentView: View {
 
     private let storage = AppGroupStorage.shared
     private let openAI = OpenAIService.shared
+    private let profileService = ProfileService.shared
     @ObservedObject private var authService = AuthService.shared
 
     private var canGenerateReply: Bool {
@@ -50,6 +51,11 @@ struct ContentView: View {
             // Short delay to ensure auth state is loaded
             try? await Task.sleep(nanoseconds: 300_000_000) // 300ms
             isInitialLoading = false
+
+            // Ensure default profile exists for authenticated users
+            if authService.isAuthenticated {
+                try? await profileService.ensureDefaultProfileExists()
+            }
 
             // Show toast if keyboard is ready and hasn't been shown before
             if isKeyboardReady && !storage.hasShownKeyboardReadyToast() {

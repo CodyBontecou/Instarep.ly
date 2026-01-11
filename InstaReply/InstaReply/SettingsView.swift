@@ -72,7 +72,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Profiles")
                 } footer: {
-                    Text("Manage multiple profiles with different styles and custom prompts")
+                    Text("Configure reply styles, custom instructions, and language preferences per profile")
                 }
 
                 // Keyboard Permissions Section - Always show status
@@ -148,46 +148,6 @@ struct SettingsView: View {
                     }
                 }
 
-                // Reply Settings Section
-                Section {
-                    // Reply Style Preset (Premium)
-                    NavigationLink(destination: presetPickerView) {
-                        HStack {
-                            Label {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(settings.preset.rawValue)
-                                        .font(.body)
-                                    Text(settings.preset.description)
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                }
-                            } icon: {
-                                Image(systemName: settings.preset.icon)
-                                    .foregroundColor(.blue)
-                            }
-
-                            Spacer()
-                        }
-                    }
-
-                    // Include Emojis (Free)
-                    Toggle("reply_style.include_emojis".localized, isOn: $settings.includeEmojis)
-
-                    // Max Length
-                    Stepper(value: $settings.maxLength, in: 50...280, step: 10) {
-                        VStack(alignment: .leading) {
-                            Text("reply_style.max_length".localized)
-                            Text("reply_style.characters".localized(settings.maxLength))
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                } header: {
-                    Text("reply_style.title".localized)
-                } footer: {
-                    Text("reply_style.footer".localized)
-                }
-
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
                         Toggle("keyboard.auto_generate".localized, isOn: $settings.autoGenerateOnPaste)
@@ -208,19 +168,6 @@ struct SettingsView: View {
                     .padding(.vertical, 4)
                 } header: {
                     Text("keyboard.title".localized)
-                }
-
-                // Custom Instructions Section
-                Section {
-                    TextEditor(text: Binding(
-                        get: { settings.customPrompt ?? "" },
-                        set: { settings.customPrompt = $0.isEmpty ? nil : $0 }
-                    ))
-                    .frame(minHeight: 100)
-                } header: {
-                    Text("custom_instructions.title".localized)
-                } footer: {
-                    Text("custom_instructions.footer".localized)
                 }
 
                 // Privacy & Data Section
@@ -400,42 +347,6 @@ struct SettingsView: View {
                 Text("account.delete_confirm.message".localized)
             }
         }
-    }
-
-    private var presetPickerView: some View {
-        List {
-            ForEach(ReplyPreset.allCases, id: \.self) { preset in
-                Button(action: {
-                    settings.preset = preset
-                    saveSettings() // Save immediately when preset changes
-                }) {
-                    HStack {
-                        Label {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(preset.rawValue)
-                                    .font(.body)
-                                    .foregroundColor(.primary)
-                                Text(preset.description)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                        } icon: {
-                            Image(systemName: preset.icon)
-                                .foregroundColor(.blue)
-                        }
-
-                        Spacer()
-
-                        if settings.preset == preset {
-                            Image(systemName: "checkmark")
-                                .foregroundColor(.blue)
-                        }
-                    }
-                }
-            }
-        }
-        .navigationTitle("reply_style.title".localized)
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func loadSettings() {
