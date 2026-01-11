@@ -855,6 +855,784 @@ enum KeyboardMode {
     case letters
     case numbers
     case symbols
+    case emoji
+}
+
+// MARK: - Emoji Data
+
+enum EmojiCategory: String, CaseIterable {
+    case recent = "Recent"
+    case smileys = "Smileys"
+    case people = "People"
+    case nature = "Nature"
+    case food = "Food"
+    case activities = "Activities"
+    case travel = "Travel"
+    case objects = "Objects"
+    case symbols = "Symbols"
+    case flags = "Flags"
+
+    var icon: String {
+        switch self {
+        case .recent: return "clock"
+        case .smileys: return "face.smiling"
+        case .people: return "person.2"
+        case .nature: return "leaf"
+        case .food: return "fork.knife"
+        case .activities: return "sportscourt"
+        case .travel: return "car"
+        case .objects: return "lightbulb"
+        case .symbols: return "heart"
+        case .flags: return "flag"
+        }
+    }
+}
+
+struct EmojiItem: Identifiable {
+    let id = UUID()
+    let emoji: String
+    let keywords: [String]
+}
+
+struct EmojiData {
+    static let smileys: [EmojiItem] = [
+        EmojiItem(emoji: "😀", keywords: ["grinning", "happy", "smile"]),
+        EmojiItem(emoji: "😃", keywords: ["grinning", "big eyes", "happy"]),
+        EmojiItem(emoji: "😄", keywords: ["grinning", "squinting", "happy"]),
+        EmojiItem(emoji: "😁", keywords: ["beaming", "grin", "happy"]),
+        EmojiItem(emoji: "😆", keywords: ["laughing", "satisfied"]),
+        EmojiItem(emoji: "😅", keywords: ["sweat", "grinning", "nervous"]),
+        EmojiItem(emoji: "🤣", keywords: ["rofl", "laughing", "floor"]),
+        EmojiItem(emoji: "😂", keywords: ["joy", "tears", "laughing"]),
+        EmojiItem(emoji: "🙂", keywords: ["slightly smiling", "content"]),
+        EmojiItem(emoji: "🙃", keywords: ["upside down", "sarcasm"]),
+        EmojiItem(emoji: "😉", keywords: ["wink", "flirt"]),
+        EmojiItem(emoji: "😊", keywords: ["blush", "smiling", "happy"]),
+        EmojiItem(emoji: "😇", keywords: ["innocent", "halo", "angel"]),
+        EmojiItem(emoji: "🥰", keywords: ["love", "hearts", "adore"]),
+        EmojiItem(emoji: "😍", keywords: ["heart eyes", "love"]),
+        EmojiItem(emoji: "🤩", keywords: ["star struck", "excited"]),
+        EmojiItem(emoji: "😘", keywords: ["kiss", "love", "blow kiss"]),
+        EmojiItem(emoji: "😗", keywords: ["kissing", "pucker"]),
+        EmojiItem(emoji: "😚", keywords: ["kissing", "closed eyes"]),
+        EmojiItem(emoji: "😙", keywords: ["kissing", "smiling"]),
+        EmojiItem(emoji: "🥲", keywords: ["happy", "tear", "grateful"]),
+        EmojiItem(emoji: "😋", keywords: ["yum", "delicious", "tongue"]),
+        EmojiItem(emoji: "😛", keywords: ["tongue out", "playful"]),
+        EmojiItem(emoji: "😜", keywords: ["wink", "tongue", "crazy"]),
+        EmojiItem(emoji: "🤪", keywords: ["zany", "crazy", "wild"]),
+        EmojiItem(emoji: "😝", keywords: ["tongue", "squinting"]),
+        EmojiItem(emoji: "🤑", keywords: ["money", "rich", "dollar"]),
+        EmojiItem(emoji: "🤗", keywords: ["hugging", "hug", "love"]),
+        EmojiItem(emoji: "🤭", keywords: ["giggling", "shy", "cover"]),
+        EmojiItem(emoji: "🤫", keywords: ["shush", "quiet", "secret"]),
+        EmojiItem(emoji: "🤔", keywords: ["thinking", "hmm", "wonder"]),
+        EmojiItem(emoji: "🤐", keywords: ["zipper", "quiet", "sealed"]),
+        EmojiItem(emoji: "🤨", keywords: ["raised eyebrow", "skeptical"]),
+        EmojiItem(emoji: "😐", keywords: ["neutral", "meh", "blank"]),
+        EmojiItem(emoji: "😑", keywords: ["expressionless", "blank"]),
+        EmojiItem(emoji: "😶", keywords: ["no mouth", "silent"]),
+        EmojiItem(emoji: "😏", keywords: ["smirk", "smug", "sly"]),
+        EmojiItem(emoji: "😒", keywords: ["unamused", "annoyed"]),
+        EmojiItem(emoji: "🙄", keywords: ["eye roll", "whatever"]),
+        EmojiItem(emoji: "😬", keywords: ["grimace", "awkward"]),
+        EmojiItem(emoji: "🤥", keywords: ["lying", "pinocchio"]),
+        EmojiItem(emoji: "😌", keywords: ["relieved", "peaceful"]),
+        EmojiItem(emoji: "😔", keywords: ["pensive", "sad", "down"]),
+        EmojiItem(emoji: "😪", keywords: ["sleepy", "tired"]),
+        EmojiItem(emoji: "🤤", keywords: ["drooling", "want"]),
+        EmojiItem(emoji: "😴", keywords: ["sleeping", "zzz"]),
+        EmojiItem(emoji: "😷", keywords: ["mask", "sick", "ill"]),
+        EmojiItem(emoji: "🤒", keywords: ["thermometer", "sick"]),
+        EmojiItem(emoji: "🤕", keywords: ["bandage", "hurt"]),
+        EmojiItem(emoji: "🤢", keywords: ["nauseated", "sick"]),
+        EmojiItem(emoji: "🤮", keywords: ["vomit", "sick", "puke"]),
+        EmojiItem(emoji: "🤧", keywords: ["sneeze", "cold"]),
+        EmojiItem(emoji: "🥵", keywords: ["hot", "sweating"]),
+        EmojiItem(emoji: "🥶", keywords: ["cold", "freezing"]),
+        EmojiItem(emoji: "🥴", keywords: ["woozy", "drunk"]),
+        EmojiItem(emoji: "😵", keywords: ["dizzy", "dead"]),
+        EmojiItem(emoji: "🤯", keywords: ["exploding head", "mind blown"]),
+        EmojiItem(emoji: "🤠", keywords: ["cowboy", "yeehaw"]),
+        EmojiItem(emoji: "🥳", keywords: ["party", "celebrate"]),
+        EmojiItem(emoji: "🥸", keywords: ["disguise", "glasses"]),
+        EmojiItem(emoji: "😎", keywords: ["cool", "sunglasses"]),
+        EmojiItem(emoji: "🤓", keywords: ["nerd", "glasses"]),
+        EmojiItem(emoji: "🧐", keywords: ["monocle", "inspect"]),
+        EmojiItem(emoji: "😕", keywords: ["confused", "unsure"]),
+        EmojiItem(emoji: "😟", keywords: ["worried", "concerned"]),
+        EmojiItem(emoji: "🙁", keywords: ["frown", "sad"]),
+        EmojiItem(emoji: "😮", keywords: ["open mouth", "surprised"]),
+        EmojiItem(emoji: "😯", keywords: ["hushed", "surprised"]),
+        EmojiItem(emoji: "😲", keywords: ["astonished", "shocked"]),
+        EmojiItem(emoji: "😳", keywords: ["flushed", "embarrassed"]),
+        EmojiItem(emoji: "🥺", keywords: ["pleading", "puppy eyes"]),
+        EmojiItem(emoji: "😦", keywords: ["frowning", "open mouth"]),
+        EmojiItem(emoji: "😧", keywords: ["anguished", "worried"]),
+        EmojiItem(emoji: "😨", keywords: ["fearful", "scared"]),
+        EmojiItem(emoji: "😰", keywords: ["anxious", "sweat"]),
+        EmojiItem(emoji: "😥", keywords: ["sad", "relieved"]),
+        EmojiItem(emoji: "😢", keywords: ["crying", "sad", "tear"]),
+        EmojiItem(emoji: "😭", keywords: ["sobbing", "crying"]),
+        EmojiItem(emoji: "😱", keywords: ["screaming", "fear"]),
+        EmojiItem(emoji: "😖", keywords: ["confounded", "frustrated"]),
+        EmojiItem(emoji: "😣", keywords: ["persevering", "struggle"]),
+        EmojiItem(emoji: "😞", keywords: ["disappointed", "sad"]),
+        EmojiItem(emoji: "😓", keywords: ["downcast", "sweat"]),
+        EmojiItem(emoji: "😩", keywords: ["weary", "tired"]),
+        EmojiItem(emoji: "😫", keywords: ["tired", "exhausted"]),
+        EmojiItem(emoji: "🥱", keywords: ["yawning", "tired"]),
+        EmojiItem(emoji: "😤", keywords: ["huffing", "angry"]),
+        EmojiItem(emoji: "😡", keywords: ["angry", "mad", "pouting"]),
+        EmojiItem(emoji: "😠", keywords: ["angry", "mad"]),
+        EmojiItem(emoji: "🤬", keywords: ["swearing", "cursing"]),
+        EmojiItem(emoji: "😈", keywords: ["devil", "evil", "smile"]),
+        EmojiItem(emoji: "👿", keywords: ["devil", "angry"]),
+        EmojiItem(emoji: "💀", keywords: ["skull", "dead"]),
+        EmojiItem(emoji: "☠️", keywords: ["skull", "crossbones"]),
+        EmojiItem(emoji: "💩", keywords: ["poop", "pile"]),
+        EmojiItem(emoji: "🤡", keywords: ["clown", "funny"]),
+        EmojiItem(emoji: "👹", keywords: ["ogre", "monster"]),
+        EmojiItem(emoji: "👺", keywords: ["goblin", "monster"]),
+        EmojiItem(emoji: "👻", keywords: ["ghost", "boo"]),
+        EmojiItem(emoji: "👽", keywords: ["alien", "ufo"]),
+        EmojiItem(emoji: "👾", keywords: ["alien", "monster", "game"]),
+        EmojiItem(emoji: "🤖", keywords: ["robot", "bot"]),
+        EmojiItem(emoji: "😺", keywords: ["cat", "smile"]),
+        EmojiItem(emoji: "😸", keywords: ["cat", "grin"]),
+        EmojiItem(emoji: "😹", keywords: ["cat", "joy", "tears"]),
+        EmojiItem(emoji: "😻", keywords: ["cat", "heart eyes"]),
+        EmojiItem(emoji: "😼", keywords: ["cat", "smirk"]),
+        EmojiItem(emoji: "😽", keywords: ["cat", "kiss"]),
+        EmojiItem(emoji: "🙀", keywords: ["cat", "weary"]),
+        EmojiItem(emoji: "😿", keywords: ["cat", "crying"]),
+        EmojiItem(emoji: "😾", keywords: ["cat", "pouting"]),
+        EmojiItem(emoji: "🙈", keywords: ["monkey", "see no evil"]),
+        EmojiItem(emoji: "🙉", keywords: ["monkey", "hear no evil"]),
+        EmojiItem(emoji: "🙊", keywords: ["monkey", "speak no evil"])
+    ]
+
+    static let people: [EmojiItem] = [
+        EmojiItem(emoji: "👋", keywords: ["wave", "hello", "bye"]),
+        EmojiItem(emoji: "🤚", keywords: ["raised back", "hand"]),
+        EmojiItem(emoji: "🖐️", keywords: ["hand", "fingers"]),
+        EmojiItem(emoji: "✋", keywords: ["raised hand", "stop"]),
+        EmojiItem(emoji: "🖖", keywords: ["vulcan", "spock"]),
+        EmojiItem(emoji: "👌", keywords: ["ok", "perfect"]),
+        EmojiItem(emoji: "🤌", keywords: ["pinched", "italian"]),
+        EmojiItem(emoji: "🤏", keywords: ["pinching", "small"]),
+        EmojiItem(emoji: "✌️", keywords: ["peace", "victory"]),
+        EmojiItem(emoji: "🤞", keywords: ["crossed fingers", "luck"]),
+        EmojiItem(emoji: "🤟", keywords: ["love you", "rock"]),
+        EmojiItem(emoji: "🤘", keywords: ["rock on", "horns"]),
+        EmojiItem(emoji: "🤙", keywords: ["call me", "shaka"]),
+        EmojiItem(emoji: "👈", keywords: ["pointing left"]),
+        EmojiItem(emoji: "👉", keywords: ["pointing right"]),
+        EmojiItem(emoji: "👆", keywords: ["pointing up"]),
+        EmojiItem(emoji: "🖕", keywords: ["middle finger"]),
+        EmojiItem(emoji: "👇", keywords: ["pointing down"]),
+        EmojiItem(emoji: "☝️", keywords: ["index up"]),
+        EmojiItem(emoji: "👍", keywords: ["thumbs up", "like", "yes"]),
+        EmojiItem(emoji: "👎", keywords: ["thumbs down", "dislike"]),
+        EmojiItem(emoji: "✊", keywords: ["fist", "punch"]),
+        EmojiItem(emoji: "👊", keywords: ["fist bump", "punch"]),
+        EmojiItem(emoji: "🤛", keywords: ["fist left"]),
+        EmojiItem(emoji: "🤜", keywords: ["fist right"]),
+        EmojiItem(emoji: "👏", keywords: ["clap", "applause"]),
+        EmojiItem(emoji: "🙌", keywords: ["raised hands", "celebrate"]),
+        EmojiItem(emoji: "👐", keywords: ["open hands"]),
+        EmojiItem(emoji: "🤲", keywords: ["palms up"]),
+        EmojiItem(emoji: "🤝", keywords: ["handshake", "deal"]),
+        EmojiItem(emoji: "🙏", keywords: ["pray", "please", "thanks"]),
+        EmojiItem(emoji: "✍️", keywords: ["writing"]),
+        EmojiItem(emoji: "💅", keywords: ["nail polish"]),
+        EmojiItem(emoji: "🤳", keywords: ["selfie"]),
+        EmojiItem(emoji: "💪", keywords: ["muscle", "strong", "flex"]),
+        EmojiItem(emoji: "🦵", keywords: ["leg"]),
+        EmojiItem(emoji: "🦶", keywords: ["foot"]),
+        EmojiItem(emoji: "👂", keywords: ["ear", "listen"]),
+        EmojiItem(emoji: "👃", keywords: ["nose", "smell"]),
+        EmojiItem(emoji: "🧠", keywords: ["brain", "think"]),
+        EmojiItem(emoji: "👀", keywords: ["eyes", "look"]),
+        EmojiItem(emoji: "👁️", keywords: ["eye"]),
+        EmojiItem(emoji: "👅", keywords: ["tongue"]),
+        EmojiItem(emoji: "👄", keywords: ["mouth", "lips"]),
+        EmojiItem(emoji: "💋", keywords: ["kiss mark"]),
+        EmojiItem(emoji: "❤️", keywords: ["red heart", "love"]),
+        EmojiItem(emoji: "🧡", keywords: ["orange heart"]),
+        EmojiItem(emoji: "💛", keywords: ["yellow heart"]),
+        EmojiItem(emoji: "💚", keywords: ["green heart"]),
+        EmojiItem(emoji: "💙", keywords: ["blue heart"]),
+        EmojiItem(emoji: "💜", keywords: ["purple heart"]),
+        EmojiItem(emoji: "🖤", keywords: ["black heart"]),
+        EmojiItem(emoji: "🤍", keywords: ["white heart"]),
+        EmojiItem(emoji: "🤎", keywords: ["brown heart"]),
+        EmojiItem(emoji: "💔", keywords: ["broken heart"]),
+        EmojiItem(emoji: "💕", keywords: ["two hearts"]),
+        EmojiItem(emoji: "💞", keywords: ["revolving hearts"]),
+        EmojiItem(emoji: "💓", keywords: ["beating heart"]),
+        EmojiItem(emoji: "💗", keywords: ["growing heart"]),
+        EmojiItem(emoji: "💖", keywords: ["sparkling heart"]),
+        EmojiItem(emoji: "💘", keywords: ["heart arrow", "cupid"]),
+        EmojiItem(emoji: "💝", keywords: ["heart ribbon", "gift"])
+    ]
+
+    static let nature: [EmojiItem] = [
+        EmojiItem(emoji: "🐶", keywords: ["dog", "puppy"]),
+        EmojiItem(emoji: "🐱", keywords: ["cat", "kitty"]),
+        EmojiItem(emoji: "🐭", keywords: ["mouse"]),
+        EmojiItem(emoji: "🐹", keywords: ["hamster"]),
+        EmojiItem(emoji: "🐰", keywords: ["rabbit", "bunny"]),
+        EmojiItem(emoji: "🦊", keywords: ["fox"]),
+        EmojiItem(emoji: "🐻", keywords: ["bear"]),
+        EmojiItem(emoji: "🐼", keywords: ["panda"]),
+        EmojiItem(emoji: "🐨", keywords: ["koala"]),
+        EmojiItem(emoji: "🐯", keywords: ["tiger"]),
+        EmojiItem(emoji: "🦁", keywords: ["lion"]),
+        EmojiItem(emoji: "🐮", keywords: ["cow"]),
+        EmojiItem(emoji: "🐷", keywords: ["pig"]),
+        EmojiItem(emoji: "🐸", keywords: ["frog"]),
+        EmojiItem(emoji: "🐵", keywords: ["monkey"]),
+        EmojiItem(emoji: "🐔", keywords: ["chicken"]),
+        EmojiItem(emoji: "🐧", keywords: ["penguin"]),
+        EmojiItem(emoji: "🐦", keywords: ["bird"]),
+        EmojiItem(emoji: "🐤", keywords: ["chick"]),
+        EmojiItem(emoji: "🦆", keywords: ["duck"]),
+        EmojiItem(emoji: "🦅", keywords: ["eagle"]),
+        EmojiItem(emoji: "🦉", keywords: ["owl"]),
+        EmojiItem(emoji: "🦇", keywords: ["bat"]),
+        EmojiItem(emoji: "🐺", keywords: ["wolf"]),
+        EmojiItem(emoji: "🐗", keywords: ["boar"]),
+        EmojiItem(emoji: "🐴", keywords: ["horse"]),
+        EmojiItem(emoji: "🦄", keywords: ["unicorn"]),
+        EmojiItem(emoji: "🐝", keywords: ["bee", "honeybee"]),
+        EmojiItem(emoji: "🐛", keywords: ["bug", "caterpillar"]),
+        EmojiItem(emoji: "🦋", keywords: ["butterfly"]),
+        EmojiItem(emoji: "🐌", keywords: ["snail"]),
+        EmojiItem(emoji: "🐞", keywords: ["ladybug"]),
+        EmojiItem(emoji: "🐜", keywords: ["ant"]),
+        EmojiItem(emoji: "🦟", keywords: ["mosquito"]),
+        EmojiItem(emoji: "🐢", keywords: ["turtle"]),
+        EmojiItem(emoji: "🐍", keywords: ["snake"]),
+        EmojiItem(emoji: "🦎", keywords: ["lizard"]),
+        EmojiItem(emoji: "🐙", keywords: ["octopus"]),
+        EmojiItem(emoji: "🦑", keywords: ["squid"]),
+        EmojiItem(emoji: "🦐", keywords: ["shrimp"]),
+        EmojiItem(emoji: "🦀", keywords: ["crab"]),
+        EmojiItem(emoji: "🐡", keywords: ["blowfish"]),
+        EmojiItem(emoji: "🐠", keywords: ["fish"]),
+        EmojiItem(emoji: "🐟", keywords: ["fish"]),
+        EmojiItem(emoji: "🐬", keywords: ["dolphin"]),
+        EmojiItem(emoji: "🐳", keywords: ["whale"]),
+        EmojiItem(emoji: "🐋", keywords: ["whale"]),
+        EmojiItem(emoji: "🦈", keywords: ["shark"]),
+        EmojiItem(emoji: "🌸", keywords: ["cherry blossom", "flower"]),
+        EmojiItem(emoji: "💐", keywords: ["bouquet", "flowers"]),
+        EmojiItem(emoji: "🌹", keywords: ["rose", "flower"]),
+        EmojiItem(emoji: "🌺", keywords: ["hibiscus", "flower"]),
+        EmojiItem(emoji: "🌻", keywords: ["sunflower"]),
+        EmojiItem(emoji: "🌼", keywords: ["blossom", "flower"]),
+        EmojiItem(emoji: "🌷", keywords: ["tulip", "flower"]),
+        EmojiItem(emoji: "🌱", keywords: ["seedling", "plant"]),
+        EmojiItem(emoji: "🌲", keywords: ["evergreen", "tree"]),
+        EmojiItem(emoji: "🌳", keywords: ["tree"]),
+        EmojiItem(emoji: "🌴", keywords: ["palm tree"]),
+        EmojiItem(emoji: "🌵", keywords: ["cactus"]),
+        EmojiItem(emoji: "☀️", keywords: ["sun", "sunny"]),
+        EmojiItem(emoji: "🌙", keywords: ["moon", "crescent"]),
+        EmojiItem(emoji: "⭐", keywords: ["star"]),
+        EmojiItem(emoji: "🌈", keywords: ["rainbow"]),
+        EmojiItem(emoji: "☁️", keywords: ["cloud"]),
+        EmojiItem(emoji: "⛈️", keywords: ["storm", "thunder"]),
+        EmojiItem(emoji: "🌧️", keywords: ["rain"]),
+        EmojiItem(emoji: "❄️", keywords: ["snowflake", "cold"]),
+        EmojiItem(emoji: "🔥", keywords: ["fire", "hot", "lit"])
+    ]
+
+    static let food: [EmojiItem] = [
+        EmojiItem(emoji: "🍎", keywords: ["apple", "red"]),
+        EmojiItem(emoji: "🍐", keywords: ["pear"]),
+        EmojiItem(emoji: "🍊", keywords: ["orange", "tangerine"]),
+        EmojiItem(emoji: "🍋", keywords: ["lemon"]),
+        EmojiItem(emoji: "🍌", keywords: ["banana"]),
+        EmojiItem(emoji: "🍉", keywords: ["watermelon"]),
+        EmojiItem(emoji: "🍇", keywords: ["grapes"]),
+        EmojiItem(emoji: "🍓", keywords: ["strawberry"]),
+        EmojiItem(emoji: "🍒", keywords: ["cherries"]),
+        EmojiItem(emoji: "🍑", keywords: ["peach"]),
+        EmojiItem(emoji: "🥭", keywords: ["mango"]),
+        EmojiItem(emoji: "🍍", keywords: ["pineapple"]),
+        EmojiItem(emoji: "🥥", keywords: ["coconut"]),
+        EmojiItem(emoji: "🥝", keywords: ["kiwi"]),
+        EmojiItem(emoji: "🍅", keywords: ["tomato"]),
+        EmojiItem(emoji: "🥑", keywords: ["avocado"]),
+        EmojiItem(emoji: "🥦", keywords: ["broccoli"]),
+        EmojiItem(emoji: "🥬", keywords: ["lettuce", "leafy"]),
+        EmojiItem(emoji: "🥒", keywords: ["cucumber"]),
+        EmojiItem(emoji: "🌶️", keywords: ["pepper", "hot"]),
+        EmojiItem(emoji: "🌽", keywords: ["corn"]),
+        EmojiItem(emoji: "🥕", keywords: ["carrot"]),
+        EmojiItem(emoji: "🥔", keywords: ["potato"]),
+        EmojiItem(emoji: "🍞", keywords: ["bread"]),
+        EmojiItem(emoji: "🥐", keywords: ["croissant"]),
+        EmojiItem(emoji: "🥖", keywords: ["baguette", "bread"]),
+        EmojiItem(emoji: "🧀", keywords: ["cheese"]),
+        EmojiItem(emoji: "🥚", keywords: ["egg"]),
+        EmojiItem(emoji: "🍳", keywords: ["cooking", "egg", "frying"]),
+        EmojiItem(emoji: "🥓", keywords: ["bacon"]),
+        EmojiItem(emoji: "🍔", keywords: ["burger", "hamburger"]),
+        EmojiItem(emoji: "🍟", keywords: ["fries", "french fries"]),
+        EmojiItem(emoji: "🍕", keywords: ["pizza"]),
+        EmojiItem(emoji: "🌭", keywords: ["hot dog"]),
+        EmojiItem(emoji: "🥪", keywords: ["sandwich"]),
+        EmojiItem(emoji: "🌮", keywords: ["taco"]),
+        EmojiItem(emoji: "🌯", keywords: ["burrito"]),
+        EmojiItem(emoji: "🍜", keywords: ["ramen", "noodles"]),
+        EmojiItem(emoji: "🍝", keywords: ["spaghetti", "pasta"]),
+        EmojiItem(emoji: "🍣", keywords: ["sushi"]),
+        EmojiItem(emoji: "🍱", keywords: ["bento"]),
+        EmojiItem(emoji: "🍛", keywords: ["curry"]),
+        EmojiItem(emoji: "🍚", keywords: ["rice"]),
+        EmojiItem(emoji: "🍿", keywords: ["popcorn"]),
+        EmojiItem(emoji: "🍩", keywords: ["donut", "doughnut"]),
+        EmojiItem(emoji: "🍪", keywords: ["cookie"]),
+        EmojiItem(emoji: "🎂", keywords: ["birthday", "cake"]),
+        EmojiItem(emoji: "🍰", keywords: ["cake", "shortcake"]),
+        EmojiItem(emoji: "🧁", keywords: ["cupcake"]),
+        EmojiItem(emoji: "🍫", keywords: ["chocolate"]),
+        EmojiItem(emoji: "🍬", keywords: ["candy"]),
+        EmojiItem(emoji: "🍭", keywords: ["lollipop"]),
+        EmojiItem(emoji: "🍦", keywords: ["ice cream"]),
+        EmojiItem(emoji: "☕", keywords: ["coffee", "hot"]),
+        EmojiItem(emoji: "🍵", keywords: ["tea"]),
+        EmojiItem(emoji: "🥤", keywords: ["cup", "straw", "drink"]),
+        EmojiItem(emoji: "🍺", keywords: ["beer"]),
+        EmojiItem(emoji: "🍻", keywords: ["beers", "cheers"]),
+        EmojiItem(emoji: "🍷", keywords: ["wine"]),
+        EmojiItem(emoji: "🥂", keywords: ["champagne", "cheers"])
+    ]
+
+    static let activities: [EmojiItem] = [
+        EmojiItem(emoji: "⚽", keywords: ["soccer", "football"]),
+        EmojiItem(emoji: "🏀", keywords: ["basketball"]),
+        EmojiItem(emoji: "🏈", keywords: ["football", "american"]),
+        EmojiItem(emoji: "⚾", keywords: ["baseball"]),
+        EmojiItem(emoji: "🥎", keywords: ["softball"]),
+        EmojiItem(emoji: "🎾", keywords: ["tennis"]),
+        EmojiItem(emoji: "🏐", keywords: ["volleyball"]),
+        EmojiItem(emoji: "🏉", keywords: ["rugby"]),
+        EmojiItem(emoji: "🎱", keywords: ["pool", "billiards"]),
+        EmojiItem(emoji: "🏓", keywords: ["ping pong"]),
+        EmojiItem(emoji: "🏸", keywords: ["badminton"]),
+        EmojiItem(emoji: "🥊", keywords: ["boxing"]),
+        EmojiItem(emoji: "🎯", keywords: ["darts", "target"]),
+        EmojiItem(emoji: "⛳", keywords: ["golf"]),
+        EmojiItem(emoji: "🎣", keywords: ["fishing"]),
+        EmojiItem(emoji: "🎿", keywords: ["skiing"]),
+        EmojiItem(emoji: "🛷", keywords: ["sled"]),
+        EmojiItem(emoji: "🏂", keywords: ["snowboard"]),
+        EmojiItem(emoji: "🏋️", keywords: ["weightlifting", "gym"]),
+        EmojiItem(emoji: "🚴", keywords: ["cycling", "bike"]),
+        EmojiItem(emoji: "🏊", keywords: ["swimming"]),
+        EmojiItem(emoji: "🧘", keywords: ["yoga", "meditation"]),
+        EmojiItem(emoji: "🎮", keywords: ["gaming", "video game"]),
+        EmojiItem(emoji: "🕹️", keywords: ["joystick", "arcade"]),
+        EmojiItem(emoji: "🎲", keywords: ["dice", "game"]),
+        EmojiItem(emoji: "♠️", keywords: ["spade", "cards"]),
+        EmojiItem(emoji: "♥️", keywords: ["heart", "cards"]),
+        EmojiItem(emoji: "♦️", keywords: ["diamond", "cards"]),
+        EmojiItem(emoji: "♣️", keywords: ["club", "cards"]),
+        EmojiItem(emoji: "🎭", keywords: ["theater", "drama"]),
+        EmojiItem(emoji: "🎨", keywords: ["art", "painting"]),
+        EmojiItem(emoji: "🎬", keywords: ["movie", "film"]),
+        EmojiItem(emoji: "🎤", keywords: ["microphone", "karaoke"]),
+        EmojiItem(emoji: "🎧", keywords: ["headphones", "music"]),
+        EmojiItem(emoji: "🎼", keywords: ["music", "score"]),
+        EmojiItem(emoji: "🎹", keywords: ["piano", "keyboard"]),
+        EmojiItem(emoji: "🎸", keywords: ["guitar"]),
+        EmojiItem(emoji: "🎺", keywords: ["trumpet"]),
+        EmojiItem(emoji: "🎷", keywords: ["saxophone"]),
+        EmojiItem(emoji: "🥁", keywords: ["drum"]),
+        EmojiItem(emoji: "🎉", keywords: ["party", "celebrate"]),
+        EmojiItem(emoji: "🎊", keywords: ["confetti"]),
+        EmojiItem(emoji: "🎁", keywords: ["gift", "present"]),
+        EmojiItem(emoji: "🎀", keywords: ["ribbon", "bow"]),
+        EmojiItem(emoji: "🏆", keywords: ["trophy", "winner"]),
+        EmojiItem(emoji: "🥇", keywords: ["gold medal", "first"]),
+        EmojiItem(emoji: "🥈", keywords: ["silver medal", "second"]),
+        EmojiItem(emoji: "🥉", keywords: ["bronze medal", "third"])
+    ]
+
+    static let travel: [EmojiItem] = [
+        EmojiItem(emoji: "🚗", keywords: ["car"]),
+        EmojiItem(emoji: "🚕", keywords: ["taxi"]),
+        EmojiItem(emoji: "🚙", keywords: ["suv", "car"]),
+        EmojiItem(emoji: "🚌", keywords: ["bus"]),
+        EmojiItem(emoji: "🚎", keywords: ["trolleybus"]),
+        EmojiItem(emoji: "🏎️", keywords: ["race car"]),
+        EmojiItem(emoji: "🚓", keywords: ["police car"]),
+        EmojiItem(emoji: "🚑", keywords: ["ambulance"]),
+        EmojiItem(emoji: "🚒", keywords: ["fire truck"]),
+        EmojiItem(emoji: "🚐", keywords: ["minibus", "van"]),
+        EmojiItem(emoji: "🛻", keywords: ["pickup truck"]),
+        EmojiItem(emoji: "🚚", keywords: ["truck"]),
+        EmojiItem(emoji: "🚲", keywords: ["bicycle", "bike"]),
+        EmojiItem(emoji: "🛵", keywords: ["scooter"]),
+        EmojiItem(emoji: "🏍️", keywords: ["motorcycle"]),
+        EmojiItem(emoji: "✈️", keywords: ["airplane", "plane"]),
+        EmojiItem(emoji: "🛫", keywords: ["takeoff", "departure"]),
+        EmojiItem(emoji: "🛬", keywords: ["landing", "arrival"]),
+        EmojiItem(emoji: "🚀", keywords: ["rocket"]),
+        EmojiItem(emoji: "🛸", keywords: ["ufo"]),
+        EmojiItem(emoji: "🚁", keywords: ["helicopter"]),
+        EmojiItem(emoji: "🛶", keywords: ["canoe"]),
+        EmojiItem(emoji: "⛵", keywords: ["sailboat"]),
+        EmojiItem(emoji: "🚤", keywords: ["speedboat"]),
+        EmojiItem(emoji: "🛥️", keywords: ["boat"]),
+        EmojiItem(emoji: "🚢", keywords: ["ship"]),
+        EmojiItem(emoji: "🚂", keywords: ["train", "locomotive"]),
+        EmojiItem(emoji: "🚃", keywords: ["railway car"]),
+        EmojiItem(emoji: "🚄", keywords: ["high speed train"]),
+        EmojiItem(emoji: "🚅", keywords: ["bullet train"]),
+        EmojiItem(emoji: "🚆", keywords: ["train"]),
+        EmojiItem(emoji: "🚇", keywords: ["metro", "subway"]),
+        EmojiItem(emoji: "🚈", keywords: ["light rail"]),
+        EmojiItem(emoji: "🚉", keywords: ["station"]),
+        EmojiItem(emoji: "🏠", keywords: ["house", "home"]),
+        EmojiItem(emoji: "🏡", keywords: ["house", "garden"]),
+        EmojiItem(emoji: "🏢", keywords: ["office", "building"]),
+        EmojiItem(emoji: "🏣", keywords: ["post office"]),
+        EmojiItem(emoji: "🏥", keywords: ["hospital"]),
+        EmojiItem(emoji: "🏦", keywords: ["bank"]),
+        EmojiItem(emoji: "🏨", keywords: ["hotel"]),
+        EmojiItem(emoji: "🏩", keywords: ["love hotel"]),
+        EmojiItem(emoji: "🏪", keywords: ["convenience store"]),
+        EmojiItem(emoji: "🏫", keywords: ["school"]),
+        EmojiItem(emoji: "🏬", keywords: ["department store"]),
+        EmojiItem(emoji: "🏭", keywords: ["factory"]),
+        EmojiItem(emoji: "🏯", keywords: ["castle", "japanese"]),
+        EmojiItem(emoji: "🏰", keywords: ["castle", "european"]),
+        EmojiItem(emoji: "💒", keywords: ["wedding", "chapel"]),
+        EmojiItem(emoji: "🗼", keywords: ["tokyo tower"]),
+        EmojiItem(emoji: "🗽", keywords: ["statue of liberty"]),
+        EmojiItem(emoji: "⛪", keywords: ["church"]),
+        EmojiItem(emoji: "🕌", keywords: ["mosque"]),
+        EmojiItem(emoji: "🗻", keywords: ["mount fuji", "mountain"]),
+        EmojiItem(emoji: "🏝️", keywords: ["island", "beach"]),
+        EmojiItem(emoji: "🏖️", keywords: ["beach"])
+    ]
+
+    static let objects: [EmojiItem] = [
+        EmojiItem(emoji: "⌚", keywords: ["watch", "time"]),
+        EmojiItem(emoji: "📱", keywords: ["phone", "mobile"]),
+        EmojiItem(emoji: "💻", keywords: ["laptop", "computer"]),
+        EmojiItem(emoji: "⌨️", keywords: ["keyboard"]),
+        EmojiItem(emoji: "🖥️", keywords: ["desktop", "computer"]),
+        EmojiItem(emoji: "🖨️", keywords: ["printer"]),
+        EmojiItem(emoji: "🖱️", keywords: ["mouse", "computer"]),
+        EmojiItem(emoji: "💽", keywords: ["disc"]),
+        EmojiItem(emoji: "💾", keywords: ["floppy", "save"]),
+        EmojiItem(emoji: "💿", keywords: ["cd"]),
+        EmojiItem(emoji: "📀", keywords: ["dvd"]),
+        EmojiItem(emoji: "📷", keywords: ["camera"]),
+        EmojiItem(emoji: "📸", keywords: ["camera", "flash"]),
+        EmojiItem(emoji: "📹", keywords: ["video camera"]),
+        EmojiItem(emoji: "🎥", keywords: ["movie camera"]),
+        EmojiItem(emoji: "📺", keywords: ["tv", "television"]),
+        EmojiItem(emoji: "📻", keywords: ["radio"]),
+        EmojiItem(emoji: "🎙️", keywords: ["microphone", "studio"]),
+        EmojiItem(emoji: "⏰", keywords: ["alarm", "clock"]),
+        EmojiItem(emoji: "⏱️", keywords: ["stopwatch"]),
+        EmojiItem(emoji: "⏲️", keywords: ["timer"]),
+        EmojiItem(emoji: "🕰️", keywords: ["clock", "mantel"]),
+        EmojiItem(emoji: "💡", keywords: ["lightbulb", "idea"]),
+        EmojiItem(emoji: "🔦", keywords: ["flashlight"]),
+        EmojiItem(emoji: "🔌", keywords: ["plug", "electric"]),
+        EmojiItem(emoji: "🔋", keywords: ["battery"]),
+        EmojiItem(emoji: "💰", keywords: ["money", "bag"]),
+        EmojiItem(emoji: "💵", keywords: ["dollar", "money"]),
+        EmojiItem(emoji: "💴", keywords: ["yen", "money"]),
+        EmojiItem(emoji: "💶", keywords: ["euro", "money"]),
+        EmojiItem(emoji: "💷", keywords: ["pound", "money"]),
+        EmojiItem(emoji: "💳", keywords: ["credit card"]),
+        EmojiItem(emoji: "💎", keywords: ["gem", "diamond"]),
+        EmojiItem(emoji: "🔑", keywords: ["key"]),
+        EmojiItem(emoji: "🗝️", keywords: ["old key"]),
+        EmojiItem(emoji: "🔒", keywords: ["lock", "locked"]),
+        EmojiItem(emoji: "🔓", keywords: ["unlock", "unlocked"]),
+        EmojiItem(emoji: "📦", keywords: ["package", "box"]),
+        EmojiItem(emoji: "📫", keywords: ["mailbox"]),
+        EmojiItem(emoji: "📬", keywords: ["mailbox", "mail"]),
+        EmojiItem(emoji: "📧", keywords: ["email"]),
+        EmojiItem(emoji: "📝", keywords: ["memo", "note"]),
+        EmojiItem(emoji: "📁", keywords: ["folder"]),
+        EmojiItem(emoji: "📂", keywords: ["folder", "open"]),
+        EmojiItem(emoji: "📅", keywords: ["calendar"]),
+        EmojiItem(emoji: "📆", keywords: ["calendar"]),
+        EmojiItem(emoji: "📌", keywords: ["pushpin"]),
+        EmojiItem(emoji: "📍", keywords: ["pin", "location"]),
+        EmojiItem(emoji: "✂️", keywords: ["scissors", "cut"]),
+        EmojiItem(emoji: "📎", keywords: ["paperclip"]),
+        EmojiItem(emoji: "📏", keywords: ["ruler"]),
+        EmojiItem(emoji: "📐", keywords: ["triangular ruler"]),
+        EmojiItem(emoji: "✏️", keywords: ["pencil"]),
+        EmojiItem(emoji: "🖊️", keywords: ["pen"]),
+        EmojiItem(emoji: "🖋️", keywords: ["fountain pen"]),
+        EmojiItem(emoji: "📚", keywords: ["books"]),
+        EmojiItem(emoji: "📖", keywords: ["book", "open"]),
+        EmojiItem(emoji: "🔖", keywords: ["bookmark"]),
+        EmojiItem(emoji: "🏷️", keywords: ["label", "tag"])
+    ]
+
+    static let symbolsEmoji: [EmojiItem] = [
+        EmojiItem(emoji: "❤️", keywords: ["heart", "love", "red"]),
+        EmojiItem(emoji: "💔", keywords: ["broken heart"]),
+        EmojiItem(emoji: "💯", keywords: ["hundred", "perfect"]),
+        EmojiItem(emoji: "💢", keywords: ["anger", "angry"]),
+        EmojiItem(emoji: "💥", keywords: ["boom", "explosion"]),
+        EmojiItem(emoji: "💫", keywords: ["dizzy", "star"]),
+        EmojiItem(emoji: "💦", keywords: ["sweat", "water"]),
+        EmojiItem(emoji: "💨", keywords: ["dash", "wind"]),
+        EmojiItem(emoji: "🕳️", keywords: ["hole"]),
+        EmojiItem(emoji: "💬", keywords: ["speech", "bubble"]),
+        EmojiItem(emoji: "💭", keywords: ["thought", "bubble"]),
+        EmojiItem(emoji: "💤", keywords: ["zzz", "sleep"]),
+        EmojiItem(emoji: "✅", keywords: ["check", "done"]),
+        EmojiItem(emoji: "❌", keywords: ["x", "cross", "no"]),
+        EmojiItem(emoji: "❓", keywords: ["question"]),
+        EmojiItem(emoji: "❗", keywords: ["exclamation"]),
+        EmojiItem(emoji: "‼️", keywords: ["double exclamation"]),
+        EmojiItem(emoji: "⭕", keywords: ["circle", "o"]),
+        EmojiItem(emoji: "🔴", keywords: ["red circle"]),
+        EmojiItem(emoji: "🟠", keywords: ["orange circle"]),
+        EmojiItem(emoji: "🟡", keywords: ["yellow circle"]),
+        EmojiItem(emoji: "🟢", keywords: ["green circle"]),
+        EmojiItem(emoji: "🔵", keywords: ["blue circle"]),
+        EmojiItem(emoji: "🟣", keywords: ["purple circle"]),
+        EmojiItem(emoji: "⚫", keywords: ["black circle"]),
+        EmojiItem(emoji: "⚪", keywords: ["white circle"]),
+        EmojiItem(emoji: "🟤", keywords: ["brown circle"]),
+        EmojiItem(emoji: "🔺", keywords: ["red triangle up"]),
+        EmojiItem(emoji: "🔻", keywords: ["red triangle down"]),
+        EmojiItem(emoji: "🔶", keywords: ["orange diamond"]),
+        EmojiItem(emoji: "🔷", keywords: ["blue diamond"]),
+        EmojiItem(emoji: "▶️", keywords: ["play"]),
+        EmojiItem(emoji: "⏸️", keywords: ["pause"]),
+        EmojiItem(emoji: "⏹️", keywords: ["stop"]),
+        EmojiItem(emoji: "⏭️", keywords: ["next", "skip"]),
+        EmojiItem(emoji: "⏮️", keywords: ["previous"]),
+        EmojiItem(emoji: "🔀", keywords: ["shuffle"]),
+        EmojiItem(emoji: "🔁", keywords: ["repeat"]),
+        EmojiItem(emoji: "🔂", keywords: ["repeat one"]),
+        EmojiItem(emoji: "➕", keywords: ["plus", "add"]),
+        EmojiItem(emoji: "➖", keywords: ["minus", "subtract"]),
+        EmojiItem(emoji: "➗", keywords: ["divide"]),
+        EmojiItem(emoji: "✖️", keywords: ["multiply"]),
+        EmojiItem(emoji: "♾️", keywords: ["infinity"]),
+        EmojiItem(emoji: "💲", keywords: ["dollar", "money"]),
+        EmojiItem(emoji: "©️", keywords: ["copyright"]),
+        EmojiItem(emoji: "®️", keywords: ["registered"]),
+        EmojiItem(emoji: "™️", keywords: ["trademark"]),
+        EmojiItem(emoji: "🔙", keywords: ["back"]),
+        EmojiItem(emoji: "🔚", keywords: ["end"]),
+        EmojiItem(emoji: "🔛", keywords: ["on"]),
+        EmojiItem(emoji: "🔜", keywords: ["soon"]),
+        EmojiItem(emoji: "🔝", keywords: ["top"]),
+        EmojiItem(emoji: "⬆️", keywords: ["up arrow"]),
+        EmojiItem(emoji: "⬇️", keywords: ["down arrow"]),
+        EmojiItem(emoji: "⬅️", keywords: ["left arrow"]),
+        EmojiItem(emoji: "➡️", keywords: ["right arrow"]),
+        EmojiItem(emoji: "↗️", keywords: ["up right arrow"]),
+        EmojiItem(emoji: "↘️", keywords: ["down right arrow"]),
+        EmojiItem(emoji: "↙️", keywords: ["down left arrow"]),
+        EmojiItem(emoji: "↖️", keywords: ["up left arrow"])
+    ]
+
+    static let flags: [EmojiItem] = [
+        EmojiItem(emoji: "🏳️", keywords: ["white flag"]),
+        EmojiItem(emoji: "🏴", keywords: ["black flag"]),
+        EmojiItem(emoji: "🏁", keywords: ["checkered flag", "racing"]),
+        EmojiItem(emoji: "🚩", keywords: ["red flag"]),
+        EmojiItem(emoji: "🏳️‍🌈", keywords: ["rainbow flag", "pride"]),
+        EmojiItem(emoji: "🇺🇸", keywords: ["usa", "america", "united states"]),
+        EmojiItem(emoji: "🇬🇧", keywords: ["uk", "britain", "england"]),
+        EmojiItem(emoji: "🇨🇦", keywords: ["canada"]),
+        EmojiItem(emoji: "🇦🇺", keywords: ["australia"]),
+        EmojiItem(emoji: "🇯🇵", keywords: ["japan"]),
+        EmojiItem(emoji: "🇰🇷", keywords: ["korea", "south korea"]),
+        EmojiItem(emoji: "🇨🇳", keywords: ["china"]),
+        EmojiItem(emoji: "🇫🇷", keywords: ["france"]),
+        EmojiItem(emoji: "🇩🇪", keywords: ["germany"]),
+        EmojiItem(emoji: "🇮🇹", keywords: ["italy"]),
+        EmojiItem(emoji: "🇪🇸", keywords: ["spain"]),
+        EmojiItem(emoji: "🇧🇷", keywords: ["brazil"]),
+        EmojiItem(emoji: "🇲🇽", keywords: ["mexico"]),
+        EmojiItem(emoji: "🇮🇳", keywords: ["india"]),
+        EmojiItem(emoji: "🇷🇺", keywords: ["russia"])
+    ]
+
+    static func emojis(for category: EmojiCategory) -> [EmojiItem] {
+        switch category {
+        case .recent: return []
+        case .smileys: return smileys
+        case .people: return people
+        case .nature: return nature
+        case .food: return food
+        case .activities: return activities
+        case .travel: return travel
+        case .objects: return objects
+        case .symbols: return symbolsEmoji
+        case .flags: return flags
+        }
+    }
+
+    static func search(_ query: String) -> [EmojiItem] {
+        guard !query.isEmpty else { return [] }
+        let lowercased = query.lowercased()
+        var results: [EmojiItem] = []
+        for category in EmojiCategory.allCases where category != .recent {
+            results.append(contentsOf: emojis(for: category).filter { item in
+                item.keywords.contains { $0.contains(lowercased) }
+            })
+        }
+        return results
+    }
+}
+
+// MARK: - Emoji Picker View
+
+struct EmojiPickerView: View {
+    weak var controller: KeyboardViewController?
+    @Binding var keyboardMode: KeyboardMode
+    @State private var searchText = ""
+    @State private var selectedCategory: EmojiCategory = .smileys
+
+    // Grid configuration for horizontal scrolling pages
+    private let columnsPerPage = 8
+    private let rowsPerPage = 5
+
+    private var emojisPerPage: Int { columnsPerPage * rowsPerPage }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // Search bar
+            HStack(spacing: 8) {
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 14))
+                        .foregroundColor(.secondary)
+                    TextField("Describe an Emoji", text: $searchText)
+                        .font(.system(size: 15))
+                        .foregroundColor(.primary)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(Color(.systemGray5))
+                .cornerRadius(10)
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 8)
+            .padding(.bottom, 6)
+
+            // Emoji grid with horizontal paging
+            GeometryReader { geometry in
+                let emojis = searchText.isEmpty ? EmojiData.emojis(for: selectedCategory) : EmojiData.search(searchText)
+                let pageWidth = geometry.size.width
+                let pages = emojiPages(from: emojis)
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 0) {
+                        ForEach(0..<pages.count, id: \.self) { pageIndex in
+                            emojiPageView(emojis: pages[pageIndex], pageWidth: pageWidth, pageHeight: geometry.size.height)
+                                .frame(width: pageWidth, height: geometry.size.height)
+                        }
+                    }
+                }
+                .scrollTargetBehavior(.paging)
+                .id(selectedCategory.rawValue + searchText)
+            }
+
+            // Category tabs and bottom row
+            HStack(spacing: 0) {
+                // ABC button to return to letters
+                Button(action: {
+                    triggerHaptic()
+                    keyboardMode = .letters
+                }) {
+                    Text("ABC")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(.keyboardKeyText)
+                        .frame(width: 44, height: 36)
+                }
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
+
+                // Category buttons
+                HStack(spacing: 0) {
+                    ForEach(EmojiCategory.allCases.filter { $0 != .recent }, id: \.self) { category in
+                        Button {
+                            triggerHaptic()
+                            selectedCategory = category
+                            searchText = ""
+                        } label: {
+                            Image(systemName: category.icon)
+                                .font(.system(size: 18))
+                                .foregroundColor(selectedCategory == category ? .keyboardKeyText : .keyboardKeyText.opacity(0.5))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 36)
+                        .background(selectedCategory == category ? Color(.systemGray4) : Color.clear)
+                        .cornerRadius(6)
+                        .contentShape(Rectangle())
+                    }
+                }
+
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+        }
+        .background(Color.clear)
+    }
+
+    private func emojiPages(from emojis: [EmojiItem]) -> [[EmojiItem]] {
+        stride(from: 0, to: emojis.count, by: emojisPerPage).map {
+            Array(emojis[$0..<min($0 + emojisPerPage, emojis.count)])
+        }
+    }
+
+    private func emojiPageView(emojis: [EmojiItem], pageWidth: CGFloat, pageHeight: CGFloat) -> some View {
+        let cellWidth = (pageWidth - 16) / CGFloat(columnsPerPage)
+        let cellHeight = pageHeight / CGFloat(rowsPerPage)
+
+        return VStack(spacing: 0) {
+            ForEach(0..<rowsPerPage, id: \.self) { row in
+                HStack(spacing: 0) {
+                    ForEach(0..<columnsPerPage, id: \.self) { col in
+                        let index = row * columnsPerPage + col
+                        if index < emojis.count {
+                            emojiButton(emojis[index].emoji, cellWidth: cellWidth, cellHeight: cellHeight)
+                        } else {
+                            Color.clear
+                                .frame(width: cellWidth, height: cellHeight)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 8)
+    }
+
+    private func emojiButton(_ emoji: String, cellWidth: CGFloat, cellHeight: CGFloat) -> some View {
+        Button(action: {
+            triggerHaptic()
+            controller?.insertText(emoji)
+        }) {
+            Text(emoji)
+                .font(.system(size: min(cellWidth, cellHeight) * 0.7))
+                .frame(width: cellWidth, height: cellHeight)
+        }
+    }
 }
 
 // MARK: - QWERTY Keyboard
@@ -896,6 +1674,8 @@ struct QWERTYKeyboardView: View {
                     numbersKeyboard
                 case .symbols:
                     symbolsKeyboard
+                case .emoji:
+                    EmojiPickerView(controller: controller, keyboardMode: $keyboardMode)
                 }
             }
             .padding(.vertical, 8)
@@ -1232,10 +2012,11 @@ struct QWERTYKeyboardView: View {
                 .frame(width: modeKeyWidth, height: 46)
                 .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
 
-                // Emoji Key (switch keyboards) - small square like native
+                // Emoji Key - opens emoji picker
                 Button(action: {
                     triggerHaptic()
-                    controller?.switchToNextKeyboard()
+                    keyboardMode = .emoji
+                    currentSuggestions = []
                 }) {
                     Image(systemName: "face.smiling")
                         .font(.system(size: 22, weight: .regular))
