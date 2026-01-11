@@ -47,20 +47,8 @@ export interface User {
   email?: string;
   created_at: string;
   last_login_at: string;
-  /** @deprecated Legacy field - all users are now on credit system */
-  tier: 'free' | 'premium';
   apple_user_id?: string;
   google_user_id?: string;
-  revenuecat_customer_id?: string;
-  /** @deprecated Subscription model replaced by credit purchases */
-  subscription_status?: string;
-  /** @deprecated Subscription model replaced by credit purchases */
-  subscription_expires_at?: string;
-  // Credit system fields
-  credit_balance: number;
-  daily_free_used: number;
-  daily_reset_at: string;
-  total_used_today: number;
 }
 
 export interface Usage {
@@ -133,7 +121,6 @@ export async function getOrCreateUser(
   const newUser = {
     id: userId,
     email,
-    tier: 'free' as const,
     [providerField]: userId,
   };
 
@@ -172,92 +159,7 @@ export async function getUser(userId: string): Promise<User | null> {
   return data;
 }
 
-/**
- * @deprecated Subscription tiers replaced by credit-based system
- * Users are no longer categorized by tier
- */
-export async function updateUserTier(
-  userId: string,
-  tier: 'free' | 'premium'
-): Promise<User> {
-  console.warn('[DEPRECATED] updateUserTier called - subscription tiers are deprecated');
-  const { data, error } = await supabase
-    .from('users')
-    .update({ tier })
-    .eq('id', userId)
-    .select()
-    .single();
-
-  if (error) throw error;
-  return data;
-}
-
 // Usage tracking functions
-
-/**
- * Increment usage count for current month
- */
-export async function incrementUserUsage(userId: string): Promise<number> {
-  const yearMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
-
-  const { data, error } = await supabase.rpc('increment_usage', {
-    p_user_id: userId,
-    p_year_month: yearMonth,
-  });
-
-  if (error) {
-    console.error('Error incrementing usage:', error);
-    throw error;
-  }
-
-  return data;
-}
-
-/**
- * Get current month usage
- */
-export async function getCurrentUsage(userId: string): Promise<number> {
-  const { data, error } = await supabase.rpc('get_current_usage', {
-    p_user_id: userId,
-  });
-
-  if (error) {
-    console.error('Error getting usage:', error);
-    return 0;
-  }
-
-  return data || 0;
-}
-
-/**
- * Check if user can make request
- */
-export async function canUserMakeRequest(userId: string): Promise<{
-  allowed: boolean;
-  usageCount: number;
-  usageLimit: number;
-  remainingRequests: number;
-  resetAt: number;
-}> {
-  const { data, error } = await supabase.rpc('can_user_make_request', {
-    p_user_id: userId,
-  });
-
-  if (error) {
-    console.error('Error checking user limits:', error);
-    throw error;
-  }
-
-  const result = Array.isArray(data) ? data[0] : data;
-
-  return {
-    allowed: result.allowed,
-    usageCount: result.usage_count,
-    usageLimit: result.usage_limit,
-    remainingRequests: result.remaining_requests,
-    resetAt: new Date(result.reset_at).getTime(),
-  };
-}
 
 /**
  * Log usage to history table (for analytics)
@@ -287,30 +189,6 @@ export async function logUsageHistory(params: {
     console.error('Error logging usage history:', error);
     // Don't throw - logging shouldn't break the request
   }
-}
-
-/**
- * Get user stats
- */
-export async function getUserStats(userId: string): Promise<{
-  usageCount: number;
-  usageLimit: number;
-  remainingRequests: number;
-  resetAt: number;
-  tier: string;
-} | null> {
-  const user = await getUser(userId);
-  if (!user) return null;
-
-  const stats = await canUserMakeRequest(userId);
-
-  return {
-    usageCount: stats.usageCount,
-    usageLimit: stats.usageLimit,
-    remainingRequests: stats.remainingRequests,
-    resetAt: stats.resetAt,
-    tier: user.tier,
-  };
 }
 
 /**

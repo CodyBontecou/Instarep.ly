@@ -1,5 +1,5 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
-import { verifyJWT, generateJWT, getUserStats } from '../lib/auth';
+import { verifyJWT, generateJWT } from '../lib/auth';
 import { getUser } from '../lib/supabase';
 
 interface RefreshTokenRequest {
@@ -44,9 +44,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Generate new access token
     const newAccessToken = generateJWT(decoded.userId);
 
-    // Get user stats
-    const stats = await getUserStats(decoded.userId);
-
     // Return the new access token with user data (matches auth endpoint format)
     return res.status(200).json({
       accessToken: newAccessToken,
@@ -56,10 +53,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         id: user.id,
         email: user.email,
         name: user.email?.split('@')[0] || null,
-        tier: user.tier,
         createdAt: new Date(user.created_at).getTime(),
       },
-      usage: stats,
     });
   } catch (error) {
     console.error('Token refresh error:', error);

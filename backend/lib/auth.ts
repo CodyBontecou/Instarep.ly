@@ -1,11 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { jwtVerify, createRemoteJWKSet } from 'jose';
-import {
-  getOrCreateUser as supabaseGetOrCreateUser,
-  canUserMakeRequest as supabaseCanUserMakeRequest,
-  incrementUserUsage as supabaseIncrementUsage,
-  getUserStats as supabaseGetUserStats,
-} from './supabase';
+import { getOrCreateUser as supabaseGetOrCreateUser } from './supabase';
 
 // JWT secret - MUST be set as environment variable in production
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
@@ -49,12 +44,6 @@ function getCachedJWKS(uri: string): ReturnType<typeof createRemoteJWKSet> {
 
   return jwks;
 }
-
-// Usage limits (now managed by Supabase)
-export const USAGE_LIMITS = {
-  free: 30, // 30 requests per month
-  premium: 1000, // 1000 requests per month
-};
 
 // Verify Apple Sign In identity token
 export async function verifyAppleToken(identityToken: string): Promise<{
@@ -145,6 +134,3 @@ export function verifyJWT(token: string): { userId: string; type?: string } {
 
 // Export Supabase functions (wrapper for consistency with existing API)
 export const getOrCreateUser = supabaseGetOrCreateUser;
-export const canUserMakeRequest = supabaseCanUserMakeRequest;
-export const incrementUserUsage = supabaseIncrementUsage;
-export const getUserStats = supabaseGetUserStats;

@@ -5,7 +5,6 @@ import {
   generateJWT,
   generateRefreshToken,
   getOrCreateUser,
-  getUserStats,
 } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 
@@ -156,9 +155,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Get or create user
     const user = await getOrCreateUser(userId, email, provider as 'apple' | 'google' | 'email');
 
-    // Get user stats
-    const stats = await getUserStats(userId);
-
     // Return success response (matches iOS AuthResponse model)
     return res.status(200).json({
       accessToken: accessToken,
@@ -168,10 +164,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         id: user.id,
         email: user.email,
         name: user.email?.split('@')[0] || null, // Use email prefix as name
-        tier: user.tier,
         createdAt: new Date(user.created_at).getTime(),
       },
-      usage: stats,
     });
   } catch (error) {
     console.error('Authentication error:', error);
