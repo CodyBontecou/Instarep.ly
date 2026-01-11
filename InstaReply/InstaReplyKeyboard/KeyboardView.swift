@@ -945,7 +945,7 @@ struct QWERTYKeyboardView: View {
     // MARK: - Letters Keyboard Layout
 
     private var lettersKeyboard: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 11) {
             // Row 1
             HStack(spacing: 6) {
                 ForEach(keyRows[0], id: \.self) { key in
@@ -1005,14 +1005,12 @@ struct QWERTYKeyboardView: View {
                     }
                 }) {
                     Image(systemName: isCapsLock ? "capslock.fill" : (isShifted ? "shift.fill" : "shift"))
-                        .font(.system(size: 18, weight: .light))
+                        .font(.system(size: 20, weight: .light))
                         .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .frame(height: 42)
-                .background(Color.keyboardLetterKey)
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
+                .frame(height: 46)
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
 
                 ForEach(keyRows[2], id: \.self) { key in
                     KeyButton(
@@ -1041,84 +1039,24 @@ struct QWERTYKeyboardView: View {
                     }
                 }) {
                     Image(systemName: "delete.left")
-                        .font(.system(size: 18, weight: .light))
+                        .font(.system(size: 20, weight: .light))
                         .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .frame(height: 42)
-                .background(Color.keyboardLetterKey)
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
+                .frame(height: 46)
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
             }
             .padding(.horizontal, 3)
 
             // Row 4 - Bottom row
-            HStack(spacing: 6) {
-                // 123 Key
-                Button(action: {
-                    triggerHaptic()
-                    keyboardMode = .numbers
-                    // Clear suggestions when switching modes
-                    currentSuggestions = []
-                }) {
-                    Text("123")
-                        .font(.system(size: 16, weight: .regular))
-                        .foregroundColor(.keyboardKeyText)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .frame(height: 42)
-                .background(Color.keyboardLetterKey)
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
-
-                // Space Bar (extended to fill emoji button space)
-                Button(action: {
-                    triggerHaptic()
-                    controller?.insertText(" ")
-                    // Clear suggestions after space (word completed)
-                    currentSuggestions = []
-                }) {
-                    Text("space")
-                        .font(.system(size: 16, weight: .regular))
-                        .foregroundColor(.keyboardKeyText)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .frame(height: 42)
-                .background(Color.keyboardLetterKey)
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
-
-                // Return Key
-                Button(action: {
-                    triggerHaptic(style: .medium)
-                    controller?.insertText("\n")
-                    // Clear suggestions after return
-                    currentSuggestions = []
-                }) {
-                    Image(systemName: "return")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .frame(height: 42)
-                .background(
-                    LinearGradient(
-                        colors: [Color(red: 0.0, green: 0.48, blue: 1.0), Color(red: 0.0, green: 0.42, blue: 0.92)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
-            }
-            .padding(.horizontal, 3)
+            bottomRow(modeKeyLabel: "123", targetMode: .numbers)
         }
     }
 
     // MARK: - Numbers Keyboard Layout
 
     private var numbersKeyboard: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 11) {
             // Row 1 - Numbers
             HStack(spacing: 6) {
                 ForEach(numberRows[0], id: \.self) { key in
@@ -1157,10 +1095,8 @@ struct QWERTYKeyboardView: View {
                         .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .frame(height: 42)
-                .background(Color.keyboardLetterKey)
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
+                .frame(height: 46)
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
 
                 ForEach(numberRows[2], id: \.self) { key in
                     KeyButton(
@@ -1177,78 +1113,24 @@ struct QWERTYKeyboardView: View {
                     controller?.deleteBackward()
                 }) {
                     Image(systemName: "delete.left")
-                        .font(.system(size: 18, weight: .light))
+                        .font(.system(size: 20, weight: .light))
                         .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .frame(height: 42)
-                .background(Color.keyboardLetterKey)
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
+                .frame(height: 46)
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
             }
             .padding(.horizontal, 3)
 
             // Row 4 - Bottom row
-            HStack(spacing: 6) {
-                // ABC Key
-                Button(action: {
-                    triggerHaptic()
-                    keyboardMode = .letters
-                }) {
-                    Text("ABC")
-                        .font(.system(size: 16, weight: .regular))
-                        .foregroundColor(.keyboardKeyText)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .frame(height: 42)
-                .background(Color.keyboardLetterKey)
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
-
-                // Space Bar (extended to fill emoji button space)
-                Button(action: {
-                    triggerHaptic()
-                    controller?.insertText(" ")
-                }) {
-                    Text("space")
-                        .font(.system(size: 16, weight: .regular))
-                        .foregroundColor(.keyboardKeyText)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .frame(height: 42)
-                .background(Color.keyboardLetterKey)
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
-
-                // Return Key
-                Button(action: {
-                    triggerHaptic(style: .medium)
-                    controller?.insertText("\n")
-                }) {
-                    Image(systemName: "return")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .frame(height: 42)
-                .background(
-                    LinearGradient(
-                        colors: [Color(red: 0.0, green: 0.48, blue: 1.0), Color(red: 0.0, green: 0.42, blue: 0.92)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
-            }
-            .padding(.horizontal, 3)
+            bottomRow(modeKeyLabel: "ABC", targetMode: .letters)
         }
     }
 
     // MARK: - Symbols Keyboard Layout
 
     private var symbolsKeyboard: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 11) {
             // Row 1 - Brackets and symbols
             HStack(spacing: 6) {
                 ForEach(symbolRows[0], id: \.self) { key in
@@ -1287,10 +1169,8 @@ struct QWERTYKeyboardView: View {
                         .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .frame(height: 42)
-                .background(Color.keyboardLetterKey)
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
+                .frame(height: 46)
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
 
                 ForEach(symbolRows[2], id: \.self) { key in
                     KeyButton(
@@ -1307,72 +1187,114 @@ struct QWERTYKeyboardView: View {
                     controller?.deleteBackward()
                 }) {
                     Image(systemName: "delete.left")
-                        .font(.system(size: 18, weight: .light))
+                        .font(.system(size: 20, weight: .light))
                         .foregroundColor(.keyboardKeyText)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .frame(height: 42)
-                .background(Color.keyboardLetterKey)
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
+                .frame(height: 46)
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
             }
             .padding(.horizontal, 3)
 
             // Row 4 - Bottom row
-            HStack(spacing: 6) {
-                // ABC Key
-                Button(action: {
-                    triggerHaptic()
-                    keyboardMode = .letters
-                }) {
-                    Text("ABC")
-                        .font(.system(size: 16, weight: .regular))
-                        .foregroundColor(.keyboardKeyText)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .frame(height: 42)
-                .background(Color.keyboardLetterKey)
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
-
-                // Space Bar (extended to fill emoji button space)
-                Button(action: {
-                    triggerHaptic()
-                    controller?.insertText(" ")
-                }) {
-                    Text("space")
-                        .font(.system(size: 16, weight: .regular))
-                        .foregroundColor(.keyboardKeyText)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .frame(height: 42)
-                .background(Color.keyboardLetterKey)
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
-
-                // Return Key
-                Button(action: {
-                    triggerHaptic(style: .medium)
-                    controller?.insertText("\n")
-                }) {
-                    Image(systemName: "return")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .frame(height: 42)
-                .background(
-                    LinearGradient(
-                        colors: [Color(red: 0.0, green: 0.48, blue: 1.0), Color(red: 0.0, green: 0.42, blue: 0.92)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .cornerRadius(6)
-                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
-            }
-            .padding(.horizontal, 3)
+            bottomRow(modeKeyLabel: "ABC", targetMode: .letters)
         }
+    }
+
+    // MARK: - Shared Bottom Row
+
+    private func bottomRow(modeKeyLabel: String, targetMode: KeyboardMode) -> some View {
+        HStack(spacing: 6) {
+            // Mode Key (123/ABC)
+            Button(action: {
+                triggerHaptic()
+                keyboardMode = targetMode
+                currentSuggestions = []
+            }) {
+                Text(modeKeyLabel)
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundColor(.keyboardKeyText)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(height: 46)
+            .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
+
+            // Emoji Key (switch keyboards)
+            Button(action: {
+                triggerHaptic()
+                controller?.switchToNextKeyboard()
+            }) {
+                Image(systemName: "face.smiling")
+                    .font(.system(size: 22, weight: .regular))
+                    .foregroundColor(.keyboardKeyText)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(width: 46, height: 46)
+            .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
+
+            // Space Bar
+            Button(action: {
+                triggerHaptic()
+                controller?.insertText(" ")
+                currentSuggestions = []
+            }) {
+                Text("space")
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundColor(.keyboardKeyText)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(height: 46)
+            .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
+
+            // Return Key
+            Button(action: {
+                triggerHaptic(style: .medium)
+                controller?.insertText("\n")
+                currentSuggestions = []
+            }) {
+                Image(systemName: "return")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(height: 46)
+            .buttonStyle(ReturnKeyPressStyle())
+        }
+        .padding(.horizontal, 3)
+    }
+}
+
+// MARK: - Key Press Button Style
+
+struct KeyPressButtonStyle: ButtonStyle {
+    let backgroundColor: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(configuration.isPressed ? Color.keyboardSpecialKey : backgroundColor)
+            .cornerRadius(5)
+            .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 1)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
+            .animation(.easeInOut(duration: 0.05), value: configuration.isPressed)
+    }
+}
+
+struct ReturnKeyPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(
+                LinearGradient(
+                    colors: configuration.isPressed
+                        ? [Color(red: 0.0, green: 0.35, blue: 0.85), Color(red: 0.0, green: 0.30, blue: 0.78)]
+                        : [Color(red: 0.0, green: 0.48, blue: 1.0), Color(red: 0.0, green: 0.42, blue: 0.92)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .cornerRadius(5)
+            .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 1)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
+            .animation(.easeInOut(duration: 0.05), value: configuration.isPressed)
     }
 }
 
@@ -1391,14 +1313,12 @@ struct KeyButton: View {
             action()
         }) {
             Text(title)
-                .font(.system(size: 20, weight: .regular))
+                .font(.system(size: 22, weight: .regular))
                 .foregroundColor(.keyboardKeyText)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(height: 42)
-        .background(isSpecialKey ? Color.keyboardSpecialKey : Color.keyboardLetterKey)
-        .cornerRadius(6)
-        .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 0.5)
+        .frame(height: 46)
+        .buttonStyle(KeyPressButtonStyle(backgroundColor: isSpecialKey ? Color.keyboardSpecialKey : Color.keyboardLetterKey))
     }
 }
 
