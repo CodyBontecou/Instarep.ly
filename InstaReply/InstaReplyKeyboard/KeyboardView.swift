@@ -716,7 +716,7 @@ struct CompactToolbarView: View {
                         }) {
                             Image(systemName: "chevron.left")
                                 .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(canGoBack && isAuthenticated ? .white.opacity(0.9) : .white.opacity(0.3))
+                                .foregroundColor(canGoBack && isAuthenticated ? Color.keyboardKeyText.opacity(0.9) : Color.keyboardKeyText.opacity(0.3))
                                 .frame(width: 32, height: 32)
                                 .contentShape(Rectangle())
                         }
@@ -727,11 +727,11 @@ struct CompactToolbarView: View {
                             if let profile = selectedProfile {
                                 Image(systemName: profile.preset.icon)
                                     .font(.system(size: 16))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(.keyboardKeyText)
                             } else {
                                 Image(systemName: "person.crop.rectangle")
                                     .font(.system(size: 16))
-                                    .foregroundColor(.white.opacity(0.6))
+                                    .foregroundColor(Color.keyboardKeyText.opacity(0.6))
                             }
                         }
                         .frame(width: 24, height: 32)
@@ -747,7 +747,7 @@ struct CompactToolbarView: View {
                         }) {
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(canGoForward && isAuthenticated ? .white.opacity(0.9) : .white.opacity(0.3))
+                                .foregroundColor(canGoForward && isAuthenticated ? Color.keyboardKeyText.opacity(0.9) : Color.keyboardKeyText.opacity(0.3))
                                 .frame(width: 32, height: 32)
                                 .contentShape(Rectangle())
                         }
