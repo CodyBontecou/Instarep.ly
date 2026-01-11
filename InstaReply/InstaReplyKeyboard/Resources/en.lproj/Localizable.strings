@@ -63,13 +63,6 @@
 "prompt.casual_brief" = "Write short, laid-back responses that feel effortless. Be relaxed and to the point. Keep it simple and genuine without overthinking. Use casual language that feels natural. Acknowledge their comment in a chill, straightforward way.";
 "prompt.warm_supportive" = "Write with empathy, encouragement, and genuine care. Show that you truly see and appreciate them. Be nurturing and supportive in your tone. Acknowledge emotions and build them up. Make them feel valued, heard, and supported through compassionate engagement.";
 
-/* Keyboard Behavior */
-"keyboard.title" = "Keyboard Behavior";
-"keyboard.auto_generate" = "Auto-Generate on Paste";
-"keyboard.auto_generate.desc" = "Automatically generate replies when pasting a comment.";
-"keyboard.replace_on_regenerate" = "Replace Input on Regenerate";
-"keyboard.replace_on_regenerate.desc" = "Clear the entire text field when regenerating a reply.";
-
 /* Custom Instructions */
 "custom_instructions.title" = "Custom Instructions";
 "custom_instructions.footer" = "Add specific instructions about your brand voice, topics to avoid, or any other preferences.";

@@ -191,9 +191,7 @@ struct SettingsView: View {
         preset: .friendlyConversational,
         maxLength: 100,
         includeEmojis: true,
-        customPrompt: nil,
-        autoGenerateOnPaste: true,
-        replaceEntireInputOnRegenerate: true
+        customPrompt: nil
     )
     @State private var showingPaywall = false
     @State private var shouldShowPermissionsPrompt = true
@@ -257,32 +255,6 @@ struct SettingsView: View {
                                     title: "language.title".localized,
                                     subtitle: localizationManager.currentLanguage.flag + " " + localizationManager.currentLanguage.rawValue,
                                     action: { showLanguagePicker = true }
-                                )
-                            }
-                        }
-                    }
-
-                    // Keyboard Behavior
-                    VStack(alignment: .leading, spacing: 12) {
-                        SettingsSectionHeader(title: "keyboard.title".localized)
-
-                        SettingsCard {
-                            VStack(spacing: 16) {
-                                SettingsToggleRow(
-                                    icon: "sparkles",
-                                    iconColor: .brandPrimary,
-                                    title: "keyboard.auto_generate".localized,
-                                    isOn: $settings.autoGenerateOnPaste
-                                )
-
-                                Divider()
-                                    .padding(.leading, 50)
-
-                                SettingsToggleRow(
-                                    icon: "arrow.triangle.2.circlepath",
-                                    iconColor: .brandPrimary,
-                                    title: "keyboard.replace_on_regenerate".localized,
-                                    isOn: $settings.replaceEntireInputOnRegenerate
                                 )
                             }
                         }
@@ -412,9 +384,7 @@ struct SettingsView: View {
                                             preset: .friendlyConversational,
                                             maxLength: 100,
                                             includeEmojis: true,
-                                            customPrompt: nil,
-                                            autoGenerateOnPaste: true,
-                                            replaceEntireInputOnRegenerate: true
+                                            customPrompt: nil
                                         )
                                         saveSettings()
                                     }

@@ -63,13 +63,6 @@
 "prompt.casual_brief" = "Escribe respuestas cortas y relajadas que se sientan sin esfuerzo. Sé relajado y directo. Mantenlo simple y genuino sin pensarlo demasiado. Usa lenguaje casual que se sienta natural. Reconoce su comentario de manera tranquila y directa.";
 "prompt.warm_supportive" = "Escribe con empatía, aliento y cuidado genuino. Muestra que realmente los ves y aprecias. Sé nutritivo y solidario en tu tono. Reconoce las emociones y anímalos. Haz que se sientan valorados, escuchados y apoyados a través del compromiso compasivo.";
 
-/* Keyboard Behavior */
-"keyboard.title" = "Comportamiento del Teclado";
-"keyboard.auto_generate" = "Auto-Generar al Pegar";
-"keyboard.auto_generate.desc" = "Genera automáticamente respuestas al pegar un comentario.";
-"keyboard.replace_on_regenerate" = "Reemplazar Entrada al Regenerar";
-"keyboard.replace_on_regenerate.desc" = "Borrar todo el campo de texto al regenerar una respuesta.";
-
 /* Custom Instructions */
 "custom_instructions.title" = "Instrucciones Personalizadas";
 "custom_instructions.footer" = "Añade instrucciones específicas sobre la voz de tu marca, temas a evitar o cualquier otra preferencia.";

@@ -63,13 +63,6 @@
 "prompt.casual_brief" = "楽に感じる短くのんびりとした返信を書いてください。リラックスして要点を押さえてください。考えすぎずにシンプルで誠実に保ってください。自然に感じるカジュアルな言葉を使用してください。落ち着いた率直な方法で彼らのコメントを認めてください。";
 "prompt.warm_supportive" = "共感、励まし、真のケアで書いてください。あなたが本当に彼らを見て感謝していることを示してください。口調は育てと支援にしてください。感情を認め、励ましてください。思いやりのあるエンゲージメントを通じて、大切にされ、聞かれ、サポートされていると感じさせてください。";
 
-/* Keyboard Behavior */
-"keyboard.title" = "キーボードの動作";
-"keyboard.auto_generate" = "貼り付け時に自動生成";
-"keyboard.auto_generate.desc" = "コメントを貼り付けるときに自動的に返信を生成します。";
-"keyboard.replace_on_regenerate" = "再生成時に入力を置換";
-"keyboard.replace_on_regenerate.desc" = "返信を再生成するときにテキストフィールド全体をクリアします。";
-
 /* Custom Instructions */
 "custom_instructions.title" = "カスタム指示";
 "custom_instructions.footer" = "ブランドボイス、避けるべきトピック、その他の好みに関する具体的な指示を追加してください。";

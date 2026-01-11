@@ -63,13 +63,6 @@
 "prompt.casual_brief" = "Écrivez des réponses courtes et décontractées qui semblent sans effort. Soyez détendu et direct. Gardez-le simple et authentique sans trop réfléchir. Utilisez un langage décontracté qui semble naturel. Reconnaissez leur commentaire de manière tranquille et directe.";
 "prompt.warm_supportive" = "Écrivez avec empathie, encouragement et attention sincère. Montrez que vous les voyez et appréciez vraiment. Soyez nourrissant et solidaire dans votre ton. Reconnaissez les émotions et encouragez-les. Faites-les se sentir valorisés, entendus et soutenus par un engagement compatissant.";
 
-/* Keyboard Behavior */
-"keyboard.title" = "Comportement du Clavier";
-"keyboard.auto_generate" = "Auto-Générer au Collage";
-"keyboard.auto_generate.desc" = "Génère automatiquement des réponses lors du collage d'un commentaire.";
-"keyboard.replace_on_regenerate" = "Remplacer l'Entrée lors de la Régénération";
-"keyboard.replace_on_regenerate.desc" = "Effacer tout le champ de texte lors de la régénération d'une réponse.";
-
 /* Custom Instructions */
 "custom_instructions.title" = "Instructions Personnalisées";
 "custom_instructions.footer" = "Ajoutez des instructions spécifiques sur la voix de votre marque, les sujets à éviter ou toute autre préférence.";

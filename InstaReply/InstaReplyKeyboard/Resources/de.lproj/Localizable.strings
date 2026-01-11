@@ -63,13 +63,6 @@
 "prompt.casual_brief" = "Schreiben Sie kurze, entspannte Antworten, die sich mühelos anfühlen. Seien Sie entspannt und auf den Punkt gebracht. Halten Sie es einfach und echt, ohne zu viel nachzudenken. Verwenden Sie lockere Sprache, die sich natürlich anfühlt. Würdigen Sie ihren Kommentar auf entspannte, unkomplizierte Weise.";
 "prompt.warm_supportive" = "Schreiben Sie mit Empathie, Ermutigung und echter Fürsorge. Zeigen Sie, dass Sie sie wirklich sehen und schätzen. Seien Sie pflegend und unterstützend in Ihrem Ton. Erkennen Sie Emotionen an und bauen Sie sie auf. Geben Sie ihnen das Gefühl, geschätzt, gehört und unterstützt zu werden durch mitfühlendes Engagement.";
 
-/* Keyboard Behavior */
-"keyboard.title" = "Tastaturverhalten";
-"keyboard.auto_generate" = "Automatisch generieren beim Einfügen";
-"keyboard.auto_generate.desc" = "Automatisch Antworten generieren beim Einfügen eines Kommentars.";
-"keyboard.replace_on_regenerate" = "Eingabe beim Neugenerieren ersetzen";
-"keyboard.replace_on_regenerate.desc" = "Das gesamte Textfeld beim Neugenerieren einer Antwort leeren.";
-
 /* Custom Instructions */
 "custom_instructions.title" = "Benutzerdefinierte Anweisungen";
 "custom_instructions.footer" = "Fügen Sie spezifische Anweisungen zu Ihrer Markenstimme, zu vermeidenden Themen oder anderen Präferenzen hinzu.";

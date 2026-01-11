@@ -63,13 +63,6 @@
 "prompt.casual_brief" = "쉽게 느껴지는 짧고 여유로운 답변을 작성하세요. 편안하고 요점을 말하세요. 과도하게 생각하지 않고 간단하고 진실하게 유지하세요. 자연스럽게 느껴지는 캐주얼한 언어를 사용하세요. 차분하고 솔직한 방식으로 그들의 댓글을 인정하세요.";
 "prompt.warm_supportive" = "공감, 격려, 진정한 배려로 작성하세요. 당신이 그들을 진정으로 보고 감사한다는 것을 보여주세요. 톤은 양육적이고 지지적으로 하세요. 감정을 인정하고 격려하세요. 자비로운 참여를 통해 그들이 소중하게 여겨지고 듣고 지지받는다고 느끼게 하세요.";
 
-/* Keyboard Behavior */
-"keyboard.title" = "키보드 동작";
-"keyboard.auto_generate" = "붙여넣기 시 자동 생성";
-"keyboard.auto_generate.desc" = "댓글을 붙여넣을 때 자동으로 답변을 생성합니다.";
-"keyboard.replace_on_regenerate" = "재생성 시 입력 교체";
-"keyboard.replace_on_regenerate.desc" = "답변을 재생성할 때 전체 텍스트 필드를 지웁니다.";
-
 /* Custom Instructions */
 "custom_instructions.title" = "사용자 지정 지침";
 "custom_instructions.footer" = "브랜드 음성, 피해야 할 주제 또는 기타 선호사항에 대한 구체적인 지침을 추가하세요.";

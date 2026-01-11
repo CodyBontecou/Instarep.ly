@@ -71,9 +71,7 @@ class AppGroupStorage {
                 preset: .friendlyConversational,
                 maxLength: 100,
                 includeEmojis: true,
-                customPrompt: nil,
-                autoGenerateOnPaste: true,
-                replaceEntireInputOnRegenerate: true
+                customPrompt: nil
             )
         }
 
