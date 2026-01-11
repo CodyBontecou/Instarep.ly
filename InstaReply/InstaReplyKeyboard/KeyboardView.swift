@@ -1010,7 +1010,7 @@ struct QWERTYKeyboardView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 46)
-                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
 
                 ForEach(keyRows[2], id: \.self) { key in
                     KeyButton(
@@ -1044,7 +1044,7 @@ struct QWERTYKeyboardView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 46)
-                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
             }
             .padding(.horizontal, 3)
 
@@ -1096,7 +1096,7 @@ struct QWERTYKeyboardView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 46)
-                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
 
                 ForEach(numberRows[2], id: \.self) { key in
                     KeyButton(
@@ -1118,7 +1118,7 @@ struct QWERTYKeyboardView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 46)
-                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
             }
             .padding(.horizontal, 3)
 
@@ -1170,7 +1170,7 @@ struct QWERTYKeyboardView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 46)
-                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
 
                 ForEach(symbolRows[2], id: \.self) { key in
                     KeyButton(
@@ -1192,7 +1192,7 @@ struct QWERTYKeyboardView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(height: 46)
-                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
+                .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
             }
             .padding(.horizontal, 3)
 
@@ -1217,7 +1217,7 @@ struct QWERTYKeyboardView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .frame(height: 46)
-            .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
+            .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
 
             // Emoji Key (switch keyboards)
             Button(action: {
@@ -1230,7 +1230,7 @@ struct QWERTYKeyboardView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .frame(width: 46, height: 46)
-            .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardSpecialKey))
+            .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
 
             // Space Bar
             Button(action: {
@@ -1253,12 +1253,12 @@ struct QWERTYKeyboardView: View {
                 currentSuggestions = []
             }) {
                 Image(systemName: "return")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundColor(.white)
+                    .font(.system(size: 20, weight: .regular))
+                    .foregroundColor(.keyboardKeyText)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .frame(height: 46)
-            .buttonStyle(ReturnKeyPressStyle())
+            .buttonStyle(KeyPressButtonStyle(backgroundColor: Color.keyboardLetterKey))
         }
         .padding(.horizontal, 3)
     }
