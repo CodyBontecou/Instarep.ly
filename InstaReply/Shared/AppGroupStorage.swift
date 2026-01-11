@@ -132,17 +132,32 @@ class AppGroupStorage {
         return userDefaults?.integer(forKey: "usage_count") ?? 0
     }
 
-    // MARK: - Device ID Management
+    // MARK: - Device ID Management (Keychain-backed for persistence)
 
+    private let deviceIdKeychainKey = "device_id"
+
+    /// Returns a persistent device identifier stored in Keychain.
+    /// Falls back to UserDefaults if Keychain is unavailable, and migrates if needed.
     func getDeviceID() -> String {
-        // Check if we already have a device ID
-        if let existingID = userDefaults?.string(forKey: "device_id") {
+        // First, check Keychain (most persistent)
+        if let keychainId = SecureStorage.getToken(forKey: deviceIdKeychainKey), !keychainId.isEmpty {
+            return keychainId
+        }
+
+        // Check UserDefaults (migrate from old storage if present)
+        if let existingID = userDefaults?.string(forKey: "device_id"), !existingID.isEmpty {
+            // Migrate to Keychain for better persistence
+            _ = SecureStorage.saveToken(existingID, forKey: deviceIdKeychainKey)
             return existingID
         }
 
         // Generate a new UUID for this device
         let newID = UUID().uuidString
+
+        // Save to both Keychain (primary) and UserDefaults (fallback)
+        _ = SecureStorage.saveToken(newID, forKey: deviceIdKeychainKey)
         userDefaults?.set(newID, forKey: "device_id")
+
         return newID
     }
 

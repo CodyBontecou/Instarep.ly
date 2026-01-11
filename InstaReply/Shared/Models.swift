@@ -206,8 +206,25 @@ struct BackendErrorResponse: Codable {
     let retryAfter: Int?
 }
 
-// MARK: - User Stats Model
+// MARK: - Subscription Status Model
 
+struct SubscriptionStatus: Codable {
+    let isActive: Bool
+    let expiresAt: Date?
+    let productId: String?
+
+    init(isActive: Bool = false, expiresAt: Date? = nil, productId: String? = nil) {
+        self.isActive = isActive
+        self.expiresAt = expiresAt
+        self.productId = productId
+    }
+}
+
+// MARK: - User Stats Model (DEPRECATED)
+// This model is kept for migration purposes but is no longer used
+// Subscription model replaces the credit-based system
+
+@available(*, deprecated, message: "Use SubscriptionStatus instead")
 struct UserUsageStats: Codable {
     let creditBalance: Int // Total purchased credits (never expires)
     let dailyFreeUsed: Int // Used from today's 3 free credits
@@ -501,7 +518,7 @@ enum InstaReplyError: LocalizedError {
     case networkError(String)
     case emptyResponse
     case rateLimitExceeded(retryAfter: Int?)
-    case insufficientCredits(message: String?)
+    case subscriptionRequired
     case serverError
     case consentRequired
     case emailVerificationRequired(String)
@@ -520,8 +537,8 @@ enum InstaReplyError: LocalizedError {
                 return "Too many requests. Try again in \(seconds) seconds."
             }
             return "Too many requests. Please try again in a moment."
-        case .insufficientCredits(let message):
-            return message ?? "You have 0 credits remaining. Free credits reset at midnight UTC."
+        case .subscriptionRequired:
+            return "Subscribe to generate unlimited replies."
         case .serverError:
             return "Service temporarily unavailable. Try again later."
         case .consentRequired:
@@ -543,8 +560,8 @@ enum InstaReplyError: LocalizedError {
             return "The AI didn't generate a response. Try rephrasing or try again."
         case .rateLimitExceeded:
             return "Wait a moment before generating more replies."
-        case .insufficientCredits:
-            return "Open the main app to purchase credits or wait for your free credits to reset."
+        case .subscriptionRequired:
+            return "Open the main app to view subscription options."
         case .serverError:
             return "Our service is experiencing issues. Please try again shortly."
         default:

@@ -24,8 +24,8 @@ class OpenAIService {
         print("[OPENAI ERROR] \(errorResponse.error): \(errorResponse.message ?? "")")
 
         switch errorCode {
-        case "insufficient_credits":
-            return .insufficientCredits(message: errorResponse.message)
+        case "subscription_required":
+            return .subscriptionRequired
 
         case "rate_limit_exceeded", "too_many_requests":
             return .rateLimitExceeded(retryAfter: errorResponse.retryAfter)
@@ -71,12 +71,12 @@ class OpenAIService {
             // Use active profile settings
             replySettings = activeProfile.toReplySettings()
             profileLanguage = activeProfile.language
-            print("✅ Using active profile: \(activeProfile.name) with language: \(profileLanguage ?? "default")")
+            print("[OpenAI] Using active profile: \(activeProfile.name) with language: \(profileLanguage ?? "default")")
         } else {
             // Fallback to stored settings
             replySettings = storage.getSettings()
             profileLanguage = nil
-            print("⚠️ No active profile, using stored settings")
+            print("[OpenAI] No active profile, using stored settings")
         }
 
         // Use backend API
@@ -107,10 +107,7 @@ class OpenAIService {
 
         let url = APIConfig.endpoint("/api/generate-reply")
 
-        // Get valid auth token (will refresh if expired)
-        let authToken = try await TokenManager.shared.getValidToken()
-
-        // Get device ID for rate limiting
+        // Get device ID from AppGroupStorage (Keychain-backed)
         let deviceId = storage.getDeviceID()
 
         // Get language code for backend to use language-specific prompts
@@ -118,17 +115,17 @@ class OpenAIService {
         let languageCode: String?
         if let profileLang = profileLanguage {
             languageCode = profileLang
-            print("🌐 Using profile language: \(languageCode ?? "nil")")
+            print("[OpenAI] Using profile language: \(languageCode ?? "nil")")
         } else if let savedLanguage = storage.getSelectedLanguage(),
                   let language = AppLanguage(rawValue: savedLanguage) {
             languageCode = language.code
-            print("🌐 Using global language setting: \(languageCode ?? "nil") (\(language.rawValue))")
+            print("[OpenAI] Using global language setting: \(languageCode ?? "nil") (\(language.rawValue))")
         } else {
             languageCode = nil
-            print("🌐 No language selected, backend will use default")
+            print("[OpenAI] No language selected, backend will use default")
         }
 
-        // Create request
+        // Create request body
         let requestBody = BackendReplyRequest(
             comment: comment,
             deviceId: deviceId,
@@ -144,7 +141,7 @@ class OpenAIService {
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "POST"
         urlRequest.addValue("application/json", forHTTPHeaderField: "Content-Type")
-        urlRequest.addValue("Bearer \(authToken)", forHTTPHeaderField: "Authorization")
+        urlRequest.addValue(deviceId, forHTTPHeaderField: "X-Device-ID")
 
         // Encode request
         urlRequest.httpBody = try JSONEncoder().encode(requestBody)
@@ -155,56 +152,54 @@ class OpenAIService {
                 let (data, response) = try await APIClient.shared.dataTask(for: urlRequest, retries: 3)
 
                 guard let httpResponse = response as? HTTPURLResponse else {
-                    print("[OPENAI] Invalid HTTP response")
+                    print("[OpenAI] Invalid HTTP response")
                     throw InstaReplyError.unknownError
                 }
 
                 // Handle response
                 switch httpResponse.statusCode {
-            case 200:
-                let backendResponse = try JSONDecoder().decode(BackendReplyResponse.self, from: data)
-                return backendResponse.reply
+                case 200:
+                    let backendResponse = try JSONDecoder().decode(BackendReplyResponse.self, from: data)
+                    return backendResponse.reply
 
-            case 402:
-                // Insufficient credits (Payment Required)
-                if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
-                    print("[OPENAI] Insufficient credits: \(errorResponse.message ?? "")")
-                    throw mapBackendError(errorResponse)
-                }
-                throw InstaReplyError.insufficientCredits(message: nil)
+                case 402:
+                    // Subscription required (Payment Required)
+                    throw InstaReplyError.subscriptionRequired
 
-            case 429:
-                // Rate limit exceeded (too many requests)
-                if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
-                    print("[OPENAI] Rate limit: \(errorResponse.message ?? "")")
-                    throw mapBackendError(errorResponse)
-                }
-                throw InstaReplyError.rateLimitExceeded(retryAfter: nil)
+                case 429:
+                    // Rate limit exceeded (too many requests)
+                    if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                        print("[OpenAI] Rate limit: \(errorResponse.message ?? "")")
+                        throw mapBackendError(errorResponse)
+                    }
+                    throw InstaReplyError.rateLimitExceeded(retryAfter: nil)
 
-            case 401, 403:
-                // Authentication errors
-                if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
-                    throw mapBackendError(errorResponse)
-                }
-                throw InstaReplyError.notAuthenticated
+                case 401, 403:
+                    // Authentication errors
+                    if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                        throw mapBackendError(errorResponse)
+                    }
+                    throw InstaReplyError.notAuthenticated
 
-            case 500...599:
-                // Server errors
-                throw InstaReplyError.serverError
+                case 500...599:
+                    // Server errors
+                    throw InstaReplyError.serverError
 
-            default:
-                // Try to decode error response and map to user-friendly error
-                if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
-                    throw mapBackendError(errorResponse)
-                }
-                throw InstaReplyError.unknownError
+                default:
+                    // Try to decode error response and map to user-friendly error
+                    if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
+                        throw mapBackendError(errorResponse)
+                    }
+                    throw InstaReplyError.unknownError
                 }
             } onCancel: {
-                print("[OPENAI] generateReplyViaBackend cancelled")
+                print("[OpenAI] generateReplyViaBackend cancelled")
             }
         } catch let error as APIError {
             // Map APIClient errors to InstaReplyError
             switch error {
+            case .notSubscribed:
+                throw InstaReplyError.subscriptionRequired
             case .networkError:
                 throw InstaReplyError.networkError("Network connection failed")
             case .maxRetriesExceeded:

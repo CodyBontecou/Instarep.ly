@@ -20,9 +20,11 @@ struct InstaReplyApp: App {
     @StateObject private var localizationManager = LocalizationManager.shared
 
     init() {
-        // Configure StoreKit service on app launch
-        Task {
-            await StoreKitService.shared.configure()
+        // Start subscription transaction listener on app launch
+        Task { @MainActor in
+            SubscriptionService.shared.listenForTransactions()
+            await SubscriptionService.shared.checkEntitlements()
+            await SubscriptionService.shared.loadProducts()
         }
     }
 

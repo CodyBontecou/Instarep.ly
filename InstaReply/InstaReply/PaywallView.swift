@@ -2,20 +2,18 @@
 //  PaywallView.swift
 //  Instarep.ly
 //
-//  Credit purchase screen
+//  Subscription purchase screen
 //
 
 import SwiftUI
 import StoreKit
-import Combine
 
 struct PaywallView: View {
-    @StateObject private var storeKitService = StoreKitService.shared
+    @StateObject private var subscription = SubscriptionService.shared
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
 
     @State private var selectedProduct: Product?
-    @State private var isPurchasing = false
-    @State private var isRestoring = false
     @State private var errorMessage: String?
     @State private var showError = false
 
@@ -35,17 +33,16 @@ struct PaywallView: View {
                 VStack(spacing: 20) {
                     // Header
                     VStack(spacing: 8) {
-                        Image("AppLogoSubtle")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 60, height: 60)
+                        Image(systemName: "star.circle.fill")
+                            .font(.system(size: 60))
+                            .foregroundColor(.brandPrimary)
                             .padding(.top, 10)
 
-                        Text("paywall.title".localized)
+                        Text("Unlimited Replies")
                             .font(.title)
                             .fontWeight(.bold)
 
-                        Text("paywall.subtitle".localized)
+                        Text("Generate AI-powered replies without limits")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
@@ -56,20 +53,20 @@ struct PaywallView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         FeatureRow(
                             icon: "infinity.circle.fill",
-                            title: "paywall.feature1.title".localized,
-                            description: "paywall.feature1.description".localized
+                            title: "Unlimited Replies",
+                            description: "Generate as many AI replies as you need"
                         )
 
                         FeatureRow(
                             icon: "paintbrush.fill",
-                            title: "paywall.feature2.title".localized,
-                            description: "paywall.feature2.description".localized
+                            title: "Custom Instructions",
+                            description: "Personalize replies with your unique voice"
                         )
 
                         FeatureRow(
-                            icon: "plus.circle.fill",
-                            title: "paywall.feature4.title".localized,
-                            description: "paywall.feature4.description".localized
+                            icon: "text.bubble.fill",
+                            title: "Extended Length",
+                            description: "Create longer, more detailed responses"
                         )
                     }
                     .padding()
@@ -77,47 +74,20 @@ struct PaywallView: View {
                     .cornerRadius(12)
                     .padding(.horizontal)
 
-                    // Credit pack products
-                    if storeKitService.isLoadingProducts {
-                        VStack(spacing: 10) {
-                            ProductCardSkeleton()
-                            ProductCardSkeleton()
-                        }
-                        .padding(.horizontal)
-                    } else if let errorMessage = storeKitService.productLoadError {
+                    // Subscription products
+                    if subscription.products.isEmpty {
                         VStack(spacing: 12) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.system(size: 30))
-                                .foregroundColor(.brandLight)
-
-                            Text("paywall.unable_to_load".localized)
-                                .font(.headline)
-
-                            Text(errorMessage)
-                                .font(.caption)
+                            ProgressView()
+                                .scaleEffect(1.2)
+                            Text("Loading subscription options...")
+                                .font(.subheadline)
                                 .foregroundColor(.secondary)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal)
-
-                            Button(action: {
-                                Task {
-                                    await loadProducts()
-                                }
-                            }) {
-                                Text("paywall.retry".localized)
-                                    .fontWeight(.semibold)
-                                    .padding(.horizontal, 30)
-                                    .padding(.vertical, 8)
-                                    .background(Color.brandPrimary)
-                                    .foregroundColor(.white)
-                                    .cornerRadius(8)
-                            }
                         }
-                        .padding(.horizontal)
-                    } else if !storeKitService.products.isEmpty {
+                        .frame(height: 150)
+                    } else {
                         VStack(spacing: 10) {
-                            ForEach(storeKitService.products, id: \.id) { product in
-                                CreditPackCard(
+                            ForEach(subscription.products, id: \.id) { product in
+                                SubscriptionCard(
                                     product: product,
                                     isSelected: selectedProduct?.id == product.id,
                                     onSelect: {
@@ -127,39 +97,18 @@ struct PaywallView: View {
                             }
                         }
                         .padding(.horizontal)
-                    } else {
-                        VStack(spacing: 12) {
-                            Text("paywall.no_products".localized)
-                                .font(.headline)
-                                .foregroundColor(.secondary)
-
-                            Button(action: {
-                                Task {
-                                    await loadProducts()
-                                }
-                            }) {
-                                Text("paywall.retry".localized)
-                                    .fontWeight(.semibold)
-                                    .padding(.horizontal, 30)
-                                    .padding(.vertical, 8)
-                                    .background(Color.brandPrimary)
-                                    .foregroundColor(.white)
-                                    .cornerRadius(8)
-                            }
-                        }
-                        .padding(.horizontal)
                     }
 
                     Spacer()
 
-                    // Purchase button
+                    // Subscribe button
                     Button(action: handlePurchase) {
                         HStack {
-                            if isPurchasing {
+                            if subscription.isPurchasing {
                                 ProgressView()
                                     .progressViewStyle(CircularProgressViewStyle(tint: .white))
                             } else {
-                                Text("paywall.buy_button".localized)
+                                Text("Subscribe Now")
                                     .fontWeight(.semibold)
                             }
                         }
@@ -169,30 +118,38 @@ struct PaywallView: View {
                         .foregroundColor(.white)
                         .cornerRadius(12)
                     }
-                    .disabled(selectedProduct == nil || isPurchasing)
+                    .disabled(selectedProduct == nil || subscription.isPurchasing)
                     .padding(.horizontal)
 
-                    // Restore purchases and free tier info
-                    VStack(spacing: 6) {
+                    // Footer links
+                    VStack(spacing: 8) {
                         Button(action: handleRestore) {
-                            HStack {
-                                if isRestoring {
-                                    ProgressView()
-                                        .progressViewStyle(CircularProgressViewStyle(tint: .brandPrimary))
-                                } else {
-                                    Text("paywall.restore".localized)
-                                        .foregroundColor(.brandMedium)
-                                        .font(.subheadline)
+                            Text("Restore Purchases")
+                                .foregroundColor(.brandMedium)
+                                .font(.subheadline)
+                        }
+                        .disabled(subscription.isPurchasing)
+
+                        HStack(spacing: 16) {
+                            Button("Terms of Use") {
+                                if let url = URL(string: "https://instarep.ly/terms") {
+                                    openURL(url)
                                 }
                             }
-                        }
-                        .disabled(isRestoring)
-
-                        Text("paywall.free_tier_info".localized)
-                            .font(.caption2)
+                            .font(.caption)
                             .foregroundColor(.secondary)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal)
+
+                            Text("|")
+                                .foregroundColor(.secondary)
+
+                            Button("Privacy Policy") {
+                                if let url = URL(string: "https://instarep.ly/privacy") {
+                                    openURL(url)
+                                }
+                            }
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        }
                     }
                     .padding(.bottom, 10)
                 }
@@ -200,13 +157,13 @@ struct PaywallView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("paywall.close".localized) {
+                    Button("Close") {
                         dismiss()
                     }
                 }
             }
-            .alert("paywall.error".localized, isPresented: $showError, presenting: errorMessage) { _ in
-                Button("paywall.ok".localized) {
+            .alert("Error", isPresented: $showError, presenting: errorMessage) { _ in
+                Button("OK") {
                     errorMessage = nil
                 }
             } message: { message in
@@ -214,58 +171,41 @@ struct PaywallView: View {
             }
         }
         .task {
-            await loadProducts()
+            await subscription.loadProducts()
+
+            // Auto-select yearly as best value
+            if let yearlyProduct = subscription.products.first(where: { $0.id == "premium_yearly" }) {
+                selectedProduct = yearlyProduct
+            } else if let firstProduct = subscription.products.first {
+                selectedProduct = firstProduct
+            }
         }
     }
 
     // MARK: - Actions
 
-    private func loadProducts() async {
-        await storeKitService.loadProducts()
-
-        // Auto-select the best value product (1000 credits)
-        if let bestValueProduct = storeKitService.products.first(where: { $0.id == "credits_1000" }) {
-            selectedProduct = bestValueProduct
-        } else if let firstProduct = storeKitService.products.first {
-            selectedProduct = firstProduct
-        }
-    }
-
     private func handlePurchase() {
-        guard let product = selectedProduct else {
-            print("[PaywallView] ⚠️ No product selected")
-            return
-        }
-
-        print("[PaywallView] 🎯 User tapped purchase button for: \(product.id)")
-        print("[PaywallView] Using StoreKitService instance: \(ObjectIdentifier(storeKitService))")
-        print("[PaywallView] StoreKitService.shared: \(ObjectIdentifier(StoreKitService.shared))")
-        isPurchasing = true
+        guard let product = selectedProduct else { return }
 
         Task {
             do {
-                print("[PaywallView] Calling storeKitService.purchase...")
-                let transaction = try await storeKitService.purchase(product: product)
-                print("[PaywallView] ✅ Purchase completed successfully, transaction: \(transaction.id)")
+                try await subscription.purchase(product)
 
                 await MainActor.run {
-                    isPurchasing = false
                     onPurchased?()
                     dismiss()
                 }
-            } catch {
-                print("[PaywallView] ❌ Purchase failed with error: \(error)")
-                print("[PaywallView] Error type: \(type(of: error))")
-                print("[PaywallView] Error description: \(error.localizedDescription)")
-
+            } catch let error as SubscriptionError {
+                if case .cancelled = error {
+                    // User cancelled, don't show error
+                    return
+                }
                 await MainActor.run {
-                    isPurchasing = false
-                    if let error = error as? CreditPurchaseError,
-                       error == .purchaseCancelled {
-                        print("[PaywallView] User cancelled purchase")
-                        // User cancelled, don't show error
-                        return
-                    }
+                    errorMessage = error.localizedDescription
+                    showError = true
+                }
+            } catch {
+                await MainActor.run {
                     errorMessage = error.localizedDescription
                     showError = true
                 }
@@ -274,20 +214,21 @@ struct PaywallView: View {
     }
 
     private func handleRestore() {
-        isRestoring = true
-
         Task {
             do {
-                try await storeKitService.restorePurchases()
+                try await subscription.restore()
 
                 await MainActor.run {
-                    isRestoring = false
-                    onPurchased?()
-                    dismiss()
+                    if subscription.isSubscribed {
+                        onPurchased?()
+                        dismiss()
+                    } else {
+                        errorMessage = "No previous subscription found"
+                        showError = true
+                    }
                 }
             } catch {
                 await MainActor.run {
-                    isRestoring = false
                     errorMessage = error.localizedDescription
                     showError = true
                 }
@@ -326,13 +267,13 @@ struct FeatureRow: View {
     }
 }
 
-struct CreditPackCard: View {
+struct SubscriptionCard: View {
     let product: Product
     let isSelected: Bool
     let onSelect: () -> Void
 
-    private var isBestValue: Bool {
-        return product.id == "credits_1000"
+    private var isYearly: Bool {
+        return product.id == "premium_yearly"
     }
 
     var body: some View {
@@ -340,11 +281,11 @@ struct CreditPackCard: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text(product.creditDisplayName)
+                        Text(isYearly ? "Yearly" : "Monthly")
                             .font(.headline)
 
-                        if isBestValue {
-                            Text("paywall.best_value".localized)
+                        if isYearly {
+                            Text("Best Value")
                                 .font(.caption2)
                                 .fontWeight(.bold)
                                 .padding(.horizontal, 8)
@@ -360,15 +301,9 @@ struct CreditPackCard: View {
                         .fontWeight(.bold)
                         .foregroundColor(.primary)
 
-                    if isBestValue {
-                        Text("paywall.per_credit_low".localized)
-                            .font(.caption)
-                            .foregroundColor(.primary.opacity(0.7))
-                    } else {
-                        Text("paywall.per_credit_high".localized)
-                            .font(.caption)
-                            .foregroundColor(.primary.opacity(0.7))
-                    }
+                    Text(product.periodDescription)
+                        .font(.caption)
+                        .foregroundColor(.primary.opacity(0.7))
                 }
 
                 Spacer()

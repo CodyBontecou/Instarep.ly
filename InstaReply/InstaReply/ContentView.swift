@@ -319,205 +319,85 @@ struct StatusCard: View {
 // MARK: - Statistics Card
 
 struct StatisticsCard: View {
-    private let storage = AppGroupStorage.shared
-    private let authService = AuthService.shared
-
-    @ObservedObject private var storeKitService = StoreKitService.shared
+    @ObservedObject private var subscription = SubscriptionService.shared
     @Environment(\.colorScheme) var colorScheme
+    @Environment(\.openURL) private var openURL
 
-    @State private var userStats: UserUsageStats?
-    @State private var statsError: String?
-    @State private var isLoading = false
     @State private var showPaywall = false
-
-    // Cache management
-    @State private var lastFetchTime: Date?
-    private let cacheValidityDuration: TimeInterval = 180 // 3 minutes cache (improved from 30s)
-    @State private var isFetchingStats = false // Request deduplication flag
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if isLoading && userStats == nil {
-                // Show full skeleton loader only on initial load
-                StatisticsCardSkeleton()
-            } else if let error = statsError {
-                // Show error state
-                Text("content.stats.title".localized)
-                    .font(.headline)
+            Text("Subscription Status")
+                .font(.headline)
 
-                VStack(spacing: 12) {
-                    HStack {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundColor(.brandLight)
-                            .font(.title2)
-                        Text(error)
+            if subscription.isSubscribed {
+                // Subscribed state
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "checkmark.seal.fill")
+                                .font(.title2)
+                                .foregroundColor(.green)
+
+                            Text("Premium Active")
+                                .font(.title3)
+                                .fontWeight(.bold)
+                                .foregroundColor(colorScheme == .dark ? .white : .primary)
+                        }
+
+                        Text("Unlimited AI replies")
+                            .font(.caption)
                             .foregroundColor(.secondary)
                     }
-
-                    Button(action: fetchUserStats) {
-                        HStack {
-                            Image(systemName: "arrow.clockwise")
-                            Text("content.stats.retry".localized)
-                        }
-                        .font(.caption)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(Color.brandLight.opacity(0.2))
-                        .foregroundColor(.brandPrimary)
-                        .cornerRadius(8)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding()
-            } else if let stats = userStats {
-                // Show backend usage stats with credit system
-                HStack {
-                    Text("content.stats.title".localized)
-                        .font(.headline)
                     Spacer()
-                    if isLoading {
-                        ProgressView()
-                            .scaleEffect(0.8)
-                    }
                 }
 
-                VStack(spacing: 16) {
+                // Manage subscription button
+                Button(action: {
+                    if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
+                        openURL(url)
+                    }
+                }) {
                     HStack {
-                        VStack(alignment: .leading) {
-                            HStack(alignment: .top, spacing: 4) {
-                                Text("\(stats.totalCreditsAvailable)")
-                                    .font(.title)
-                                    .fontWeight(.bold)
-                                    .foregroundColor(colorScheme == .dark ? .white : .brandPrimary)
-
-                                // Small golden crown for users without purchased credits
-                                if stats.creditBalance == 0 {
-                                    Image(systemName: "crown.fill")
-                                        .font(.system(size: 12))
-                                        .foregroundStyle(
-                                            LinearGradient(
-                                                colors: [
-                                                    Color(red: 1.0, green: 0.84, blue: 0.0),
-                                                    Color(red: 1.0, green: 0.75, blue: 0.0)
-                                                ],
-                                                startPoint: .leading,
-                                                endPoint: .trailing
-                                            )
-                                        )
-                                        .rotationEffect(.degrees(-15))
-                                        .offset(y: -2)
-                                }
-                            }
-
-                            HStack(spacing: 2) {
-                                Text("content.stats.credits_remaining".localized)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-
-                                // "Buy Credits" link - always available
-                                Button(action: { showPaywall = true }) {
-                                    Text("content.stats.buy_credits".localized)
-                                        .font(.caption)
-                                        .fontWeight(.medium)
-                                        .foregroundStyle(
-                                            LinearGradient(
-                                                colors: [
-                                                    Color(red: 1.0, green: 0.84, blue: 0.0),
-                                                    Color(red: 1.0, green: 0.75, blue: 0.0)
-                                                ],
-                                                startPoint: .leading,
-                                                endPoint: .trailing
-                                            )
-                                        )
-                                }
-                                .buttonStyle(PlainButtonStyle())
-                            }
-                        }
-                        Spacer()
+                        Image(systemName: "gear")
+                        Text("Manage Subscription")
                     }
-
-                    // Credit breakdown
-                    VStack(spacing: 8) {
-                        HStack {
-                            HStack(spacing: 4) {
-                                Image(systemName: "purchased.circle.fill")
-                                    .font(.caption)
-                                    .foregroundColor(.brandMedium)
-                                Text(String(format: "content.stats.purchased_label".localized, stats.creditBalance))
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                            Spacer()
-                            if stats.creditBalance > 0 {
-                                Text("content.stats.never_expires".localized)
-                                    .font(.caption2)
-                                    .foregroundColor(.green)
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(Color.green.opacity(0.1))
-                                    .cornerRadius(4)
-                            }
-                        }
-
-                        HStack {
-                            HStack(spacing: 4) {
-                                Image(systemName: "gift.circle.fill")
-                                    .font(.caption)
-                                    .foregroundColor(.brandLight)
-                                Text(String(format: "content.stats.free_today_label".localized, stats.dailyFreeRemaining, stats.dailyFreeLimit))
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                            Spacer()
-                            Text(String(format: "content.stats.resets_label".localized, formatResetDate(stats.dailyResetAt)))
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    .padding()
-                    .background(Color(UIColor.secondarySystemBackground).opacity(0.5))
+                    .font(.subheadline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(Color(UIColor.secondarySystemBackground))
+                    .foregroundColor(.primary)
                     .cornerRadius(8)
                 }
             } else {
-                // Show local usage count (direct mode)
-                Text("content.stats.title".localized)
-                    .font(.headline)
-
+                // Free state
                 HStack {
-                    VStack(alignment: .leading) {
-                        HStack(alignment: .top, spacing: 4) {
-                            Text("\(storage.getUsageCount())")
-                                .font(.title)
-                                .fontWeight(.bold)
-                        }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Free Plan")
+                            .font(.title3)
+                            .fontWeight(.bold)
+                            .foregroundColor(colorScheme == .dark ? .white : .primary)
 
-                        HStack(spacing: 2) {
-                            Text("content.stats.replies_generated".localized)
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-
-                            Button(action: { showPaywall = true }) {
-                                Text("content.stats.buy_credits".localized)
-                                    .font(.caption)
-                                    .fontWeight(.medium)
-                                    .foregroundStyle(
-                                        LinearGradient(
-                                            colors: [
-                                                Color(red: 1.0, green: 0.84, blue: 0.0),
-                                                Color(red: 1.0, green: 0.75, blue: 0.0)
-                                            ],
-                                            startPoint: .leading,
-                                            endPoint: .trailing
-                                        )
-                                    )
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                        }
+                        Text("Subscribe for unlimited replies")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
                     }
                     Spacer()
-                    Image(systemName: "chart.bar.fill")
-                        .font(.system(size: 40))
-                        .foregroundColor(.brandLight.opacity(0.5))
+                }
+
+                // Upgrade button
+                Button(action: { showPaywall = true }) {
+                    HStack {
+                        Image(systemName: "star.fill")
+                        Text("Upgrade to Premium")
+                    }
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(Color.brandPrimary)
+                    .foregroundColor(.white)
+                    .cornerRadius(8)
                 }
             }
         }
@@ -527,141 +407,15 @@ struct StatisticsCard: View {
         .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
         .sheet(isPresented: $showPaywall) {
             PaywallView(onPurchased: {
-                // Notify to refresh stats after purchase
-                NotificationCenter.default.post(name: NSNotification.Name("CreditPurchaseCompleted"), object: nil)
+                // Refresh subscription status after purchase
+                Task {
+                    await subscription.checkEntitlements()
+                }
             })
         }
         .task {
-            // Defer stats fetching to avoid blocking UI interaction
-            if storage.hasAuthToken() {
-                // Small delay to let UI become responsive first
-                try? await Task.sleep(nanoseconds: 100_000_000) // 100ms
-                await fetchUserStatsAsync()
-            }
-        }
-        .refreshable {
-            if storage.hasAuthToken() {
-                await fetchUserStatsAsync()
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("CreditPurchaseCompleted"))) { _ in
-            // Refresh stats after credit purchase from any view
-            if storage.hasAuthToken() {
-                Task {
-                    // Delay to allow backend to process purchase, then refresh
-                    try? await Task.sleep(nanoseconds: 1_000_000_000)
-                    await fetchUserStatsAsync()
-                }
-            }
-        }
-    }
-
-    private func fetchUserStats() {
-        // Check cache validity
-        if let lastFetch = lastFetchTime,
-           Date().timeIntervalSince(lastFetch) < cacheValidityDuration,
-           userStats != nil {
-            #if DEBUG
-            print("📊 ContentView: Using cached stats (age: \(String(format: "%.1f", Date().timeIntervalSince(lastFetch)))s)")
-            #endif
-            return
-        }
-
-        // Request deduplication: avoid multiple concurrent fetches
-        guard !isFetchingStats else {
-            #if DEBUG
-            print("📊 ContentView: Stats fetch already in progress, skipping...")
-            #endif
-            return
-        }
-
-        isLoading = true
-        isFetchingStats = true
-        Task {
-            await fetchUserStatsAsync()
-            isFetchingStats = false
-        }
-    }
-
-    private func fetchUserStatsAsync() async {
-        do {
-            #if DEBUG
-            print("📊 ContentView: Starting to fetch user stats...")
-            #endif
-            userStats = try await authService.getUserStats()
-            lastFetchTime = Date()
-            #if DEBUG
-            print("📊 ContentView: Successfully fetched stats - creditBalance: \(userStats?.creditBalance ?? 0), totalAvailable: \(userStats?.totalCreditsAvailable ?? 0)")
-            #endif
-            statsError = nil
-            isLoading = false
-        } catch {
-            isLoading = false
-            userStats = nil
-            statsError = "content.stats.failed_to_load".localized
-            #if DEBUG
-            print("❌ ContentView: Failed to fetch user stats: \(error)")
-            print("   Error type: \(type(of: error))")
-            print("   Error description: \(error.localizedDescription)")
-            #endif
-        }
-    }
-
-    private func formatResetDate(_ timestamp: Int) -> String {
-        // Backend sends timestamp in milliseconds (EXTRACT(EPOCH)*1000 from Postgres)
-        // Convert to seconds for Date initialization
-        let date: Date
-
-        // Validate timestamp - should be a reasonable Unix timestamp in milliseconds (after year 2000)
-        // Year 2000 in milliseconds: 946684800000
-        let year2000TimestampMs = 946684800000
-
-        if timestamp == 0 || timestamp < year2000TimestampMs {
-            // Invalid timestamp - calculate next midnight UTC (12am UTC, not 12pm)
-            let calendar = Calendar(identifier: .gregorian)
-            let now = Date()
-            var components = calendar.dateComponents(in: TimeZone(identifier: "UTC")!, from: now)
-            components.hour = 0  // Midnight UTC (12am)
-            components.minute = 0
-            components.second = 0
-            components.nanosecond = 0
-
-            if let midnightToday = calendar.date(from: components) {
-                // If we're past midnight UTC today, show tomorrow's midnight
-                if midnightToday <= now {
-                    date = calendar.date(byAdding: .day, value: 1, to: midnightToday) ?? now
-                } else {
-                    date = midnightToday
-                }
-            } else {
-                date = now
-            }
-        } else {
-            // Convert milliseconds to seconds
-            date = Date(timeIntervalSince1970: TimeInterval(timestamp) / 1000.0)
-        }
-
-        let formatter = DateFormatter()
-        formatter.timeZone = TimeZone.current  // Show in user's local time
-        formatter.dateStyle = .none
-        formatter.timeStyle = .short
-
-        // Calculate time until reset
-        let timeUntilReset = date.timeIntervalSince(Date())
-
-        if timeUntilReset > 0 && timeUntilReset < 86400 {
-            // Less than 24 hours - show relative time
-            let hours = Int(timeUntilReset / 3600)
-            let minutes = Int((timeUntilReset.truncatingRemainder(dividingBy: 3600)) / 60)
-
-            if hours > 0 {
-                return "\(hours)h \(minutes)m"
-            } else {
-                return "\(minutes)m"
-            }
-        } else {
-            // More than 24 hours or in the past - show time
-            return formatter.string(from: date)
+            // Check subscription entitlements on appear
+            await subscription.checkEntitlements()
         }
     }
 }

@@ -24,19 +24,13 @@ struct KeyboardView: View {
     @State private var isGenerating = false
     @State private var errorMessage: String?
     @State private var showSuccess = false
-    @State private var userStats: UserUsageStats?
     @State private var profiles: [UserProfile] = []
     @State private var selectedProfile: UserProfile?
     @State private var isLoadingProfiles = false
-    @State private var showInsufficientCreditsError = false
+    @State private var showSubscriptionRequiredError = false
     @State private var showSignInRequired = false
     @State private var showProfilePicker = false
     @State private var currentSuggestions: [String] = []
-
-    // Cache management for stats
-    @State private var lastStatsFetchTime: Date?
-    private let statsCacheValidityDuration: TimeInterval = 180 // 3 minutes
-    @State private var isFetchingStats = false
 
     // Cache management for profiles
     @State private var lastProfilesFetchTime: Date?
@@ -144,25 +138,25 @@ struct KeyboardView: View {
                 }
 
                 // Insufficient Credits Modal
-                if showInsufficientCreditsError {
+                if showSubscriptionRequiredError {
                     ZStack {
                         Color.black.opacity(0.3)
                             .ignoresSafeArea()
                             .onTapGesture {
                                 withAnimation {
-                                    showInsufficientCreditsError = false
+                                    showSubscriptionRequiredError = false
                                 }
                             }
 
                         InsufficientCreditsModal(
                             controller: controller,
-                            showModal: $showInsufficientCreditsError
+                            showModal: $showSubscriptionRequiredError
                         )
                         .padding(.horizontal, 16)
                         .padding(.vertical, 16)
                     }
                     .transition(.opacity)
-                    .animation(.easeInOut(duration: 0.2), value: showInsufficientCreditsError)
+                    .animation(.easeInOut(duration: 0.2), value: showSubscriptionRequiredError)
                 }
 
                 // Sign In Required Modal
@@ -211,16 +205,11 @@ struct KeyboardView: View {
             }
 
             let task2 = Task(priority: .utility) {
-                await fetchUserStatsAsync()
-            }
-
-            let task3 = Task(priority: .utility) {
                 await loadProfilesAsync()
             }
 
             backgroundTasks.append(task1)
             backgroundTasks.append(task2)
-            backgroundTasks.append(task3)
         }
         .onDisappear {
             logger.info("Cancelling \(self.backgroundTasks.count) background tasks")
@@ -282,7 +271,7 @@ struct KeyboardView: View {
 
         errorMessage = nil
         showSuccess = false
-        showInsufficientCreditsError = false
+        showSubscriptionRequiredError = false
         isGenerating = true
 
         Task {
@@ -298,11 +287,6 @@ struct KeyboardView: View {
                     showSuccess = true
                     isGenerating = false
 
-                    // Refresh stats
-                    Task {
-                        await fetchUserStatsAsync()
-                    }
-
                     // Hide success message after 1.5 seconds
                     Task { @MainActor in
                         try? await Task.sleep(nanoseconds: 1_500_000_000)
@@ -311,84 +295,18 @@ struct KeyboardView: View {
                 }
             } catch {
                 await MainActor.run {
-                    // Check if this is an insufficient credits error
+                    // Check if this is a subscription required error
                     if let instaReplyError = error as? InstaReplyError,
-                       case .insufficientCredits = instaReplyError {
-                        showInsufficientCreditsError = true
+                       case .subscriptionRequired = instaReplyError {
+                        showSubscriptionRequiredError = true
                         errorMessage = nil
                     } else {
                         errorMessage = error.localizedDescription
-                        showInsufficientCreditsError = false
+                        showSubscriptionRequiredError = false
                     }
                     isGenerating = false
                 }
             }
-        }
-    }
-
-    private func fetchUserStatsAsync() async {
-        guard storage.hasAuthToken() else {
-            return
-        }
-
-        // Check cache validity
-        if let lastFetch = lastStatsFetchTime,
-           Date().timeIntervalSince(lastFetch) < statsCacheValidityDuration,
-           userStats != nil {
-            return
-        }
-
-        // Request deduplication
-        guard !isFetchingStats else {
-            return
-        }
-
-        guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
-            await MainActor.run {
-                userStats = nil
-            }
-            return
-        }
-
-        isFetchingStats = true
-
-        do {
-            let token = try await TokenManager.shared.getValidToken()
-            let url = APIConfig.endpoint("/api/user-stats")
-            var request = URLRequest(url: url)
-            request.httpMethod = "GET"
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-
-            let (data, response) = try await APIClient.shared.dataTask(for: request, retries: 3)
-
-            guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-                isFetchingStats = false
-                return
-            }
-
-            struct UserStatsResponse: Codable {
-                let usage: UserUsageStats
-            }
-
-            let statsResponse = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<UserStatsResponse, Error>) in
-                DispatchQueue.global(qos: .utility).async {
-                    do {
-                        let decoded = try JSONDecoder().decode(UserStatsResponse.self, from: data)
-                        continuation.resume(returning: decoded)
-                    } catch {
-                        continuation.resume(throwing: error)
-                    }
-                }
-            }
-
-            await MainActor.run {
-                userStats = statsResponse.usage
-                lastStatsFetchTime = Date()
-                isFetchingStats = false
-            }
-        } catch {
-            logger.error("Failed to fetch user stats: \(error)")
-            isFetchingStats = false
         }
     }
 

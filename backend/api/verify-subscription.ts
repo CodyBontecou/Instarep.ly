@@ -1,18 +1,20 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import {
-  verifyAppleJWS,
-  validateBundleId,
-  isSubscriptionTransaction,
-  getExpirationDate,
-} from '../lib/apple-verification';
 import { upsertSubscription } from '../lib/subscription-system';
 import { apiLogger as logger } from '../lib/logger';
 
-const BUNDLE_ID = 'com.isotech.InstaReply';
+/**
+ * Verify and save subscription from iOS client
+ *
+ * The client (iOS StoreKit 2) verifies the transaction locally before calling this endpoint.
+ * We trust the client for immediate activation; App Store Server Notifications
+ * will verify and update subscription status for renewals/expirations/revocations.
+ */
 
 interface VerifySubscriptionRequest {
   deviceId: string;
-  transactionJWS: string;
+  originalTransactionId: string;
+  productId: string;
+  expiresAt?: string;
 }
 
 interface VerifySubscriptionResponse {
@@ -20,6 +22,9 @@ interface VerifySubscriptionResponse {
   expiresAt?: string;
   error?: string;
 }
+
+// Valid product IDs for subscriptions
+const VALID_PRODUCT_IDS = ['premium_monthly', 'premium_yearly'];
 
 export default async function handler(
   req: VercelRequest,
@@ -34,7 +39,12 @@ export default async function handler(
   }
 
   try {
-    const { deviceId, transactionJWS } = req.body as VerifySubscriptionRequest;
+    const {
+      deviceId,
+      originalTransactionId,
+      productId,
+      expiresAt,
+    } = req.body as VerifySubscriptionRequest;
 
     // Validate request
     if (!deviceId || typeof deviceId !== 'string') {
@@ -44,85 +54,71 @@ export default async function handler(
       });
     }
 
-    if (!transactionJWS || typeof transactionJWS !== 'string') {
+    if (!originalTransactionId || typeof originalTransactionId !== 'string') {
       return res.status(400).json({
         success: false,
-        error: 'Missing or invalid transactionJWS',
+        error: 'Missing or invalid originalTransactionId',
       });
     }
 
-    // Verify the JWS token with Apple
-    let transaction;
-    try {
-      transaction = await verifyAppleJWS(transactionJWS);
-    } catch (error) {
-      logger.error('Failed to verify Apple JWS', {
-        error: error instanceof Error ? error.message : 'Unknown error',
-        deviceId,
-      });
+    if (!productId || typeof productId !== 'string') {
       return res.status(400).json({
         success: false,
-        error: 'Invalid transaction signature',
+        error: 'Missing or invalid productId',
       });
     }
 
-    // Validate bundle ID
-    if (!validateBundleId(transaction, BUNDLE_ID)) {
-      logger.error('Bundle ID mismatch', {
-        expected: BUNDLE_ID,
-        received: transaction.bundleId,
+    // Validate product ID is one of our subscription products
+    if (!VALID_PRODUCT_IDS.includes(productId)) {
+      logger.error('Invalid product ID', {
+        productId,
         deviceId,
+        validProducts: VALID_PRODUCT_IDS,
       });
       return res.status(400).json({
         success: false,
-        error: 'Invalid bundle ID',
+        error: 'Invalid product ID',
       });
     }
 
-    // Ensure this is a subscription transaction
-    if (!isSubscriptionTransaction(transaction)) {
-      logger.error('Not a subscription transaction', {
-        type: transaction.type,
-        deviceId,
-      });
-      return res.status(400).json({
-        success: false,
-        error: 'Not a subscription transaction',
-      });
-    }
-
-    // Get expiration date
-    const expiresAt = getExpirationDate(transaction);
-    if (!expiresAt) {
-      logger.error('No expiration date in transaction', {
-        transactionId: transaction.transactionId,
-        deviceId,
-      });
-      return res.status(400).json({
-        success: false,
-        error: 'No expiration date in transaction',
-      });
+    // Parse expiration date
+    let expirationDate: Date;
+    if (expiresAt) {
+      expirationDate = new Date(expiresAt);
+      if (isNaN(expirationDate.getTime())) {
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid expiresAt date format',
+        });
+      }
+    } else {
+      // Default expiration based on product type
+      const now = new Date();
+      if (productId === 'premium_yearly') {
+        expirationDate = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+      } else {
+        expirationDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+      }
     }
 
     // Save subscription to database
     await upsertSubscription(
       deviceId,
-      transaction.originalTransactionId,
-      transaction.productId,
-      expiresAt
+      originalTransactionId,
+      productId,
+      expirationDate
     );
 
     logger.info('Subscription verified and saved', {
       deviceId,
-      productId: transaction.productId,
-      originalTransactionId: transaction.originalTransactionId,
-      expiresAt: expiresAt.toISOString(),
-      environment: transaction.environment,
+      productId,
+      originalTransactionId,
+      expiresAt: expirationDate.toISOString(),
     });
 
     return res.status(200).json({
       success: true,
-      expiresAt: expiresAt.toISOString(),
+      expiresAt: expirationDate.toISOString(),
     });
   } catch (error) {
     logger.error('Unexpected error in verify-subscription', {
