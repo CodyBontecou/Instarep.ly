@@ -178,7 +178,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Call OpenAI API
     const completion = await openai.chat.completions.create({
-      model: 'gpt-5-nano',
+      model: 'gpt-5-nano-2025-08-07',
       messages: [
         { role: 'system', content: systemPrompt },
         {
@@ -189,9 +189,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       max_completion_tokens: 150,
     });
 
+    // Debug: Log the raw completion response
+    console.log(`[Generate Reply] OpenAI response:`, JSON.stringify({
+      choices: completion.choices,
+      usage: completion.usage,
+      model: completion.model,
+    }, null, 2));
+
     const reply = completion.choices[0]?.message?.content?.trim();
 
     if (!reply) {
+      console.error(`[Generate Reply] Empty reply. Choice:`, JSON.stringify(completion.choices[0], null, 2));
       throw new Error('No reply generated');
     }
 
