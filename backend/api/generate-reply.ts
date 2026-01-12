@@ -186,7 +186,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           content: `Generate a reply to this comment in ${languageName}: "${body.comment}"`,
         },
       ],
-      max_completion_tokens: 1024,
+      max_completion_tokens: 10240,
     });
 
     // Debug: Log the raw completion response
