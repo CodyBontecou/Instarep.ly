@@ -186,7 +186,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           content: `Generate a reply to this comment in ${languageName}: "${body.comment}"`,
         },
       ],
-      max_tokens: 150,
+      max_completion_tokens: 150,
       temperature: 0.7,
     });
 
@@ -196,12 +196,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       throw new Error('No reply generated');
     }
 
-    // Log successful usage to history (using deviceId as user identifier)
+    // Log successful usage to history (device-based subscription model)
     await logUsageHistory({
-      userId: deviceId, // Using deviceId as the identifier
+      deviceId: deviceId,
       endpoint: '/api/generate-reply',
       tokensUsed: completion.usage?.total_tokens,
-      deviceId: deviceId,
       ipAddress: (req.headers['x-forwarded-for'] as string) || undefined,
       userAgent: req.headers['user-agent'],
       success: true,
@@ -222,9 +221,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Log error to usage history
     if (deviceId) {
       await logUsageHistory({
-        userId: deviceId,
-        endpoint: '/api/generate-reply',
         deviceId: deviceId,
+        endpoint: '/api/generate-reply',
         ipAddress: (req.headers['x-forwarded-for'] as string) || undefined,
         userAgent: req.headers['user-agent'],
         success: false,

@@ -163,9 +163,10 @@ export async function getUser(userId: string): Promise<User | null> {
 
 /**
  * Log usage to history table (for analytics)
+ * Note: userId is optional for device-based subscription model
  */
 export async function logUsageHistory(params: {
-  userId: string;
+  userId?: string;
   endpoint: string;
   tokensUsed?: number;
   deviceId?: string;
@@ -175,7 +176,7 @@ export async function logUsageHistory(params: {
   errorMessage?: string;
 }): Promise<void> {
   const { error } = await supabase.from('usage_history').insert({
-    user_id: params.userId,
+    user_id: params.userId || null,
     endpoint: params.endpoint,
     tokens_used: params.tokensUsed,
     device_id: params.deviceId,
