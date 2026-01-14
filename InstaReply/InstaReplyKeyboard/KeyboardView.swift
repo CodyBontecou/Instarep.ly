@@ -33,6 +33,8 @@ struct KeyboardView: View {
     @State private var showFullAccessRequired = false
     @State private var showProfilePicker = false
     @State private var currentSuggestions: [String] = []
+    @State private var hasGenerated = false
+    @State private var lastGeneratedReplyLength = 0
 
     // Cache management for profiles
     @State private var lastProfilesFetchTime: Date?
@@ -54,6 +56,7 @@ struct KeyboardView: View {
                 selectedProfile: selectedProfile,
                 profiles: profiles,
                 isGenerating: $isGenerating,
+                hasGenerated: $hasGenerated,
                 showProfilePicker: $showProfilePicker,
                 currentSuggestions: currentSuggestions,
                 controller: controller,
@@ -320,6 +323,16 @@ struct KeyboardView: View {
         showSuccess = false
         showSubscriptionRequiredError = false
         showSyncRequiredError = false
+
+        // If regenerating, delete the previous generated content first
+        if hasGenerated && lastGeneratedReplyLength > 0 {
+            for _ in 0..<lastGeneratedReplyLength {
+                controller?.textDocumentProxy.deleteBackward()
+            }
+            hasGenerated = false
+            lastGeneratedReplyLength = 0
+        }
+
         isGenerating = true
 
         Task {
@@ -330,6 +343,10 @@ struct KeyboardView: View {
                 await MainActor.run {
                     // Insert the reply into the text field
                     controller?.insertText(reply)
+
+                    // Track the generated reply length for potential regeneration
+                    lastGeneratedReplyLength = reply.count
+                    hasGenerated = true
 
                     // Show success
                     showSuccess = true
@@ -626,6 +643,7 @@ struct CompactToolbarView: View {
     let selectedProfile: UserProfile?
     let profiles: [UserProfile]
     @Binding var isGenerating: Bool
+    @Binding var hasGenerated: Bool
     @Binding var showProfilePicker: Bool
     let currentSuggestions: [String]
     weak var controller: KeyboardViewController?
@@ -752,10 +770,10 @@ struct CompactToolbarView: View {
                             .progressViewStyle(CircularProgressViewStyle(tint: .white))
                             .scaleEffect(0.7)
                     } else {
-                        Image(systemName: "sparkles")
+                        Image(systemName: hasGenerated ? "arrow.trianglehead.2.clockwise" : "sparkles")
                             .font(.system(size: 14))
                     }
-                    Text(isGenerating ? "Generating..." : "Generate")
+                    Text(isGenerating ? "Generating..." : (hasGenerated ? "Regenerate" : "Generate"))
                         .font(.system(size: 14, weight: .semibold))
                 }
                 .foregroundColor(.white)
