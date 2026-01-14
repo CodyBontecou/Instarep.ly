@@ -7,13 +7,6 @@
 "language.title" = "Language";
 "language.footer" = "Choose your preferred language for the app and AI responses.";
 
-/* API Key Section */
-"api_key.title" = "OpenAI API Key";
-"api_key.placeholder" = "sk-...";
-"api_key.validate" = "Validate & Save API Key";
-"api_key.success" = "Success! API key is valid and saved.";
-"api_key.get_key" = "Get API Key from OpenAI";
-"api_key.footer" = "Your API key is stored securely and only used for generating replies. Never shared with anyone.";
 
 /* Keyboard Permissions */
 "permissions.title" = "Keyboard Permissions";
@@ -70,9 +63,8 @@
 /* Privacy & Data */
 "privacy.title" = "Privacy & Data";
 "privacy.ai_generation" = "AI Reply Generation";
-"privacy.ai_generation.desc" = "Allow comments to be processed by OpenAI";
-"privacy.consent_given" = "Consent given";
-"privacy.openai_policy" = "OpenAI Privacy Policy";
+"privacy.ai_generation.desc" = "AI-powered reply generation";
+"privacy.consent_given" = "Active";
 
 /* Legal */
 "legal.title" = "Legal";
@@ -114,17 +106,17 @@
 "onboarding.full_access.feature3" = "Show your usage statistics";
 "onboarding.privacy.title" = "Your Privacy Matters";
 "onboarding.privacy.point1" = "We never store your keystrokes";
-"onboarding.privacy.point2" = "Comments are only sent to OpenAI for reply generation";
+"onboarding.privacy.point2" = "Comments are only sent to our AI service for reply generation";
 "onboarding.privacy.point3" = "Your data is never shared or sold";
 "onboarding.data.title" = "How We Process Your Data";
 "onboarding.data.comments.title" = "Comments";
-"onboarding.data.comments.description" = "Comments you paste are sent to OpenAI's API to generate replies";
+"onboarding.data.comments.description" = "Comments you paste are sent to our AI service to generate replies";
 "onboarding.data.privacy.title" = "Privacy";
 "onboarding.data.privacy.description" = "We don't store your comments. They're processed in real-time and discarded";
 "onboarding.data.keylogging.title" = "No Keylogging";
 "onboarding.data.keylogging.description" = "We only process text you explicitly paste. No keystroke tracking";
 "onboarding.consent.title" = "I understand and consent";
-"onboarding.consent.description" = "By enabling this, you agree to have your pasted comments processed by OpenAI's API. [Learn more](https://openai.com/privacy)";
+"onboarding.consent.description" = "By enabling this, you agree to have your pasted comments processed by our AI service for reply generation";
 "onboarding.final.title" = "You're All Set!";
 "onboarding.final.subtitle" = "Start using InstaReply in any app by switching to the InstaReply keyboard.";
 "onboarding.final.privacy_notice" = "We only process comments to generate replies. Read our [Privacy Policy](https://isolated.tech/instareply/privacy) to learn more.";
@@ -182,7 +174,7 @@
 "keyboard.full_access.feature3" = "Clipboard access";
 "keyboard.full_access.instructions" = "Go to: Settings > Keyboard > Keyboards > InstaReply";
 "keyboard.no_api_key.title" = "API Key Required";
-"keyboard.no_api_key.message" = "Please open the Instarep.ly app and add your OpenAI API key in Settings.";
+"keyboard.no_api_key.message" = "Please open the Instarep.ly app and sign in to use AI replies.";
 "keyboard.not_authenticated.title" = "Sign In Required";
 "keyboard.not_authenticated.message" = "Please open the Instarep.ly app and sign in to use AI replies.";
 
@@ -196,7 +188,7 @@
 "content.test_section.copy_button" = "Copy to Clipboard";
 "content.status.ready" = "Keyboard Ready";
 "content.status.setup_required" = "Setup Required";
-"content.status.api_key_needed" = "Add your OpenAI API key in Settings to start generating replies.";
+"content.status.api_key_needed" = "Sign in to start generating replies.";
 "content.status.sign_in_needed" = "Sign in to start generating replies.";
 "content.status.ready_message" = "Your keyboard is ready to use! Switch to it in any app.";
 "content.stats.title" = "Usage Statistics";

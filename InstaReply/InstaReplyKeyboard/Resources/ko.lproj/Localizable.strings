@@ -8,11 +8,11 @@
 "language.footer" = "앱과 AI 응답의 선호 언어를 선택하세요.";
 
 /* API Key Section */
-"api_key.title" = "OpenAI API 키";
+"api_key.title" = "AI service API 키";
 "api_key.placeholder" = "sk-...";
 "api_key.validate" = "API 키 검증 및 저장";
 "api_key.success" = "성공! API 키가 유효하며 저장되었습니다.";
-"api_key.get_key" = "OpenAI에서 API 키 받기";
+"api_key.get_key" = "AI service에서 API 키 받기";
 "api_key.footer" = "API 키는 안전하게 저장되며 답변 생성에만 사용됩니다. 누구와도 공유되지 않습니다.";
 
 /* Keyboard Permissions */
@@ -70,9 +70,9 @@
 /* Privacy & Data */
 "privacy.title" = "개인정보 및 데이터";
 "privacy.ai_generation" = "AI 답변 생성";
-"privacy.ai_generation.desc" = "OpenAI가 댓글을 처리하도록 허용";
+"privacy.ai_generation.desc" = "AI service가 댓글을 처리하도록 허용";
 "privacy.consent_given" = "동의함";
-"privacy.openai_policy" = "OpenAI 개인정보 보호정책";
+"privacy.openai_policy" = "AI service 개인정보 보호정책";
 
 /* Legal */
 "legal.title" = "법률";
@@ -104,17 +104,17 @@
 "onboarding.full_access.feature3" = "사용 통계 표시";
 "onboarding.privacy.title" = "개인정보가 중요합니다";
 "onboarding.privacy.point1" = "키 입력을 저장하지 않습니다";
-"onboarding.privacy.point2" = "댓글은 답변 생성을 위해서만 OpenAI로 전송됩니다";
+"onboarding.privacy.point2" = "댓글은 답변 생성을 위해서만 AI service로 전송됩니다";
 "onboarding.privacy.point3" = "데이터는 공유되거나 판매되지 않습니다";
 "onboarding.data.title" = "데이터 처리 방법";
 "onboarding.data.comments.title" = "댓글";
-"onboarding.data.comments.description" = "붙여넣은 댓글은 답변을 생성하기 위해 OpenAI의 API로 전송됩니다";
+"onboarding.data.comments.description" = "붙여넣은 댓글은 답변을 생성하기 위해 AI service의 API로 전송됩니다";
 "onboarding.data.privacy.title" = "개인정보";
 "onboarding.data.privacy.description" = "댓글을 저장하지 않습니다. 실시간으로 처리되고 폐기됩니다";
 "onboarding.data.keylogging.title" = "키로깅 없음";
 "onboarding.data.keylogging.description" = "명시적으로 붙여넣은 텍스트만 처리합니다. 키 입력 추적 없음";
 "onboarding.consent.title" = "이해하고 동의합니다";
-"onboarding.consent.description" = "이를 활성화하면 붙여넣은 댓글이 OpenAI의 API를 통해 처리되는 데 동의합니다. [더 알아보기](https://openai.com/privacy)";
+"onboarding.consent.description" = "이를 활성화하면 붙여넣은 댓글이 AI service의 API를 통해 처리되는 데 동의합니다. [더 알아보기]()";
 "onboarding.final.title" = "모두 준비되었습니다!";
 "onboarding.final.subtitle" = "InstaReply 키보드로 전환하여 모든 앱에서 InstaReply 사용을 시작하세요.";
 "onboarding.final.privacy_notice" = "답변을 생성하기 위해서만 댓글을 처리합니다. 자세한 내용은 [개인정보 보호정책](https://isolated.tech/instareply/privacy)을 읽어보세요.";
@@ -172,7 +172,7 @@
 "keyboard.full_access.feature3" = "클립보드 접근";
 "keyboard.full_access.instructions" = "설정 > 일반 > 키보드 > 키보드 > InstaReply로 이동";
 "keyboard.no_api_key.title" = "API 키 필요";
-"keyboard.no_api_key.message" = "Instarep.ly 앱을 열고 설정에서 OpenAI API 키를 추가하세요.";
+"keyboard.no_api_key.message" = "Instarep.ly 앱을 열고 설정에서 AI service API 키를 추가하세요.";
 "keyboard.not_authenticated.title" = "로그인 필요";
 "keyboard.not_authenticated.message" = "Instarep.ly 앱을 열고 로그인하여 AI 답변을 사용하세요.";
 
@@ -186,7 +186,7 @@
 "content.test_section.copy_button" = "클립보드에 복사";
 "content.status.ready" = "키보드 준비 완료";
 "content.status.setup_required" = "설정 필요";
-"content.status.api_key_needed" = "답변 생성을 시작하려면 설정에서 OpenAI API 키를 추가하세요.";
+"content.status.api_key_needed" = "답변 생성을 시작하려면 설정에서 AI service API 키를 추가하세요.";
 "content.status.sign_in_needed" = "답변 생성을 시작하려면 로그인하세요.";
 "content.status.ready_message" = "키보드 사용 준비 완료! 모든 앱에서 전환하세요.";
 "content.stats.title" = "사용 통계";

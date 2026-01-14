@@ -8,11 +8,11 @@
 "language.footer" = "Escolha seu idioma preferido para o aplicativo e respostas da IA.";
 
 /* API Key Section */
-"api_key.title" = "Chave API OpenAI";
+"api_key.title" = "Chave API AI service";
 "api_key.placeholder" = "sk-...";
 "api_key.validate" = "Validar e salvar chave API";
 "api_key.success" = "Sucesso! A chave API é válida e foi salva.";
-"api_key.get_key" = "Obter chave API do OpenAI";
+"api_key.get_key" = "Obter chave API do AI service";
 "api_key.footer" = "Sua chave API é armazenada com segurança e usada apenas para gerar respostas. Nunca compartilhada com ninguém.";
 
 /* Keyboard Permissions */
@@ -70,9 +70,9 @@
 /* Privacy & Data */
 "privacy.title" = "Privacidade e dados";
 "privacy.ai_generation" = "Geração de respostas com IA";
-"privacy.ai_generation.desc" = "Permitir que comentários sejam processados pelo OpenAI";
+"privacy.ai_generation.desc" = "Permitir que comentários sejam processados pelo AI service";
 "privacy.consent_given" = "Consentimento dado";
-"privacy.openai_policy" = "Política de privacidade OpenAI";
+"privacy.openai_policy" = "Política de privacidade AI service";
 
 /* Legal */
 "legal.title" = "Legal";
@@ -104,17 +104,17 @@
 "onboarding.full_access.feature3" = "Mostrar suas estatísticas de uso";
 "onboarding.privacy.title" = "Sua privacidade importa";
 "onboarding.privacy.point1" = "Nunca armazenamos seus pressionamentos de tecla";
-"onboarding.privacy.point2" = "Comentários são enviados apenas ao OpenAI para geração de respostas";
+"onboarding.privacy.point2" = "Comentários são enviados apenas ao AI service para geração de respostas";
 "onboarding.privacy.point3" = "Seus dados nunca são compartilhados ou vendidos";
 "onboarding.data.title" = "Como processamos seus dados";
 "onboarding.data.comments.title" = "Comentários";
-"onboarding.data.comments.description" = "Comentários colados são enviados à API do OpenAI para gerar respostas";
+"onboarding.data.comments.description" = "Comentários colados são enviados à API do AI service para gerar respostas";
 "onboarding.data.privacy.title" = "Privacidade";
 "onboarding.data.privacy.description" = "Não armazenamos seus comentários. Eles são processados em tempo real e descartados";
 "onboarding.data.keylogging.title" = "Sem registro de teclas";
 "onboarding.data.keylogging.description" = "Processamos apenas texto que você cola explicitamente. Sem rastreamento de pressionamentos de tecla";
 "onboarding.consent.title" = "Entendo e consinto";
-"onboarding.consent.description" = "Ao ativar isso, você concorda em ter seus comentários colados processados pela API do OpenAI. [Saiba mais](https://openai.com/privacy)";
+"onboarding.consent.description" = "Ao ativar isso, você concorda em ter seus comentários colados processados pela API do AI service. [Saiba mais]()";
 "onboarding.final.title" = "Tudo pronto!";
 "onboarding.final.subtitle" = "Comece a usar InstaReply em qualquer aplicativo alternando para o teclado InstaReply.";
 "onboarding.final.privacy_notice" = "Processamos apenas comentários para gerar respostas. Leia nossa [Política de privacidade](https://isolated.tech/instareply/privacy) para saber mais.";
@@ -172,7 +172,7 @@
 "keyboard.full_access.feature3" = "Acesso à área de transferência";
 "keyboard.full_access.instructions" = "Vá para: Ajustes > Geral > Teclado > Teclados > InstaReply";
 "keyboard.no_api_key.title" = "Chave API necessária";
-"keyboard.no_api_key.message" = "Por favor, abra o aplicativo Instarep.ly e adicione sua chave API OpenAI em Configurações.";
+"keyboard.no_api_key.message" = "Por favor, abra o aplicativo Instarep.ly e adicione sua chave API AI service em Configurações.";
 "keyboard.not_authenticated.title" = "Login necessário";
 "keyboard.not_authenticated.message" = "Por favor, abra o aplicativo Instarep.ly e faça login para usar respostas com IA.";
 
@@ -186,7 +186,7 @@
 "content.test_section.copy_button" = "Copiar para área de transferência";
 "content.status.ready" = "Teclado pronto";
 "content.status.setup_required" = "Configuração necessária";
-"content.status.api_key_needed" = "Adicione sua chave API OpenAI em Configurações para começar a gerar respostas.";
+"content.status.api_key_needed" = "Adicione sua chave API AI service em Configurações para começar a gerar respostas.";
 "content.status.sign_in_needed" = "Faça login para começar a gerar respostas.";
 "content.status.ready_message" = "Seu teclado está pronto para usar! Alterne para ele em qualquer aplicativo.";
 "content.stats.title" = "Estatísticas de uso";

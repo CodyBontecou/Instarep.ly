@@ -8,11 +8,11 @@
 "language.footer" = "アプリとAI応答の優先言語を選択してください。";
 
 /* API Key Section */
-"api_key.title" = "OpenAI APIキー";
+"api_key.title" = "AI service APIキー";
 "api_key.placeholder" = "sk-...";
 "api_key.validate" = "APIキーを検証して保存";
 "api_key.success" = "成功！APIキーは有効で保存されました。";
-"api_key.get_key" = "OpenAIからAPIキーを取得";
+"api_key.get_key" = "AI serviceからAPIキーを取得";
 "api_key.footer" = "APIキーは安全に保存され、返信の生成にのみ使用されます。誰とも共有されません。";
 
 /* Keyboard Permissions */
@@ -70,9 +70,9 @@
 /* Privacy & Data */
 "privacy.title" = "プライバシーとデータ";
 "privacy.ai_generation" = "AI返信生成";
-"privacy.ai_generation.desc" = "OpenAIによるコメントの処理を許可";
+"privacy.ai_generation.desc" = "AI serviceによるコメントの処理を許可";
 "privacy.consent_given" = "同意が得られました";
-"privacy.openai_policy" = "OpenAIプライバシーポリシー";
+"privacy.openai_policy" = "AI serviceプライバシーポリシー";
 
 /* Legal */
 "legal.title" = "法律";
@@ -104,17 +104,17 @@
 "onboarding.full_access.feature3" = "使用統計を表示";
 "onboarding.privacy.title" = "プライバシーは重要です";
 "onboarding.privacy.point1" = "キーストロークは保存しません";
-"onboarding.privacy.point2" = "コメントは返信生成のためにのみOpenAIに送信されます";
+"onboarding.privacy.point2" = "コメントは返信生成のためにのみAI serviceに送信されます";
 "onboarding.privacy.point3" = "データは共有または販売されません";
 "onboarding.data.title" = "データの処理方法";
 "onboarding.data.comments.title" = "コメント";
-"onboarding.data.comments.description" = "貼り付けたコメントはOpenAIのAPIに送信され、返信を生成します";
+"onboarding.data.comments.description" = "貼り付けたコメントはAI serviceのAPIに送信され、返信を生成します";
 "onboarding.data.privacy.title" = "プライバシー";
 "onboarding.data.privacy.description" = "コメントは保存しません。リアルタイムで処理され破棄されます";
 "onboarding.data.keylogging.title" = "キーロギングなし";
 "onboarding.data.keylogging.description" = "明示的に貼り付けたテキストのみを処理します。キーストローク追跡はありません";
 "onboarding.consent.title" = "理解し同意します";
-"onboarding.consent.description" = "これを有効にすることで、貼り付けたコメントがOpenAIのAPIを通じて処理されることに同意します。[詳細を見る](https://openai.com/privacy)";
+"onboarding.consent.description" = "これを有効にすることで、貼り付けたコメントがAI serviceのAPIを通じて処理されることに同意します。[詳細を見る]()";
 "onboarding.final.title" = "準備完了！";
 "onboarding.final.subtitle" = "InstaReplyキーボードに切り替えて、任意のアプリでInstaReplyの使用を開始してください。";
 "onboarding.final.privacy_notice" = "返信を生成するためにのみコメントを処理します。詳細については[プライバシーポリシー](https://isolated.tech/instareply/privacy)をお読みください。";
@@ -172,7 +172,7 @@
 "keyboard.full_access.feature3" = "クリップボードアクセス";
 "keyboard.full_access.instructions" = "設定 > 一般 > キーボード > キーボード > InstaReplyに移動";
 "keyboard.no_api_key.title" = "APIキーが必要";
-"keyboard.no_api_key.message" = "Instarep.lyアプリを開き、設定でOpenAI APIキーを追加してください。";
+"keyboard.no_api_key.message" = "Instarep.lyアプリを開き、設定でAI service APIキーを追加してください。";
 "keyboard.not_authenticated.title" = "サインインが必要";
 "keyboard.not_authenticated.message" = "Instarep.lyアプリを開き、サインインしてAI返信を使用してください。";
 
@@ -186,7 +186,7 @@
 "content.test_section.copy_button" = "クリップボードにコピー";
 "content.status.ready" = "キーボード準備完了";
 "content.status.setup_required" = "セットアップが必要";
-"content.status.api_key_needed" = "返信の生成を開始するには、設定でOpenAI APIキーを追加してください。";
+"content.status.api_key_needed" = "返信の生成を開始するには、設定でAI service APIキーを追加してください。";
 "content.status.sign_in_needed" = "返信の生成を開始するにはサインインしてください。";
 "content.status.ready_message" = "キーボードは使用準備ができています！任意のアプリで切り替えてください。";
 "content.stats.title" = "使用統計";

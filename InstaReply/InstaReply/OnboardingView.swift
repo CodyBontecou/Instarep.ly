@@ -10,7 +10,6 @@ import SwiftUI
 struct OnboardingView: View {
     @Binding var hasCompletedOnboarding: Bool
     @AppStorage("onboardingCurrentPage") private var currentPage = 0
-    @State private var hasDataProcessingConsent = false
 
     private let storage = AppGroupStorage.shared
 
@@ -19,7 +18,7 @@ struct OnboardingView: View {
             Color.brandBackground
                 .ignoresSafeArea()
 
-            if currentPage < 4 {
+            if currentPage < 3 {
                 // Onboarding pages (swipeable)
                 TabView(selection: $currentPage) {
                     // Page 1: Welcome
@@ -31,32 +30,23 @@ struct OnboardingView: View {
                         .tag(1)
 
                     // Page 3: Full Access Explanation
-                    FullAccessPage()
-                        .tag(2)
-
-                    // Page 4: Data Processing Consent
-                    DataProcessingConsentPage(
-                        hasConsented: $hasDataProcessingConsent,
-                        onContinue: {
-                            withAnimation {
-                                currentPage = 4
-                            }
+                    FullAccessPage(onContinue: {
+                        withAnimation {
+                            currentPage = 3
                         }
-                    )
-                        .tag(3)
+                    })
+                        .tag(2)
                 }
                 .tabViewStyle(.page)
                 .indexViewStyle(.page(backgroundDisplayMode: .always))
             } else {
-                // Page 5: Paywall (final gatekeeping step)
+                // Page 4: Paywall (final gatekeeping step)
                 OnboardingPaywallView(hasCompletedOnboarding: $hasCompletedOnboarding)
                     .transition(.opacity.combined(with: .move(edge: .trailing)))
             }
         }
         .onChange(of: hasCompletedOnboarding) { isCompleted in
             if isCompleted {
-                // Consent is implicit when user completes onboarding
-                storage.saveDataProcessingConsent(true)
                 // Reset the page tracker when onboarding is complete
                 currentPage = 0
             }
@@ -179,6 +169,8 @@ struct SetupStep: View {
 
 // MARK: - Full Access Page
 struct FullAccessPage: View {
+    var onContinue: () -> Void
+
     var body: some View {
         VStack(spacing: 32) {
             Spacer()
@@ -243,6 +235,19 @@ struct FullAccessPage: View {
             .cornerRadius(8)
             .padding(.horizontal, 32)
 
+            Button {
+                onContinue()
+            } label: {
+                Text("Continue")
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.brandPrimary)
+                    .cornerRadius(12)
+            }
+            .padding(.horizontal, 32)
+
             Spacer()
         }
         .padding()
@@ -267,94 +272,6 @@ struct OnboardingFeatureRow: View {
                 .font(.body)
                 .foregroundStyle(.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-}
-
-// MARK: - Data Processing Consent Page
-struct DataProcessingConsentPage: View {
-    @Binding var hasConsented: Bool
-    var onContinue: () -> Void
-
-    var body: some View {
-        VStack(spacing: 32) {
-            Spacer()
-
-            Image(systemName: "shield.checkmark.fill")
-                .font(.system(size: 70))
-                .foregroundStyle(Color.brandMedium)
-                .symbolRenderingMode(.hierarchical)
-
-            VStack(spacing: 20) {
-                Text("onboarding.data.title".localized)
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-                    .multilineTextAlignment(.center)
-
-                VStack(alignment: .leading, spacing: 16) {
-                    InfoRow(
-                        icon: "doc.text",
-                        title: "onboarding.data.comments.title".localized,
-                        description: "onboarding.data.comments.description".localized
-                    )
-
-                    InfoRow(
-                        icon: "lock.shield",
-                        title: "onboarding.data.privacy.title".localized,
-                        description: "onboarding.data.privacy.description".localized
-                    )
-
-                    InfoRow(
-                        icon: "keyboard",
-                        title: "onboarding.data.keylogging.title".localized,
-                        description: "onboarding.data.keylogging.description".localized
-                    )
-                }
-                .padding(.horizontal, 24)
-            }
-
-            Button {
-                hasConsented = true
-                onContinue()
-            } label: {
-                Text("Continue")
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.brandPrimary)
-                    .cornerRadius(12)
-            }
-            .padding(.horizontal, 32)
-
-            Spacer()
-        }
-        .padding()
-    }
-}
-
-// MARK: - Info Row Component
-struct InfoRow: View {
-    let icon: String
-    let title: String
-    let description: String
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon)
-                .font(.title3)
-                .foregroundStyle(Color.brandPrimary)
-                .frame(width: 30)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-
-                Text(description)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
         }
     }
 }

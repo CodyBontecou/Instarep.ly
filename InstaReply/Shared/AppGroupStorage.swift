@@ -311,25 +311,6 @@ class AppGroupStorage {
         return userDefaults?.bool(forKey: "keyboard_has_full_access") ?? false
     }
 
-    // MARK: - Data Processing Consent Management
-
-    func saveDataProcessingConsent(_ hasConsented: Bool) {
-        userDefaults?.set(hasConsented, forKey: "data_processing_consent")
-        userDefaults?.set(Date().timeIntervalSince1970, forKey: "consent_timestamp")
-        userDefaults?.synchronize()
-    }
-
-    func hasDataProcessingConsent() -> Bool {
-        return userDefaults?.bool(forKey: "data_processing_consent") ?? false
-    }
-
-    func getConsentTimestamp() -> Date? {
-        guard let timestamp = userDefaults?.double(forKey: "consent_timestamp") else {
-            return nil
-        }
-        return Date(timeIntervalSince1970: timestamp)
-    }
-
     // MARK: - Language Selection Management
 
     func saveSelectedLanguage(_ language: String) {
