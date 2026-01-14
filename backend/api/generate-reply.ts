@@ -1,13 +1,12 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
-import OpenAI from 'openai';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import { logUsageHistory } from '../lib/supabase';
 import { isSubscriptionActive } from '../lib/subscription-system';
 import { checkRateLimit } from '../lib/redis';
 
-// Initialize OpenAI client
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+// Initialize Gemini client
+const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY || '');
+const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 
 // Device-based rate limiting configuration (ISO-128: Now using distributed Redis)
 const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
@@ -176,38 +175,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     console.log(`[Generate Reply] Language: ${languageName} (${body.language || 'default'})`);
 
-    // Call OpenAI API
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-5-nano-2025-08-07',
-      messages: [
-        { role: 'system', content: systemPrompt },
-        {
-          role: 'user',
-          content: `Generate a reply to this comment in ${languageName}: "${body.comment}"`,
-        },
-      ],
-      max_completion_tokens: 10240,
-    });
+    // Call Gemini API
+    const prompt = `${systemPrompt}\n\nGenerate a reply to this comment in ${languageName}: "${body.comment}"`;
+
+    const result = await model.generateContent(prompt);
+    const response = result.response;
 
     // Debug: Log the raw completion response
-    console.log(`[Generate Reply] OpenAI response:`, JSON.stringify({
-      choices: completion.choices,
-      usage: completion.usage,
-      model: completion.model,
+    console.log(`[Generate Reply] Gemini response:`, JSON.stringify({
+      text: response.text(),
+      usageMetadata: response.usageMetadata,
     }, null, 2));
 
-    const reply = completion.choices[0]?.message?.content?.trim();
+    const reply = response.text()?.trim();
 
     if (!reply) {
-      console.error(`[Generate Reply] Empty reply. Choice:`, JSON.stringify(completion.choices[0], null, 2));
+      console.error(`[Generate Reply] Empty reply from Gemini`);
       throw new Error('No reply generated');
     }
+
+    // Get token usage from Gemini response
+    const usageMetadata = response.usageMetadata;
+    const totalTokens = (usageMetadata?.promptTokenCount || 0) + (usageMetadata?.candidatesTokenCount || 0);
 
     // Log successful usage to history (device-based subscription model)
     await logUsageHistory({
       deviceId: deviceId,
       endpoint: '/api/generate-reply',
-      tokensUsed: completion.usage?.total_tokens,
+      tokensUsed: totalTokens,
       ipAddress: (req.headers['x-forwarded-for'] as string) || undefined,
       userAgent: req.headers['user-agent'],
       success: true,
@@ -217,9 +212,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({
       reply,
       usage: {
-        promptTokens: completion.usage?.prompt_tokens,
-        completionTokens: completion.usage?.completion_tokens,
-        totalTokens: completion.usage?.total_tokens,
+        promptTokens: usageMetadata?.promptTokenCount,
+        completionTokens: usageMetadata?.candidatesTokenCount,
+        totalTokens: totalTokens,
       },
     });
   } catch (error) {
@@ -237,10 +232,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    // Handle OpenAI specific errors
-    if (error instanceof OpenAI.APIError) {
-      return res.status(error.status || 500).json({
-        error: 'OpenAI API error',
+    // Handle Gemini specific errors
+    if (error instanceof Error && error.message.includes('GoogleGenerativeAI')) {
+      return res.status(500).json({
+        error: 'Gemini API error',
         message: error.message,
       });
     }
