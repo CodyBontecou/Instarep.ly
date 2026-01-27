@@ -160,12 +160,49 @@ enum ReplyStyle: String, Codable, CaseIterable {
     }
 }
 
+// MARK: - LLM Provider Configuration
+
+enum LLMProvider: String, Codable, CaseIterable, Identifiable {
+    case gemini = "gemini"
+    case openai = "openai"
+    case anthropic = "anthropic"
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .gemini:
+            return "Gemini 2.5 Flash"
+        case .openai:
+            return "GPT-4o-mini"
+        case .anthropic:
+            return "Claude 3.5 Haiku"
+        }
+    }
+
+    var description: String {
+        switch self {
+        case .gemini:
+            return "Google's fast, efficient model (Default & Recommended)"
+        case .openai:
+            return "OpenAI's versatile GPT model"
+        case .anthropic:
+            return "Anthropic's thoughtful Claude model"
+        }
+    }
+
+    var isDefault: Bool {
+        return self == .gemini
+    }
+}
+
 // MARK: - Backend API Models
 
 struct BackendReplyRequest: Codable {
     let comment: String
     let deviceId: String
     let language: String? // Language code (e.g., "es", "fr", "en")
+    let modelProvider: String? // Optional: "gemini" (default), "openai", "anthropic"
     let settings: BackendSettings?
 
     struct BackendSettings: Codable {
@@ -328,6 +365,7 @@ struct UserProfile: Codable, Identifiable, Equatable {
     var includeEmojis: Bool
     var customPrompt: String?
     var language: String?
+    var modelProvider: String? // Optional: Advanced setting for per-profile model selection
     let createdAt: Date
     let updatedAt: Date
 
@@ -341,6 +379,7 @@ struct UserProfile: Codable, Identifiable, Equatable {
         case includeEmojis = "include_emojis"
         case customPrompt = "custom_prompt"
         case language
+        case modelProvider = "model_provider"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
     }
@@ -355,6 +394,7 @@ struct UserProfile: Codable, Identifiable, Equatable {
         includeEmojis: Bool = true,
         customPrompt: String? = nil,
         language: String? = "en",
+        modelProvider: String? = nil,
         createdAt: Date = Date(),
         updatedAt: Date = Date()
     ) {
@@ -367,6 +407,7 @@ struct UserProfile: Codable, Identifiable, Equatable {
         self.includeEmojis = includeEmojis
         self.customPrompt = customPrompt
         self.language = language
+        self.modelProvider = modelProvider
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
@@ -381,6 +422,7 @@ struct UserProfile: Codable, Identifiable, Equatable {
         includeEmojis = try container.decode(Bool.self, forKey: .includeEmojis)
         customPrompt = try? container.decode(String.self, forKey: .customPrompt)
         language = try? container.decode(String.self, forKey: .language)
+        modelProvider = try? container.decode(String.self, forKey: .modelProvider)
 
         // Decode preset from string
         let presetString = try container.decode(String.self, forKey: .preset)
@@ -414,6 +456,7 @@ struct UserProfile: Codable, Identifiable, Equatable {
         try container.encode(includeEmojis, forKey: .includeEmojis)
         try container.encodeIfPresent(customPrompt, forKey: .customPrompt)
         try container.encodeIfPresent(language, forKey: .language)
+        try container.encodeIfPresent(modelProvider, forKey: .modelProvider)
 
         // Encode dates as ISO8601 strings
         let dateFormatter = ISO8601DateFormatter()

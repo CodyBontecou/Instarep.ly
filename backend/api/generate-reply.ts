@@ -1,5 +1,4 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
-import OpenAI from 'openai';
 import { verifyJWT } from '../lib/auth';
 import { logUsageHistory } from '../lib/supabase';
 import {
@@ -9,11 +8,7 @@ import {
   getTotalAvailableCredits,
 } from '../lib/credit-system';
 import { checkRateLimit } from '../lib/redis';
-
-// Initialize OpenAI client
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+import { createLLMProvider, LLMProviderType } from '../lib/llm-providers';
 
 // Device-based rate limiting configuration (ISO-128: Now using distributed Redis)
 const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
@@ -23,6 +18,7 @@ interface ReplyRequest {
   comment: string;
   deviceId?: string;
   language?: string; // Language code (e.g., "es", "fr", "en")
+  modelProvider?: LLMProviderType; // Optional: gemini (default), openai, anthropic
   settings?: {
     preset?: string;
     maxLength?: number;
@@ -202,21 +198,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     console.log(`[Generate Reply] Language: ${languageName} (${body.language || 'default'})`);
 
-    // Call OpenAI API
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
-      messages: [
-        { role: 'system', content: systemPrompt },
-        {
-          role: 'user',
-          content: `Generate a reply to this comment in ${languageName}: "${body.comment}"`,
-        },
-      ],
-      max_tokens: 150,
+    // Get LLM provider (defaults to Gemini if not specified)
+    const providerType = body.modelProvider || 'gemini';
+    console.log(`[Generate Reply] Using LLM provider: ${providerType}`);
+
+    const llmProvider = createLLMProvider(providerType);
+
+    // Call LLM provider
+    const llmResponse = await llmProvider.generateCompletion({
+      systemPrompt,
+      userPrompt: `Generate a reply to this comment in ${languageName}: "${body.comment}"`,
+      maxTokens: 150,
       temperature: 0.7,
     });
 
-    const reply = completion.choices[0]?.message?.content?.trim();
+    const reply = llmResponse.content.trim();
 
     if (!reply) {
       throw new Error('No reply generated');
@@ -241,7 +237,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     await logUsageHistory({
       userId,
       endpoint: '/api/generate-reply',
-      tokensUsed: completion.usage?.total_tokens,
+      tokensUsed: llmResponse.usage?.totalTokens,
       deviceId: body.deviceId,
       ipAddress: (req.headers['x-forwarded-for'] as string) || undefined,
       userAgent: req.headers['user-agent'],
@@ -262,9 +258,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({
       reply,
       usage: {
-        promptTokens: completion.usage?.prompt_tokens,
-        completionTokens: completion.usage?.completion_tokens,
-        totalTokens: completion.usage?.total_tokens,
+        promptTokens: llmResponse.usage?.promptTokens,
+        completionTokens: llmResponse.usage?.completionTokens,
+        totalTokens: llmResponse.usage?.totalTokens,
       },
       creditBalance: updatedStats.creditBalance,
       dailyFreeRemaining: getDailyFreeRemaining(updatedStats),
@@ -283,14 +279,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         userAgent: req.headers['user-agent'],
         success: false,
         errorMessage: error instanceof Error ? error.message : 'Unknown error',
-      });
-    }
-
-    // Handle OpenAI specific errors
-    if (error instanceof OpenAI.APIError) {
-      return res.status(error.status || 500).json({
-        error: 'OpenAI API error',
-        message: error.message,
       });
     }
 

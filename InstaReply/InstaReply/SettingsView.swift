@@ -204,7 +204,7 @@ struct SettingsView: View {
     @State private var showLanguagePicker = false
 
     private let storage = AppGroupStorage.shared
-    private let openAI = OpenAIService.shared
+    private let llmService = LLMService.shared
     private let authService = AuthService.shared
     private let permissionsChecker = KeyboardPermissionsChecker.shared
 
@@ -272,6 +272,24 @@ struct SettingsView: View {
                                 subtitle: "Ideas, bugs & feature requests",
                                 action: { showingFeedback = true }
                             )
+                        }
+                    }
+
+                    // Advanced Settings
+                    VStack(alignment: .leading, spacing: 12) {
+                        SettingsSectionHeader(title: "Advanced")
+
+                        SettingsCard {
+                            NavigationLink(destination: ModelSettingsView()) {
+                                SettingsRow(
+                                    icon: "brain.head.profile",
+                                    iconColor: .purple,
+                                    title: "AI Model",
+                                    subtitle: "Choose your preferred AI provider"
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundColor(.primary)
                         }
                     }
 

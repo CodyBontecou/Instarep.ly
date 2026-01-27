@@ -1,14 +1,14 @@
 //
-//  OpenAIService.swift
+//  LLMService.swift
 //  Instarep.ly
 //
-//  Service for interacting with OpenAI's ChatGPT API
+//  Service for interacting with LLM providers (Gemini, OpenAI, Anthropic)
 //
 
 import Foundation
 
-class OpenAIService {
-    static let shared = OpenAIService()
+class LLMService {
+    static let shared = LLMService()
 
     private let storage = AppGroupStorage.shared
 
@@ -21,7 +21,7 @@ class OpenAIService {
         let errorCode = errorResponse.error.lowercased()
 
         // Log actual error for debugging
-        print("[OPENAI ERROR] \(errorResponse.error): \(errorResponse.message ?? "")")
+        print("[LLM ERROR] \(errorResponse.error): \(errorResponse.message ?? "")")
 
         switch errorCode {
         case "insufficient_credits":
@@ -56,26 +56,35 @@ class OpenAIService {
         // Use provided settings, or check for active profile, or get from storage
         let replySettings: ReplySettings
         let profileLanguage: String?
+        let modelProvider: String?
 
         if let providedSettings = settings {
             replySettings = providedSettings
             profileLanguage = nil // Will use global language setting
+            modelProvider = storage.getSelectedModelProvider() // Global model provider setting
         } else if let activeProfileId = storage.getActiveProfileId(),
                   let cachedProfiles = await storage.getCachedProfiles(),
                   let activeProfile = cachedProfiles.first(where: { $0.id == activeProfileId }) {
             // Use active profile settings
             replySettings = activeProfile.toReplySettings()
             profileLanguage = activeProfile.language
-            print("✅ Using active profile: \(activeProfile.name) with language: \(profileLanguage ?? "default")")
+            modelProvider = activeProfile.modelProvider ?? storage.getSelectedModelProvider()
+            print("✅ Using active profile: \(activeProfile.name) with language: \(profileLanguage ?? "default"), model: \(modelProvider ?? "default (Gemini)")")
         } else {
             // Fallback to stored settings
             replySettings = storage.getSettings()
             profileLanguage = nil
+            modelProvider = storage.getSelectedModelProvider()
             print("⚠️ No active profile, using stored settings")
         }
 
         // Use backend API
-        let reply = try await generateReplyViaBackend(for: comment, settings: replySettings, profileLanguage: profileLanguage)
+        let reply = try await generateReplyViaBackend(
+            for: comment,
+            settings: replySettings,
+            profileLanguage: profileLanguage,
+            modelProvider: modelProvider
+        )
 
         // Save for history
         storage.saveLastReply(reply, for: comment)
@@ -89,13 +98,14 @@ class OpenAIService {
     private func generateReplyViaBackend(
         for comment: String,
         settings: ReplySettings,
-        profileLanguage: String? = nil
+        profileLanguage: String? = nil,
+        modelProvider: String? = nil
     ) async throws -> String {
         // Check if we're in a keyboard extension context and verify Full Access
         // Keyboard extensions cannot make network requests without Full Access
         if isKeyboardExtension() {
             guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
-                print("[OpenAI] Cannot make network request: Full Access not enabled")
+                print("[LLM] Cannot make network request: Full Access not enabled")
                 throw InstaReplyError.networkError("Full Access is required. Enable in Settings > Keyboard > Keyboards > InstaReply")
             }
         }
@@ -128,6 +138,7 @@ class OpenAIService {
             comment: comment,
             deviceId: deviceId,
             language: languageCode,
+            modelProvider: modelProvider, // nil = backend uses default (Gemini)
             settings: BackendReplyRequest.BackendSettings(
                 preset: settings.preset.rawValue,
                 maxLength: settings.maxLength,
@@ -150,7 +161,7 @@ class OpenAIService {
                 let (data, response) = try await APIClient.shared.dataTask(for: urlRequest, retries: 3)
 
                 guard let httpResponse = response as? HTTPURLResponse else {
-                    print("[OPENAI] Invalid HTTP response")
+                    print("[LLM] Invalid HTTP response")
                     throw InstaReplyError.unknownError
                 }
 
@@ -163,7 +174,7 @@ class OpenAIService {
             case 402:
                 // Insufficient credits (Payment Required)
                 if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
-                    print("[OPENAI] Insufficient credits: \(errorResponse.message ?? "")")
+                    print("[LLM] Insufficient credits: \(errorResponse.message ?? "")")
                     throw mapBackendError(errorResponse)
                 }
                 throw InstaReplyError.insufficientCredits(message: nil)
@@ -171,7 +182,7 @@ class OpenAIService {
             case 429:
                 // Rate limit exceeded (too many requests)
                 if let errorResponse = try? JSONDecoder().decode(BackendErrorResponse.self, from: data) {
-                    print("[OPENAI] Rate limit: \(errorResponse.message ?? "")")
+                    print("[LLM] Rate limit: \(errorResponse.message ?? "")")
                     throw mapBackendError(errorResponse)
                 }
                 throw InstaReplyError.rateLimitExceeded(retryAfter: nil)
@@ -195,7 +206,7 @@ class OpenAIService {
                 throw InstaReplyError.unknownError
                 }
             } onCancel: {
-                print("[OPENAI] generateReplyViaBackend cancelled")
+                print("[LLM] generateReplyViaBackend cancelled")
             }
         } catch let error as APIError {
             // Map APIClient errors to InstaReplyError

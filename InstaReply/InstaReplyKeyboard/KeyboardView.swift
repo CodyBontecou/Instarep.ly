@@ -49,7 +49,7 @@ struct KeyboardView: View {
     @Environment(\.openURL) private var openURL
 
     private let storage = AppGroupStorage.shared
-    private let openAI = OpenAIService.shared
+    private let llmService = LLMService.shared
 
     var body: some View {
         VStack(spacing: 0) {
@@ -282,7 +282,7 @@ struct KeyboardView: View {
         Task {
             do {
                 logger.info("Generating reply from clipboard: \(clipboardText.prefix(50))...")
-                let reply = try await openAI.generateReply(for: clipboardText)
+                let reply = try await llmService.generateReply(for: clipboardText)
 
                 await MainActor.run {
                     // Insert the reply into the text field

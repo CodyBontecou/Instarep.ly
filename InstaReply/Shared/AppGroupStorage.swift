@@ -403,4 +403,31 @@ class AppGroupStorage {
         userDefaults?.removeObject(forKey: "profiles_cache_timestamp")
         print("🗑️ AppGroupStorage: Cleared profiles cache")
     }
+
+    // MARK: - Model Provider Selection (Advanced Setting)
+
+    /// Save selected LLM provider (nil = use default, which is Gemini)
+    func saveSelectedModelProvider(_ provider: String?) {
+        if let provider = provider {
+            userDefaults?.set(provider, forKey: "selected_model_provider")
+        } else {
+            userDefaults?.removeObject(forKey: "selected_model_provider")
+        }
+    }
+
+    /// Get selected LLM provider (nil = use backend default, which is Gemini)
+    func getSelectedModelProvider() -> String? {
+        return userDefaults?.string(forKey: "selected_model_provider")
+    }
+
+    // MARK: - Language Selection
+
+    /// Save selected language
+    func saveSelectedLanguage(_ languageCode: String?) {
+        if let languageCode = languageCode {
+            userDefaults?.set(languageCode, forKey: "selected_language")
+        } else {
+            userDefaults?.removeObject(forKey: "selected_language")
+        }
+    }
 }

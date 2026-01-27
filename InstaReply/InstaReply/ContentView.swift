@@ -24,7 +24,7 @@ struct ContentView: View {
     @FocusState private var isTextEditorFocused: Bool
 
     private let storage = AppGroupStorage.shared
-    private let openAI = OpenAIService.shared
+    private let llmService = LLMService.shared
     private let profileService = ProfileService.shared
     @ObservedObject private var authService = AuthService.shared
 
@@ -264,7 +264,7 @@ struct ContentView: View {
 
         Task {
             do {
-                let reply = try await openAI.generateReply(for: testComment)
+                let reply = try await llmService.generateReply(for: testComment)
                 await MainActor.run {
                     generatedReply = reply
                     isGenerating = false

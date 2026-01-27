@@ -10,10 +10,8 @@
 		306138636266353436636130343864343934616661663437 /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 636437616262306136376132343463336231356134633165 /* LocalizationManager.swift */; };
 		5A080E937D3247A995EB286D /* APIConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = D30E5EE602A129CFE638F2A9 /* APIConfig.swift */; };
 		62055A5B2EB94F9E00D0930B /* InstaReplyKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 62055A542EB94F9E00D0930B /* InstaReplyKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		62055A672EB9509A00D0930B /* OpenAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A652EB9509A00D0930B /* OpenAIService.swift */; };
 		62055A682EB9509A00D0930B /* AppGroupStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A632EB9509A00D0930B /* AppGroupStorage.swift */; };
 		62055A692EB9509A00D0930B /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A642EB9509A00D0930B /* Models.swift */; };
-		62055A6A2EB9509A00D0930B /* OpenAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A652EB9509A00D0930B /* OpenAIService.swift */; };
 		62055A6B2EB9509A00D0930B /* AppGroupStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A632EB9509A00D0930B /* AppGroupStorage.swift */; };
 		62055A6C2EB9509A00D0930B /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A642EB9509A00D0930B /* Models.swift */; };
 		62055A6D2EB9509A00D0930B /* ColorExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A6E2EB9509A00D0930B /* ColorExtensions.swift */; };
@@ -33,6 +31,8 @@
 		DF9EDBE76F34DE431F1AAE21 /* KeyboardPermissionsChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */; };
 		F18575B7A296DA5DC8A5653B /* TokenManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68ED435385EF56BF0570EBE8 /* TokenManager.swift */; };
 		F944FA9F74A2BABD380443CB /* KeyboardPermissionsChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */; };
+		LLMSERVICE1001010101 /* LLMService.swift in Sources */ = {isa = PBXBuildFile; fileRef = LLMSERVICE0101010101 /* LLMService.swift */; };
+		LLMSERVICE2002020202 /* LLMService.swift in Sources */ = {isa = PBXBuildFile; fileRef = LLMSERVICE0101010101 /* LLMService.swift */; };
 		PROFSERVICE1001010101 /* ProfileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = PROFSERVICE0101010101 /* ProfileService.swift */; };
 		PROFSERVICE2002020202 /* ProfileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = PROFSERVICE0101010101 /* ProfileService.swift */; };
 /* End PBXBuildFile section */
@@ -66,7 +66,6 @@
 		62055A542EB94F9E00D0930B /* InstaReplyKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = InstaReplyKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		62055A632EB9509A00D0930B /* AppGroupStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroupStorage.swift; sourceTree = "<group>"; };
 		62055A642EB9509A00D0930B /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
-		62055A652EB9509A00D0930B /* OpenAIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIService.swift; sourceTree = "<group>"; };
 		62055A6E2EB9509A00D0930B /* ColorExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorExtensions.swift; sourceTree = "<group>"; };
 		62276D782EBA60E600046A1C /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		6289A6712EC0B32F00DFE9D5 /* SkeletonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkeletonView.swift; sourceTree = "<group>"; };
@@ -76,6 +75,7 @@
 		CE857284E0D04A96B3CCE593 /* SecureStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureStorage.swift; sourceTree = "<group>"; };
 		CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPermissionsChecker.swift; sourceTree = "<group>"; };
 		D30E5EE602A129CFE638F2A9 /* APIConfig.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = APIConfig.swift; sourceTree = "<group>"; };
+		LLMSERVICE0101010101 /* LLMService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMService.swift; sourceTree = "<group>"; };
 		PROFSERVICE0101010101 /* ProfileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -165,12 +165,12 @@
 				62055A6E2EB9509A00D0930B /* ColorExtensions.swift */,
 				62055A642EB9509A00D0930B /* Models.swift */,
 				636437616262306136376132343463336231356134633165 /* LocalizationManager.swift */,
-				62055A652EB9509A00D0930B /* OpenAIService.swift */,
 				CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */,
 				D30E5EE602A129CFE638F2A9 /* APIConfig.swift */,
 				68ED435385EF56BF0570EBE8 /* TokenManager.swift */,
 				APIFILE0101010101010101 /* APIClient.swift */,
 				PROFSERVICE0101010101 /* ProfileService.swift */,
+				LLMSERVICE0101010101 /* LLMService.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -303,7 +303,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				62055A672EB9509A00D0930B /* OpenAIService.swift in Sources */,
 				62055A682EB9509A00D0930B /* AppGroupStorage.swift in Sources */,
 				80A1743DE488902D8A4E6D78 /* TokenManager.swift in Sources */,
 				6C2490A05C25473BAEB2B880 /* SecureStorage.swift in Sources */,
@@ -315,6 +314,7 @@
 				D7727BB15FDA0F4BAA8940C2 /* APIConfig.swift in Sources */,
 				APIFILE1001010101010101 /* APIClient.swift in Sources */,
 				PROFSERVICE1001010101 /* ProfileService.swift in Sources */,
+				LLMSERVICE1001010101 /* LLMService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -322,7 +322,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				62055A6A2EB9509A00D0930B /* OpenAIService.swift in Sources */,
 				62055A6B2EB9509A00D0930B /* AppGroupStorage.swift in Sources */,
 				F18575B7A296DA5DC8A5653B /* TokenManager.swift in Sources */,
 				8D996F3648AD4EC7AEB2CDFF /* SecureStorage.swift in Sources */,
@@ -334,6 +333,7 @@
 				5A080E937D3247A995EB286D /* APIConfig.swift in Sources */,
 				APIFILE2002020202020202 /* APIClient.swift in Sources */,
 				PROFSERVICE2002020202 /* ProfileService.swift in Sources */,
+				LLMSERVICE2002020202 /* LLMService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -488,6 +488,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -526,6 +527,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -556,6 +558,7 @@
 				INFOPLIST_FILE = InstaReplyKeyboard/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = instarep.ly;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -587,6 +590,7 @@
 				INFOPLIST_FILE = InstaReplyKeyboard/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = instarep.ly;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
