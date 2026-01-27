@@ -274,12 +274,6 @@ struct KeyboardView: View {
             return
         }
 
-        // Check consent
-        guard storage.hasDataProcessingConsent() else {
-            errorMessage = "Please accept data processing consent in app settings"
-            return
-        }
-
         errorMessage = nil
         showSuccess = false
         showInsufficientCreditsError = false

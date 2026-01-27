@@ -503,7 +503,6 @@ enum InstaReplyError: LocalizedError {
     case rateLimitExceeded(retryAfter: Int?)
     case insufficientCredits(message: String?)
     case serverError
-    case consentRequired
     case emailVerificationRequired(String)
     case unknownError
 
@@ -524,8 +523,6 @@ enum InstaReplyError: LocalizedError {
             return message ?? "You have 0 credits remaining. Free credits reset at midnight UTC."
         case .serverError:
             return "Service temporarily unavailable. Try again later."
-        case .consentRequired:
-            return "AI generation requires consent. Enable in Settings > Privacy."
         case .emailVerificationRequired(let message):
             return message
         case .unknownError:

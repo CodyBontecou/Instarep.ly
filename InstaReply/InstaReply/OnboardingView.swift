@@ -44,8 +44,6 @@ struct OnboardingView: View {
         .background(Color.brandBackground)
         .onChange(of: hasCompletedOnboarding) { isCompleted in
             if isCompleted {
-                // Save consent preference when onboarding completes
-                storage.saveDataProcessingConsent(hasDataProcessingConsent)
                 // Reset the page tracker when onboarding is complete
                 currentPage = 0
             }
