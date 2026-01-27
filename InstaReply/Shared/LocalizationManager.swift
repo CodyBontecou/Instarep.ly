@@ -137,7 +137,7 @@ extension Bundle {
     }
 }
 
-class AnyLanguageBundle: Bundle {
+class AnyLanguageBundle: Bundle, @unchecked Sendable {
     override func localizedString(forKey key: String, value: String?, table tableName: String?) -> String {
         guard let path = objc_getAssociatedObject(self, &bundleKey) as? String,
               let bundle = Bundle(path: path) else {

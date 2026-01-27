@@ -68,34 +68,38 @@ class TokenManager {
         print("🔄 Access token expired, refreshing...")
 
         // Check if a refresh is already in progress
-        refreshLock.lock()
-        if let existingTask = refreshTask {
-            refreshLock.unlock()
+        let existingTask = refreshLock.withLock { () -> Task<String, Error>? in
+            if let task = refreshTask {
+                return task
+            }
+
+            // Start a new refresh task
+            let task = Task<String, Error> {
+                try await refreshAccessToken()
+            }
+            refreshTask = task
+            return nil
+        }
+
+        if let existingTask {
             #if DEBUG
             print("🔄 TokenManager: Waiting for existing refresh to complete...")
             #endif
             return try await existingTask.value
         }
 
-        // Start a new refresh task
-        let task = Task<String, Error> {
-            try await refreshAccessToken()
-        }
-        refreshTask = task
-        refreshLock.unlock()
-
         do {
-            let token = try await task.value
+            let token = try await refreshTask!.value
             // Clear the task on success
-            refreshLock.lock()
-            refreshTask = nil
-            refreshLock.unlock()
+            refreshLock.withLock {
+                refreshTask = nil
+            }
             return token
         } catch {
             // Clear the task on failure
-            refreshLock.lock()
-            refreshTask = nil
-            refreshLock.unlock()
+            refreshLock.withLock {
+                refreshTask = nil
+            }
             throw error
         }
     }

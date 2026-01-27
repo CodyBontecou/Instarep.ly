@@ -42,8 +42,8 @@ struct OnboardingView: View {
         .tabViewStyle(.page)
         .indexViewStyle(.page(backgroundDisplayMode: .always))
         .background(Color.brandBackground)
-        .onChange(of: hasCompletedOnboarding) { isCompleted in
-            if isCompleted {
+        .onChange(of: hasCompletedOnboarding) {
+            if hasCompletedOnboarding {
                 // Reset the page tracker when onboarding is complete
                 currentPage = 0
             }

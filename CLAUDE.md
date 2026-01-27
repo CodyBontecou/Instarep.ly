@@ -25,3 +25,5 @@ Essential Rules for iOS work with
 5. Keep conversations focused on single components. Don't ask to "refactor the whole app" Smaller scope = better results.
 
 6. Document what changed in session. End every major change with a markdown file explaining what broke, how it was fixed, and rollback steps.
+
+7. Increment version before every commit. Update MARKETING_VERSION in project.pbxproj (use Edit tool with replace_all=true to update all 4 configurations). Follow semantic versioning: patch for fixes (1.0.X), minor for features (1.X.0), major for breaking changes (X.0.0).

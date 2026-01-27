@@ -13,11 +13,11 @@ import GoogleSignIn
 @MainActor
 class AuthService: ObservableObject {
     static let shared = AuthService()
-    
+
     @Published private(set) var isAuthenticated = false
     @Published private(set) var currentUser: AuthUser?
     @Published private(set) var authToken: String?
-    
+
     private let keychain = KeychainHelper()
     private let storage = AppGroupStorage.shared
 
@@ -559,12 +559,15 @@ class AuthService: ObservableObject {
     // MARK: - Private Methods
     
     private func loadAuthToken() {
+        // Get storage token on main actor first
+        let storageToken = storage.getAuthToken()
+
         // Perform keychain operations asynchronously to avoid blocking main thread
         Task.detached(priority: .userInitiated) { [weak self] in
             guard let self = self else { return }
 
             // First try to get from keychain (more secure)
-            let token = self.keychain.retrieve(key: "auth_token") ?? self.storage.getAuthToken()
+            let token = self.keychain.retrieve(key: "auth_token") ?? storageToken
 
             await MainActor.run {
                 if let token = token {
@@ -585,12 +588,12 @@ class AuthService: ObservableObject {
 
 // MARK: - Keychain Helper
 
-private class KeychainHelper {
+private final class KeychainHelper: @unchecked Sendable {
     // IMPORTANT: Use same App Group as SecureStorage for consistency
     private let appGroupID = "group.com.bontecou.InstaReply"
     private let accessGroup = "group.com.bontecou.InstaReply"
 
-    func store(key: String, value: String) {
+    nonisolated func store(key: String, value: String) {
         let data = Data(value.utf8)
 
         print("🔐 KeychainHelper: Storing '\(key)' to App Group keychain")
@@ -619,7 +622,7 @@ private class KeychainHelper {
         }
     }
 
-    func retrieve(key: String) -> String? {
+    nonisolated func retrieve(key: String) -> String? {
         print("🔍 KeychainHelper: Retrieving '\(key)' from App Group keychain")
 
         let query: [String: Any] = [
@@ -650,7 +653,7 @@ private class KeychainHelper {
         return nil
     }
 
-    func delete(key: String) {
+    nonisolated func delete(key: String) {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: key,

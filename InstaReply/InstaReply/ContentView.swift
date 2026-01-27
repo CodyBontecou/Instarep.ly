@@ -208,31 +208,31 @@ struct ContentView: View {
                 .presentationDragIndicator(.visible)
             }
             .toast(isShowing: $showKeyboardReadyToast, message: "content.toast.keyboard_ready".localized, icon: "checkmark.circle.fill", duration: 3.0)
-            .onChange(of: isKeyboardReady) { newValue in
+            .onChange(of: isKeyboardReady) {
                 // Show toast when keyboard becomes ready and hasn't been shown before
-                if newValue && !storage.hasShownKeyboardReadyToast() {
+                if isKeyboardReady && !storage.hasShownKeyboardReadyToast() {
                     showKeyboardReadyToast = true
                     storage.markKeyboardReadyToastAsShown()
                 }
             }
-            .onChange(of: showSettingsFromDeepLink) { newValue in
+            .onChange(of: showSettingsFromDeepLink) {
                 // Show settings when deep link triggers it
-                if newValue {
+                if showSettingsFromDeepLink {
                     showingSettings = true
                     // Reset the binding
                     showSettingsFromDeepLink = false
                 }
             }
-            .onChange(of: showCreateProfileFromDeepLink) { newValue in
+            .onChange(of: showCreateProfileFromDeepLink) {
                 // Show settings when create profile deep link triggers it
-                if newValue {
+                if showCreateProfileFromDeepLink {
                     showingSettings = true
                     // showCreateProfileFromDeepLink will be handled by SettingsView
                 }
             }
-            .onChange(of: showProfilesFromDeepLink) { newValue in
+            .onChange(of: showProfilesFromDeepLink) {
                 // Show settings when profiles deep link triggers it
-                if newValue {
+                if showProfilesFromDeepLink {
                     showingSettings = true
                     // showProfilesFromDeepLink will be handled by SettingsView
                 }

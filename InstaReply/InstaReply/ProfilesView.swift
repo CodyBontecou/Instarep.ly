@@ -68,8 +68,8 @@ struct ProfilesView: View {
                 }
             }
         }
-        .onChange(of: showCreateProfileOnAppear) { newValue in
-            if newValue {
+        .onChange(of: showCreateProfileOnAppear) {
+            if showCreateProfileOnAppear {
                 showingCreateProfile = true
                 // Reset the binding
                 showCreateProfileOnAppear = false

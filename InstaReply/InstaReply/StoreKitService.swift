@@ -32,6 +32,16 @@ class StoreKitService: ObservableObject {
         updateListenerTask?.cancel()
     }
 
+    // MARK: - Receipt URL Helper
+
+    /// Legacy receipt URL accessor for server-side validation
+    /// Note: appStoreReceiptURL is deprecated in iOS 18, but still needed for server-side receipt validation
+    /// TODO: Consider migrating to AppTransaction.shared and Transaction.all for iOS 18+
+    @available(iOS, deprecated: 18.0, message: "Receipt-based validation maintained for server-side verification")
+    private var legacyReceiptURL: URL? {
+        return Bundle.main.appStoreReceiptURL
+    }
+
     // MARK: - Configuration
 
     func configure() async {
@@ -135,7 +145,7 @@ class StoreKitService: ObservableObject {
         }
 
         // Check receipt URL immediately
-        if let receiptURL = Bundle.main.appStoreReceiptURL {
+        if let receiptURL = legacyReceiptURL {
             print("[StoreKit] Receipt URL: \(receiptURL.path)")
             let fileExists = FileManager.default.fileExists(atPath: receiptURL.path)
             print("[StoreKit] Receipt file exists: \(fileExists)")
@@ -146,7 +156,7 @@ class StoreKitService: ObservableObject {
                 }
             }
         } else {
-            print("[StoreKit] ⚠️ Bundle.main.appStoreReceiptURL is nil")
+            print("[StoreKit] ⚠️ Receipt URL is nil")
         }
 
         // Wait a moment for receipt to be written to disk after sync
@@ -159,7 +169,7 @@ class StoreKitService: ObservableObject {
         let maxReceiptAttempts = 6
 
         while receiptAttempt < maxReceiptAttempts && receiptData == nil {
-            if let appStoreReceiptURL = Bundle.main.appStoreReceiptURL {
+            if let appStoreReceiptURL = legacyReceiptURL {
                 let fileExists = FileManager.default.fileExists(atPath: appStoreReceiptURL.path)
                 print("[StoreKit] Attempt \(receiptAttempt + 1): Receipt file exists: \(fileExists)")
 

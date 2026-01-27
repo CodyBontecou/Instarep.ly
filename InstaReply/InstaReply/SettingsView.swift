@@ -231,10 +231,9 @@ struct SettingsView: View {
 
                         SettingsCard {
                             VStack(spacing: 0) {
-                                NavigationLink(
-                                    destination: ProfilesView(showCreateProfileOnAppear: $showCreateProfileFromDeepLink),
-                                    isActive: $navigateToProfiles
-                                ) {
+                                Button {
+                                    navigateToProfiles = true
+                                } label: {
                                     SettingsRow(
                                         icon: "person.crop.rectangle.stack.fill",
                                         iconColor: .brandPrimary,
@@ -479,22 +478,25 @@ struct SettingsView: View {
                     }
                 }
             }
-            .onChange(of: showCreateProfileFromDeepLink) { newValue in
-                if newValue {
+            .onChange(of: showCreateProfileFromDeepLink) {
+                if showCreateProfileFromDeepLink {
                     // Navigate to profiles when deep link triggers it
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                         navigateToProfiles = true
                     }
                 }
             }
-            .onChange(of: showProfilesFromDeepLink) { newValue in
-                if newValue {
+            .onChange(of: showProfilesFromDeepLink) {
+                if showProfilesFromDeepLink {
                     // Navigate to profiles when deep link triggers it
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                         navigateToProfiles = true
                         showProfilesFromDeepLink = false
                     }
                 }
+            }
+            .navigationDestination(isPresented: $navigateToProfiles) {
+                ProfilesView(showCreateProfileOnAppear: $showCreateProfileFromDeepLink)
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
                 // Refresh permissions status when user returns from Settings
