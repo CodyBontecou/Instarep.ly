@@ -71,3 +71,4 @@ ${stack}
             console.log(`Created issue #${issue.data.number}`);
 
   # Claude will automatically respond to the @claude mention via the separate workflow
+
