@@ -21,11 +21,15 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
-      id-token: write
     
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
       - name: Set error context
         id: context
@@ -54,45 +58,84 @@ jobs:
             });
             core.setOutput('number', issue.data.number);
 
-      - name: Run Claude to analyze and fix
-        uses: anthropics/claude-code-action@beta
+      - name: Analyze with Claude and update issue
+        uses: actions/github-script@v7
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ERROR_MSG: ${{ steps.context.outputs.error }}
+          ERROR_ENDPOINT: ${{ steps.context.outputs.endpoint }}
+          ERROR_STACK: ${{ steps.context.outputs.stack }}
+          ISSUE_NUMBER: ${{ steps.issue.outputs.number }}
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          allowed_tools: "Edit,Read,Bash,Write"
-          timeout_minutes: 15
-          direct_prompt: |
-            A production error occurred. Analyze and fix it.
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            
+            // Gather source files
+            const srcDir = 'backend-cloudflare/src';
+            let sources = '';
+            
+            function readDir(dir) {
+              if (!fs.existsSync(dir)) return;
+              for (const file of fs.readdirSync(dir)) {
+                const filePath = path.join(dir, file);
+                const stat = fs.statSync(filePath);
+                if (stat.isDirectory()) {
+                  readDir(filePath);
+                } else if (file.endsWith('.ts')) {
+                  sources += `\n\n--- ${filePath} ---\n${fs.readFileSync(filePath, 'utf8')}`;
+                }
+              }
+            }
+            readDir(srcDir);
+            
+            // Truncate if too long
+            if (sources.length > 80000) {
+              sources = sources.substring(0, 80000) + '\n... (truncated)';
+            }
+            
+            // Call Claude API
+            const response = await fetch('https://api.anthropic.com/v1/messages', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': process.env.ANTHROPIC_API_KEY,
+                'anthropic-version': '2023-06-01'
+              },
+              body: JSON.stringify({
+                model: 'claude-sonnet-4-20250514',
+                max_tokens: 4096,
+                messages: [{
+                  role: 'user',
+                  content: `You are analyzing a production error in a Cloudflare Workers backend.
 
-            **Endpoint:** ${{ steps.context.outputs.endpoint }}
-            **Error:** ${{ steps.context.outputs.error }}
-            **Stack:** ${{ steps.context.outputs.stack }}
+            ERROR: ${process.env.ERROR_MSG}
+            ENDPOINT: ${process.env.ERROR_ENDPOINT}
+            STACK: ${process.env.ERROR_STACK}
 
-            ## Instructions
-            1. Look in `backend-cloudflare/src/` for the relevant code
-            2. Find the root cause of the error
-            3. If you can confidently fix it, make the change
-            4. Create a commit with the fix
-            5. Be conservative - this is production code
+            SOURCE CODE:
+            ${sources}
 
-      - name: Create Pull Request
-        if: success()
-        uses: peter-evans/create-pull-request@v6
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          commit-message: "fix: auto-fix for ${{ steps.context.outputs.error }}"
-          title: "🤖 Auto-fix: ${{ steps.context.outputs.error }}"
-          body: |
-            ## Automated Fix
+            Analyze this error and provide:
+            1. **Root Cause**: What caused this error
+            2. **Location**: The exact file and line number
+            3. **Fix**: The code change needed (show before/after)
+            4. **Prevention**: How to prevent similar errors
 
-            Fixes #${{ steps.issue.outputs.number }}
-
-            **Error:** `${{ steps.context.outputs.error }}`
-            **Endpoint:** `${{ steps.context.outputs.endpoint }}`
-
-            ---
-            ⚠️ Review carefully before merging. This is an AI-generated fix.
-          branch: auto-fix/issue-${{ steps.issue.outputs.number }}
-          delete-branch: true
-          labels: |
-            auto-fix
-            needs-review
+            Format your response in clear markdown.`
+                }]
+              })
+            });
+            
+            const data = await response.json();
+            const analysis = data.content?.[0]?.text || 'Failed to analyze error';
+            
+            // Update the issue with Claude's analysis
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: parseInt(process.env.ISSUE_NUMBER),
+              body: `## 🤖 Claude's Analysis\n\n${analysis}\n\n---\n*To apply this fix, create a PR or ask @claude in a comment for help.*`
+            });
+            
+            console.log('Analysis posted to issue #' + process.env.ISSUE_NUMBER);
