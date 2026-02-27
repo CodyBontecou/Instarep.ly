@@ -5,46 +5,44 @@ on:
     types: [worker-error]
 
 jobs:
-  analyze-and-fix:
+  create-issue:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      pull-requests: write
-      id-token: write
+      issues: write
+    outputs:
+      issue_number: ${{ steps.create.outputs.issue_number }}
     
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Log error details
-        run: |
-          echo "## Error Report" >> $GITHUB_STEP_SUMMARY
-          echo "**Endpoint:** ${{ github.event.client_payload.endpoint }}" >> $GITHUB_STEP_SUMMARY
-          echo "**Error:** ${{ github.event.client_payload.error }}" >> $GITHUB_STEP_SUMMARY
-          echo "**Timestamp:** ${{ github.event.client_payload.timestamp }}" >> $GITHUB_STEP_SUMMARY
-
-      - name: Analyze and fix with Claude
-        uses: anthropics/claude-code-action@beta
+      - name: Create issue for error
+        id: create
+        uses: actions/github-script@v7
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          direct_prompt: |
-            An error occurred in our Cloudflare Worker. Please analyze and attempt to fix it.
+          script: |
+            const issue = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `🚨 Worker Error: ${context.payload.client_payload.error.substring(0, 50)}`,
+              body: `## Production Error Report
 
-            ## Error Details
-            - **Endpoint:** ${{ github.event.client_payload.endpoint }}
-            - **Error Message:** ${{ github.event.client_payload.error }}
-            - **Stack Trace:** 
-            ```
-            ${{ github.event.client_payload.stack }}
-            ```
+**Endpoint:** \`${context.payload.client_payload.endpoint}\`
+**Time:** ${context.payload.client_payload.timestamp}
 
-            ## Instructions
-            1. Find the relevant source file in `backend-cloudflare/src/`
-            2. Analyze the error and understand the root cause
-            3. If you can confidently fix it, make the fix
-            4. If the fix is non-trivial or risky, just add a TODO comment explaining the issue
-            5. Create a commit with the fix
+### Error Message
+\`\`\`
+${context.payload.client_payload.error}
+\`\`\`
 
-            Focus on the `backend-cloudflare/` directory. Be conservative - only fix if you're confident.
-          allowed_tools: "Edit,Read,Bash,Write"
-          timeout_minutes: 10
+### Stack Trace
+\`\`\`
+${context.payload.client_payload.stack}
+\`\`\`
+
+---
+@claude please analyze this error and suggest a fix. Look in \`backend-cloudflare/src/\` for the relevant code.
+`,
+              labels: ['bug', 'auto-triage']
+            });
+            core.setOutput('issue_number', issue.data.number);
+            console.log(`Created issue #${issue.data.number}`);
+
+  # Claude will automatically respond to the @claude mention via the separate workflow
