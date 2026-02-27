@@ -166,7 +166,7 @@ export async function generateReplyRoute(c: Context<{ Bindings: Env }>): Promise
     const provider: LLMProvider = modelProvider || getDefaultProvider(c.env);
 
     // Build system prompt
-    const systemPrompt = buildSystemPrompt(effectiveProfile, language || profile?.language);
+    const systemPrompt = buildSystemPrompt(effectiveProfile, language || profile?.language || 'en');
 
     // Generate reply
     const result = await generateReply(c.env, provider, {
