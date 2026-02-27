@@ -9,33 +9,90 @@ on:
         description: 'Error message'
         required: true
         default: 'Test error'
+      endpoint:
+        description: 'Endpoint'
+        required: false
+        default: 'unknown'
 
 jobs:
-  create-issue:
+  create-issue-and-fix:
     runs-on: ubuntu-latest
     permissions:
+      contents: write
+      pull-requests: write
       issues: write
+      id-token: write
     
     steps:
-      - name: Debug event
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set error context
+        id: context
         run: |
-          echo "Event name: ${{ github.event_name }}"
-          echo "Event action: ${{ github.event.action }}"
-          
-      - name: Create issue for error
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            echo "error=${{ github.event.client_payload.error }}" >> $GITHUB_OUTPUT
+            echo "endpoint=${{ github.event.client_payload.endpoint }}" >> $GITHUB_OUTPUT
+            echo "stack=${{ github.event.client_payload.stack }}" >> $GITHUB_OUTPUT
+          else
+            echo "error=${{ github.event.inputs.error_message }}" >> $GITHUB_OUTPUT
+            echo "endpoint=${{ github.event.inputs.endpoint }}" >> $GITHUB_OUTPUT
+            echo "stack=No stack trace" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create issue for tracking
+        id: issue
         uses: actions/github-script@v7
-        env:
-          ERROR_MSG: ${{ github.event.client_payload.error || github.event.inputs.error_message || 'Unknown error' }}
-          ENDPOINT: ${{ github.event.client_payload.endpoint || 'unknown' }}
         with:
           script: |
-            const error = process.env.ERROR_MSG;
-            const endpoint = process.env.ENDPOINT;
-            
-            await github.rest.issues.create({
+            const issue = await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              title: `🚨 Error: ${error.substring(0, 50)}`,
-              body: `## Error Report\n\n**Endpoint:** ${endpoint}\n**Error:** ${error}\n\n---\n@claude please analyze this error.`,
+              title: `🚨 Error: ${{ steps.context.outputs.error }}`.substring(0, 80),
+              body: `## Production Error\n\n**Endpoint:** \`${{ steps.context.outputs.endpoint }}\`\n\n**Error:**\n\`\`\`\n${{ steps.context.outputs.error }}\n\`\`\`\n\n**Stack:**\n\`\`\`\n${{ steps.context.outputs.stack }}\n\`\`\`\n\n---\n🤖 Claude is analyzing this error...`,
               labels: ['bug', 'auto-triage']
             });
+            core.setOutput('number', issue.data.number);
+
+      - name: Run Claude to analyze and fix
+        uses: anthropics/claude-code-action@beta
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          allowed_tools: "Edit,Read,Bash,Write"
+          timeout_minutes: 15
+          direct_prompt: |
+            A production error occurred. Analyze and fix it.
+
+            **Endpoint:** ${{ steps.context.outputs.endpoint }}
+            **Error:** ${{ steps.context.outputs.error }}
+            **Stack:** ${{ steps.context.outputs.stack }}
+
+            ## Instructions
+            1. Look in `backend-cloudflare/src/` for the relevant code
+            2. Find the root cause of the error
+            3. If you can confidently fix it, make the change
+            4. Create a commit with the fix
+            5. Be conservative - this is production code
+
+      - name: Create Pull Request
+        if: success()
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "fix: auto-fix for ${{ steps.context.outputs.error }}"
+          title: "🤖 Auto-fix: ${{ steps.context.outputs.error }}"
+          body: |
+            ## Automated Fix
+
+            Fixes #${{ steps.issue.outputs.number }}
+
+            **Error:** `${{ steps.context.outputs.error }}`
+            **Endpoint:** `${{ steps.context.outputs.endpoint }}`
+
+            ---
+            ⚠️ Review carefully before merging. This is an AI-generated fix.
+          branch: auto-fix/issue-${{ steps.issue.outputs.number }}
+          delete-branch: true
+          labels: |
+            auto-fix
+            needs-review
