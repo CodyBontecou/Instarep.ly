@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { Env } from './types';
+import { alertError } from './lib/alerts';
 
 // Import route handlers
 import { authRoutes } from './routes/auth';
@@ -49,8 +50,26 @@ app.notFound((c) => {
 });
 
 // Error handler
-app.onError((err, c) => {
+app.onError(async (err, c) => {
   console.error('Unhandled error:', err);
+
+  // Send alert if NTFY_TOPIC is configured
+  if (c.env.NTFY_TOPIC) {
+    const context = `${c.req.method} ${c.req.path}`;
+    
+    // GitHub auto-fix options (optional)
+    const githubOptions = c.env.GITHUB_TOKEN && c.env.GITHUB_REPO_OWNER && c.env.GITHUB_REPO_NAME
+      ? {
+          token: c.env.GITHUB_TOKEN,
+          owner: c.env.GITHUB_REPO_OWNER,
+          repo: c.env.GITHUB_REPO_NAME,
+        }
+      : undefined;
+
+    // Use waitUntil to not block the response
+    c.executionCtx.waitUntil(alertError(err, c.env.NTFY_TOPIC, context, githubOptions));
+  }
+
   return c.json({ error: 'Internal Server Error' }, 500);
 });
 

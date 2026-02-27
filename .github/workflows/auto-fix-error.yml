@@ -1,3 +1,4 @@
+# Triggered by repository_dispatch from Cloudflare Worker errors
 name: Auto-Fix Error with Claude
 
 on:

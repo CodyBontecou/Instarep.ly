@@ -11,7 +11,7 @@ class ProfileService {
     static let shared = ProfileService()
 
     private let storage = AppGroupStorage.shared
-    private let baseURL = "https://instareply-backend.vercel.app/api"
+    private let baseURL = "\(APIConfig.baseURL)/api"
 
     // URLSession with timeout configuration
     private lazy var urlSession: URLSession = {

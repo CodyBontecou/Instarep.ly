@@ -234,7 +234,7 @@ class StoreKitService: ObservableObject {
         }
 
         do {
-            let url = URL(string: "https://instareply-backend.vercel.app/api/credit-purchase")!
+            let url = APIConfig.endpoint("/api/credit-purchase")
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")

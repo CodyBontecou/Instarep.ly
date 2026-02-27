@@ -19,3 +19,13 @@ APPLE_SHARED_SECRET=your-apple-shared-secret
 
 # Cron protection
 CRON_SECRET=your-cron-secret
+
+# Alerting (optional - get push notifications on errors)
+# Create a topic at ntfy.sh and put it here
+NTFY_TOPIC=your-secret-topic-name
+
+# GitHub Auto-Fix (optional - triggers Claude to analyze and fix errors)
+# Create a fine-grained PAT with repo:contents and repo:pull_requests permissions
+GITHUB_TOKEN=github_pat_xxxx
+GITHUB_REPO_OWNER=codybontecou
+GITHUB_REPO_NAME=Instarep.ly

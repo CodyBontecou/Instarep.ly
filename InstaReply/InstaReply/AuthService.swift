@@ -67,12 +67,14 @@ class AuthService: ObservableObject {
         // Store refresh token if available
         if let refreshToken = authResponse.refreshToken {
             keychain.store(key: "refresh_token", value: refreshToken)
+            storage.saveRefreshToken(refreshToken)
         }
 
         // Store token expiry if available
         if let expiryDate = authResponse.expirationDate {
             let expiryTimestamp = expiryDate.timeIntervalSince1970
             keychain.store(key: "token_expiry", value: String(expiryTimestamp))
+            storage.saveTokenExpiration(expiryDate)
         }
 
         return authResponse
@@ -188,12 +190,14 @@ class AuthService: ObservableObject {
         // Store refresh token if available
         if let refreshToken = authResponse.refreshToken {
             keychain.store(key: "refresh_token", value: refreshToken)
+            storage.saveRefreshToken(refreshToken)
         }
 
         // Store token expiry if available
         if let expiryDate = authResponse.expirationDate {
             let expiryTimestamp = expiryDate.timeIntervalSince1970
             keychain.store(key: "token_expiry", value: String(expiryTimestamp))
+            storage.saveTokenExpiration(expiryDate)
         }
 
         return authResponse
@@ -245,12 +249,14 @@ class AuthService: ObservableObject {
         // Store refresh token if available
         if let refreshToken = authResponse.refreshToken {
             keychain.store(key: "refresh_token", value: refreshToken)
+            storage.saveRefreshToken(refreshToken)
         }
 
         // Store token expiry if available
         if let expiryDate = authResponse.expirationDate {
             let expiryTimestamp = expiryDate.timeIntervalSince1970
             keychain.store(key: "token_expiry", value: String(expiryTimestamp))
+            storage.saveTokenExpiration(expiryDate)
         }
 
         return authResponse
@@ -541,12 +547,14 @@ class AuthService: ObservableObject {
         // Update refresh token if a new one was provided
         if let newRefreshToken = authResponse.refreshToken {
             keychain.store(key: "refresh_token", value: newRefreshToken)
+            storage.saveRefreshToken(newRefreshToken)
         }
 
         // Update token expiry if available
         if let expiryDate = authResponse.expirationDate {
             let expiryTimestamp = expiryDate.timeIntervalSince1970
             keychain.store(key: "token_expiry", value: String(expiryTimestamp))
+            storage.saveTokenExpiration(expiryDate)
         }
 
         #if DEBUG

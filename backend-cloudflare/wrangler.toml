@@ -20,6 +20,7 @@ binding = "RATE_LIMIT_KV"
 id = "43c06d2198eb4e55823c962132fbedd7"
 
 # Environment variables (secrets set via wrangler secret put)
+# Run: wrangler secret put NTFY_TOPIC
 [vars]
 ENVIRONMENT = "production"
 

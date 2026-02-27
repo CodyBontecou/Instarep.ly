@@ -575,6 +575,8 @@ struct StatisticsCard: View {
             return
         }
 
+        // Clear error state before fetching
+        statsError = nil
         isLoading = true
         isFetchingStats = true
         Task {
@@ -583,15 +585,17 @@ struct StatisticsCard: View {
         }
     }
 
+    @MainActor
     private func fetchUserStatsAsync() async {
         do {
             #if DEBUG
             print("📊 ContentView: Starting to fetch user stats...")
             #endif
-            userStats = try await authService.getUserStats()
+            let stats = try await authService.getUserStats()
+            userStats = stats
             lastFetchTime = Date()
             #if DEBUG
-            print("📊 ContentView: Successfully fetched stats - creditBalance: \(userStats?.creditBalance ?? 0), totalAvailable: \(userStats?.totalCreditsAvailable ?? 0)")
+            print("📊 ContentView: Successfully fetched stats - creditBalance: \(stats.creditBalance), totalAvailable: \(stats.totalCreditsAvailable)")
             #endif
             statsError = nil
             isLoading = false

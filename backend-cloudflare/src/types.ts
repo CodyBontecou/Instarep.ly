@@ -23,6 +23,14 @@ export interface Env {
 
   // Environment
   ENVIRONMENT: string;
+
+  // Alerting (optional - errors still logged if not set)
+  NTFY_TOPIC?: string;
+
+  // GitHub auto-fix (optional - triggers Claude to analyze errors)
+  GITHUB_TOKEN?: string;
+  GITHUB_REPO_OWNER?: string;
+  GITHUB_REPO_NAME?: string;
 }
 
 // Hono context with environment bindings
