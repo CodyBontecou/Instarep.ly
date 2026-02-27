@@ -1,0 +1,30 @@
+{
+  "name": "instarep-ly-backend-cloudflare",
+  "version": "1.0.0",
+  "description": "Cloudflare Workers backend for Instarep.ly with D1 database",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:production": "wrangler deploy --env production",
+    "tail": "wrangler tail",
+    "types": "wrangler types",
+    "db:create": "wrangler d1 create instarep-ly-db",
+    "db:create:staging": "wrangler d1 create instarep-ly-db-staging",
+    "db:migrate": "wrangler d1 migrations apply instarep-ly-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply instarep-ly-db --remote",
+    "db:migrate:staging": "wrangler d1 migrations apply instarep-ly-db-staging --remote",
+    "db:shell": "wrangler d1 execute instarep-ly-db --local --command",
+    "db:shell:remote": "wrangler d1 execute instarep-ly-db --remote --command"
+  },
+  "dependencies": {
+    "hono": "^4.6.0",
+    "jose": "^5.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241127.0",
+    "typescript": "^5.5.0",
+    "wrangler": "^4.60.0"
+  }
+}

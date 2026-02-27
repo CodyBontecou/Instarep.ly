@@ -174,7 +174,7 @@ enum LLMProvider: String, Codable, CaseIterable, Identifiable {
         case .gemini:
             return "Gemini 2.5 Flash"
         case .openai:
-            return "GPT-4o-mini"
+            return "GPT-4o mini"
         case .anthropic:
             return "Claude 3.5 Haiku"
         }
