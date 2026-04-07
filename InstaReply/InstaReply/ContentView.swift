@@ -28,18 +28,22 @@ struct ContentView: View {
     private let profileService = ProfileService.shared
     @ObservedObject private var authService = AuthService.shared
 
+    private var hasValidBackendSession: Bool {
+        authService.isAuthenticated && storage.hasAuthToken() && storage.hasRefreshToken()
+    }
+
     private var canGenerateReply: Bool {
-        return storage.hasAuthToken()
+        return hasValidBackendSession
     }
 
     private var isKeyboardReady: Bool {
-        return storage.hasAuthToken()
+        return hasValidBackendSession
     }
 
     var body: some View {
         Group {
-            if !authService.isAuthenticated {
-                // Backend mode requires authentication
+            if !hasValidBackendSession {
+                // Backend mode requires a complete authenticated session
                 AuthView()
             } else {
                 mainView
@@ -51,10 +55,13 @@ struct ContentView: View {
 
             // Short delay to ensure auth state is loaded
             try? await Task.sleep(nanoseconds: 300_000_000) // 300ms
+
+            // Validate token lifecycle and force sign-out on invalid sessions
+            await validateSessionIfNeeded()
             isInitialLoading = false
 
             // Ensure default profile exists for authenticated users
-            if authService.isAuthenticated {
+            if hasValidBackendSession {
                 try? await profileService.ensureDefaultProfileExists()
             }
 
@@ -254,6 +261,26 @@ struct ContentView: View {
                         .font(.subheadline)
                 }
             }
+        }
+    }
+
+    private func validateSessionIfNeeded() async {
+        guard authService.isAuthenticated else { return }
+
+        do {
+            _ = try await TokenManager.shared.getValidToken()
+        } catch let error as TokenManagerError {
+            switch error {
+            case .notAuthenticated, .invalidRefreshToken:
+                await MainActor.run {
+                    authService.signOut()
+                }
+            case .refreshFailed:
+                // Keep user signed in for transient network failures.
+                break
+            }
+        } catch {
+            // Non-token errors should not force sign-out here.
         }
     }
 

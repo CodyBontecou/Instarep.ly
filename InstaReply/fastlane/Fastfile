@@ -1,25 +1,141 @@
 # This file contains the fastlane.tools configuration
 # You can find the documentation at https://docs.fastlane.tools
-#
-# For a list of all available actions, check out
-#
-#     https://docs.fastlane.tools/actions
-#
-# For a list of all available plugins, check out
-#
-#     https://docs.fastlane.tools/plugins/available-plugins
-#
-
-# Uncomment the line if you want fastlane to automatically update itself
-# update_fastlane
 
 default_platform(:ios)
 
 platform :ios do
   desc "Push a new beta build to TestFlight"
   lane :beta do
-    increment_build_number(xcodeproj: "InstaReply.xcodeproj")
-    build_app(scheme: "InstaReply")
-    upload_to_testflight
+    api_key = app_store_connect_api_key(
+      key_id: "T7KGDK4Y4V",
+      issuer_id: "6c3b3640-c6bf-40a9-b6e5-57cda2c7776e",
+      key_filepath: "/Users/codybontecou/dev/AuthKey_T7KGDK4Y4V.p8"
+    )
+    
+    build_app(
+      scheme: "InstaReply",
+      export_method: "app-store",
+      xcargs: "-allowProvisioningUpdates"
+    )
+    
+    upload_to_testflight(
+      api_key: api_key,
+      skip_waiting_for_build_processing: true
+    )
+  end
+
+  desc "Build and upload to App Store Connect"
+  lane :release do
+    api_key = app_store_connect_api_key(
+      key_id: "T7KGDK4Y4V",
+      issuer_id: "6c3b3640-c6bf-40a9-b6e5-57cda2c7776e",
+      key_filepath: "/Users/codybontecou/dev/AuthKey_T7KGDK4Y4V.p8"
+    )
+    
+    build_app(
+      scheme: "InstaReply",
+      export_method: "app-store",
+      xcargs: "-allowProvisioningUpdates"
+    )
+    
+    upload_to_app_store(
+      api_key: api_key,
+      skip_metadata: true,
+      skip_screenshots: true,
+      precheck_include_in_app_purchases: false
+    )
+  end
+
+  desc "Upload metadata only (no screenshots, no binary)"
+  lane :upload_metadata do
+    api_key = app_store_connect_api_key(
+      key_id: "T7KGDK4Y4V",
+      issuer_id: "6c3b3640-c6bf-40a9-b6e5-57cda2c7776e",
+      key_filepath: "/Users/codybontecou/dev/AuthKey_T7KGDK4Y4V.p8"
+    )
+    
+    upload_to_app_store(
+      api_key: api_key,
+      app_version: "1.2",
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      precheck_include_in_app_purchases: false,
+      force: true
+    )
+  end
+
+  desc "Upload metadata and screenshots (no binary)"
+  lane :upload_all do
+    api_key = app_store_connect_api_key(
+      key_id: "T7KGDK4Y4V",
+      issuer_id: "6c3b3640-c6bf-40a9-b6e5-57cda2c7776e",
+      key_filepath: "/Users/codybontecou/dev/AuthKey_T7KGDK4Y4V.p8"
+    )
+    
+    upload_to_app_store(
+      api_key: api_key,
+      skip_binary_upload: true,
+      skip_screenshots: true,  # Reuse existing screenshots from ASC
+      precheck_include_in_app_purchases: false
+    )
+  end
+
+  desc "Upload screenshots only"
+  lane :upload_screenshots do
+    api_key = app_store_connect_api_key(
+      key_id: "T7KGDK4Y4V",
+      issuer_id: "6c3b3640-c6bf-40a9-b6e5-57cda2c7776e",
+      key_filepath: "/Users/codybontecou/dev/AuthKey_T7KGDK4Y4V.p8"
+    )
+    
+    upload_to_app_store(
+      api_key: api_key,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      precheck_include_in_app_purchases: false
+    )
+  end
+
+  desc "Get app info from App Store Connect"
+  lane :info do
+    api_key = app_store_connect_api_key(
+      key_id: "T7KGDK4Y4V",
+      issuer_id: "6c3b3640-c6bf-40a9-b6e5-57cda2c7776e",
+      key_filepath: "/Users/codybontecou/dev/AuthKey_T7KGDK4Y4V.p8"
+    )
+    
+    deliver(
+      api_key: api_key,
+      app_version: "1.1",
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_screenshots: true,
+      precheck_include_in_app_purchases: false,
+      force: true
+    )
+  end
+
+  desc "Submit for review"
+  lane :submit do
+    api_key = app_store_connect_api_key(
+      key_id: "T7KGDK4Y4V",
+      issuer_id: "6c3b3640-c6bf-40a9-b6e5-57cda2c7776e",
+      key_filepath: "/Users/codybontecou/dev/AuthKey_T7KGDK4Y4V.p8"
+    )
+    
+    upload_to_app_store(
+      api_key: api_key,
+      app_version: "1.2",
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_screenshots: true,
+      submit_for_review: true,
+      precheck_include_in_app_purchases: false,
+      force: true,
+      submission_information: {
+        export_compliance_uses_encryption: false,
+        add_id_info_uses_idfa: false
+      }
+    )
   end
 end

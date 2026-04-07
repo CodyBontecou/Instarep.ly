@@ -48,10 +48,11 @@ export async function creditPurchaseRoute(c: Context<{ Bindings: Env }>): Promis
       receiptData: receiptData || '',
     });
 
+    if (result.alreadyProcessed) {
+      return c.json({ error: 'Transaction already processed', creditBalance: result.creditBalance }, 409);
+    }
+
     if (!result.success) {
-      if (result.alreadyProcessed) {
-        return c.json({ error: 'Transaction already processed' }, 409);
-      }
       return c.json({ error: 'Failed to process purchase' }, 500);
     }
 

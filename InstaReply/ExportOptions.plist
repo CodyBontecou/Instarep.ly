@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>method</key>
+    <string>app-store-connect</string>
+    <key>teamID</key>
+    <string>67KC823C9A</string>
+    <key>signingStyle</key>
+    <string>manual</string>
+    <key>uploadSymbols</key>
+    <true/>
+    <key>provisioningProfiles</key>
+    <dict>
+        <key>com.bontecou.InstaReply</key>
+        <string>InstaReply App Store</string>
+        <key>com.bontecou.InstaReply.InstaReplyKeyboard</key>
+        <string>InstaReply Keyboard App Store</string>
+    </dict>
+    <key>destination</key>
+    <string>upload</string>
+</dict>
+</plist>

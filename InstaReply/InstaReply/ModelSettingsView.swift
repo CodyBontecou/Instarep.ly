@@ -16,7 +16,6 @@ struct ModelSettingsView: View {
     // Available providers with display information
     private let providers: [(id: String, name: String, description: String, icon: String, color: Color)] = [
         ("gemini", "Google Gemini", "Fast & efficient AI by Google", "sparkles", .blue),
-        ("openai", "OpenAI GPT", "Advanced language model by OpenAI", "brain.fill", .green),
         ("anthropic", "Claude", "Thoughtful AI by Anthropic", "lightbulb.fill", .orange)
     ]
 

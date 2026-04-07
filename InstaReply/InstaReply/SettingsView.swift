@@ -298,24 +298,6 @@ struct SettingsView: View {
 
                         SettingsCard {
                             VStack(spacing: 0) {
-                                Link(destination: URL(string: "https://openai.com/privacy")!) {
-                                    SettingsRow(
-                                        icon: "brain",
-                                        iconColor: .secondary,
-                                        title: "privacy.openai_policy".localized,
-                                        trailing: AnyView(
-                                            Image(systemName: "arrow.up.forward")
-                                                .font(.system(size: 12, weight: .semibold))
-                                                .foregroundColor(Color(.tertiaryLabel))
-                                        )
-                                    )
-                                }
-                                .buttonStyle(.plain)
-
-                                Divider()
-                                    .padding(.leading, 50)
-                                    .padding(.vertical, 12)
-
                                 Link(destination: URL(string: "https://isolated.tech/instareply/privacy")!) {
                                     SettingsRow(
                                         icon: "hand.raised.fill",

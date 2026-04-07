@@ -2,7 +2,7 @@
 //  LLMService.swift
 //  Instarep.ly
 //
-//  Service for interacting with LLM providers (Gemini, OpenAI, Anthropic)
+//  Service for interacting with LLM providers (Gemini, Anthropic)
 //
 
 import Foundation

@@ -13,6 +13,7 @@ import { creditPurchaseRoute } from './routes/credit-purchase';
 import { refreshRoute } from './routes/refresh';
 import { webhookRoutes } from './routes/webhooks';
 import { cronHandler } from './routes/cron';
+import { userDeleteRoute } from './routes/user-delete';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -43,6 +44,7 @@ app.post('/api/credit-purchase', creditPurchaseRoute);
 app.post('/api/refresh', refreshRoute);
 app.route('/api/webhooks', webhookRoutes);
 app.post('/api/cron/reset-credits', cronHandler);
+app.delete('/api/user/delete', userDeleteRoute);
 
 // 404 handler
 app.notFound((c) => {

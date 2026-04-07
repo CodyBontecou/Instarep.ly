@@ -125,41 +125,19 @@ struct InstaReplyApp: App {
         }
 
         // Supabase sends: access_token, refresh_token, expires_in, token_type, type
-        if let accessToken = parameters["access_token"] {
+        if let accessToken = parameters["access_token"], !accessToken.isEmpty {
             print("🔑 Access token received from email confirmation (length: \(accessToken.count))")
 
-            // Authenticate the user properly through AuthService
-            Task {
-                do {
-                    // Verify and exchange the token with our backend
-                    try await authenticateWithSupabaseToken(accessToken: accessToken)
-
-                    await MainActor.run {
-                        // Mark onboarding as complete
-                        hasCompletedOnboarding = true
-
-                        // Show success toast
-                        showToast(message: "Email confirmed successfully!")
-                        print("✅ Email confirmed and user authenticated successfully!")
-                    }
-                } catch {
-                    await MainActor.run {
-                        print("❌ Failed to authenticate with token: \(error)")
-                        showToast(message: "Email confirmed, but authentication failed. Please sign in.", isError: true)
-                    }
-                }
-            }
+            // IMPORTANT: This token is from Supabase email verification and should not be
+            // treated as an authenticated app session token. Route users back to sign-in.
+            AuthService.shared.signOut()
+            hasCompletedOnboarding = true
+            showToast(message: "Email confirmed. Please sign in to continue.")
+            print("✅ Email confirmed. Redirecting user to sign-in.")
         } else {
             print("❌ No access token in email confirmation URL")
             print("   Available parameters: \(parameters.keys.joined(separator: ", "))")
             showToast(message: "Invalid verification link. Please try again.", isError: true)
-        }
-    }
-
-    private func authenticateWithSupabaseToken(accessToken: String) async throws {
-        // Authenticate the user with the Supabase token
-        await MainActor.run {
-            AuthService.shared.authenticateWithSupabaseToken(accessToken)
         }
     }
 

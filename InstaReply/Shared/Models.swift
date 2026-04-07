@@ -164,7 +164,6 @@ enum ReplyStyle: String, Codable, CaseIterable {
 
 enum LLMProvider: String, Codable, CaseIterable, Identifiable {
     case gemini = "gemini"
-    case openai = "openai"
     case anthropic = "anthropic"
 
     var id: String { rawValue }
@@ -173,8 +172,6 @@ enum LLMProvider: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .gemini:
             return "Gemini 2.5 Flash"
-        case .openai:
-            return "GPT-4o mini"
         case .anthropic:
             return "Claude 3.5 Haiku"
         }
@@ -184,8 +181,6 @@ enum LLMProvider: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .gemini:
             return "Google's fast, efficient model (Default & Recommended)"
-        case .openai:
-            return "OpenAI's versatile GPT model"
         case .anthropic:
             return "Anthropic's thoughtful Claude model"
         }

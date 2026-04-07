@@ -23,6 +23,54 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Push a new beta build to TestFlight
 
+### ios release
+
+```sh
+[bundle exec] fastlane ios release
+```
+
+Build and upload to App Store Connect
+
+### ios upload_metadata
+
+```sh
+[bundle exec] fastlane ios upload_metadata
+```
+
+Upload metadata only (no screenshots, no binary)
+
+### ios upload_all
+
+```sh
+[bundle exec] fastlane ios upload_all
+```
+
+Upload metadata and screenshots (no binary)
+
+### ios upload_screenshots
+
+```sh
+[bundle exec] fastlane ios upload_screenshots
+```
+
+Upload screenshots only
+
+### ios info
+
+```sh
+[bundle exec] fastlane ios info
+```
+
+Get app info from App Store Connect
+
+### ios submit
+
+```sh
+[bundle exec] fastlane ios submit
+```
+
+Submit for review
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.

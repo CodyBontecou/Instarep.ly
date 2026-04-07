@@ -291,18 +291,6 @@ class AuthService: ObservableObject {
         }
     }
 
-    func authenticateWithSupabaseToken(_ token: String) {
-        // Save the token
-        self.authToken = token
-        self.isAuthenticated = true
-
-        // Store in keychain and app group storage
-        keychain.store(key: "auth_token", value: token)
-        storage.saveAuthToken(token)
-
-        print("✅ AuthService: User authenticated with Supabase token")
-    }
-
     func deleteAccount() async throws {
         // Get valid auth token (will refresh if expired)
         let token: String
@@ -565,29 +553,46 @@ class AuthService: ObservableObject {
     }
 
     // MARK: - Private Methods
-    
+
+    nonisolated private static func normalizedToken(_ value: String?) -> String? {
+        guard let value else { return nil }
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
     private func loadAuthToken() {
-        // Get storage token on main actor first
-        let storageToken = storage.getAuthToken()
+        let storageToken = Self.normalizedToken(storage.getAuthToken())
+        let storageRefreshToken = Self.normalizedToken(storage.getRefreshToken())
 
         // Perform keychain operations asynchronously to avoid blocking main thread
         Task.detached(priority: .userInitiated) { [weak self] in
             guard let self = self else { return }
 
-            // First try to get from keychain (more secure)
-            let token = self.keychain.retrieve(key: "auth_token") ?? storageToken
+            // Prefer keychain, fallback to shared storage
+            let keychainToken = Self.normalizedToken(self.keychain.retrieve(key: "auth_token"))
+            let keychainRefreshToken = Self.normalizedToken(self.keychain.retrieve(key: "refresh_token"))
+
+            let token = keychainToken ?? storageToken
+            let refreshToken = keychainRefreshToken ?? storageRefreshToken
 
             await MainActor.run {
-                if let token = token {
-                    self.authToken = token
-                    self.isAuthenticated = true
+                // We only consider a session valid when both tokens are present.
+                guard let token, refreshToken != nil else {
+                    self.authToken = nil
+                    self.currentUser = nil
+                    self.isAuthenticated = false
+                    return
+                }
 
-                    // If we got token from storage, also store in keychain for future use
-                    if self.keychain.retrieve(key: "auth_token") == nil {
-                        Task.detached {
-                            self.keychain.store(key: "auth_token", value: token)
-                        }
-                    }
+                self.authToken = token
+                self.isAuthenticated = true
+
+                // Keep storage and keychain in sync for extension/app reads.
+                if self.storage.getAuthToken() == nil {
+                    self.storage.saveAuthToken(token)
+                }
+                if self.storage.getRefreshToken() == nil, let refreshToken {
+                    self.storage.saveRefreshToken(refreshToken)
                 }
             }
         }

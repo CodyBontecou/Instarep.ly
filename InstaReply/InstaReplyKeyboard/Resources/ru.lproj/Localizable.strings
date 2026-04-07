@@ -7,14 +7,6 @@
 "language.title" = "Язык";
 "language.footer" = "Выберите предпочитаемый язык для приложения и ответов ИИ.";
 
-/* API Key Section */
-"api_key.title" = "API-ключ OpenAI";
-"api_key.placeholder" = "sk-...";
-"api_key.validate" = "Проверить и сохранить API-ключ";
-"api_key.success" = "Успешно! API-ключ действителен и сохранён.";
-"api_key.get_key" = "Получить API-ключ от OpenAI";
-"api_key.footer" = "Ваш API-ключ хранится безопасно и используется только для генерации ответов. Никогда никому не передаётся.";
-
 /* Keyboard Permissions */
 "permissions.title" = "Разрешения клавиатуры";
 "permissions.required" = "Требуется полный доступ";
@@ -69,10 +61,6 @@
 
 /* Privacy & Data */
 "privacy.title" = "Конфиденциальность и данные";
-"privacy.ai_generation" = "Генерация ответов с ИИ";
-"privacy.ai_generation.desc" = "Разрешить обработку комментариев через OpenAI";
-"privacy.consent_given" = "Согласие дано";
-"privacy.openai_policy" = "Политика конфиденциальности OpenAI";
 
 /* Legal */
 "legal.title" = "Правовая информация";
@@ -105,22 +93,12 @@
 "onboarding.full_access.feature3" = "Отображения статистики использования";
 "onboarding.privacy.title" = "Ваша конфиденциальность важна";
 "onboarding.privacy.point1" = "Мы никогда не сохраняем ваши нажатия клавиш";
-"onboarding.privacy.point2" = "Комментарии отправляются в OpenAI только для генерации ответов";
+"onboarding.privacy.point2" = "Комментарии отправляются в ИИ только для генерации ответов";
 "onboarding.privacy.point3" = "Ваши данные никогда не передаются и не продаются";
-"onboarding.data.title" = "Как мы обрабатываем ваши данные";
-"onboarding.data.comments.title" = "Комментарии";
-"onboarding.data.comments.description" = "Вставленные вами комментарии отправляются в API OpenAI для генерации ответов";
-"onboarding.data.privacy.title" = "Конфиденциальность";
-"onboarding.data.privacy.description" = "Мы не сохраняем ваши комментарии. Они обрабатываются в реальном времени и удаляются";
-"onboarding.data.keylogging.title" = "Без кейлоггинга";
-"onboarding.data.keylogging.description" = "Мы обрабатываем только текст, который вы явно вставляете. Без отслеживания нажатий клавиш";
-"onboarding.consent.title" = "Я понимаю и даю согласие";
-"onboarding.consent.description" = "Включив это, вы соглашаетесь на обработку вставленных вами комментариев через API OpenAI. [Узнать больше](https://openai.com/privacy)";
 "onboarding.final.title" = "Всё готово!";
 "onboarding.final.subtitle" = "Начните использовать InstaReply в любом приложении, переключившись на клавиатуру InstaReply.";
 "onboarding.final.privacy_notice" = "Мы обрабатываем только комментарии для генерации ответов. Прочитайте нашу [Политику конфиденциальности](https://isolated.tech/instareply/privacy), чтобы узнать больше.";
 "onboarding.final.button" = "Начать";
-"onboarding.final.consent_required" = "Пожалуйста, дайте согласие на предыдущей странице, чтобы продолжить";
 
 /* Auth View */
 "auth.welcome_title" = "Добро пожаловать в Instarep.ly";
@@ -165,15 +143,12 @@
 "keyboard.generate_button" = "Сгенерировать ответ";
 "keyboard.generating" = "Генерация...";
 "keyboard.success_message" = "Ответ вставлен!";
-"keyboard.consent_error" = "Генерация с ИИ требует согласия. Пожалуйста, включите в Настройки > Конфиденциальность и данные.";
 "keyboard.full_access.title" = "Требуется полный доступ";
 "keyboard.full_access.subtitle" = "Включите в Настройки > Клавиатура, чтобы разблокировать:";
 "keyboard.full_access.feature1" = "Статистику использования";
 "keyboard.full_access.feature2" = "Генерацию ответов с ИИ";
 "keyboard.full_access.feature3" = "Доступ к буферу обмена";
 "keyboard.full_access.instructions" = "Перейдите в: Настройки > Основные > Клавиатура > Клавиатуры > InstaReply";
-"keyboard.no_api_key.title" = "Требуется API-ключ";
-"keyboard.no_api_key.message" = "Пожалуйста, откройте приложение Instarep.ly и добавьте свой API-ключ OpenAI в Настройках.";
 "keyboard.not_authenticated.title" = "Требуется вход";
 "keyboard.not_authenticated.message" = "Пожалуйста, откройте приложение Instarep.ly и войдите, чтобы использовать ответы с ИИ.";
 
@@ -187,7 +162,6 @@
 "content.test_section.copy_button" = "Скопировать в буфер обмена";
 "content.status.ready" = "Клавиатура готова";
 "content.status.setup_required" = "Требуется настройка";
-"content.status.api_key_needed" = "Добавьте свой API-ключ OpenAI в Настройках, чтобы начать генерировать ответы.";
 "content.status.sign_in_needed" = "Войдите, чтобы начать генерировать ответы.";
 "content.status.ready_message" = "Ваша клавиатура готова к использованию! Переключитесь на неё в любом приложении.";
 "content.stats.title" = "Статистика использования";

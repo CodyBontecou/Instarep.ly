@@ -7,14 +7,6 @@
 "language.title" = "Sprache";
 "language.footer" = "Wählen Sie Ihre bevorzugte Sprache für die App und KI-Antworten.";
 
-/* API Key Section */
-"api_key.title" = "OpenAI API-Schlüssel";
-"api_key.placeholder" = "sk-...";
-"api_key.validate" = "API-Schlüssel validieren & speichern";
-"api_key.success" = "Erfolg! API-Schlüssel ist gültig und gespeichert.";
-"api_key.get_key" = "API-Schlüssel von OpenAI erhalten";
-"api_key.footer" = "Ihr API-Schlüssel wird sicher gespeichert und nur zum Generieren von Antworten verwendet. Wird niemals mit anderen geteilt.";
-
 /* Keyboard Permissions */
 "permissions.title" = "Tastatur-Berechtigungen";
 "permissions.required" = "Vollzugriff erforderlich";
@@ -69,10 +61,6 @@
 
 /* Privacy & Data */
 "privacy.title" = "Datenschutz & Daten";
-"privacy.ai_generation" = "KI-Antwortgenerierung";
-"privacy.ai_generation.desc" = "Kommentare von OpenAI verarbeiten lassen";
-"privacy.consent_given" = "Zustimmung erteilt";
-"privacy.openai_policy" = "OpenAI Datenschutzrichtlinie";
 
 /* Legal */
 "legal.title" = "Rechtliches";
@@ -105,22 +93,12 @@
 "onboarding.full_access.feature3" = "Ihre Nutzungsstatistiken anzeigen";
 "onboarding.privacy.title" = "Ihre Privatsphäre ist wichtig";
 "onboarding.privacy.point1" = "Wir speichern niemals Ihre Tastenanschläge";
-"onboarding.privacy.point2" = "Kommentare werden nur zur Antwortgenerierung an OpenAI gesendet";
+"onboarding.privacy.point2" = "Kommentare werden nur zur Antwortgenerierung an die KI gesendet";
 "onboarding.privacy.point3" = "Ihre Daten werden niemals geteilt oder verkauft";
-"onboarding.data.title" = "Wie wir Ihre Daten verarbeiten";
-"onboarding.data.comments.title" = "Kommentare";
-"onboarding.data.comments.description" = "Kommentare, die Sie einfügen, werden an die OpenAI-API gesendet, um Antworten zu generieren";
-"onboarding.data.privacy.title" = "Datenschutz";
-"onboarding.data.privacy.description" = "Wir speichern Ihre Kommentare nicht. Sie werden in Echtzeit verarbeitet und verworfen";
-"onboarding.data.keylogging.title" = "Kein Keylogging";
-"onboarding.data.keylogging.description" = "Wir verarbeiten nur Text, den Sie explizit einfügen. Keine Tastenanschlag-Verfolgung";
-"onboarding.consent.title" = "Ich verstehe und stimme zu";
-"onboarding.consent.description" = "Durch Aktivierung stimmen Sie zu, dass Ihre eingefügten Kommentare von der OpenAI-API verarbeitet werden. [Mehr erfahren](https://openai.com/privacy)";
 "onboarding.final.title" = "Alles bereit!";
 "onboarding.final.subtitle" = "Beginnen Sie mit der Verwendung von InstaReply in jeder App, indem Sie zur InstaReply-Tastatur wechseln.";
 "onboarding.final.privacy_notice" = "Wir verarbeiten nur Kommentare, um Antworten zu generieren. Lesen Sie unsere [Datenschutzrichtlinie](https://isolated.tech/instareply/privacy), um mehr zu erfahren.";
 "onboarding.final.button" = "Loslegen";
-"onboarding.final.consent_required" = "Bitte erteilen Sie auf der vorherigen Seite Ihre Zustimmung, um fortzufahren";
 
 /* Auth View */
 "auth.welcome_title" = "Willkommen bei Instarep.ly";
@@ -165,15 +143,12 @@
 "keyboard.generate_button" = "Antwort generieren";
 "keyboard.generating" = "Generiere...";
 "keyboard.success_message" = "Antwort eingefügt!";
-"keyboard.consent_error" = "KI-Generierung erfordert Zustimmung. Bitte aktivieren Sie in Einstellungen > Datenschutz & Daten.";
 "keyboard.full_access.title" = "Vollzugriff erforderlich";
 "keyboard.full_access.subtitle" = "Aktivieren Sie in Einstellungen > Tastatur, um freizuschalten:";
 "keyboard.full_access.feature1" = "Nutzungsstatistiken";
 "keyboard.full_access.feature2" = "KI-Antwortgenerierung";
 "keyboard.full_access.feature3" = "Zwischenablage-Zugriff";
 "keyboard.full_access.instructions" = "Gehen Sie zu: Einstellungen > Tastatur > Tastaturen > InstaReply";
-"keyboard.no_api_key.title" = "API-Schlüssel erforderlich";
-"keyboard.no_api_key.message" = "Bitte öffnen Sie die Instarep.ly-App und fügen Sie Ihren OpenAI-API-Schlüssel in den Einstellungen hinzu.";
 "keyboard.not_authenticated.title" = "Anmeldung erforderlich";
 "keyboard.not_authenticated.message" = "Bitte öffnen Sie die Instarep.ly-App und melden Sie sich an, um KI-Antworten zu nutzen.";
 
@@ -187,7 +162,6 @@
 "content.test_section.copy_button" = "In Zwischenablage kopieren";
 "content.status.ready" = "Tastatur bereit";
 "content.status.setup_required" = "Einrichtung erforderlich";
-"content.status.api_key_needed" = "Fügen Sie Ihren OpenAI-API-Schlüssel in den Einstellungen hinzu, um mit der Generierung von Antworten zu beginnen.";
 "content.status.sign_in_needed" = "Melden Sie sich an, um mit der Generierung von Antworten zu beginnen.";
 "content.status.ready_message" = "Ihre Tastatur ist einsatzbereit! Wechseln Sie in jeder App zu ihr.";
 "content.stats.title" = "Nutzungsstatistiken";

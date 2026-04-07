@@ -7,14 +7,6 @@
 "language.title" = "Langue";
 "language.footer" = "Choisissez votre langue préférée pour l'application et les réponses IA.";
 
-/* API Key Section */
-"api_key.title" = "Clé API OpenAI";
-"api_key.placeholder" = "sk-...";
-"api_key.validate" = "Valider et Enregistrer la Clé API";
-"api_key.success" = "Succès ! La clé API est valide et enregistrée.";
-"api_key.get_key" = "Obtenir une Clé API d'OpenAI";
-"api_key.footer" = "Votre clé API est stockée en toute sécurité et utilisée uniquement pour générer des réponses. Jamais partagée avec quiconque.";
-
 /* Keyboard Permissions */
 "permissions.title" = "Autorisations du Clavier";
 "permissions.required" = "Accès Complet Requis";
@@ -69,10 +61,6 @@
 
 /* Privacy & Data */
 "privacy.title" = "Confidentialité et Données";
-"privacy.ai_generation" = "Génération de Réponses par IA";
-"privacy.ai_generation.desc" = "Autoriser le traitement des commentaires par OpenAI";
-"privacy.consent_given" = "Consentement donné";
-"privacy.openai_policy" = "Politique de Confidentialité d'OpenAI";
 
 /* Legal */
 "legal.title" = "Légal";
@@ -105,22 +93,12 @@
 "onboarding.full_access.feature3" = "Afficher vos statistiques d'utilisation";
 "onboarding.privacy.title" = "Votre Vie Privée Compte";
 "onboarding.privacy.point1" = "Nous ne stockons jamais vos frappes";
-"onboarding.privacy.point2" = "Les commentaires ne sont envoyés à OpenAI que pour générer des réponses";
+"onboarding.privacy.point2" = "Les commentaires ne sont envoyés qu'à l'IA pour générer des réponses";
 "onboarding.privacy.point3" = "Vos données ne sont jamais partagées ni vendues";
-"onboarding.data.title" = "Comment Nous Traitons Vos Données";
-"onboarding.data.comments.title" = "Commentaires";
-"onboarding.data.comments.description" = "Les commentaires que vous collez sont envoyés à l'API d'OpenAI pour générer des réponses";
-"onboarding.data.privacy.title" = "Confidentialité";
-"onboarding.data.privacy.description" = "Nous ne stockons pas vos commentaires. Ils sont traités en temps réel et supprimés";
-"onboarding.data.keylogging.title" = "Pas d'Enregistrement";
-"onboarding.data.keylogging.description" = "Nous ne traitons que le texte que vous collez explicitement. Aucun suivi des frappes";
-"onboarding.consent.title" = "Je comprends et je consens";
-"onboarding.consent.description" = "En activant ceci, vous acceptez que vos commentaires collés soient traités par l'API d'OpenAI. [En savoir plus](https://openai.com/privacy)";
 "onboarding.final.title" = "Tout est Prêt !";
 "onboarding.final.subtitle" = "Commencez à utiliser InstaReply dans n'importe quelle application en passant au clavier InstaReply.";
 "onboarding.final.privacy_notice" = "Nous ne traitons que les commentaires pour générer des réponses. Lisez notre [Politique de Confidentialité](https://isolated.tech/instareply/privacy) pour en savoir plus.";
 "onboarding.final.button" = "Commencer";
-"onboarding.final.consent_required" = "Veuillez accorder votre consentement sur la page précédente pour continuer";
 
 /* Auth View */
 "auth.welcome_title" = "Bienvenue sur Instarep.ly";
@@ -165,15 +143,12 @@
 "keyboard.generate_button" = "Générer une Réponse";
 "keyboard.generating" = "Génération...";
 "keyboard.success_message" = "Réponse insérée !";
-"keyboard.consent_error" = "La génération par IA nécessite un consentement. Veuillez l'activer dans Réglages > Confidentialité et Données.";
 "keyboard.full_access.title" = "Accès Complet Requis";
 "keyboard.full_access.subtitle" = "Activez dans Réglages > Clavier pour débloquer :";
 "keyboard.full_access.feature1" = "Statistiques d'utilisation";
 "keyboard.full_access.feature2" = "Génération de réponses par IA";
 "keyboard.full_access.feature3" = "Accès au presse-papiers";
 "keyboard.full_access.instructions" = "Allez à : Réglages > Clavier > Claviers > InstaReply";
-"keyboard.no_api_key.title" = "Clé API Requise";
-"keyboard.no_api_key.message" = "Veuillez ouvrir l'application Instarep.ly et ajouter votre clé API OpenAI dans Réglages.";
 "keyboard.not_authenticated.title" = "Connexion Requise";
 "keyboard.not_authenticated.message" = "Veuillez ouvrir l'application Instarep.ly et vous connecter pour utiliser les réponses IA.";
 
@@ -188,7 +163,6 @@
 "content.test_section.copy_button" = "Copier dans le Presse-papiers";
 "content.status.ready" = "Clavier Prêt";
 "content.status.setup_required" = "Configuration Requise";
-"content.status.api_key_needed" = "Ajoutez votre clé API OpenAI dans Réglages pour commencer à générer des réponses.";
 "content.status.sign_in_needed" = "Connectez-vous pour commencer à générer des réponses.";
 "content.status.ready_message" = "Votre clavier est prêt à être utilisé ! Basculez vers lui dans n'importe quelle application.";
 "content.stats.title" = "Statistiques d'Utilisation";

@@ -10,42 +10,108 @@ import SwiftUI
 struct OnboardingView: View {
     @Binding var hasCompletedOnboarding: Bool
     @AppStorage("onboardingCurrentPage") private var currentPage = 0
-    @State private var hasDataProcessingConsent = false
 
-    private let storage = AppGroupStorage.shared
+    private let totalPages = 4
 
     var body: some View {
-        TabView(selection: $currentPage) {
-            // Page 1: Welcome
-            WelcomePage()
-                .tag(0)
+        ZStack {
+            OnboardingBackdrop()
 
-            // Page 2: Setup Instructions
-            SetupPage()
-                .tag(1)
+            VStack(spacing: 0) {
+                progressBar
+                    .padding(.top, 60)
+                    .padding(.horizontal, 24)
 
-            // Page 3: Full Access Explanation
-            FullAccessPage()
-                .tag(2)
+                TabView(selection: $currentPage) {
+                    WelcomePage()
+                        .tag(0)
 
-            // Page 4: Data Processing Consent
-            DataProcessingConsentView(hasConsented: $hasDataProcessingConsent)
-                .tag(3)
+                    SetupPage()
+                        .tag(1)
 
-            // Page 5: Get Started
-            GetStartedPage(
-                hasCompletedOnboarding: $hasCompletedOnboarding,
-                hasDataProcessingConsent: $hasDataProcessingConsent
-            )
-                .tag(4)
+                    FullAccessPage()
+                        .tag(2)
+
+                    GetStartedPage()
+                        .tag(3)
+                }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .animation(.spring(response: 0.42, dampingFraction: 0.82), value: currentPage)
+
+                navigationBar
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 50)
+            }
         }
-        .tabViewStyle(.page)
-        .indexViewStyle(.page(backgroundDisplayMode: .always))
-        .background(Color.brandBackground)
+        .onAppear {
+            currentPage = min(max(currentPage, 0), totalPages - 1)
+        }
         .onChange(of: hasCompletedOnboarding) {
             if hasCompletedOnboarding {
-                // Reset the page tracker when onboarding is complete
                 currentPage = 0
+            }
+        }
+    }
+
+    private var progressBar: some View {
+        HStack(spacing: 8) {
+            ForEach(0..<totalPages, id: \.self) { index in
+                Capsule()
+                    .fill(index <= currentPage ? OnboardingPalette.accent : OnboardingPalette.midGrey)
+                    .frame(height: 3)
+                    .animation(.spring(response: 0.3), value: currentPage)
+            }
+        }
+    }
+
+    private var navigationBar: some View {
+        HStack {
+            if currentPage > 0 {
+                Button {
+                    withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+                        currentPage -= 1
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 12, weight: .semibold))
+                        Text("BACK")
+                            .font(.onboardingMicro)
+                            .tracking(1.4)
+                    }
+                    .foregroundStyle(OnboardingPalette.textSecondary)
+                }
+            } else {
+                Color.clear
+                    .frame(width: 80, height: 1)
+            }
+
+            Spacer()
+
+            if currentPage < totalPages - 1 {
+                Button {
+                    withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+                        currentPage += 1
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Text("NEXT")
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 12, weight: .semibold))
+                    }
+                }
+                .buttonStyle(OnboardingPrimaryButtonStyle())
+            } else {
+                Button {
+                    hasCompletedOnboarding = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Text("onboarding.final.button".localized)
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 12, weight: .semibold))
+                    }
+                }
+                .buttonStyle(OnboardingPrimaryButtonStyle())
             }
         }
     }
@@ -53,112 +119,118 @@ struct OnboardingView: View {
 
 // MARK: - Welcome Page
 struct WelcomePage: View {
+    @State private var isLogoAnimating = false
+
     var body: some View {
-        VStack(spacing: 40) {
+        VStack(spacing: 32) {
             Spacer()
 
             Image("AppLogo")
                 .resizable()
-                .scaledToFit()
-                .frame(width: 120, height: 120)
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 110, height: 110)
+                .clipShape(RoundedRectangle(cornerRadius: 22))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 22)
+                        .stroke(OnboardingPalette.midGrey, lineWidth: 1)
+                }
+                .shadow(
+                    color: OnboardingPalette.accent.opacity(isLogoAnimating ? 0.32 : 0.12),
+                    radius: isLogoAnimating ? 18 : 8
+                )
+                .scaleEffect(isLogoAnimating ? 1.03 : 1)
+                .onAppear {
+                    withAnimation(.easeInOut(duration: 1.9).repeatForever(autoreverses: true)) {
+                        isLogoAnimating = true
+                    }
+                }
 
-            VStack(spacing: 16) {
+            VStack(spacing: 12) {
+                Text("ONBOARDING")
+                    .font(.onboardingMicro)
+                    .tracking(3)
+                    .foregroundStyle(OnboardingPalette.textMuted)
+
                 Text("onboarding.welcome.title".localized)
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
+                    .font(.onboardingDisplay)
+                    .foregroundStyle(OnboardingPalette.textPrimary)
                     .multilineTextAlignment(.center)
 
                 Text("onboarding.welcome.subtitle".localized)
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
+                    .font(.onboardingBody)
+                    .foregroundStyle(OnboardingPalette.textSecondary)
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
+                    .lineSpacing(6)
+                    .padding(.horizontal, 24)
             }
 
+            HStack(spacing: 16) {
+                ForEach(0..<3, id: \.self) { index in
+                    OnboardingSignalLine(delay: Double(index) * 0.2)
+                }
+            }
+            .padding(.top, 12)
+
+            Spacer()
             Spacer()
         }
-        .padding()
+        .padding(.horizontal, 24)
     }
 }
 
 // MARK: - Setup Page
 struct SetupPage: View {
     var body: some View {
-        VStack(spacing: 32) {
-            Spacer()
-
-            Image(systemName: "gearshape.fill")
-                .font(.system(size: 70))
-                .foregroundStyle(Color.brandMedium)
-                .symbolRenderingMode(.hierarchical)
-
-            VStack(spacing: 20) {
-                Text("onboarding.setup.title".localized)
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-
-                VStack(alignment: .leading, spacing: 20) {
-                    SetupStep(
-                        number: "1",
-                        text: "onboarding.setup.step1".localized
-                    )
-
-                    SetupStep(
-                        number: "2",
-                        text: "onboarding.setup.step2".localized
-                    )
-
-                    SetupStep(
-                        number: "3",
-                        text: "onboarding.setup.step3".localized
-                    )
-                }
-                .padding(.horizontal, 24)
+        OnboardingFeaturePage(
+            icon: "gearshape.fill",
+            eyebrow: "STEP 01",
+            title: "onboarding.setup.title".localized,
+            description: nil
+        ) {
+            VStack(alignment: .leading, spacing: 14) {
+                SetupStep(number: "1", text: "onboarding.setup.step1".localized)
+                SetupStep(number: "2", text: "onboarding.setup.step2".localized)
+                SetupStep(number: "3", text: "onboarding.setup.step3".localized)
             }
+            .padding(16)
+            .onboardingCard()
+            .padding(.horizontal, 24)
 
             Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     UIApplication.shared.open(url)
                 }
             } label: {
-                HStack {
+                HStack(spacing: 8) {
                     Image(systemName: "gear")
                     Text("onboarding.setup.open_settings".localized)
                 }
-                .font(.headline)
-                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
-                .padding()
-                .background(Color.brandPrimary)
-                .cornerRadius(12)
             }
-            .padding(.horizontal, 32)
-            .padding(.top, 20)
-
-            Spacer()
+            .buttonStyle(OnboardingPrimaryButtonStyle())
+            .padding(.horizontal, 24)
         }
-        .padding()
     }
 }
 
-// MARK: - Setup Step Component
+// MARK: - Setup Step
 struct SetupStep: View {
     let number: String
     let text: String
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
+        HStack(alignment: .top, spacing: 12) {
             Text(number)
-                .font(.title2)
-                .fontWeight(.bold)
-                .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
-                .background(Color.brandPrimary)
+                .font(.onboardingCaption)
+                .foregroundStyle(OnboardingPalette.black)
+                .frame(width: 28, height: 28)
+                .background(OnboardingPalette.accent)
                 .clipShape(Circle())
 
             Text(.init(text))
-                .font(.body)
-                .foregroundStyle(.primary)
+                .font(.onboardingBody)
+                .foregroundStyle(OnboardingPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -167,76 +239,39 @@ struct SetupStep: View {
 // MARK: - Full Access Page
 struct FullAccessPage: View {
     var body: some View {
-        VStack(spacing: 32) {
-            Spacer()
-
-            Image(systemName: "lock.open.fill")
-                .font(.system(size: 70))
-                .foregroundStyle(Color.brandMedium)
-                .symbolRenderingMode(.hierarchical)
-
-            VStack(spacing: 20) {
-                Text("onboarding.full_access.title".localized)
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-
-                Text("onboarding.full_access.subtitle".localized)
-                    .font(.body)
-                    .foregroundColor(.secondary)
-
-                VStack(alignment: .leading, spacing: 16) {
-                    OnboardingFeatureRow(icon: "sparkles", text: "onboarding.full_access.feature1".localized)
-                    OnboardingFeatureRow(icon: "doc.on.clipboard", text: "onboarding.full_access.feature2".localized)
-                    OnboardingFeatureRow(icon: "chart.bar", text: "onboarding.full_access.feature3".localized)
-                }
-                .padding(.horizontal, 24)
+        OnboardingFeaturePage(
+            icon: "lock.open.fill",
+            eyebrow: "STEP 02",
+            title: "onboarding.full_access.title".localized,
+            description: "onboarding.full_access.subtitle".localized
+        ) {
+            VStack(alignment: .leading, spacing: 12) {
+                OnboardingFeatureRow(icon: "sparkles", text: "onboarding.full_access.feature1".localized)
+                OnboardingFeatureRow(icon: "doc.on.clipboard", text: "onboarding.full_access.feature2".localized)
+                OnboardingFeatureRow(icon: "chart.bar", text: "onboarding.full_access.feature3".localized)
             }
+            .padding(16)
+            .onboardingCard()
+            .padding(.horizontal, 24)
 
-            VStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 10) {
                 Text("onboarding.privacy.title".localized)
-                    .font(.caption)
-                    .fontWeight(.semibold)
+                    .font(.onboardingMicro)
+                    .tracking(1)
+                    .foregroundStyle(OnboardingPalette.textMuted)
 
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "checkmark.shield.fill")
-                            .font(.caption2)
-                            .foregroundColor(.brandMedium)
-                        Text("onboarding.privacy.point1".localized)
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "checkmark.shield.fill")
-                            .font(.caption2)
-                            .foregroundColor(.brandMedium)
-                        Text("onboarding.privacy.point2".localized)
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "checkmark.shield.fill")
-                            .font(.caption2)
-                            .foregroundColor(.brandMedium)
-                        Text("onboarding.privacy.point3".localized)
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
-                }
-                .padding(.horizontal, 24)
+                PrivacyBullet(text: "onboarding.privacy.point1".localized)
+                PrivacyBullet(text: "onboarding.privacy.point2".localized)
+                PrivacyBullet(text: "onboarding.privacy.point3".localized)
             }
-            .padding()
-            .background(Color(.systemGray6))
-            .cornerRadius(8)
-            .padding(.horizontal, 32)
-
-            Spacer()
+            .padding(16)
+            .onboardingCard()
+            .padding(.horizontal, 24)
         }
-        .padding()
     }
 }
 
-// MARK: - Onboarding Feature Row Component
+// MARK: - Feature Row
 struct OnboardingFeatureRow: View {
     let icon: String
     let text: String
@@ -244,91 +279,39 @@ struct OnboardingFeatureRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.title3)
-                .foregroundStyle(Color.brandPrimary)
-                .frame(width: 32, height: 32)
-                .background(Color.brandPrimary.opacity(0.1))
-                .clipShape(Circle())
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(OnboardingPalette.black)
+                .frame(width: 28, height: 28)
+                .background(OnboardingPalette.accent)
+                .clipShape(RoundedRectangle(cornerRadius: 2))
 
             Text(text)
-                .font(.body)
-                .foregroundStyle(.primary)
+                .font(.onboardingBody)
+                .foregroundStyle(OnboardingPalette.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
 
-// MARK: - Data Processing Consent Page
-struct DataProcessingConsentView: View {
-    @Binding var hasConsented: Bool
+private struct PrivacyBullet: View {
+    let text: String
 
     var body: some View {
-        VStack(spacing: 32) {
-            Spacer()
+        HStack(alignment: .top, spacing: 8) {
+            Circle()
+                .fill(OnboardingPalette.accent)
+                .frame(width: 6, height: 6)
+                .padding(.top, 6)
 
-            Image(systemName: "shield.checkmark.fill")
-                .font(.system(size: 70))
-                .foregroundStyle(Color.brandMedium)
-                .symbolRenderingMode(.hierarchical)
-
-            VStack(spacing: 20) {
-                Text("onboarding.data.title".localized)
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-                    .multilineTextAlignment(.center)
-
-                VStack(alignment: .leading, spacing: 16) {
-                    InfoRow(
-                        icon: "doc.text",
-                        title: "onboarding.data.comments.title".localized,
-                        description: "onboarding.data.comments.description".localized
-                    )
-
-                    InfoRow(
-                        icon: "lock.shield",
-                        title: "onboarding.data.privacy.title".localized,
-                        description: "onboarding.data.privacy.description".localized
-                    )
-
-                    InfoRow(
-                        icon: "keyboard",
-                        title: "onboarding.data.keylogging.title".localized,
-                        description: "onboarding.data.keylogging.description".localized
-                    )
-                }
-                .padding(.horizontal, 24)
-            }
-
-            Divider()
-                .padding(.horizontal, 32)
-
-            VStack(spacing: 12) {
-                Toggle(isOn: $hasConsented) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("onboarding.consent.title".localized)
-                            .font(.subheadline)
-                            .fontWeight(.semibold)
-
-                        Text(.init("onboarding.consent.description".localized))
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .tint(.blue)
-                    }
-                }
-                .toggleStyle(SwitchToggleStyle(tint: .brandPrimary))
-            }
-            .padding()
-            .background(Color(.systemGray6))
-            .cornerRadius(8)
-            .padding(.horizontal, 32)
-
-            Spacer()
+            Text(text)
+                .font(.onboardingMicro)
+                .foregroundStyle(OnboardingPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding()
     }
 }
 
-// MARK: - Info Row Component
+// MARK: - Info Row
 struct InfoRow: View {
     let icon: String
     let title: String
@@ -337,90 +320,240 @@ struct InfoRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
-                .font(.title3)
-                .foregroundStyle(Color.brandPrimary)
-                .frame(width: 30)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(OnboardingPalette.black)
+                .frame(width: 28, height: 28)
+                .background(OnboardingPalette.accent)
+                .clipShape(RoundedRectangle(cornerRadius: 2))
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
+                    .font(.onboardingCaption)
+                    .foregroundStyle(OnboardingPalette.textPrimary)
 
                 Text(description)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.onboardingMicro)
+                    .foregroundStyle(OnboardingPalette.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+// MARK: - Final Page
+struct GetStartedPage: View {
+    var body: some View {
+        VStack(spacing: 28) {
+            Spacer()
+
+            ZStack {
+                Circle()
+                    .fill(OnboardingPalette.darkGrey)
+                    .frame(width: 100, height: 100)
+                    .overlay {
+                        Circle()
+                            .stroke(OnboardingPalette.midGrey, lineWidth: 1)
+                    }
+
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 42, weight: .regular))
+                    .foregroundStyle(OnboardingPalette.success)
+            }
+
+            VStack(spacing: 12) {
+                Text("FINAL STEP")
+                    .font(.onboardingMicro)
+                    .tracking(3)
+                    .foregroundStyle(OnboardingPalette.textMuted)
+
+                Text("onboarding.final.title".localized)
+                    .font(.onboardingDisplay)
+                    .foregroundStyle(OnboardingPalette.textPrimary)
+                    .multilineTextAlignment(.center)
+
+                Text("onboarding.final.subtitle".localized)
+                    .font(.onboardingBody)
+                    .foregroundStyle(OnboardingPalette.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(6)
+                    .padding(.horizontal, 24)
+            }
+
+            VStack(spacing: 8) {
+                Text("onboarding.privacy.title".localized)
+                    .font(.onboardingMicro)
+                    .tracking(1)
+                    .foregroundStyle(OnboardingPalette.textMuted)
+
+                Text(.init("onboarding.final.privacy_notice".localized))
+                    .font(.onboardingMicro)
+                    .foregroundStyle(OnboardingPalette.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .tint(OnboardingPalette.accent)
+            }
+            .padding(16)
+            .onboardingCard()
+            .padding(.horizontal, 24)
+
+            Spacer()
+            Spacer()
+        }
+    }
+}
+
+// MARK: - Shared Onboarding Building Blocks
+
+private struct OnboardingFeaturePage<AccentContent: View>: View {
+    let icon: String
+    let eyebrow: String
+    let title: String
+    let description: String?
+    @ViewBuilder let accentContent: () -> AccentContent
+
+    var body: some View {
+        VStack(spacing: 28) {
+            Spacer()
+
+            ZStack {
+                Circle()
+                    .fill(OnboardingPalette.darkGrey)
+                    .frame(width: 100, height: 100)
+                    .overlay {
+                        Circle()
+                            .stroke(OnboardingPalette.midGrey, lineWidth: 1)
+                    }
+
+                Image(systemName: icon)
+                    .font(.system(size: 34, weight: .light))
+                    .foregroundStyle(OnboardingPalette.accent)
+            }
+
+            VStack(spacing: 10) {
+                Text(eyebrow)
+                    .font(.onboardingMicro)
+                    .tracking(3)
+                    .foregroundStyle(OnboardingPalette.textMuted)
+
+                Text(title)
+                    .font(.onboardingDisplay)
+                    .foregroundStyle(OnboardingPalette.textPrimary)
+                    .multilineTextAlignment(.center)
+
+                if let description, !description.isEmpty {
+                    Text(description)
+                        .font(.onboardingBody)
+                        .foregroundStyle(OnboardingPalette.textSecondary)
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(6)
+                        .padding(.horizontal, 24)
+                }
+            }
+
+            accentContent()
+
+            Spacer()
+            Spacer()
+        }
+    }
+}
+
+private struct OnboardingSignalLine: View {
+    let delay: Double
+    @State private var isAnimating = false
+
+    var body: some View {
+        VStack(spacing: 4) {
+            ForEach(0..<5, id: \.self) { index in
+                Capsule()
+                    .fill(OnboardingPalette.accent.opacity(isAnimating ? (1 - Double(index) * 0.18) : 0.2))
+                    .frame(width: 4, height: CGFloat(20 - index * 3))
+            }
+        }
+        .onAppear {
+            withAnimation(
+                .easeInOut(duration: 1.0)
+                .repeatForever(autoreverses: true)
+                .delay(delay)
+            ) {
+                isAnimating = true
             }
         }
     }
 }
 
-// MARK: - Get Started Page
-struct GetStartedPage: View {
-    @Binding var hasCompletedOnboarding: Bool
-    @Binding var hasDataProcessingConsent: Bool
-
+private struct OnboardingBackdrop: View {
     var body: some View {
-        VStack(spacing: 40) {
-            Spacer()
+        ZStack {
+            OnboardingPalette.black
 
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 80))
-                .foregroundStyle(Color.brandMedium)
-                .symbolRenderingMode(.hierarchical)
-
-            VStack(spacing: 16) {
-                Text("onboarding.final.title".localized)
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-
-                Text("onboarding.final.subtitle".localized)
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-            }
-
-            VStack(spacing: 8) {
-                Text("onboarding.privacy.title".localized)
-                    .font(.caption)
-                    .fontWeight(.semibold)
-
-                Text(.init("onboarding.final.privacy_notice".localized))
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .tint(.blue)
-            }
-            .padding()
-            .background(Color(.systemGray6))
-            .cornerRadius(8)
-            .padding(.horizontal, 32)
-
-            Button {
-                hasCompletedOnboarding = true
-            } label: {
-                Text("onboarding.final.button".localized)
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(hasDataProcessingConsent ? Color.brandPrimary : Color.gray)
-                    .cornerRadius(12)
-            }
-            .disabled(!hasDataProcessingConsent)
-            .padding(.horizontal, 32)
-
-            if !hasDataProcessingConsent {
-                Text("onboarding.final.consent_required".localized)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-            }
-
-            Spacer()
+            LinearGradient(
+                colors: [
+                    OnboardingPalette.darkGrey.opacity(0.45),
+                    OnboardingPalette.black,
+                    OnboardingPalette.black
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
         }
-        .padding()
+        .ignoresSafeArea()
+    }
+}
+
+private struct OnboardingPrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.onboardingCaption)
+            .textCase(.uppercase)
+            .tracking(1.4)
+            .foregroundStyle(OnboardingPalette.black)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(OnboardingPalette.accent)
+            .clipShape(RoundedRectangle(cornerRadius: 2))
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+    }
+}
+
+private enum OnboardingPalette {
+    static let black = Color(white: 0.0)
+    static let darkGrey = Color(white: 0.12)
+    static let midGrey = Color(white: 0.25)
+    static let accent = Color(white: 0.92)
+
+    static let textPrimary = Color.white
+    static let textSecondary = Color(white: 0.82)
+    static let textMuted = Color(white: 0.68)
+
+    static let success = Color(red: 0.2, green: 0.8, blue: 0.4)
+}
+
+private extension Font {
+    static let onboardingDisplay = Font.system(.largeTitle, design: .monospaced, weight: .medium)
+    static let onboardingBody = Font.system(.body, design: .monospaced, weight: .regular)
+    static let onboardingCaption = Font.system(.callout, design: .monospaced, weight: .medium)
+    static let onboardingMicro = Font.system(.footnote, design: .monospaced, weight: .semibold)
+}
+
+private struct OnboardingCardModifier: ViewModifier {
+    var cornerRadius: CGFloat = 4
+
+    func body(content: Content) -> some View {
+        content
+            .background(OnboardingPalette.darkGrey)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .stroke(OnboardingPalette.midGrey, lineWidth: 1)
+            }
+    }
+}
+
+private extension View {
+    func onboardingCard(cornerRadius: CGFloat = 4) -> some View {
+        modifier(OnboardingCardModifier(cornerRadius: cornerRadius))
     }
 }
 
