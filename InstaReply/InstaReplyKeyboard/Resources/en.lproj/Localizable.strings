@@ -103,7 +103,7 @@
 "onboarding.full_access.feature3" = "Show your usage statistics";
 "onboarding.privacy.title" = "Your Privacy Matters";
 "onboarding.privacy.point1" = "We never store your keystrokes";
-"onboarding.privacy.point2" = "Comments are only sent to AI for reply generation";
+"onboarding.privacy.point2" = "Comments are processed on device for reply generation";
 "onboarding.privacy.point3" = "Your data is never shared or sold";
 "onboarding.final.title" = "You're All Set!";
 "onboarding.final.subtitle" = "Start using InstaReply in any app by switching to the InstaReply keyboard.";

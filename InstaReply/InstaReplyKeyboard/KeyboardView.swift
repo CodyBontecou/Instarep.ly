@@ -61,7 +61,7 @@ struct KeyboardView: View {
                 showProfilePicker: $showProfilePicker,
                 currentSuggestions: currentSuggestions,
                 controller: controller,
-                isAuthenticated: storage.hasAuthToken(),
+                isAuthenticated: FeatureFlags.useBackendServices ? storage.hasAuthToken() : true,
                 onProfileTap: {
                     // Open app to profile management
                     if let url = URL(string: "instarep://settings/profiles") {
@@ -252,12 +252,14 @@ struct KeyboardView: View {
     }
 
     private func generateReplyFromClipboard() {
-        // Check authentication first
-        guard storage.hasAuthToken() else {
-            withAnimation {
-                showSignInRequired = true
+        // Backend mode requires auth. Local Apple Intelligence mode does not.
+        if FeatureFlags.useBackendServices {
+            guard storage.hasAuthToken() else {
+                withAnimation {
+                    showSignInRequired = true
+                }
+                return
             }
-            return
         }
 
         // Check clipboard access
@@ -321,6 +323,10 @@ struct KeyboardView: View {
     }
 
     private func fetchUserStatsAsync() async {
+        guard FeatureFlags.useBackendServices else {
+            return
+        }
+
         guard storage.hasAuthToken() else {
             return
         }
@@ -410,8 +416,10 @@ struct KeyboardView: View {
     }
 
     private func loadProfilesAsync() async {
-        guard storage.hasAuthToken() else {
-            return
+        if FeatureFlags.useBackendServices {
+            guard storage.hasAuthToken() else {
+                return
+            }
         }
 
         // Check cache validity
@@ -425,8 +433,10 @@ struct KeyboardView: View {
             return
         }
 
-        guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
-            return
+        if FeatureFlags.useBackendServices {
+            guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
+                return
+            }
         }
 
         isFetchingProfiles = true

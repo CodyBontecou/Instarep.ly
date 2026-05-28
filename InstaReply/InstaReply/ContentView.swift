@@ -29,20 +29,21 @@ struct ContentView: View {
     @ObservedObject private var authService = AuthService.shared
 
     private var hasValidBackendSession: Bool {
-        authService.isAuthenticated && storage.hasAuthToken() && storage.hasRefreshToken()
+        guard FeatureFlags.useBackendServices else { return true }
+        return authService.isAuthenticated && storage.hasAuthToken() && storage.hasRefreshToken()
     }
 
     private var canGenerateReply: Bool {
-        return hasValidBackendSession
+        return FeatureFlags.useOnDeviceAppleIntelligence || hasValidBackendSession
     }
 
     private var isKeyboardReady: Bool {
-        return hasValidBackendSession
+        return FeatureFlags.useOnDeviceAppleIntelligence || hasValidBackendSession
     }
 
     var body: some View {
         Group {
-            if !hasValidBackendSession {
+            if FeatureFlags.useBackendServices && !hasValidBackendSession {
                 // Backend mode requires a complete authenticated session
                 AuthView()
             } else {
@@ -57,11 +58,13 @@ struct ContentView: View {
             try? await Task.sleep(nanoseconds: 300_000_000) // 300ms
 
             // Validate token lifecycle and force sign-out on invalid sessions
-            await validateSessionIfNeeded()
+            if FeatureFlags.useBackendServices {
+                await validateSessionIfNeeded()
+            }
             isInitialLoading = false
 
-            // Ensure default profile exists for authenticated users
-            if hasValidBackendSession {
+            // Ensure default profile exists for local or authenticated users
+            if FeatureFlags.useOnDeviceAppleIntelligence || hasValidBackendSession {
                 try? await profileService.ensureDefaultProfileExists()
             }
 
@@ -349,7 +352,6 @@ struct StatisticsCard: View {
     private let storage = AppGroupStorage.shared
     private let authService = AuthService.shared
 
-    @ObservedObject private var storeKitService = StoreKitService.shared
     @Environment(\.colorScheme) var colorScheme
 
     @State private var userStats: UserUsageStats?
@@ -506,45 +508,37 @@ struct StatisticsCard: View {
                     .cornerRadius(8)
                 }
             } else {
-                // Show local usage count (direct mode)
-                Text("content.stats.title".localized)
+                // Show local Apple Intelligence usage count.
+                Text("On-device AI")
                     .font(.headline)
 
-                HStack {
-                    VStack(alignment: .leading) {
+                HStack(alignment: .center, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .top, spacing: 4) {
                             Text("\(storage.getUsageCount())")
                                 .font(.title)
                                 .fontWeight(.bold)
+                                .foregroundColor(colorScheme == .dark ? .white : .brandPrimary)
                         }
 
-                        HStack(spacing: 2) {
-                            Text("content.stats.replies_generated".localized)
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                        Text("Replies generated locally")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
 
-                            Button(action: { showPaywall = true }) {
-                                Text("content.stats.buy_credits".localized)
-                                    .font(.caption)
-                                    .fontWeight(.medium)
-                                    .foregroundStyle(
-                                        LinearGradient(
-                                            colors: [
-                                                Color(red: 1.0, green: 0.84, blue: 0.0),
-                                                Color(red: 1.0, green: 0.75, blue: 0.0)
-                                            ],
-                                            startPoint: .leading,
-                                            endPoint: .trailing
-                                        )
-                                    )
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                        }
+                        Text("No backend credits or third-party LLM calls")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+
+                        Text("Requires an Apple Intelligence-capable device")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
                     }
+
                     Spacer()
-                    Image(systemName: "chart.bar.fill")
+
+                    Image(systemName: "apple.intelligence")
                         .font(.system(size: 40))
-                        .foregroundColor(.brandLight.opacity(0.5))
+                        .foregroundColor(.brandLight.opacity(0.7))
                 }
             }
         }
@@ -553,27 +547,29 @@ struct StatisticsCard: View {
         .cornerRadius(12)
         .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
         .sheet(isPresented: $showPaywall) {
-            PaywallView(onPurchased: {
-                // Notify to refresh stats after purchase
-                NotificationCenter.default.post(name: NSNotification.Name("CreditPurchaseCompleted"), object: nil)
-            })
+            if FeatureFlags.useBackendServices {
+                PaywallView(onPurchased: {
+                    // Notify to refresh stats after purchase
+                    NotificationCenter.default.post(name: NSNotification.Name("CreditPurchaseCompleted"), object: nil)
+                })
+            }
         }
         .task {
             // Defer stats fetching to avoid blocking UI interaction
-            if storage.hasAuthToken() {
+            if FeatureFlags.useBackendServices && storage.hasAuthToken() {
                 // Small delay to let UI become responsive first
                 try? await Task.sleep(nanoseconds: 100_000_000) // 100ms
                 await fetchUserStatsAsync()
             }
         }
         .refreshable {
-            if storage.hasAuthToken() {
+            if FeatureFlags.useBackendServices && storage.hasAuthToken() {
                 await fetchUserStatsAsync()
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("CreditPurchaseCompleted"))) { _ in
             // Refresh stats after credit purchase from any view
-            if storage.hasAuthToken() {
+            if FeatureFlags.useBackendServices && storage.hasAuthToken() {
                 Task {
                     // Delay to allow backend to process purchase, then refresh
                     try? await Task.sleep(nanoseconds: 1_000_000_000)

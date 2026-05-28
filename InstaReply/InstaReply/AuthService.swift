@@ -8,7 +8,6 @@
 import Foundation
 import AuthenticationServices
 import Combine
-import GoogleSignIn
 
 @MainActor
 class AuthService: ObservableObject {
@@ -78,63 +77,6 @@ class AuthService: ObservableObject {
         }
 
         return authResponse
-    }
-
-    // MARK: - Google Sign-In
-
-    func signInWithGoogle(presentingViewController: UIViewController, completion: @escaping (Result<AuthResponse, Error>) -> Void) {
-        guard let clientID = getGoogleClientID() else {
-            completion(.failure(InstaReplyError.networkError("Google Sign-In is not configured")))
-            return
-        }
-
-        let config = GIDConfiguration(clientID: clientID)
-        GIDSignIn.sharedInstance.configuration = config
-
-        GIDSignIn.sharedInstance.signIn(withPresenting: presentingViewController) { [weak self] result, error in
-            guard let self = self else { return }
-
-            if let error = error {
-                completion(.failure(error))
-                return
-            }
-
-            guard let user = result?.user,
-                  let idToken = user.idToken?.tokenString else {
-                completion(.failure(InstaReplyError.networkError("Failed to get Google credential")))
-                return
-            }
-
-            // Authenticate with backend
-            Task {
-                do {
-                    let authResponse = try await self.authenticateWithBackend(identityToken: idToken, provider: "google")
-                    await MainActor.run {
-                        completion(.success(authResponse))
-                    }
-                } catch {
-                    await MainActor.run {
-                        completion(.failure(error))
-                    }
-                }
-            }
-        }
-    }
-
-    private func getGoogleClientID() -> String? {
-        // Read from Info.plist
-        if let clientID = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String {
-            return clientID
-        }
-
-        // Fallback: Try to read from GoogleService-Info.plist
-        if let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
-           let plist = NSDictionary(contentsOfFile: path),
-           let clientID = plist["CLIENT_ID"] as? String {
-            return clientID
-        }
-
-        return nil
     }
 
     // MARK: - Email/Password Authentication
@@ -324,9 +266,6 @@ class AuthService: ObservableObject {
     }
 
     func signOut() {
-        // Sign out from Google if necessary
-        GIDSignIn.sharedInstance.signOut()
-
         authToken = nil
         currentUser = nil
         isAuthenticated = false

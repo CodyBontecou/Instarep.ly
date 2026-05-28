@@ -20,9 +20,11 @@ struct InstaReplyApp: App {
     @StateObject private var localizationManager = LocalizationManager.shared
 
     init() {
-        // Configure StoreKit service on app launch
-        Task {
-            await StoreKitService.shared.configure()
+        // StoreKit/credits only apply to backend mode. Local Apple Intelligence mode has no credit gate.
+        if FeatureFlags.useBackendServices {
+            Task {
+                await StoreKitService.shared.configure()
+            }
         }
     }
 
@@ -192,6 +194,11 @@ struct InstaReplyApp: App {
     }
 
     private func handlePremiumDeepLink() {
+        guard FeatureFlags.useBackendServices else {
+            print("👑 Premium deep link ignored in local Apple Intelligence mode")
+            return
+        }
+
         print("👑 Premium deep link detected - opening paywall")
         showPaywallFromDeepLink = true
     }

@@ -14,10 +14,18 @@ struct ModelSettingsView: View {
     private let storage = AppGroupStorage.shared
 
     // Available providers with display information
-    private let providers: [(id: String, name: String, description: String, icon: String, color: Color)] = [
-        ("gemini", "Google Gemini", "Fast & efficient AI by Google", "sparkles", .blue),
-        ("anthropic", "Claude", "Thoughtful AI by Anthropic", "lightbulb.fill", .orange)
-    ]
+    private var providers: [(id: String, name: String, description: String, icon: String, color: Color)] {
+        if FeatureFlags.useOnDeviceAppleIntelligence {
+            return [
+                ("apple_intelligence", "Apple Intelligence", "On-device generation with Apple's built-in model", "apple.intelligence", .purple)
+            ]
+        }
+
+        return [
+            ("gemini", "Google Gemini", "Fast & efficient AI by Google", "sparkles", .blue),
+            ("anthropic", "Claude", "Thoughtful AI by Anthropic", "lightbulb.fill", .orange)
+        ]
+    }
 
     var body: some View {
         ScrollView {
@@ -32,7 +40,7 @@ struct ModelSettingsView: View {
                     Text("AI Model")
                         .font(.system(size: 28, weight: .bold))
 
-                    Text("Choose your preferred AI provider. All models cost the same and deliver high-quality replies.")
+                    Text(FeatureFlags.useOnDeviceAppleIntelligence ? "Replies are generated on device with Apple Intelligence. No third-party LLM service or backend is used." : "Choose your preferred AI provider. All models cost the same and deliver high-quality replies.")
                         .font(.system(size: 15))
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
@@ -49,7 +57,7 @@ struct ModelSettingsView: View {
                             icon: provider.icon,
                             color: provider.color,
                             isSelected: selectedProvider == provider.id,
-                            isDefault: provider.id == "gemini",
+                            isDefault: FeatureFlags.useOnDeviceAppleIntelligence ? provider.id == "apple_intelligence" : provider.id == "gemini",
                             onTap: {
                                 selectedProvider = provider.id
                                 storage.saveSelectedModelProvider(provider.id)
@@ -61,11 +69,11 @@ struct ModelSettingsView: View {
 
                 // Info Footer
                 VStack(spacing: 8) {
-                    Text("ℹ️ Default: Google Gemini")
+                    Text(FeatureFlags.useOnDeviceAppleIntelligence ? "ℹ️ Requires an Apple Intelligence-capable device with Apple Intelligence enabled" : "ℹ️ Default: Google Gemini")
                         .font(.system(size: 13))
                         .foregroundColor(.secondary)
 
-                    Text("All models are equally powerful and cost the same. Choose based on your preference.")
+                    Text(FeatureFlags.useOnDeviceAppleIntelligence ? "If Apple Intelligence is unavailable, reply generation will explain what needs to be enabled." : "All models are equally powerful and cost the same. Choose based on your preference.")
                         .font(.system(size: 12))
                         .foregroundStyle(.tertiary)
                         .multilineTextAlignment(.center)
@@ -78,8 +86,10 @@ struct ModelSettingsView: View {
         .navigationTitle("AI Model")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            // Load current selection or default to gemini
-            selectedProvider = storage.getSelectedModelProvider() ?? "gemini"
+            // Load current selection or default based on active generation mode.
+            selectedProvider = FeatureFlags.useOnDeviceAppleIntelligence
+                ? "apple_intelligence"
+                : (storage.getSelectedModelProvider() ?? "gemini")
         }
     }
 }

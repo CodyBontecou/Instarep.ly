@@ -8,8 +8,9 @@
 import Foundation
 
 enum APIConfig {
-    /// Base URL for the backend API
-    /// Can be overridden using API_BASE_URL environment variable for testing
+    /// Base URL for the backend API.
+    /// Backend services are kept behind a feature flag while we prototype local-only generation.
+    /// Can be overridden using API_BASE_URL environment variable for testing.
     static let baseURL = ProcessInfo.processInfo.environment["API_BASE_URL"]
         ?? "https://instarep-ly-api.costream.workers.dev"
 
@@ -22,4 +23,14 @@ enum APIConfig {
         }
         return url
     }
+}
+
+/// Central switches for experimental service migrations.
+/// Keep the backend path available for quick rollback while the Apple Intelligence path is validated.
+enum FeatureFlags {
+    /// First-pass local-only mode: no backend auth, credits, profile sync, or third-party LLM calls.
+    static let useOnDeviceAppleIntelligence = true
+
+    /// Existing backend mode. Flip this back on if local-only generation needs to be rolled back.
+    static let useBackendServices = !useOnDeviceAppleIntelligence
 }

@@ -184,7 +184,6 @@ struct SettingsView: View {
     @Binding var showProfilesFromDeepLink: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @StateObject private var storeKitService = StoreKitService.shared
     @EnvironmentObject private var localizationManager: LocalizationManager
 
     @State private var settings: ReplySettings = ReplySettings(
@@ -260,17 +259,19 @@ struct SettingsView: View {
                     }
 
                     // Support & Feedback
-                    VStack(alignment: .leading, spacing: 12) {
-                        SettingsSectionHeader(title: "Support")
+                    if FeatureFlags.useBackendServices {
+                        VStack(alignment: .leading, spacing: 12) {
+                            SettingsSectionHeader(title: "Support")
 
-                        SettingsCard {
-                            SettingsRow(
-                                icon: "bubble.left.and.bubble.right.fill",
-                                iconColor: .brandPrimary,
-                                title: "Give Feedback",
-                                subtitle: "Ideas, bugs & feature requests",
-                                action: { showingFeedback = true }
-                            )
+                            SettingsCard {
+                                SettingsRow(
+                                    icon: "bubble.left.and.bubble.right.fill",
+                                    iconColor: .brandPrimary,
+                                    title: "Give Feedback",
+                                    subtitle: "Ideas, bugs & feature requests",
+                                    action: { showingFeedback = true }
+                                )
+                            }
                         }
                     }
 
@@ -284,7 +285,7 @@ struct SettingsView: View {
                                     icon: "brain.head.profile",
                                     iconColor: .purple,
                                     title: "AI Model",
-                                    subtitle: "Choose your preferred AI provider"
+                                    subtitle: FeatureFlags.useOnDeviceAppleIntelligence ? "Apple Intelligence on device" : "Choose your preferred AI provider"
                                 )
                             }
                             .buttonStyle(.plain)
@@ -389,32 +390,34 @@ struct SettingsView: View {
                                     }
                                 )
 
-                                Divider()
-                                    .padding(.leading, 50)
-                                    .padding(.vertical, 12)
+                                if FeatureFlags.useBackendServices {
+                                    Divider()
+                                        .padding(.leading, 50)
+                                        .padding(.vertical, 12)
 
-                                SettingsRow(
-                                    icon: "rectangle.portrait.and.arrow.right",
-                                    iconColor: .red,
-                                    title: "about.log_out".localized,
-                                    action: {
-                                        authService.signOut()
-                                        onSignOut?()
-                                        dismiss()
-                                    }
-                                )
+                                    SettingsRow(
+                                        icon: "rectangle.portrait.and.arrow.right",
+                                        iconColor: .red,
+                                        title: "about.log_out".localized,
+                                        action: {
+                                            authService.signOut()
+                                            onSignOut?()
+                                            dismiss()
+                                        }
+                                    )
 
-                                Divider()
-                                    .padding(.leading, 50)
-                                    .padding(.vertical, 12)
+                                    Divider()
+                                        .padding(.leading, 50)
+                                        .padding(.vertical, 12)
 
-                                SettingsRow(
-                                    icon: "trash.fill",
-                                    iconColor: .red,
-                                    title: "account.delete_account".localized,
-                                    action: { showingDeleteAccountAlert = true }
-                                )
-                                .disabled(isDeletingAccount)
+                                    SettingsRow(
+                                        icon: "trash.fill",
+                                        iconColor: .red,
+                                        title: "account.delete_account".localized,
+                                        action: { showingDeleteAccountAlert = true }
+                                    )
+                                    .disabled(isDeletingAccount)
+                                }
                             }
                         }
                     }
@@ -485,13 +488,17 @@ struct SettingsView: View {
                 shouldShowPermissionsPrompt = permissionsChecker.shouldShowPermissionsPrompt()
             }
             .sheet(isPresented: $showingPaywall) {
-                PaywallView(onPurchased: {
-                    // Purchase completed - notify ContentView to refresh stats
-                    NotificationCenter.default.post(name: NSNotification.Name("CreditPurchaseCompleted"), object: nil)
-                })
+                if FeatureFlags.useBackendServices {
+                    PaywallView(onPurchased: {
+                        // Purchase completed - notify ContentView to refresh stats
+                        NotificationCenter.default.post(name: NSNotification.Name("CreditPurchaseCompleted"), object: nil)
+                    })
+                }
             }
             .sheet(isPresented: $showingFeedback) {
-                UserJotFeedbackView()
+                if FeatureFlags.useBackendServices {
+                    UserJotFeedbackView()
+                }
             }
             .sheet(isPresented: $showLanguagePicker) {
                 LanguagePickerSheet(selectedLanguage: $localizationManager.currentLanguage)

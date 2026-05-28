@@ -163,6 +163,7 @@ enum ReplyStyle: String, Codable, CaseIterable {
 // MARK: - LLM Provider Configuration
 
 enum LLMProvider: String, Codable, CaseIterable, Identifiable {
+    case appleIntelligence = "apple_intelligence"
     case gemini = "gemini"
     case anthropic = "anthropic"
 
@@ -170,6 +171,8 @@ enum LLMProvider: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
+        case .appleIntelligence:
+            return "Apple Intelligence"
         case .gemini:
             return "Gemini 2.5 Flash"
         case .anthropic:
@@ -179,15 +182,17 @@ enum LLMProvider: String, Codable, CaseIterable, Identifiable {
 
     var description: String {
         switch self {
+        case .appleIntelligence:
+            return "Apple's on-device language model"
         case .gemini:
-            return "Google's fast, efficient model (Default & Recommended)"
+            return "Google's fast, efficient model (legacy backend)"
         case .anthropic:
-            return "Anthropic's thoughtful Claude model"
+            return "Anthropic's thoughtful Claude model (legacy backend)"
         }
     }
 
     var isDefault: Bool {
-        return self == .gemini
+        return FeatureFlags.useOnDeviceAppleIntelligence ? self == .appleIntelligence : self == .gemini
     }
 }
 
@@ -542,6 +547,8 @@ enum InstaReplyError: LocalizedError {
     case insufficientCredits(message: String?)
     case serverError
     case emailVerificationRequired(String)
+    case appleIntelligenceUnavailable(String)
+    case appleIntelligenceGenerationFailed(String)
     case unknownError
 
     var errorDescription: String? {
@@ -563,6 +570,10 @@ enum InstaReplyError: LocalizedError {
             return "Service temporarily unavailable. Try again later."
         case .emailVerificationRequired(let message):
             return message
+        case .appleIntelligenceUnavailable(let message):
+            return message
+        case .appleIntelligenceGenerationFailed(let message):
+            return message
         case .unknownError:
             return "Something went wrong. Please try again later."
         }
@@ -582,6 +593,10 @@ enum InstaReplyError: LocalizedError {
             return "Open the main app to purchase credits or wait for your free credits to reset."
         case .serverError:
             return "Our service is experiencing issues. Please try again shortly."
+        case .appleIntelligenceUnavailable:
+            return "Use an Apple Intelligence-capable device, enable Apple Intelligence in Settings, and wait for the model to finish downloading."
+        case .appleIntelligenceGenerationFailed:
+            return "Try shortening or rephrasing the copied comment."
         default:
             return nil
         }

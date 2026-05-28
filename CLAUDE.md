@@ -1,7 +1,7 @@
 This is an iOS keyboard application enabling users to generate reply's for the text within their clipboard.
 
 ## Target Platform
-- iOS 18.6 (minimum deployment target)
+- iOS 26.0 (minimum deployment target)
 
 ## Features
 - We have a profile system so that users can replicate identities for their usecase (i.e. family, work, different-languages, etc.)
@@ -9,6 +9,10 @@ This is an iOS keyboard application enabling users to generate reply's for the t
 ## Keyboard Design Guidelines
 
 - Do NOT use special key colors (keyboardSpecialKey) for shift, delete, 123/ABC, emoji, or return keys. All keys should use the same white color (keyboardLetterKey).
+
+## Platform Gotchas
+
+- Apple's FoundationModels / Apple Intelligence API is only available on iOS 26+. The app and keyboard now require iOS 26.0 so FoundationModels can be linked directly. If lowering the deployment target below iOS 26 in the future, restore `#available(iOS 26.0, *)` runtime guards and optional/weak-link `FoundationModels.framework` in both targets to avoid dyld crashes on older OS versions.
 
 Essential Rules for iOS work with
 

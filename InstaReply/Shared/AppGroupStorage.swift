@@ -350,13 +350,17 @@ class AppGroupStorage {
     func cacheProfiles(_ profiles: [UserProfile]) {
         // Move JSON encoding to background thread to avoid blocking
         DispatchQueue.global(qos: .utility).async { [weak self] in
-            guard let self = self else { return }
-            if let encoded = try? JSONEncoder().encode(profiles) {
-                self.userDefaults?.set(encoded, forKey: "cached_profiles")
-                self.userDefaults?.set(Date().timeIntervalSince1970, forKey: "profiles_cache_timestamp")
-                self.userDefaults?.synchronize()
-                print("✅ AppGroupStorage: Cached \(profiles.count) profiles")
-            }
+            self?.cacheProfilesSynchronously(profiles)
+        }
+    }
+
+    /// Cache profiles immediately. Used by local-only profile storage to avoid read-after-write races.
+    func cacheProfilesSynchronously(_ profiles: [UserProfile]) {
+        if let encoded = try? JSONEncoder().encode(profiles) {
+            userDefaults?.set(encoded, forKey: "cached_profiles")
+            userDefaults?.set(Date().timeIntervalSince1970, forKey: "profiles_cache_timestamp")
+            userDefaults?.synchronize()
+            print("✅ AppGroupStorage: Cached \(profiles.count) profiles")
         }
     }
 
@@ -406,7 +410,7 @@ class AppGroupStorage {
 
     // MARK: - Model Provider Selection (Advanced Setting)
 
-    /// Save selected LLM provider (nil = use default, which is Gemini)
+    /// Save selected LLM provider (nil = use feature-flagged default)
     func saveSelectedModelProvider(_ provider: String?) {
         if let provider = provider {
             userDefaults?.set(provider, forKey: "selected_model_provider")
@@ -415,7 +419,7 @@ class AppGroupStorage {
         }
     }
 
-    /// Get selected LLM provider (nil = use backend default, which is Gemini)
+    /// Get selected LLM provider (nil = use feature-flagged default)
     func getSelectedModelProvider() -> String? {
         return userDefaults?.string(forKey: "selected_model_provider")
     }
