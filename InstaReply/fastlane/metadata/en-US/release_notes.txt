@@ -1,8 +1,10 @@
-What's New in v1.2:
+What's New in v2.0.1:
 
-• Improved AI response quality and speed
-• Enhanced profile management
-• Bug fixes and performance improvements
-• Better keyboard responsiveness
+Instarep.ly 2.0.1 makes quick replies faster, smarter, and easier to personalize.
 
-Thank you for using Instarep.ly! We'd love to hear your feedback.
+• Generate polished AI replies directly from your keyboard using clipboard text
+• Use profiles to tailor responses for work, family, different languages, and more
+• Enjoy improved keyboard responsiveness for a smoother reply flow
+• Benefit from refined profile management, reliability fixes, and performance updates
+
+Thank you for using Instarep.ly. We'd love to hear your feedback.

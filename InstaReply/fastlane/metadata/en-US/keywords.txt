@@ -1,1 +1,1 @@
-keyboard,ai,reply,chatgpt,social media,instagram,tiktok,twitter,comments,responses
+reply,chatgpt,instagram,tiktok,twitter,comments,responses,dm,texting,messages,clipboard,social

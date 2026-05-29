@@ -1,4 +1,4 @@
-Instarep.ly is an AI-powered keyboard that generates perfect replies in seconds. Copy any comment, tap generate, and get a thoughtful response instantly — all without leaving your app.
+Instarep.ly is an AI-powered keyboard that generates ChatGPT-style replies in seconds. Copy any comment, tap generate, and get a thoughtful response instantly — all without leaving your app.
 
 HOW IT WORKS
 • Copy the comment or message you want to reply to
@@ -20,7 +20,7 @@ Use Instarep.ly across all your favorite apps:
 • Twitter/X responses
 • Facebook messages
 • LinkedIn conversations
-• Any app with text input
+• Any texting or messaging app with text input
 
 KEY FEATURES
 • Full QWERTY keyboard — use it as your everyday keyboard
