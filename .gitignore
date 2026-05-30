@@ -28,9 +28,11 @@ service-account*.json
 .mcp.json
 **/.mcp.json
 
-# Claude Code settings (may contain local config)
+# Claude/Pi agent settings (may contain local config)
 .claude/
 **/.claude/
+.pi/
+**/.pi/
 
 # SSH Keys and certificates
 *.key
@@ -49,6 +51,7 @@ fastlane/test_output
 fastlane/.env
 fastlane/.env.*
 fastlane/Appfile
+**/fastlane/Appfile
 
 # ============================================
 # macOS / iOS / Xcode
