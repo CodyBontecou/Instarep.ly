@@ -30,47 +30,57 @@ struct SettingsRow: View {
     let title: String
     var subtitle: String? = nil
     var trailing: AnyView? = nil
+    var showsChevron: Bool = false
     var action: (() -> Void)? = nil
 
     var body: some View {
-        Button(action: { action?() }) {
-            HStack(spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(iconColor.opacity(0.15))
-                        .frame(width: 36, height: 36)
-
-                    Image(systemName: icon)
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(iconColor)
+        Group {
+            if let action {
+                Button(action: action) {
+                    rowContent
                 }
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundColor(.primary)
-
-                    if let subtitle = subtitle {
-                        Text(subtitle)
-                            .font(.system(size: 13))
-                            .foregroundColor(.secondary)
-                            .lineLimit(1)
-                    }
-                }
-
-                Spacer()
-
-                if let trailing = trailing {
-                    trailing
-                } else if action != nil {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(Color(.tertiaryLabel))
-                }
+                .buttonStyle(.plain)
+            } else {
+                rowContent
             }
         }
-        .buttonStyle(.plain)
-        .disabled(action == nil)
+    }
+
+    private var rowContent: some View {
+        HStack(spacing: 14) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(iconColor.opacity(0.15))
+                    .frame(width: 36, height: 36)
+
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(iconColor)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(.primary)
+
+                if let subtitle = subtitle {
+                    Text(subtitle)
+                        .font(.system(size: 13))
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
+            }
+
+            Spacer()
+
+            if let trailing = trailing {
+                trailing
+            } else if showsChevron || action != nil {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(Color(.secondaryLabel))
+            }
+        }
     }
 }
 
@@ -139,7 +149,7 @@ struct PermissionBanner: View {
             )
         }
         .buttonStyle(.plain)
-        .disabled(isEnabled)
+        .allowsHitTesting(!isEnabled)
     }
 }
 
@@ -249,7 +259,8 @@ struct SettingsView: View {
                             icon: "person.crop.rectangle.stack.fill",
                             iconColor: .brandPrimary,
                             title: "Profiles",
-                            subtitle: "Reply styles & preferences"
+                            subtitle: "Reply styles & preferences",
+                            showsChevron: true
                         )
                     }
                     .buttonStyle(.plain)
@@ -281,7 +292,8 @@ struct SettingsView: View {
                         icon: "brain.head.profile",
                         iconColor: .purple,
                         title: "AI Model",
-                        subtitle: "Apple Intelligence on device"
+                        subtitle: "Apple Intelligence on device",
+                        showsChevron: true
                     )
                 }
                 .buttonStyle(.plain)
