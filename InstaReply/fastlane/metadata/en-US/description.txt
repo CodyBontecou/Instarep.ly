@@ -33,7 +33,7 @@ KEY FEATURES
 PRIVACY FIRST
 • Your data stays on your device
 • No comment history stored
-• Secure authentication
+• No accounts or sign-in required
 • Full Access required only for AI generation
 
 Perfect for creators, community managers, business owners, and anyone who wants to respond faster without sacrificing quality.

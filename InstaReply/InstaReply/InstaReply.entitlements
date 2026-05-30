@@ -6,5 +6,9 @@
 	<array>
 		<string>group.com.bontecou.InstaReply</string>
 	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(DEVELOPMENT_TEAM).com.bontecou.InstaReply</string>
+	</array>
 </dict>
 </plist>

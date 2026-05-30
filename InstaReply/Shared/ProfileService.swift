@@ -11,7 +11,6 @@ class ProfileService {
     static let shared = ProfileService()
 
     private let storage = AppGroupStorage.shared
-    private let localUserId = "local-user"
 
     private init() {}
 
@@ -83,7 +82,6 @@ class ProfileService {
 
         if profiles.isEmpty || !profiles.contains(where: { $0.name == "Default" }) {
             let defaultProfile = UserProfile(
-                userId: localUserId,
                 name: "Default",
                 isDefault: profiles.first(where: { $0.isDefault }) == nil,
                 preset: .friendlyConversational,
@@ -141,7 +139,6 @@ class ProfileService {
         }
 
         let profile = UserProfile(
-            userId: localUserId,
             name: trimmedName,
             isDefault: shouldBeDefault,
             preset: preset,
@@ -197,7 +194,6 @@ class ProfileService {
 
         let updatedProfile = UserProfile(
             id: existing.id,
-            userId: existing.userId,
             name: existing.name == "Default" ? "Default" : trimmedName,
             isDefault: shouldBeDefault,
             preset: preset ?? existing.preset,

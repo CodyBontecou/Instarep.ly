@@ -97,6 +97,28 @@ class AppGroupStorage {
         return userDefaults?.integer(forKey: "usage_count") ?? 0
     }
 
+    // MARK: - Freemium Access Mirror
+
+    func saveFreemiumAccessMirror(freeGenerationsUsed: Int, hasUnlockedUnlimited: Bool) {
+        userDefaults?.set(freeGenerationsUsed, forKey: "freemium_free_generations_used")
+        userDefaults?.set(hasUnlockedUnlimited, forKey: "freemium_has_unlocked_unlimited")
+        userDefaults?.set(Date().timeIntervalSince1970, forKey: "freemium_last_updated")
+        userDefaults?.synchronize()
+    }
+
+    func getFreemiumAccessMirror() -> (freeGenerationsUsed: Int, hasUnlockedUnlimited: Bool, lastUpdated: TimeInterval)? {
+        guard let userDefaults,
+              userDefaults.object(forKey: "freemium_free_generations_used") != nil else {
+            return nil
+        }
+
+        return (
+            userDefaults.integer(forKey: "freemium_free_generations_used"),
+            userDefaults.bool(forKey: "freemium_has_unlocked_unlimited"),
+            userDefaults.double(forKey: "freemium_last_updated")
+        )
+    }
+
     // MARK: - Last Generated Reply
 
     func saveLastReply(_ reply: String, for originalComment: String) {

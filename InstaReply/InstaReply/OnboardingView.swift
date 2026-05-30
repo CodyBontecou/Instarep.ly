@@ -380,6 +380,21 @@ struct GetStartedPage: View {
             }
 
             VStack(spacing: 8) {
+                Text("FREE TO START")
+                    .font(.onboardingMicro)
+                    .tracking(1)
+                    .foregroundStyle(OnboardingPalette.textMuted)
+
+                Text("Includes \(MonetizationConstants.freeGenerationLimit) free successful replies. Unlock unlimited replies forever with one $9.99 purchase when you need more.")
+                    .font(.onboardingMicro)
+                    .foregroundStyle(OnboardingPalette.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(16)
+            .onboardingCard()
+            .padding(.horizontal, 24)
+
+            VStack(spacing: 8) {
                 Text("onboarding.privacy.title".localized)
                     .font(.onboardingMicro)
                     .tracking(1)

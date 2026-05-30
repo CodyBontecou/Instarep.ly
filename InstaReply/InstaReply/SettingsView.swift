@@ -160,6 +160,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @EnvironmentObject private var localizationManager: LocalizationManager
+    @EnvironmentObject private var purchaseManager: PurchaseManager
 
     @State private var settings: ReplySettings = ReplySettings(
         preset: .friendlyConversational,
@@ -170,6 +171,7 @@ struct SettingsView: View {
     @State private var shouldShowPermissionsPrompt = true
     @State private var navigateToProfiles = false
     @State private var showLanguagePicker = false
+    @State private var showingPaywall = false
 
     private let storage = AppGroupStorage.shared
     private let permissionsChecker = KeyboardPermissionsChecker.shared
@@ -188,6 +190,7 @@ struct SettingsView: View {
                     )
                     .padding(.top, 8)
 
+                    monetizationSection
                     quickAccessSection
                     advancedSection
                     legalSection
@@ -243,7 +246,68 @@ struct SettingsView: View {
             .sheet(isPresented: $showLanguagePicker) {
                 LanguagePickerSheet(selectedLanguage: $localizationManager.currentLanguage)
             }
+            .sheet(isPresented: $showingPaywall) {
+                PaywallView()
+                    .environmentObject(purchaseManager)
+            }
+            .task {
+                await purchaseManager.configure()
+            }
         }
+    }
+
+    private var monetizationSection: some View {
+        let access = purchaseManager.accessSnapshot
+
+        return VStack(alignment: .leading, spacing: 12) {
+            SettingsSectionHeader(title: "Unlimited")
+
+            SettingsCard {
+                SettingsRow(
+                    icon: access.hasUnlockedUnlimited ? "checkmark.seal.fill" : "sparkles",
+                    iconColor: access.hasUnlockedUnlimited ? .green : .brandPrimary,
+                    title: access.hasUnlockedUnlimited ? "Unlimited Replies" : "20 Free Replies",
+                    subtitle: monetizationSubtitle(for: access),
+                    trailing: AnyView(monetizationTrailing(for: access)),
+                    action: {
+                        showingPaywall = true
+                    }
+                )
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func monetizationTrailing(for access: FreemiumAccessSnapshot) -> some View {
+        if access.hasUnlockedUnlimited {
+            Text("Unlocked")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(.green)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Color.green.opacity(0.12))
+                .clipShape(Capsule())
+        } else {
+            Text("\(access.remainingFreeGenerations) left")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(.brandPrimary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Color.brandPrimary.opacity(0.12))
+                .clipShape(Capsule())
+        }
+    }
+
+    private func monetizationSubtitle(for access: FreemiumAccessSnapshot) -> String {
+        if access.hasUnlockedUnlimited {
+            return "Unlocked forever"
+        }
+
+        if !access.isPersistentStoreAvailable {
+            return "Counter unavailable — tap to check"
+        }
+
+        return "$9.99 one-time unlock after free replies"
     }
 
     private var quickAccessSection: some View {
@@ -477,4 +541,5 @@ struct LanguagePickerSheet: View {
         showProfilesFromDeepLink: .constant(false)
     )
     .environmentObject(LocalizationManager.shared)
+    .environmentObject(PurchaseManager.shared)
 }

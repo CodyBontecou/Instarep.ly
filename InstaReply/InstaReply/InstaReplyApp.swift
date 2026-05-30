@@ -13,7 +13,9 @@ struct InstaReplyApp: App {
     @State private var showSettingsFromDeepLink = false
     @State private var showCreateProfileFromDeepLink = false
     @State private var showProfilesFromDeepLink = false
+    @State private var showPaywallFromDeepLink = false
     @StateObject private var localizationManager = LocalizationManager.shared
+    @StateObject private var purchaseManager = PurchaseManager.shared
 
     var body: some Scene {
         WindowGroup {
@@ -22,14 +24,19 @@ struct InstaReplyApp: App {
                     ContentView(
                         showSettingsFromDeepLink: $showSettingsFromDeepLink,
                         showCreateProfileFromDeepLink: $showCreateProfileFromDeepLink,
-                        showProfilesFromDeepLink: $showProfilesFromDeepLink
+                        showProfilesFromDeepLink: $showProfilesFromDeepLink,
+                        showPaywallFromDeepLink: $showPaywallFromDeepLink
                     )
                 } else {
                     OnboardingView(hasCompletedOnboarding: $hasCompletedOnboarding)
                 }
             }
             .environmentObject(localizationManager)
+            .environmentObject(purchaseManager)
             .id(localizationManager.refreshID)
+            .task {
+                await purchaseManager.configure()
+            }
             .onOpenURL { url in
                 handleDeepLink(url: url)
             }
@@ -49,6 +56,8 @@ struct InstaReplyApp: App {
         switch components.host {
         case "settings":
             handleSettingsDeepLink(components: components)
+        case "unlock":
+            showPaywallFromDeepLink = true
         default:
             print("⚠️ Unknown deep link host: \(components.host ?? "none")")
         }
@@ -64,6 +73,8 @@ struct InstaReplyApp: App {
         } else if path == "/profiles" {
             print("📝 Navigate to profiles")
             showProfilesFromDeepLink = true
+        } else if path == "/unlock" {
+            showPaywallFromDeepLink = true
         } else {
             showSettingsFromDeepLink = true
         }

@@ -146,11 +146,10 @@ enum ReplyStyle: String, Codable, CaseIterable {
     }
 }
 
-// MARK: - User Profile Model
+// MARK: - Local Reply Profile Model
 
 struct UserProfile: Codable, Identifiable, Equatable {
     let id: String
-    let userId: String
     let name: String
     var isDefault: Bool
     var preset: ReplyPreset
@@ -163,7 +162,6 @@ struct UserProfile: Codable, Identifiable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case id
-        case userId = "user_id"
         case name
         case isDefault = "is_default"
         case preset
@@ -177,7 +175,6 @@ struct UserProfile: Codable, Identifiable, Equatable {
 
     init(
         id: String = UUID().uuidString,
-        userId: String,
         name: String,
         isDefault: Bool = false,
         preset: ReplyPreset = .friendlyConversational,
@@ -189,7 +186,6 @@ struct UserProfile: Codable, Identifiable, Equatable {
         updatedAt: Date = Date()
     ) {
         self.id = id
-        self.userId = userId
         self.name = name
         self.isDefault = isDefault
         self.preset = preset
@@ -204,7 +200,6 @@ struct UserProfile: Codable, Identifiable, Equatable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(String.self, forKey: .id)
-        userId = (try? container.decode(String.self, forKey: .userId)) ?? "local-user"
         name = try container.decode(String.self, forKey: .name)
         isDefault = try container.decode(Bool.self, forKey: .isDefault)
         maxLength = try container.decode(Int.self, forKey: .maxLength)
@@ -234,7 +229,6 @@ struct UserProfile: Codable, Identifiable, Equatable {
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(id, forKey: .id)
-        try container.encode(userId, forKey: .userId)
         try container.encode(name, forKey: .name)
         try container.encode(isDefault, forKey: .isDefault)
         try container.encode(preset.rawValue, forKey: .preset)
@@ -266,6 +260,8 @@ enum InstaReplyError: LocalizedError {
     case rateLimitExceeded(retryAfter: Int?)
     case appleIntelligenceUnavailable(String)
     case appleIntelligenceGenerationFailed(String)
+    case freeGenerationLimitReached(limit: Int)
+    case purchaseStateUnavailable(String)
     case unknownError
 
     var errorDescription: String? {
@@ -280,6 +276,10 @@ enum InstaReplyError: LocalizedError {
         case .appleIntelligenceUnavailable(let message):
             return message
         case .appleIntelligenceGenerationFailed(let message):
+            return message
+        case .freeGenerationLimitReached(let limit):
+            return "You've used your \(limit) free replies. Unlock unlimited replies forever in Instarep.ly."
+        case .purchaseStateUnavailable(let message):
             return message
         case .unknownError:
             return "Something went wrong. Please try again later."
@@ -296,6 +296,10 @@ enum InstaReplyError: LocalizedError {
             return "Use an Apple Intelligence-capable device, enable Apple Intelligence in Settings, and wait for the model to finish downloading."
         case .appleIntelligenceGenerationFailed:
             return "Try shortening or rephrasing the copied comment."
+        case .freeGenerationLimitReached:
+            return "Open Instarep.ly to unlock unlimited replies with a one-time purchase."
+        case .purchaseStateUnavailable:
+            return "Open Instarep.ly and try again so your purchase and free reply counter can be verified."
         case .unknownError:
             return nil
         }

@@ -24,6 +24,8 @@ class LLMService {
         for comment: String,
         settings: ReplySettings? = nil
     ) async throws -> String {
+        try FreemiumAccessManager.shared.validateCanGenerate()
+
         let replySettings: ReplySettings
         let profileLanguage: String?
 
@@ -49,10 +51,13 @@ class LLMService {
             profileLanguage: profileLanguage
         )
 
-        storage.saveLastReply(reply, for: comment)
+        let trimmedReply = reply.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        try FreemiumAccessManager.shared.recordSuccessfulGeneration()
+        storage.saveLastReply(trimmedReply, for: comment)
         storage.incrementUsageCount()
 
-        return reply.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmedReply
     }
 
     // MARK: - On-device Apple Intelligence
