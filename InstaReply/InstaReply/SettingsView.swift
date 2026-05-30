@@ -35,7 +35,6 @@ struct SettingsRow: View {
     var body: some View {
         Button(action: { action?() }) {
             HStack(spacing: 14) {
-                // Icon container
                 ZStack {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(iconColor.opacity(0.15))
@@ -46,7 +45,6 @@ struct SettingsRow: View {
                         .foregroundColor(iconColor)
                 }
 
-                // Text content
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.system(size: 16, weight: .medium))
@@ -62,7 +60,6 @@ struct SettingsRow: View {
 
                 Spacer()
 
-                // Trailing content
                 if let trailing = trailing {
                     trailing
                 } else if action != nil {
@@ -146,38 +143,6 @@ struct PermissionBanner: View {
     }
 }
 
-// MARK: - Toggle Row
-struct SettingsToggleRow: View {
-    let icon: String
-    let iconColor: Color
-    let title: String
-    @Binding var isOn: Bool
-
-    var body: some View {
-        HStack(spacing: 14) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(iconColor.opacity(0.15))
-                    .frame(width: 36, height: 36)
-
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(iconColor)
-            }
-
-            Text(title)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundColor(.primary)
-
-            Spacer()
-
-            Toggle("", isOn: $isOn)
-                .labelsHidden()
-                .tint(.brandPrimary)
-        }
-    }
-}
-
 // MARK: - Main Settings View
 struct SettingsView: View {
     @Binding var showCreateProfileFromDeepLink: Bool
@@ -192,28 +157,17 @@ struct SettingsView: View {
         includeEmojis: true,
         customPrompt: nil
     )
-    @State private var showingPaywall = false
     @State private var shouldShowPermissionsPrompt = true
-    @State private var showingDeleteAccountAlert = false
-    @State private var showingDeleteAccountConfirmation = false
-    @State private var isDeletingAccount = false
-    @State private var deleteAccountError: String?
     @State private var navigateToProfiles = false
-    @State private var showingFeedback = false
     @State private var showLanguagePicker = false
 
     private let storage = AppGroupStorage.shared
-    private let llmService = LLMService.shared
-    private let authService = AuthService.shared
     private let permissionsChecker = KeyboardPermissionsChecker.shared
-
-    var onSignOut: (() -> Void)? = nil
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
-                    // Permission Banner (only when needed)
                     PermissionBanner(
                         isEnabled: !shouldShowPermissionsPrompt,
                         onTap: {
@@ -224,203 +178,11 @@ struct SettingsView: View {
                     )
                     .padding(.top, 8)
 
-                    // Quick Actions
-                    VStack(alignment: .leading, spacing: 12) {
-                        SettingsSectionHeader(title: "Quick Access")
-
-                        SettingsCard {
-                            VStack(spacing: 0) {
-                                Button {
-                                    navigateToProfiles = true
-                                } label: {
-                                    SettingsRow(
-                                        icon: "person.crop.rectangle.stack.fill",
-                                        iconColor: .brandPrimary,
-                                        title: "Profiles",
-                                        subtitle: "Reply styles & preferences"
-                                    )
-                                }
-                                .buttonStyle(.plain)
-                                .foregroundColor(.primary)
-
-                                Divider()
-                                    .padding(.leading, 50)
-                                    .padding(.vertical, 12)
-
-                                SettingsRow(
-                                    icon: "globe",
-                                    iconColor: .brandPrimary,
-                                    title: "language.title".localized,
-                                    subtitle: localizationManager.currentLanguage.flag + " " + localizationManager.currentLanguage.rawValue,
-                                    action: { showLanguagePicker = true }
-                                )
-                            }
-                        }
-                    }
-
-                    // Support & Feedback
-                    if FeatureFlags.useBackendServices {
-                        VStack(alignment: .leading, spacing: 12) {
-                            SettingsSectionHeader(title: "Support")
-
-                            SettingsCard {
-                                SettingsRow(
-                                    icon: "bubble.left.and.bubble.right.fill",
-                                    iconColor: .brandPrimary,
-                                    title: "Give Feedback",
-                                    subtitle: "Ideas, bugs & feature requests",
-                                    action: { showingFeedback = true }
-                                )
-                            }
-                        }
-                    }
-
-                    // Advanced Settings
-                    VStack(alignment: .leading, spacing: 12) {
-                        SettingsSectionHeader(title: "Advanced")
-
-                        SettingsCard {
-                            NavigationLink(destination: ModelSettingsView()) {
-                                SettingsRow(
-                                    icon: "brain.head.profile",
-                                    iconColor: .purple,
-                                    title: "AI Model",
-                                    subtitle: FeatureFlags.useOnDeviceAppleIntelligence ? "Apple Intelligence on device" : "Choose your preferred AI provider"
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            .foregroundColor(.primary)
-                        }
-                    }
-
-                    // Legal Links
-                    VStack(alignment: .leading, spacing: 12) {
-                        SettingsSectionHeader(title: "legal.title".localized)
-
-                        SettingsCard {
-                            VStack(spacing: 0) {
-                                Link(destination: URL(string: "https://isolated.tech/instareply/privacy")!) {
-                                    SettingsRow(
-                                        icon: "hand.raised.fill",
-                                        iconColor: .secondary,
-                                        title: "legal.privacy_policy".localized,
-                                        trailing: AnyView(
-                                            Image(systemName: "arrow.up.forward")
-                                                .font(.system(size: 12, weight: .semibold))
-                                                .foregroundColor(Color(.tertiaryLabel))
-                                        )
-                                    )
-                                }
-                                .buttonStyle(.plain)
-
-                                Divider()
-                                    .padding(.leading, 50)
-                                    .padding(.vertical, 12)
-
-                                Link(destination: URL(string: "https://isolated.tech/instareply/terms")!) {
-                                    SettingsRow(
-                                        icon: "doc.text.fill",
-                                        iconColor: .secondary,
-                                        title: "legal.terms_of_service".localized,
-                                        trailing: AnyView(
-                                            Image(systemName: "arrow.up.forward")
-                                                .font(.system(size: 12, weight: .semibold))
-                                                .foregroundColor(Color(.tertiaryLabel))
-                                        )
-                                    )
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                    }
-
-                    // App Info
-                    VStack(alignment: .leading, spacing: 12) {
-                        SettingsSectionHeader(title: "about.title".localized)
-
-                        HStack(spacing: 24) {
-                            // Version pill
-                            VStack(spacing: 4) {
-                                Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
-                                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                                    .foregroundColor(.primary)
-                                Text("Version")
-                                    .font(.system(size: 11, weight: .medium))
-                                    .foregroundColor(.secondary)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(Color(.secondarySystemGroupedBackground))
-                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-
-                            // Replies count pill
-                            VStack(spacing: 4) {
-                                Text("\(storage.getUsageCount())")
-                                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                                    .foregroundColor(.brandPrimary)
-                                Text("Replies")
-                                    .font(.system(size: 11, weight: .medium))
-                                    .foregroundColor(.secondary)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(Color(.secondarySystemGroupedBackground))
-                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        }
-                    }
-
-                    // Account Actions
-                    VStack(alignment: .leading, spacing: 12) {
-                        SettingsSectionHeader(title: "Account")
-
-                        SettingsCard {
-                            VStack(spacing: 0) {
-                                SettingsRow(
-                                    icon: "arrow.counterclockwise",
-                                    iconColor: .secondary,
-                                    title: "about.reset_settings".localized,
-                                    action: {
-                                        settings = ReplySettings(
-                                            preset: .friendlyConversational,
-                                            maxLength: 100,
-                                            includeEmojis: true,
-                                            customPrompt: nil
-                                        )
-                                        saveSettings()
-                                    }
-                                )
-
-                                if FeatureFlags.useBackendServices {
-                                    Divider()
-                                        .padding(.leading, 50)
-                                        .padding(.vertical, 12)
-
-                                    SettingsRow(
-                                        icon: "rectangle.portrait.and.arrow.right",
-                                        iconColor: .red,
-                                        title: "about.log_out".localized,
-                                        action: {
-                                            authService.signOut()
-                                            onSignOut?()
-                                            dismiss()
-                                        }
-                                    )
-
-                                    Divider()
-                                        .padding(.leading, 50)
-                                        .padding(.vertical, 12)
-
-                                    SettingsRow(
-                                        icon: "trash.fill",
-                                        iconColor: .red,
-                                        title: "account.delete_account".localized,
-                                        action: { showingDeleteAccountAlert = true }
-                                    )
-                                    .disabled(isDeletingAccount)
-                                }
-                            }
-                        }
-                    }
+                    quickAccessSection
+                    advancedSection
+                    legalSection
+                    appInfoSection
+                    localDataSection
 
                     Spacer(minLength: 20)
                 }
@@ -450,82 +212,185 @@ struct SettingsView: View {
             }
             .onAppear {
                 loadSettings()
-
-                // Check if we should navigate to profiles on appear
-                if showCreateProfileFromDeepLink || showProfilesFromDeepLink {
-                    // Delay slightly to let the view hierarchy settle
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        navigateToProfiles = true
-                        // Reset the showProfilesFromDeepLink flag (showCreateProfileFromDeepLink is handled by ProfilesView)
-                        if showProfilesFromDeepLink {
-                            showProfilesFromDeepLink = false
-                        }
-                    }
-                }
+                openProfilesIfNeeded()
             }
             .onChange(of: showCreateProfileFromDeepLink) {
                 if showCreateProfileFromDeepLink {
-                    // Navigate to profiles when deep link triggers it
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        navigateToProfiles = true
-                    }
+                    openProfilesIfNeeded()
                 }
             }
             .onChange(of: showProfilesFromDeepLink) {
                 if showProfilesFromDeepLink {
-                    // Navigate to profiles when deep link triggers it
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        navigateToProfiles = true
-                        showProfilesFromDeepLink = false
-                    }
+                    openProfilesIfNeeded()
                 }
             }
             .navigationDestination(isPresented: $navigateToProfiles) {
                 ProfilesView(showCreateProfileOnAppear: $showCreateProfileFromDeepLink)
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
-                // Refresh permissions status when user returns from Settings
                 shouldShowPermissionsPrompt = permissionsChecker.shouldShowPermissionsPrompt()
-            }
-            .sheet(isPresented: $showingPaywall) {
-                if FeatureFlags.useBackendServices {
-                    PaywallView(onPurchased: {
-                        // Purchase completed - notify ContentView to refresh stats
-                        NotificationCenter.default.post(name: NSNotification.Name("CreditPurchaseCompleted"), object: nil)
-                    })
-                }
-            }
-            .sheet(isPresented: $showingFeedback) {
-                if FeatureFlags.useBackendServices {
-                    UserJotFeedbackView()
-                }
             }
             .sheet(isPresented: $showLanguagePicker) {
                 LanguagePickerSheet(selectedLanguage: $localizationManager.currentLanguage)
             }
-            .alert("account.delete_warning.title".localized, isPresented: $showingDeleteAccountAlert) {
-                Button("common.cancel".localized, role: .cancel) { }
-                Button("account.delete_warning.continue".localized, role: .destructive) {
-                    showingDeleteAccountConfirmation = true
+        }
+    }
+
+    private var quickAccessSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SettingsSectionHeader(title: "Quick Access")
+
+            SettingsCard {
+                VStack(spacing: 0) {
+                    Button {
+                        navigateToProfiles = true
+                    } label: {
+                        SettingsRow(
+                            icon: "person.crop.rectangle.stack.fill",
+                            iconColor: .brandPrimary,
+                            title: "Profiles",
+                            subtitle: "Reply styles & preferences"
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundColor(.primary)
+
+                    Divider()
+                        .padding(.leading, 50)
+                        .padding(.vertical, 12)
+
+                    SettingsRow(
+                        icon: "globe",
+                        iconColor: .brandPrimary,
+                        title: "language.title".localized,
+                        subtitle: localizationManager.currentLanguage.flag + " " + localizationManager.currentLanguage.rawValue,
+                        action: { showLanguagePicker = true }
+                    )
                 }
-            } message: {
-                Text("account.delete_warning.message".localized)
             }
-            .alert("account.delete_confirm.title".localized, isPresented: $showingDeleteAccountConfirmation) {
-                Button("common.cancel".localized, role: .cancel) { }
-                Button("account.delete_confirm.button".localized, role: .destructive) {
-                    deleteAccount()
+        }
+    }
+
+    private var advancedSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SettingsSectionHeader(title: "Advanced")
+
+            SettingsCard {
+                NavigationLink(destination: ModelSettingsView()) {
+                    SettingsRow(
+                        icon: "brain.head.profile",
+                        iconColor: .purple,
+                        title: "AI Model",
+                        subtitle: "Apple Intelligence on device"
+                    )
                 }
-            } message: {
-                Text("account.delete_confirm.message".localized)
+                .buttonStyle(.plain)
+                .foregroundColor(.primary)
+            }
+        }
+    }
+
+    private var legalSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SettingsSectionHeader(title: "legal.title".localized)
+
+            SettingsCard {
+                VStack(spacing: 0) {
+                    Link(destination: URL(string: "https://isolated.tech/instareply/privacy")!) {
+                        SettingsRow(
+                            icon: "hand.raised.fill",
+                            iconColor: .secondary,
+                            title: "legal.privacy_policy".localized,
+                            trailing: AnyView(
+                                Image(systemName: "arrow.up.forward")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundColor(Color(.tertiaryLabel))
+                            )
+                        )
+                    }
+                    .buttonStyle(.plain)
+
+                    Divider()
+                        .padding(.leading, 50)
+                        .padding(.vertical, 12)
+
+                    Link(destination: URL(string: "https://isolated.tech/instareply/terms")!) {
+                        SettingsRow(
+                            icon: "doc.text.fill",
+                            iconColor: .secondary,
+                            title: "legal.terms_of_service".localized,
+                            trailing: AnyView(
+                                Image(systemName: "arrow.up.forward")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundColor(Color(.tertiaryLabel))
+                            )
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var appInfoSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SettingsSectionHeader(title: "about.title".localized)
+
+            HStack(spacing: 24) {
+                VStack(spacing: 4) {
+                    Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
+                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .foregroundColor(.primary)
+                    Text("Version")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+                .background(Color(.secondarySystemGroupedBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+                VStack(spacing: 4) {
+                    Text("\(storage.getUsageCount())")
+                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .foregroundColor(.brandPrimary)
+                    Text("Replies")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+                .background(Color(.secondarySystemGroupedBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+        }
+    }
+
+    private var localDataSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SettingsSectionHeader(title: "Local Data")
+
+            SettingsCard {
+                SettingsRow(
+                    icon: "arrow.counterclockwise",
+                    iconColor: .secondary,
+                    title: "about.reset_settings".localized,
+                    action: {
+                        settings = ReplySettings(
+                            preset: .friendlyConversational,
+                            maxLength: 100,
+                            includeEmojis: true,
+                            customPrompt: nil
+                        )
+                        saveSettings()
+                    }
+                )
             }
         }
     }
 
     private func loadSettings() {
         settings = storage.getSettings()
-
-        // Check if we should show the permissions prompt
         shouldShowPermissionsPrompt = permissionsChecker.shouldShowPermissionsPrompt()
     }
 
@@ -533,25 +398,12 @@ struct SettingsView: View {
         storage.saveSettings(settings)
     }
 
-    private func deleteAccount() {
-        isDeletingAccount = true
-        deleteAccountError = nil
-
-        Task {
-            do {
-                try await authService.deleteAccount()
-                await MainActor.run {
-                    // Account deleted successfully - the signOut() call in deleteAccount() handles cleanup
-                    onSignOut?()
-                    dismiss()
-                }
-            } catch {
-                await MainActor.run {
-                    isDeletingAccount = false
-                    deleteAccountError = error.localizedDescription
-                    // Show error to user
-                    print("Failed to delete account: \(error.localizedDescription)")
-                }
+    private func openProfilesIfNeeded() {
+        guard showCreateProfileFromDeepLink || showProfilesFromDeepLink else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            navigateToProfiles = true
+            if showProfilesFromDeepLink {
+                showProfilesFromDeepLink = false
             }
         }
     }

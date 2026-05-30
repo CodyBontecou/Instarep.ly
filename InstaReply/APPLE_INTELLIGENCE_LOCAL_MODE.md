@@ -1,23 +1,28 @@
 # Apple Intelligence Local Mode
 
-## What changed
+## Current architecture
 
-- Added `FeatureFlags.useOnDeviceAppleIntelligence` in `Shared/APIConfig.swift` and defaulted it to `true`.
-- `LLMService` now generates replies with Apple's FoundationModels framework when running on iOS 26+ with Apple Intelligence available.
-- Backend auth, credits/stats fetches, profile sync, StoreKit startup, and paywall links are bypassed in local mode.
-- Profiles are persisted locally through App Group storage, so the keyboard and main app share reply styles without the backend.
-- Google Sign-In package references and bundled Google config plists were removed.
+Instarep.ly is now local-only:
+
+- Reply generation uses Apple's FoundationModels framework / Apple Intelligence on device.
+- Profiles, reply settings, language selection, and usage counts are stored locally in the App Group so the main app and keyboard share them.
+- The iOS client no longer has backend auth, token refresh, remote profile sync, credits, StoreKit purchases, paywalls, or third-party LLM provider selection.
+- Backend source, Cloudflare/Vercel deployment configuration, Supabase/MCP setup, and Node package manifests were removed from the repository.
 
 ## Platform constraints
 
-- FoundationModels is available only on iOS 26+, so the app and keyboard extension now require iOS 26.0 as their minimum deployment target.
+- FoundationModels is available only on iOS 26+, so the app and keyboard extension require iOS 26.0 as their minimum deployment target.
 - Devices must support Apple Intelligence, Apple Intelligence must be enabled, and the local model must be downloaded/ready.
-- The keyboard still needs Full Access for clipboard reads, but not for network requests.
+- The keyboard still needs Full Access for clipboard reads. It no longer needs Full Access for network requests because generation is local.
 
-## Rollback
+## What to test
 
-1. Set `FeatureFlags.useOnDeviceAppleIntelligence = false` in `Shared/APIConfig.swift`.
-2. Re-add Google Sign-In package/config only if backend auth should again support Google login.
-3. Re-enable StoreKit/paywall flow by leaving `FeatureFlags.useBackendServices` as `true`.
-4. If restoring iOS 18.x support while any FoundationModels import remains, add `#available(iOS 26.0, *)` guards and make `FoundationModels.framework` optional/weak-linked again.
-5. Rebuild and test both the app target and keyboard extension.
+1. Build both the app and keyboard extension on iOS 26.
+2. Confirm the main app can generate a reply from the test box.
+3. Confirm the keyboard can read clipboard text and insert a generated reply.
+4. Confirm profile creation/edit/delete/default selection works from the main app and is visible in the keyboard.
+5. Confirm settings no longer show sign-in, account deletion, paywall, credits, StoreKit, or third-party model options.
+
+## Reintroducing a backend
+
+A backend is no longer kept behind a feature flag. Reintroducing remote services would require adding new backend source/deployment config and new client networking/auth code from scratch or from git history.

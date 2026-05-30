@@ -72,7 +72,6 @@
 "about.version" = "Versão";
 "about.replies_generated" = "Respostas geradas";
 "about.reset_settings" = "Redefinir configurações";
-"about.log_out" = "Sair";
 
 /* Common */
 "common.error" = "Erro";
@@ -100,42 +99,7 @@
 "onboarding.final.privacy_notice" = "Processamos apenas comentários para gerar respostas. Leia nossa [Política de privacidade](https://isolated.tech/instareply/privacy) para saber mais.";
 "onboarding.final.button" = "Começar";
 
-/* Auth View */
-"auth.welcome_title" = "Bem-vindo ao Instarep.ly";
-"auth.subtitle" = "Teclado de Respostas com IA";
-"auth.feature.smart_replies" = "Respostas Inteligentes";
-"auth.feature.save_time" = "Economize Tempo";
-"auth.feature.secure" = "Seguro";
-"auth.continue_google" = "Continuar com Google";
-"auth.continue_email" = "Continuar com E-mail";
 
-/* Email Auth */
-"auth.email.signin_title" = "Entrar";
-"auth.email.signup_title" = "Criar conta";
-"auth.email.email_label" = "E-mail";
-"auth.email.email_placeholder" = "seu@email.com";
-"auth.email.password_label" = "Senha";
-"auth.email.password_placeholder" = "Senha";
-"auth.email.confirm_password_label" = "Confirmar senha";
-"auth.email.confirm_password_placeholder" = "Confirmar senha";
-"auth.email.password_requirement" = "Pelo menos 6 caracteres";
-"auth.email.passwords_match" = "Senhas coincidem";
-"auth.email.passwords_dont_match" = "Senhas não coincidem";
-"auth.email.signin_button" = "Entrar";
-"auth.email.signup_button" = "Criar conta";
-"auth.email.forgot_password" = "Esqueceu a senha?";
-"auth.email.have_account" = "Já tem uma conta?";
-"auth.email.no_account" = "Não tem uma conta?";
-"auth.email.signup_link" = "Criar conta";
-"auth.email.signin_link" = "Entrar";
-"auth.email.legal_notice" = "Ao continuar, você concorda com nossa [Política de privacidade](https://isolated.tech/instareply/privacy) e [Termos de serviço](https://isolated.tech/instareply/terms)";
-"auth.email.cancel" = "Cancelar";
-"auth.reset.title" = "Redefinir senha";
-"auth.reset.description" = "Digite seu endereço de e-mail e enviaremos um link para redefinir sua senha.";
-"auth.reset.email_label" = "E-mail";
-"auth.reset.send_button" = "Enviar link de redefinição";
-"auth.reset.success" = "E-mail de redefinição de senha enviado! Verifique sua caixa de entrada.";
-"auth.reset.cancel" = "Cancelar";
 
 /* Keyboard View */
 "keyboard.comment_label" = "Comentário para responder:";
@@ -149,8 +113,6 @@
 "keyboard.full_access.feature2" = "Geração de respostas com IA";
 "keyboard.full_access.feature3" = "Acesso à área de transferência";
 "keyboard.full_access.instructions" = "Vá para: Ajustes > Geral > Teclado > Teclados > InstaReply";
-"keyboard.not_authenticated.title" = "Login necessário";
-"keyboard.not_authenticated.message" = "Por favor, abra o aplicativo Instarep.ly e faça login para usar respostas com IA.";
 
 /* ContentView */
 "content.app_subtitle" = "Teclado de respostas com IA";
@@ -160,60 +122,11 @@
 "content.test_section.generating" = "Gerando...";
 "content.test_section.generated_reply_label" = "Resposta gerada:";
 "content.test_section.copy_button" = "Copiar para área de transferência";
-"content.status.ready" = "Teclado pronto";
-"content.status.setup_required" = "Configuração necessária";
-"content.status.sign_in_needed" = "Faça login para começar a gerar respostas.";
-"content.status.ready_message" = "Seu teclado está pronto para usar! Alterne para ele em qualquer aplicativo.";
-"content.stats.title" = "Estatísticas de uso";
-"content.stats.retry" = "Tentar novamente";
-"content.stats.credits_remaining" = "Créditos restantes";
-"content.stats.buy_credits" = "· Comprar créditos";
-"content.stats.purchased_label" = "Comprados: %d";
-"content.stats.never_expires" = "Nunca expira";
-"content.stats.free_today_label" = "Grátis hoje: %d/%d";
-"content.stats.resets_label" = "Reinicia: %@";
-"content.stats.replies_generated" = "Respostas geradas";
-"content.stats.failed_to_load" = "Falha ao carregar estatísticas de uso";
 "content.toast.keyboard_ready" = "Teclado pronto! Alterne para ele em qualquer aplicativo.";
-"content.premium.upgrade_button" = "Atualizar para Premium";
 
 
-/* PaywallView */
-"paywall.title" = "Comprar créditos";
-"paywall.subtitle" = "Compre créditos que nunca expiram";
-"paywall.feature1.title" = "Créditos nunca expiram";
-"paywall.feature1.description" = "Use quando precisar";
-"paywall.feature2.title" = "Instruções personalizadas";
-"paywall.feature2.description" = "Personalize o comportamento da IA para combinar com sua voz";
-"paywall.feature3.title" = "Comprimento estendido";
-"paywall.feature3.description" = "Até 2000 caracteres por resposta";
-"paywall.feature4.title" = "Acumule seus créditos";
-"paywall.feature4.description" = "Compre vários pacotes e acumule créditos";
-"paywall.loading" = "Carregando pacotes de créditos...";
-"paywall.unable_to_load" = "Não foi possível carregar produtos";
-"paywall.no_products" = "Nenhum produto disponível";
-"paywall.retry" = "Tentar novamente";
-"paywall.buy_button" = "Comprar créditos";
-"paywall.restore" = "Restaurar compras";
-"paywall.free_tier_info" = "Usuários gratuitos recebem 3 créditos diários que reiniciam à meia-noite UTC";
-"paywall.terms" = "Termos de serviço";
-"paywall.privacy" = "Política de privacidade";
-"paywall.close" = "Fechar";
-"paywall.error" = "Erro";
-"paywall.ok" = "OK";
-"paywall.best_value" = "MELHOR VALOR";
-"paywall.per_credit_low" = "$0,01 por crédito";
-"paywall.per_credit_high" = "$0,02 por crédito";
 
 
-/* Account Management */
-"account.delete_account" = "Excluir Conta";
-"account.delete_warning.title" = "Excluir Conta?";
-"account.delete_warning.message" = "Isso excluirá permanentemente sua conta e todos os dados associados. Esta ação não pode ser desfeita.";
-"account.delete_warning.continue" = "Continuar";
-"account.delete_confirm.title" = "Você Tem Certeza Absoluta?";
-"account.delete_confirm.message" = "Sua conta, todos os créditos e histórico de uso serão excluídos permanentemente. Isso não pode ser revertido.";
-"account.delete_confirm.button" = "Excluir Minha Conta";
 
 /* Common - Cancel */
 "common.cancel" = "Cancelar";

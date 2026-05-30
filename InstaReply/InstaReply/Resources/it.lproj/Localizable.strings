@@ -72,7 +72,6 @@
 "about.version" = "Versione";
 "about.replies_generated" = "Risposte generate";
 "about.reset_settings" = "Ripristina impostazioni";
-"about.log_out" = "Esci";
 
 /* Common */
 "common.error" = "Errore";
@@ -100,42 +99,7 @@
 "onboarding.final.privacy_notice" = "Elaboriamo solo commenti per generare risposte. Leggi la nostra [Informativa sulla privacy](https://isolated.tech/instareply/privacy) per saperne di più.";
 "onboarding.final.button" = "Inizia";
 
-/* Auth View */
-"auth.welcome_title" = "Benvenuto in Instarep.ly";
-"auth.subtitle" = "Tastiera di risposta basata su AI";
-"auth.feature.smart_replies" = "Risposte intelligenti";
-"auth.feature.save_time" = "Risparmia tempo";
-"auth.feature.secure" = "Sicuro";
-"auth.continue_google" = "Continua con Google";
-"auth.continue_email" = "Continua con Email";
 
-/* Email Auth */
-"auth.email.signin_title" = "Accedi";
-"auth.email.signup_title" = "Crea account";
-"auth.email.email_label" = "Email";
-"auth.email.email_placeholder" = "tua@email.it";
-"auth.email.password_label" = "Password";
-"auth.email.password_placeholder" = "Password";
-"auth.email.confirm_password_label" = "Conferma password";
-"auth.email.confirm_password_placeholder" = "Conferma password";
-"auth.email.password_requirement" = "Almeno 6 caratteri";
-"auth.email.passwords_match" = "Le password corrispondono";
-"auth.email.passwords_dont_match" = "Le password non corrispondono";
-"auth.email.signin_button" = "Accedi";
-"auth.email.signup_button" = "Crea account";
-"auth.email.forgot_password" = "Password dimenticata?";
-"auth.email.have_account" = "Hai già un account?";
-"auth.email.no_account" = "Non hai un account?";
-"auth.email.signup_link" = "Registrati";
-"auth.email.signin_link" = "Accedi";
-"auth.email.legal_notice" = "Continuando, accetti la nostra [Informativa sulla privacy](https://isolated.tech/instareply/privacy) e i [Termini di servizio](https://isolated.tech/instareply/terms)";
-"auth.email.cancel" = "Annulla";
-"auth.reset.title" = "Reimposta password";
-"auth.reset.description" = "Inserisci il tuo indirizzo email e ti invieremo un link per reimpostare la password.";
-"auth.reset.email_label" = "Email";
-"auth.reset.send_button" = "Invia link di reimpostazione";
-"auth.reset.success" = "Email di reimpostazione password inviata! Controlla la tua casella di posta.";
-"auth.reset.cancel" = "Annulla";
 
 /* Keyboard View */
 "keyboard.comment_label" = "Commento a cui rispondere:";
@@ -149,8 +113,6 @@
 "keyboard.full_access.feature2" = "Generazione risposte AI";
 "keyboard.full_access.feature3" = "Accesso agli appunti";
 "keyboard.full_access.instructions" = "Vai a: Impostazioni > Tastiera > Tastiere > InstaReply";
-"keyboard.not_authenticated.title" = "Accesso richiesto";
-"keyboard.not_authenticated.message" = "Apri l'app Instarep.ly e accedi per usare le risposte AI.";
 
 /* ContentView */
 "content.app_subtitle" = "Tastiera di risposta basata su AI";
@@ -160,60 +122,11 @@
 "content.test_section.generating" = "Generazione...";
 "content.test_section.generated_reply_label" = "Risposta generata:";
 "content.test_section.copy_button" = "Copia negli appunti";
-"content.status.ready" = "Tastiera pronta";
-"content.status.setup_required" = "Configurazione richiesta";
-"content.status.sign_in_needed" = "Accedi per iniziare a generare risposte.";
-"content.status.ready_message" = "La tua tastiera è pronta all'uso! Passa ad essa in qualsiasi app.";
-"content.stats.title" = "Statistiche di utilizzo";
-"content.stats.retry" = "Riprova";
-"content.stats.credits_remaining" = "Crediti rimanenti";
-"content.stats.buy_credits" = "· Acquista crediti";
-"content.stats.purchased_label" = "Acquistati: %d";
-"content.stats.never_expires" = "Non scadono mai";
-"content.stats.free_today_label" = "Gratis oggi: %d/%d";
-"content.stats.resets_label" = "Ripristino: %@";
-"content.stats.replies_generated" = "Risposte generate";
-"content.stats.failed_to_load" = "Impossibile caricare le statistiche di utilizzo";
 "content.toast.keyboard_ready" = "Tastiera pronta! Passa ad essa in qualsiasi app.";
-"content.premium.upgrade_button" = "Passa a Premium";
 
 
-/* PaywallView */
-"paywall.title" = "Acquista crediti";
-"paywall.subtitle" = "Acquista crediti che non scadono mai";
-"paywall.feature1.title" = "I crediti non scadono mai";
-"paywall.feature1.description" = "Usali quando ne hai bisogno";
-"paywall.feature2.title" = "Istruzioni prompt personalizzate";
-"paywall.feature2.description" = "Personalizza il comportamento dell'AI per adattarlo alla tua voce";
-"paywall.feature3.title" = "Lunghezza estesa";
-"paywall.feature3.description" = "Fino a 2000 caratteri per risposta";
-"paywall.feature4.title" = "Accumula i tuoi crediti";
-"paywall.feature4.description" = "Acquista più pacchetti e accumula crediti";
-"paywall.loading" = "Caricamento pacchetti di crediti...";
-"paywall.unable_to_load" = "Impossibile caricare i prodotti";
-"paywall.no_products" = "Nessun prodotto disponibile";
-"paywall.retry" = "Riprova";
-"paywall.buy_button" = "Acquista crediti";
-"paywall.restore" = "Ripristina acquisti";
-"paywall.free_tier_info" = "Gli utenti gratuiti ricevono 3 crediti giornalieri che si ripristinano a mezzanotte UTC";
-"paywall.terms" = "Termini di servizio";
-"paywall.privacy" = "Informativa sulla privacy";
-"paywall.close" = "Chiudi";
-"paywall.error" = "Errore";
-"paywall.ok" = "OK";
-"paywall.best_value" = "MIGLIOR VALORE";
-"paywall.per_credit_low" = "$0,01 per credito";
-"paywall.per_credit_high" = "$0,02 per credito";
 
 
-/* Account Management */
-"account.delete_account" = "Elimina Account";
-"account.delete_warning.title" = "Eliminare Account?";
-"account.delete_warning.message" = "Questo eliminerà permanentemente il tuo account e tutti i dati associati. Questa azione non può essere annullata.";
-"account.delete_warning.continue" = "Continua";
-"account.delete_confirm.title" = "Sei Assolutamente Sicuro?";
-"account.delete_confirm.message" = "Il tuo account, tutti i crediti e la cronologia di utilizzo saranno eliminati permanentemente. Questo non può essere invertito.";
-"account.delete_confirm.button" = "Elimina Il Mio Account";
 
 /* Common - Cancel */
 "common.cancel" = "Annulla";

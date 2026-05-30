@@ -7,24 +7,10 @@
 
 import Foundation
 
-enum AuthProvider: String, Codable {
-    case apple = "apple"
-    case google = "google"
-}
-
 class AppGroupStorage {
     static let shared = AppGroupStorage()
 
-    // IMPORTANT: Replace with your actual App Group identifier
     private let appGroupID = "group.com.bontecou.InstaReply"
-
-    // In-memory cache for auth token to avoid repeated Keychain lookups
-    private var cachedAuthToken: String?
-    private var tokenCacheTime: Date?
-    private let tokenCacheDuration: TimeInterval = 60 // Cache for 60 seconds
-
-    // Thread safety for token cache access
-    private let tokenCacheLock = NSLock()
 
     private var userDefaults: UserDefaults? {
         guard let defaults = UserDefaults(suiteName: appGroupID) else {
@@ -35,24 +21,9 @@ class AppGroupStorage {
     }
 
     private init() {
-        // Verify App Group is accessible
         if userDefaults == nil {
             print("❌ App Group '\(appGroupID)' is not accessible. Check entitlements.")
         }
-
-        // Migrate auth token from UserDefaults to Keychain on first launch
-        migrateAuthTokenToKeychain()
-    }
-
-    // MARK: - Migration
-
-    /// Migrates authentication token from UserDefaults to Keychain
-    private func migrateAuthTokenToKeychain() {
-        _ = SecureStorage.migrateFromUserDefaults(
-            userDefaults: userDefaults,
-            userDefaultsKey: "auth_token",
-            keychainKey: "auth_token"
-        )
     }
 
     // MARK: - Reply Settings Management
@@ -66,7 +37,6 @@ class AppGroupStorage {
     func getSettings() -> ReplySettings {
         guard let data = userDefaults?.data(forKey: "reply_settings"),
               var settings = try? JSONDecoder().decode(ReplySettings.self, from: data) else {
-            // Return default settings
             return ReplySettings(
                 preset: .friendlyConversational,
                 maxLength: 100,
@@ -75,23 +45,18 @@ class AppGroupStorage {
             )
         }
 
-        // Migration: If we have legacy tone/style but no preset, migrate to new system
+        // Migration: If we have legacy tone/style but no preset, migrate to the preset system.
         if settings.tone != nil && settings.style != nil {
             settings.preset = migrateToPreset(tone: settings.tone!, style: settings.style!)
-            // Clear legacy fields
             settings.tone = nil
             settings.style = nil
-            // Save migrated settings
             saveSettings(settings)
         }
 
         return settings
     }
 
-    // MARK: - Migration Helper
-
     private func migrateToPreset(tone: ReplyTone, style: ReplyStyle) -> ReplyPreset {
-        // Map old tone/style combinations to new presets
         switch (tone, style) {
         case (.professional, .brief):
             return .professionalBrief
@@ -121,7 +86,7 @@ class AppGroupStorage {
         }
     }
 
-    // MARK: - Usage Statistics (Optional)
+    // MARK: - Usage Statistics
 
     func incrementUsageCount() {
         let current = userDefaults?.integer(forKey: "usage_count") ?? 0
@@ -132,124 +97,7 @@ class AppGroupStorage {
         return userDefaults?.integer(forKey: "usage_count") ?? 0
     }
 
-    // MARK: - Device ID Management
-
-    func getDeviceID() -> String {
-        // Check if we already have a device ID
-        if let existingID = userDefaults?.string(forKey: "device_id") {
-            return existingID
-        }
-
-        // Generate a new UUID for this device
-        let newID = UUID().uuidString
-        userDefaults?.set(newID, forKey: "device_id")
-        return newID
-    }
-
-    // MARK: - Authentication Token Management (Secure Keychain Storage)
-
-    func saveAuthToken(_ token: String) {
-        _ = SecureStorage.saveToken(token, forKey: "auth_token")
-        // Update cache with thread safety
-        tokenCacheLock.lock()
-        defer { tokenCacheLock.unlock() }
-        cachedAuthToken = token
-        tokenCacheTime = Date()
-    }
-
-    func getAuthToken() -> String? {
-        tokenCacheLock.lock()
-        defer { tokenCacheLock.unlock() }
-
-        // Check if cache is valid
-        if let cached = cachedAuthToken,
-           let cacheTime = tokenCacheTime,
-           Date().timeIntervalSince(cacheTime) < tokenCacheDuration {
-            return cached
-        }
-
-        // Cache miss or expired - fetch from Keychain
-        let token = SecureStorage.getToken(forKey: "auth_token")
-
-        // Update cache
-        cachedAuthToken = token
-        tokenCacheTime = Date()
-
-        return token
-    }
-
-    func deleteAuthToken() {
-        SecureStorage.deleteToken(forKey: "auth_token")
-        // Clear cache with thread safety
-        tokenCacheLock.lock()
-        defer { tokenCacheLock.unlock() }
-        cachedAuthToken = nil
-        tokenCacheTime = nil
-    }
-
-    func hasAuthToken() -> Bool {
-        guard let token = getAuthToken() else {
-            return false
-        }
-        return !token.isEmpty
-    }
-
-    // MARK: - Refresh Token Management (Secure Keychain Storage)
-
-    func saveRefreshToken(_ token: String) {
-        _ = SecureStorage.saveToken(token, forKey: "refresh_token")
-    }
-
-    func getRefreshToken() -> String? {
-        return SecureStorage.getToken(forKey: "refresh_token")
-    }
-
-    func deleteRefreshToken() {
-        SecureStorage.deleteToken(forKey: "refresh_token")
-    }
-
-    func hasRefreshToken() -> Bool {
-        guard let token = getRefreshToken() else {
-            return false
-        }
-        return !token.isEmpty
-    }
-
-    // MARK: - Token Expiration Management
-
-    func saveTokenExpiration(_ date: Date) {
-        userDefaults?.set(date.timeIntervalSince1970, forKey: "token_expiration")
-    }
-
-    func getTokenExpiration() -> Date? {
-        guard let timestamp = userDefaults?.double(forKey: "token_expiration"), timestamp > 0 else {
-            return nil
-        }
-        return Date(timeIntervalSince1970: timestamp)
-    }
-
-    func deleteTokenExpiration() {
-        userDefaults?.removeObject(forKey: "token_expiration")
-    }
-
-    // MARK: - Authentication Provider Management
-
-    func saveAuthProvider(_ provider: AuthProvider) {
-        userDefaults?.set(provider.rawValue, forKey: "auth_provider")
-    }
-
-    func getAuthProvider() -> AuthProvider? {
-        guard let providerString = userDefaults?.string(forKey: "auth_provider") else {
-            return nil
-        }
-        return AuthProvider(rawValue: providerString)
-    }
-
-    func deleteAuthProvider() {
-        userDefaults?.removeObject(forKey: "auth_provider")
-    }
-
-    // MARK: - Last Generated Reply (for history/undo)
+    // MARK: - Last Generated Reply
 
     func saveLastReply(_ reply: String, for originalComment: String) {
         let lastReply: [String: String] = [
@@ -291,23 +139,19 @@ class AppGroupStorage {
     }
 
     func hasKeyboardFullAccess() -> Bool {
-        // Check if we have a recent status update from the keyboard
         guard let lastCheck = userDefaults?.double(forKey: "keyboard_last_access_check"), lastCheck > 0 else {
-            // No status recorded yet - assume not configured
             return false
         }
 
-        // If the last check is older than 7 days, consider it stale
         let timeSinceLastCheck = Date().timeIntervalSince1970 - lastCheck
         if timeSinceLastCheck > 604800 { // 7 days
-            // Status is stale - assume not configured to be safe
             return false
         }
 
         return userDefaults?.bool(forKey: "keyboard_has_full_access") ?? false
     }
 
-    // MARK: - Language Selection Management
+    // MARK: - Language Selection
 
     func saveSelectedLanguage(_ language: String) {
         userDefaults?.set(language, forKey: "selected_language")
@@ -323,38 +167,31 @@ class AppGroupStorage {
 
     // MARK: - Profile Management
 
-    /// Save the active profile ID (currently selected profile)
     func saveActiveProfileId(_ profileId: String) {
         userDefaults?.set(profileId, forKey: "active_profile_id")
         userDefaults?.synchronize()
         print("✅ AppGroupStorage: Saved active profile ID: \(profileId)")
     }
 
-    /// Get the active profile ID
     func getActiveProfileId() -> String? {
         let profileId = userDefaults?.string(forKey: "active_profile_id")
         print("🔍 AppGroupStorage: Retrieved active profile ID: \(profileId ?? "nil")")
         return profileId
     }
 
-    /// Clear the active profile ID (marks as explicitly deselected)
+    /// Clear the active profile ID by storing a sentinel for explicit deselection.
     func clearActiveProfileId() {
-        // Use a sentinel value to indicate explicit deselection
-        // This prevents auto-selecting backend default on next load
         userDefaults?.set("NONE", forKey: "active_profile_id")
         userDefaults?.synchronize()
         print("🗑️ AppGroupStorage: Cleared active profile ID (set to NONE)")
     }
 
-    /// Cache profiles list for quick access (especially in keyboard)
     func cacheProfiles(_ profiles: [UserProfile]) {
-        // Move JSON encoding to background thread to avoid blocking
         DispatchQueue.global(qos: .utility).async { [weak self] in
             self?.cacheProfilesSynchronously(profiles)
         }
     }
 
-    /// Cache profiles immediately. Used by local-only profile storage to avoid read-after-write races.
     func cacheProfilesSynchronously(_ profiles: [UserProfile]) {
         if let encoded = try? JSONEncoder().encode(profiles) {
             userDefaults?.set(encoded, forKey: "cached_profiles")
@@ -364,30 +201,24 @@ class AppGroupStorage {
         }
     }
 
-    /// Get cached profiles (returns nil if cache is stale or empty)
-    /// This method is now async to perform JSON decoding off the main thread
     func getCachedProfiles(maxAge: TimeInterval = 300) async -> [UserProfile]? {
-        // Check cache timestamp (lightweight, can stay on current thread)
         guard let timestamp = userDefaults?.double(forKey: "profiles_cache_timestamp"),
               timestamp > 0 else {
             print("⚠️ AppGroupStorage: No profiles cache timestamp")
             return nil
         }
 
-        // Check if cache is stale
         let age = Date().timeIntervalSince1970 - timestamp
         if age > maxAge {
             print("⚠️ AppGroupStorage: Profiles cache is stale (age: \(Int(age))s)")
             return nil
         }
 
-        // Get data (fast)
         guard let data = userDefaults?.data(forKey: "cached_profiles") else {
             print("⚠️ AppGroupStorage: No cached profiles data")
             return nil
         }
 
-        // Decode on background thread to avoid blocking
         return await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 if let profiles = try? JSONDecoder().decode([UserProfile].self, from: data) {
@@ -401,37 +232,9 @@ class AppGroupStorage {
         }
     }
 
-    /// Clear cached profiles
     func clearProfilesCache() {
         userDefaults?.removeObject(forKey: "cached_profiles")
         userDefaults?.removeObject(forKey: "profiles_cache_timestamp")
         print("🗑️ AppGroupStorage: Cleared profiles cache")
-    }
-
-    // MARK: - Model Provider Selection (Advanced Setting)
-
-    /// Save selected LLM provider (nil = use feature-flagged default)
-    func saveSelectedModelProvider(_ provider: String?) {
-        if let provider = provider {
-            userDefaults?.set(provider, forKey: "selected_model_provider")
-        } else {
-            userDefaults?.removeObject(forKey: "selected_model_provider")
-        }
-    }
-
-    /// Get selected LLM provider (nil = use feature-flagged default)
-    func getSelectedModelProvider() -> String? {
-        return userDefaults?.string(forKey: "selected_model_provider")
-    }
-
-    // MARK: - Language Selection
-
-    /// Save selected language
-    func saveSelectedLanguage(_ languageCode: String?) {
-        if let languageCode = languageCode {
-            userDefaults?.set(languageCode, forKey: "selected_language")
-        } else {
-            userDefaults?.removeObject(forKey: "selected_language")
-        }
     }
 }

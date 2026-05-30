@@ -72,7 +72,6 @@
 "about.version" = "Версия";
 "about.replies_generated" = "Ответов сгенерировано";
 "about.reset_settings" = "Сбросить настройки";
-"about.log_out" = "Выйти";
 
 /* Common */
 "common.error" = "Ошибка";
@@ -100,42 +99,7 @@
 "onboarding.final.privacy_notice" = "Мы обрабатываем только комментарии для генерации ответов. Прочитайте нашу [Политику конфиденциальности](https://isolated.tech/instareply/privacy), чтобы узнать больше.";
 "onboarding.final.button" = "Начать";
 
-/* Auth View */
-"auth.welcome_title" = "Добро пожаловать в Instarep.ly";
-"auth.subtitle" = "Клавиатура с ответами на основе ИИ";
-"auth.feature.smart_replies" = "Умные ответы";
-"auth.feature.save_time" = "Экономьте время";
-"auth.feature.secure" = "Безопасно";
-"auth.continue_google" = "Продолжить с Google";
-"auth.continue_email" = "Продолжить с Email";
 
-/* Email Auth */
-"auth.email.signin_title" = "Войти";
-"auth.email.signup_title" = "Создать аккаунт";
-"auth.email.email_label" = "Email";
-"auth.email.email_placeholder" = "your@email.com";
-"auth.email.password_label" = "Пароль";
-"auth.email.password_placeholder" = "Пароль";
-"auth.email.confirm_password_label" = "Подтвердите пароль";
-"auth.email.confirm_password_placeholder" = "Подтвердите пароль";
-"auth.email.password_requirement" = "Минимум 6 символов";
-"auth.email.passwords_match" = "Пароли совпадают";
-"auth.email.passwords_dont_match" = "Пароли не совпадают";
-"auth.email.signin_button" = "Войти";
-"auth.email.signup_button" = "Создать аккаунт";
-"auth.email.forgot_password" = "Забыли пароль?";
-"auth.email.have_account" = "Уже есть аккаунт?";
-"auth.email.no_account" = "Нет аккаунта?";
-"auth.email.signup_link" = "Зарегистрироваться";
-"auth.email.signin_link" = "Войти";
-"auth.email.legal_notice" = "Продолжая, вы соглашаетесь с нашей [Политикой конфиденциальности](https://isolated.tech/instareply/privacy) и [Условиями использования](https://isolated.tech/instareply/terms)";
-"auth.email.cancel" = "Отмена";
-"auth.reset.title" = "Сбросить пароль";
-"auth.reset.description" = "Введите свой адрес электронной почты, и мы отправим вам ссылку для сброса пароля.";
-"auth.reset.email_label" = "Email";
-"auth.reset.send_button" = "Отправить ссылку для сброса";
-"auth.reset.success" = "Письмо для сброса пароля отправлено! Проверьте свою почту.";
-"auth.reset.cancel" = "Отмена";
 
 /* Keyboard View */
 "keyboard.comment_label" = "Комментарий для ответа:";
@@ -149,8 +113,6 @@
 "keyboard.full_access.feature2" = "Генерацию ответов с ИИ";
 "keyboard.full_access.feature3" = "Доступ к буферу обмена";
 "keyboard.full_access.instructions" = "Перейдите в: Настройки > Основные > Клавиатура > Клавиатуры > InstaReply";
-"keyboard.not_authenticated.title" = "Требуется вход";
-"keyboard.not_authenticated.message" = "Пожалуйста, откройте приложение Instarep.ly и войдите, чтобы использовать ответы с ИИ.";
 
 /* ContentView */
 "content.app_subtitle" = "Клавиатура ответов на основе ИИ";
@@ -160,60 +122,11 @@
 "content.test_section.generating" = "Генерация...";
 "content.test_section.generated_reply_label" = "Сгенерированный ответ:";
 "content.test_section.copy_button" = "Скопировать в буфер обмена";
-"content.status.ready" = "Клавиатура готова";
-"content.status.setup_required" = "Требуется настройка";
-"content.status.sign_in_needed" = "Войдите, чтобы начать генерировать ответы.";
-"content.status.ready_message" = "Ваша клавиатура готова к использованию! Переключитесь на неё в любом приложении.";
-"content.stats.title" = "Статистика использования";
-"content.stats.retry" = "Повторить";
-"content.stats.credits_remaining" = "Осталось кредитов";
-"content.stats.buy_credits" = "· Купить кредиты";
-"content.stats.purchased_label" = "Куплено: %d";
-"content.stats.never_expires" = "Никогда не истекает";
-"content.stats.free_today_label" = "Бесплатно сегодня: %d/%d";
-"content.stats.resets_label" = "Сброс: %@";
-"content.stats.replies_generated" = "Ответов сгенерировано";
-"content.stats.failed_to_load" = "Не удалось загрузить статистику использования";
 "content.toast.keyboard_ready" = "Клавиатура готова! Переключитесь на неё в любом приложении.";
-"content.premium.upgrade_button" = "Перейти на премиум";
 
 
-/* PaywallView */
-"paywall.title" = "Купить кредиты";
-"paywall.subtitle" = "Купите кредиты, которые никогда не истекают";
-"paywall.feature1.title" = "Кредиты никогда не истекают";
-"paywall.feature1.description" = "Используйте их когда вам нужно";
-"paywall.feature2.title" = "Пользовательские инструкции для промптов";
-"paywall.feature2.description" = "Настройте поведение ИИ под свой голос";
-"paywall.feature3.title" = "Увеличенная длина";
-"paywall.feature3.description" = "До 2000 символов на ответ";
-"paywall.feature4.title" = "Накапливайте кредиты";
-"paywall.feature4.description" = "Покупайте несколько пакетов и накапливайте кредиты";
-"paywall.loading" = "Загрузка пакетов кредитов...";
-"paywall.unable_to_load" = "Не удалось загрузить продукты";
-"paywall.no_products" = "Нет доступных продуктов";
-"paywall.retry" = "Повторить";
-"paywall.buy_button" = "Купить кредиты";
-"paywall.restore" = "Восстановить покупки";
-"paywall.free_tier_info" = "Бесплатные пользователи получают 3 кредита ежедневно, которые сбрасываются в полночь по UTC";
-"paywall.terms" = "Условия использования";
-"paywall.privacy" = "Политика конфиденциальности";
-"paywall.close" = "Закрыть";
-"paywall.error" = "Ошибка";
-"paywall.ok" = "ОК";
-"paywall.best_value" = "ЛУЧШЕЕ ПРЕДЛОЖЕНИЕ";
-"paywall.per_credit_low" = "$0.01 за кредит";
-"paywall.per_credit_high" = "$0.02 за кредит";
 
 
-/* Account Management */
-"account.delete_account" = "Удалить Аккаунт";
-"account.delete_warning.title" = "Удалить Аккаунт?";
-"account.delete_warning.message" = "Это навсегда удалит ваш аккаунт и все связанные данные. Это действие нельзя отменить.";
-"account.delete_warning.continue" = "Продолжить";
-"account.delete_confirm.title" = "Вы Абсолютно Уверены?";
-"account.delete_confirm.message" = "Ваш аккаунт, все кредиты и история использования будут удалены навсегда. Это невозможно отменить.";
-"account.delete_confirm.button" = "Удалить Мой Аккаунт";
 
 /* Common - Cancel */
 "common.cancel" = "Отмена";

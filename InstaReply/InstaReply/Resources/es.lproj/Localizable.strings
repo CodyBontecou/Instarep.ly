@@ -72,16 +72,7 @@
 "about.version" = "Versión";
 "about.replies_generated" = "Respuestas Generadas";
 "about.reset_settings" = "Restablecer Ajustes";
-"about.log_out" = "Cerrar sesión";
 
-/* Account Management */
-"account.delete_account" = "Eliminar Cuenta";
-"account.delete_warning.title" = "¿Eliminar Cuenta?";
-"account.delete_warning.message" = "Esto eliminará permanentemente tu cuenta y todos los datos asociados. Esta acción no se puede deshacer.";
-"account.delete_warning.continue" = "Continuar";
-"account.delete_confirm.title" = "¿Estás Absolutamente Seguro?";
-"account.delete_confirm.message" = "Tu cuenta, todos los créditos e historial de uso se eliminarán permanentemente. Esto no se puede revertir.";
-"account.delete_confirm.button" = "Eliminar Mi Cuenta";
 
 /* Common */
 "common.error" = "Error";
@@ -110,42 +101,7 @@
 "onboarding.final.privacy_notice" = "Solo procesamos comentarios para generar respuestas. Lee nuestra [Política de Privacidad](https://isolated.tech/instareply/privacy) para más información.";
 "onboarding.final.button" = "Comenzar";
 
-/* Auth View */
-"auth.welcome_title" = "Bienvenido a Instarep.ly";
-"auth.subtitle" = "Teclado de Respuestas con IA";
-"auth.feature.smart_replies" = "Respuestas Inteligentes";
-"auth.feature.save_time" = "Ahorra Tiempo";
-"auth.feature.secure" = "Seguro";
-"auth.continue_google" = "Continuar con Google";
-"auth.continue_email" = "Continuar con Correo";
 
-/* Email Auth */
-"auth.email.signin_title" = "Iniciar Sesión";
-"auth.email.signup_title" = "Crear Cuenta";
-"auth.email.email_label" = "Correo Electrónico";
-"auth.email.email_placeholder" = "tu@correo.com";
-"auth.email.password_label" = "Contraseña";
-"auth.email.password_placeholder" = "Contraseña";
-"auth.email.confirm_password_label" = "Confirmar Contraseña";
-"auth.email.confirm_password_placeholder" = "Confirmar Contraseña";
-"auth.email.password_requirement" = "Al menos 6 caracteres";
-"auth.email.passwords_match" = "Las contraseñas coinciden";
-"auth.email.passwords_dont_match" = "Las contraseñas no coinciden";
-"auth.email.signin_button" = "Iniciar Sesión";
-"auth.email.signup_button" = "Crear Cuenta";
-"auth.email.forgot_password" = "¿Olvidaste tu contraseña?";
-"auth.email.have_account" = "¿Ya tienes una cuenta?";
-"auth.email.no_account" = "¿No tienes cuenta?";
-"auth.email.signup_link" = "Registrarse";
-"auth.email.signin_link" = "Iniciar Sesión";
-"auth.email.legal_notice" = "Al continuar, aceptas nuestra [Política de Privacidad](https://isolated.tech/instareply/privacy) y [Términos de Servicio](https://isolated.tech/instareply/terms)";
-"auth.email.cancel" = "Cancelar";
-"auth.reset.title" = "Restablecer Contraseña";
-"auth.reset.description" = "Ingresa tu dirección de correo electrónico y te enviaremos un enlace para restablecer tu contraseña.";
-"auth.reset.email_label" = "Correo Electrónico";
-"auth.reset.send_button" = "Enviar Enlace";
-"auth.reset.success" = "¡Correo de restablecimiento enviado! Revisa tu bandeja de entrada.";
-"auth.reset.cancel" = "Cancelar";
 
 /* Keyboard View */
 "keyboard.comment_label" = "Comentario para Responder:";
@@ -159,8 +115,6 @@
 "keyboard.full_access.feature2" = "Generación de respuestas por IA";
 "keyboard.full_access.feature3" = "Acceso al portapapeles";
 "keyboard.full_access.instructions" = "Ve a: Ajustes > Teclado > Teclados > InstaReply";
-"keyboard.not_authenticated.title" = "Inicio de Sesión Requerido";
-"keyboard.not_authenticated.message" = "Por favor abre la aplicación Instarep.ly e inicia sesión para usar respuestas de IA.";
 
 
 /* ContentView */
@@ -171,47 +125,4 @@
 "content.test_section.generating" = "Generando...";
 "content.test_section.generated_reply_label" = "Respuesta Generada:";
 "content.test_section.copy_button" = "Copiar al Portapapeles";
-"content.status.ready" = "Teclado Listo";
-"content.status.setup_required" = "Configuración Requerida";
-"content.status.sign_in_needed" = "Inicia sesión para comenzar a generar respuestas.";
-"content.status.ready_message" = "¡Tu teclado está listo para usar! Cámbialo en cualquier aplicación.";
-"content.stats.title" = "Estadísticas de Uso";
-"content.stats.retry" = "Reintentar";
-"content.stats.credits_remaining" = "Créditos Restantes";
-"content.stats.buy_credits" = "· Comprar Créditos";
-"content.stats.purchased_label" = "Comprado: %d";
-"content.stats.never_expires" = "Nunca expira";
-"content.stats.free_today_label" = "Gratis Hoy: %d/%d";
-"content.stats.resets_label" = "Reinicio: %@";
-"content.stats.replies_generated" = "Respuestas Generadas";
-"content.stats.failed_to_load" = "Error al cargar estadísticas de uso";
 "content.toast.keyboard_ready" = "¡Teclado Listo! Cámbialo en cualquier aplicación.";
-"content.premium.upgrade_button" = "Actualizar a Premium";
-
-
-/* PaywallView */
-"paywall.title" = "Comprar Créditos";
-"paywall.subtitle" = "Compra créditos que nunca expiran";
-"paywall.feature1.title" = "Los Créditos Nunca Expiran";
-"paywall.feature1.description" = "Úsalos cuando los necesites";
-"paywall.feature2.title" = "Instrucciones Personalizadas";
-"paywall.feature2.description" = "Personaliza el comportamiento de la IA para que coincida con tu voz";
-"paywall.feature3.title" = "Longitud Extendida";
-"paywall.feature3.description" = "Hasta 2000 caracteres por respuesta";
-"paywall.feature4.title" = "Acumula tus Créditos";
-"paywall.feature4.description" = "Compra múltiples paquetes y acumula créditos";
-"paywall.loading" = "Cargando paquetes de créditos...";
-"paywall.unable_to_load" = "No se Pueden Cargar los Productos";
-"paywall.no_products" = "No hay productos disponibles";
-"paywall.retry" = "Reintentar";
-"paywall.buy_button" = "Comprar Créditos";
-"paywall.restore" = "Restaurar Compras";
-"paywall.free_tier_info" = "Los usuarios gratuitos obtienen 3 créditos diarios que se reinician a medianoche UTC";
-"paywall.terms" = "Términos de Servicio";
-"paywall.privacy" = "Política de Privacidad";
-"paywall.close" = "Cerrar";
-"paywall.error" = "Error";
-"paywall.ok" = "OK";
-"paywall.best_value" = "MEJOR VALOR";
-"paywall.per_credit_low" = "$0.01 por crédito";
-"paywall.per_credit_high" = "$0.02 por crédito";

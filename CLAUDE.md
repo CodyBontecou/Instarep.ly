@@ -5,6 +5,7 @@ This is an iOS keyboard application enabling users to generate reply's for the t
 
 ## Features
 - We have a profile system so that users can replicate identities for their usecase (i.e. family, work, different-languages, etc.)
+- Reply generation is local-only through Apple's FoundationModels / Apple Intelligence. There is no backend, auth, credits, paywall, StoreKit purchase flow, or third-party LLM client in the app.
 
 ## Keyboard Design Guidelines
 
@@ -13,6 +14,7 @@ This is an iOS keyboard application enabling users to generate reply's for the t
 ## Platform Gotchas
 
 - Apple's FoundationModels / Apple Intelligence API is only available on iOS 26+. The app and keyboard now require iOS 26.0 so FoundationModels can be linked directly. If lowering the deployment target below iOS 26 in the future, restore `#available(iOS 26.0, *)` runtime guards and optional/weak-link `FoundationModels.framework` in both targets to avoid dyld crashes on older OS versions.
+- Backend code was removed in favor of local-only Apple Intelligence. Reintroducing remote services requires adding new backend/deployment files and new client networking/auth code from scratch or from git history.
 
 Essential Rules for iOS work with
 

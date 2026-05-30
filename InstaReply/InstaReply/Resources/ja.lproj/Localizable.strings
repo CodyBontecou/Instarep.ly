@@ -72,7 +72,6 @@
 "about.version" = "バージョン";
 "about.replies_generated" = "生成された返信数";
 "about.reset_settings" = "設定をリセット";
-"about.log_out" = "ログアウト";
 
 /* Common */
 "common.error" = "エラー";
@@ -100,42 +99,7 @@
 "onboarding.final.privacy_notice" = "返信を生成するためにのみコメントを処理します。詳細については[プライバシーポリシー](https://isolated.tech/instareply/privacy)をお読みください。";
 "onboarding.final.button" = "始める";
 
-/* Auth View */
-"auth.welcome_title" = "Instarep.lyへようこそ";
-"auth.subtitle" = "AI搭載返信キーボード";
-"auth.feature.smart_replies" = "スマート返信";
-"auth.feature.save_time" = "時間を節約";
-"auth.feature.secure" = "安全";
-"auth.continue_google" = "Googleで続ける";
-"auth.continue_email" = "メールで続ける";
 
-/* Email Auth */
-"auth.email.signin_title" = "サインイン";
-"auth.email.signup_title" = "アカウントを作成";
-"auth.email.email_label" = "メールアドレス";
-"auth.email.email_placeholder" = "your@email.com";
-"auth.email.password_label" = "パスワード";
-"auth.email.password_placeholder" = "パスワード";
-"auth.email.confirm_password_label" = "パスワードを確認";
-"auth.email.confirm_password_placeholder" = "パスワードを確認";
-"auth.email.password_requirement" = "6文字以上";
-"auth.email.passwords_match" = "パスワードが一致しています";
-"auth.email.passwords_dont_match" = "パスワードが一致しません";
-"auth.email.signin_button" = "サインイン";
-"auth.email.signup_button" = "アカウントを作成";
-"auth.email.forgot_password" = "パスワードをお忘れですか？";
-"auth.email.have_account" = "すでにアカウントをお持ちですか？";
-"auth.email.no_account" = "アカウントをお持ちではありませんか？";
-"auth.email.signup_link" = "サインアップ";
-"auth.email.signin_link" = "サインイン";
-"auth.email.legal_notice" = "続行することで、[プライバシーポリシー](https://isolated.tech/instareply/privacy)と[利用規約](https://isolated.tech/instareply/terms)に同意したことになります";
-"auth.email.cancel" = "キャンセル";
-"auth.reset.title" = "パスワードをリセット";
-"auth.reset.description" = "メールアドレスを入力してください。パスワードをリセットするリンクをお送りします。";
-"auth.reset.email_label" = "メールアドレス";
-"auth.reset.send_button" = "リセットリンクを送信";
-"auth.reset.success" = "パスワードリセットメールが送信されました！受信トレイをご確認ください。";
-"auth.reset.cancel" = "キャンセル";
 
 /* Keyboard View */
 "keyboard.comment_label" = "返信するコメント：";
@@ -149,8 +113,6 @@
 "keyboard.full_access.feature2" = "AI返信生成";
 "keyboard.full_access.feature3" = "クリップボードアクセス";
 "keyboard.full_access.instructions" = "設定 > 一般 > キーボード > キーボード > InstaReplyに移動";
-"keyboard.not_authenticated.title" = "サインインが必要";
-"keyboard.not_authenticated.message" = "Instarep.lyアプリを開き、サインインしてAI返信を使用してください。";
 
 /* ContentView */
 "content.app_subtitle" = "AI駆動の返信キーボード";
@@ -160,60 +122,11 @@
 "content.test_section.generating" = "生成中...";
 "content.test_section.generated_reply_label" = "生成された返信：";
 "content.test_section.copy_button" = "クリップボードにコピー";
-"content.status.ready" = "キーボード準備完了";
-"content.status.setup_required" = "セットアップが必要";
-"content.status.sign_in_needed" = "返信の生成を開始するにはサインインしてください。";
-"content.status.ready_message" = "キーボードは使用準備ができています！任意のアプリで切り替えてください。";
-"content.stats.title" = "使用統計";
-"content.stats.retry" = "再試行";
-"content.stats.credits_remaining" = "残りクレジット";
-"content.stats.buy_credits" = "· クレジットを購入";
-"content.stats.purchased_label" = "購入済み：%d";
-"content.stats.never_expires" = "無期限";
-"content.stats.free_today_label" = "今日の無料：%d/%d";
-"content.stats.resets_label" = "リセット：%@";
-"content.stats.replies_generated" = "生成された返信";
-"content.stats.failed_to_load" = "使用統計の読み込みに失敗しました";
 "content.toast.keyboard_ready" = "キーボード準備完了！任意のアプリで切り替えてください。";
-"content.premium.upgrade_button" = "プレミアムにアップグレード";
 
 
-/* PaywallView */
-"paywall.title" = "クレジットを購入";
-"paywall.subtitle" = "無期限のクレジットを購入";
-"paywall.feature1.title" = "クレジットは無期限";
-"paywall.feature1.description" = "必要なときにいつでも使用";
-"paywall.feature2.title" = "カスタムプロンプト指示";
-"paywall.feature2.description" = "AI動作をあなたの声に合わせてパーソナライズ";
-"paywall.feature3.title" = "拡張長さ";
-"paywall.feature3.description" = "返信あたり最大2000文字";
-"paywall.feature4.title" = "クレジットを積み重ねる";
-"paywall.feature4.description" = "複数のパックを購入してクレジットを蓄積";
-"paywall.loading" = "クレジットパックを読み込み中...";
-"paywall.unable_to_load" = "製品を読み込めません";
-"paywall.no_products" = "利用可能な製品はありません";
-"paywall.retry" = "再試行";
-"paywall.buy_button" = "クレジットを購入";
-"paywall.restore" = "購入を復元";
-"paywall.free_tier_info" = "無料ユーザーは毎日3クレジットを取得し、UTC午前0時にリセットされます";
-"paywall.terms" = "利用規約";
-"paywall.privacy" = "プライバシーポリシー";
-"paywall.close" = "閉じる";
-"paywall.error" = "エラー";
-"paywall.ok" = "OK";
-"paywall.best_value" = "最もお得";
-"paywall.per_credit_low" = "クレジットあたり$0.01";
-"paywall.per_credit_high" = "クレジットあたり$0.02";
 
 
-/* Account Management */
-"account.delete_account" = "アカウントを削除";
-"account.delete_warning.title" = "アカウントを削除しますか？";
-"account.delete_warning.message" = "これにより、アカウントと関連するすべてのデータが完全に削除されます。この操作は元に戻せません。";
-"account.delete_warning.continue" = "続行";
-"account.delete_confirm.title" = "本当によろしいですか？";
-"account.delete_confirm.message" = "アカウント、すべてのクレジット、使用履歴が完全に削除されます。これは元に戻せません。";
-"account.delete_confirm.button" = "アカウントを削除";
 
 /* Common - Cancel */
 "common.cancel" = "キャンセル";

@@ -72,7 +72,6 @@
 "about.version" = "Version";
 "about.replies_generated" = "Generierte Antworten";
 "about.reset_settings" = "Einstellungen zurücksetzen";
-"about.log_out" = "Abmelden";
 
 /* Common */
 "common.error" = "Fehler";
@@ -100,42 +99,7 @@
 "onboarding.final.privacy_notice" = "Wir verarbeiten nur Kommentare, um Antworten zu generieren. Lesen Sie unsere [Datenschutzrichtlinie](https://isolated.tech/instareply/privacy), um mehr zu erfahren.";
 "onboarding.final.button" = "Loslegen";
 
-/* Auth View */
-"auth.welcome_title" = "Willkommen bei Instarep.ly";
-"auth.subtitle" = "KI-gestützte Antworttastatur";
-"auth.feature.smart_replies" = "Intelligente Antworten";
-"auth.feature.save_time" = "Zeit sparen";
-"auth.feature.secure" = "Sicher";
-"auth.continue_google" = "Mit Google fortfahren";
-"auth.continue_email" = "Mit E-Mail fortfahren";
 
-/* Email Auth */
-"auth.email.signin_title" = "Anmelden";
-"auth.email.signup_title" = "Konto erstellen";
-"auth.email.email_label" = "E-Mail";
-"auth.email.email_placeholder" = "ihre@email.de";
-"auth.email.password_label" = "Passwort";
-"auth.email.password_placeholder" = "Passwort";
-"auth.email.confirm_password_label" = "Passwort bestätigen";
-"auth.email.confirm_password_placeholder" = "Passwort bestätigen";
-"auth.email.password_requirement" = "Mindestens 6 Zeichen";
-"auth.email.passwords_match" = "Passwörter stimmen überein";
-"auth.email.passwords_dont_match" = "Passwörter stimmen nicht überein";
-"auth.email.signin_button" = "Anmelden";
-"auth.email.signup_button" = "Konto erstellen";
-"auth.email.forgot_password" = "Passwort vergessen?";
-"auth.email.have_account" = "Haben Sie bereits ein Konto?";
-"auth.email.no_account" = "Haben Sie kein Konto?";
-"auth.email.signup_link" = "Registrieren";
-"auth.email.signin_link" = "Anmelden";
-"auth.email.legal_notice" = "Durch Fortfahren stimmen Sie unserer [Datenschutzrichtlinie](https://isolated.tech/instareply/privacy) und unseren [Nutzungsbedingungen](https://isolated.tech/instareply/terms) zu";
-"auth.email.cancel" = "Abbrechen";
-"auth.reset.title" = "Passwort zurücksetzen";
-"auth.reset.description" = "Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link zum Zurücksetzen Ihres Passworts.";
-"auth.reset.email_label" = "E-Mail";
-"auth.reset.send_button" = "Zurücksetzungslink senden";
-"auth.reset.success" = "E-Mail zum Zurücksetzen des Passworts gesendet! Überprüfen Sie Ihren Posteingang.";
-"auth.reset.cancel" = "Abbrechen";
 
 /* Keyboard View */
 "keyboard.comment_label" = "Kommentar zum Antworten:";
@@ -149,8 +113,6 @@
 "keyboard.full_access.feature2" = "KI-Antwortgenerierung";
 "keyboard.full_access.feature3" = "Zwischenablage-Zugriff";
 "keyboard.full_access.instructions" = "Gehen Sie zu: Einstellungen > Tastatur > Tastaturen > InstaReply";
-"keyboard.not_authenticated.title" = "Anmeldung erforderlich";
-"keyboard.not_authenticated.message" = "Bitte öffnen Sie die Instarep.ly-App und melden Sie sich an, um KI-Antworten zu nutzen.";
 
 /* ContentView */
 "content.app_subtitle" = "KI-gestützte Antworttastatur";
@@ -160,60 +122,11 @@
 "content.test_section.generating" = "Generiere...";
 "content.test_section.generated_reply_label" = "Generierte Antwort:";
 "content.test_section.copy_button" = "In Zwischenablage kopieren";
-"content.status.ready" = "Tastatur bereit";
-"content.status.setup_required" = "Einrichtung erforderlich";
-"content.status.sign_in_needed" = "Melden Sie sich an, um mit der Generierung von Antworten zu beginnen.";
-"content.status.ready_message" = "Ihre Tastatur ist einsatzbereit! Wechseln Sie in jeder App zu ihr.";
-"content.stats.title" = "Nutzungsstatistiken";
-"content.stats.retry" = "Wiederholen";
-"content.stats.credits_remaining" = "Verbleibende Credits";
-"content.stats.buy_credits" = "· Credits kaufen";
-"content.stats.purchased_label" = "Gekauft: %d";
-"content.stats.never_expires" = "Läuft nie ab";
-"content.stats.free_today_label" = "Kostenlos heute: %d/%d";
-"content.stats.resets_label" = "Zurücksetzung: %@";
-"content.stats.replies_generated" = "Generierte Antworten";
-"content.stats.failed_to_load" = "Nutzungsstatistiken konnten nicht geladen werden";
 "content.toast.keyboard_ready" = "Tastatur bereit! Wechseln Sie in jeder App zu ihr.";
-"content.premium.upgrade_button" = "Auf Premium upgraden";
 
 
-/* PaywallView */
-"paywall.title" = "Credits kaufen";
-"paywall.subtitle" = "Kaufen Sie Credits, die nie ablaufen";
-"paywall.feature1.title" = "Credits laufen nie ab";
-"paywall.feature1.description" = "Verwenden Sie sie, wann immer Sie sie brauchen";
-"paywall.feature2.title" = "Benutzerdefinierte Prompt-Anweisungen";
-"paywall.feature2.description" = "Passen Sie das KI-Verhalten an Ihre Stimme an";
-"paywall.feature3.title" = "Erweiterte Länge";
-"paywall.feature3.description" = "Bis zu 2000 Zeichen pro Antwort";
-"paywall.feature4.title" = "Stapeln Sie Ihre Credits";
-"paywall.feature4.description" = "Kaufen Sie mehrere Pakete und sammeln Sie Credits";
-"paywall.loading" = "Lade Credit-Pakete...";
-"paywall.unable_to_load" = "Produkte konnten nicht geladen werden";
-"paywall.no_products" = "Keine Produkte verfügbar";
-"paywall.retry" = "Wiederholen";
-"paywall.buy_button" = "Credits kaufen";
-"paywall.restore" = "Käufe wiederherstellen";
-"paywall.free_tier_info" = "Kostenlose Nutzer erhalten täglich 3 Credits, die um Mitternacht UTC zurückgesetzt werden";
-"paywall.terms" = "Nutzungsbedingungen";
-"paywall.privacy" = "Datenschutzrichtlinie";
-"paywall.close" = "Schließen";
-"paywall.error" = "Fehler";
-"paywall.ok" = "OK";
-"paywall.best_value" = "BESTER WERT";
-"paywall.per_credit_low" = "0,01 $ pro Credit";
-"paywall.per_credit_high" = "0,02 $ pro Credit";
 
 
-/* Account Management */
-"account.delete_account" = "Konto Löschen";
-"account.delete_warning.title" = "Konto Löschen?";
-"account.delete_warning.message" = "Dies wird Ihr Konto und alle zugehörigen Daten dauerhaft löschen. Diese Aktion kann nicht rückgängig gemacht werden.";
-"account.delete_warning.continue" = "Fortfahren";
-"account.delete_confirm.title" = "Sind Sie Absolut Sicher?";
-"account.delete_confirm.message" = "Ihr Konto, alle Credits und die Nutzungshistorie werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.";
-"account.delete_confirm.button" = "Mein Konto Löschen";
 
 /* Common - Cancel */
 "common.cancel" = "Abbrechen";

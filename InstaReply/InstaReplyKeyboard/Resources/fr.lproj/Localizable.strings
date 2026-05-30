@@ -72,7 +72,6 @@
 "about.version" = "Version";
 "about.replies_generated" = "Réponses Générées";
 "about.reset_settings" = "Réinitialiser les Paramètres";
-"about.log_out" = "Se déconnecter";
 
 /* Common */
 "common.error" = "Erreur";
@@ -100,42 +99,7 @@
 "onboarding.final.privacy_notice" = "Nous ne traitons que les commentaires pour générer des réponses. Lisez notre [Politique de Confidentialité](https://isolated.tech/instareply/privacy) pour en savoir plus.";
 "onboarding.final.button" = "Commencer";
 
-/* Auth View */
-"auth.welcome_title" = "Bienvenue sur Instarep.ly";
-"auth.subtitle" = "Clavier de Réponses IA";
-"auth.feature.smart_replies" = "Réponses Intelligentes";
-"auth.feature.save_time" = "Gagnez du Temps";
-"auth.feature.secure" = "Sécurisé";
-"auth.continue_google" = "Continuer avec Google";
-"auth.continue_email" = "Continuer avec Email";
 
-/* Email Auth */
-"auth.email.signin_title" = "Se Connecter";
-"auth.email.signup_title" = "Créer un Compte";
-"auth.email.email_label" = "Email";
-"auth.email.email_placeholder" = "votre@email.com";
-"auth.email.password_label" = "Mot de Passe";
-"auth.email.password_placeholder" = "Mot de Passe";
-"auth.email.confirm_password_label" = "Confirmer le Mot de Passe";
-"auth.email.confirm_password_placeholder" = "Confirmer le Mot de Passe";
-"auth.email.password_requirement" = "Au moins 6 caractères";
-"auth.email.passwords_match" = "Les mots de passe correspondent";
-"auth.email.passwords_dont_match" = "Les mots de passe ne correspondent pas";
-"auth.email.signin_button" = "Se Connecter";
-"auth.email.signup_button" = "Créer un Compte";
-"auth.email.forgot_password" = "Mot de passe oublié ?";
-"auth.email.have_account" = "Vous avez déjà un compte ?";
-"auth.email.no_account" = "Vous n'avez pas de compte ?";
-"auth.email.signup_link" = "S'inscrire";
-"auth.email.signin_link" = "Se Connecter";
-"auth.email.legal_notice" = "En continuant, vous acceptez notre [Politique de Confidentialité](https://isolated.tech/instareply/privacy) et [Conditions d'Utilisation](https://isolated.tech/instareply/terms)";
-"auth.email.cancel" = "Annuler";
-"auth.reset.title" = "Réinitialiser le Mot de Passe";
-"auth.reset.description" = "Entrez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.";
-"auth.reset.email_label" = "Email";
-"auth.reset.send_button" = "Envoyer le Lien";
-"auth.reset.success" = "Email de réinitialisation envoyé ! Vérifiez votre boîte de réception.";
-"auth.reset.cancel" = "Annuler";
 
 /* Keyboard View */
 "keyboard.comment_label" = "Commentaire auquel Répondre :";
@@ -149,8 +113,6 @@
 "keyboard.full_access.feature2" = "Génération de réponses par IA";
 "keyboard.full_access.feature3" = "Accès au presse-papiers";
 "keyboard.full_access.instructions" = "Allez à : Réglages > Clavier > Claviers > InstaReply";
-"keyboard.not_authenticated.title" = "Connexion Requise";
-"keyboard.not_authenticated.message" = "Veuillez ouvrir l'application Instarep.ly et vous connecter pour utiliser les réponses IA.";
 
 
 /* ContentView */
@@ -161,59 +123,10 @@
 "content.test_section.generating" = "Génération...";
 "content.test_section.generated_reply_label" = "Réponse Générée :";
 "content.test_section.copy_button" = "Copier dans le Presse-papiers";
-"content.status.ready" = "Clavier Prêt";
-"content.status.setup_required" = "Configuration Requise";
-"content.status.sign_in_needed" = "Connectez-vous pour commencer à générer des réponses.";
-"content.status.ready_message" = "Votre clavier est prêt à être utilisé ! Basculez vers lui dans n'importe quelle application.";
-"content.stats.title" = "Statistiques d'Utilisation";
-"content.stats.retry" = "Réessayer";
-"content.stats.credits_remaining" = "Crédits Restants";
-"content.stats.buy_credits" = "· Acheter des Crédits";
-"content.stats.purchased_label" = "Acheté : %d";
-"content.stats.never_expires" = "N'expire jamais";
-"content.stats.free_today_label" = "Gratuit Aujourd'hui : %d/%d";
-"content.stats.resets_label" = "Réinitialisation : %@";
-"content.stats.replies_generated" = "Réponses Générées";
-"content.stats.failed_to_load" = "Échec du chargement des statistiques d'utilisation";
 "content.toast.keyboard_ready" = "Clavier Prêt ! Basculez vers lui dans n'importe quelle application.";
-"content.premium.upgrade_button" = "Passer à Premium";
 
 
-/* PaywallView */
-"paywall.title" = "Acheter des Crédits";
-"paywall.subtitle" = "Achetez des crédits qui n'expirent jamais";
-"paywall.feature1.title" = "Les Crédits N'Expirent Jamais";
-"paywall.feature1.description" = "Utilisez-les quand vous en avez besoin";
-"paywall.feature2.title" = "Instructions Personnalisées";
-"paywall.feature2.description" = "Personnalisez le comportement de l'IA pour correspondre à votre voix";
-"paywall.feature3.title" = "Longueur Étendue";
-"paywall.feature3.description" = "Jusqu'à 2000 caractères par réponse";
-"paywall.feature4.title" = "Accumulez vos Crédits";
-"paywall.feature4.description" = "Achetez plusieurs packs et accumulez des crédits";
-"paywall.loading" = "Chargement des packs de crédits...";
-"paywall.unable_to_load" = "Impossible de Charger les Produits";
-"paywall.no_products" = "Aucun produit disponible";
-"paywall.retry" = "Réessayer";
-"paywall.buy_button" = "Acheter des Crédits";
-"paywall.restore" = "Restaurer les Achats";
-"paywall.free_tier_info" = "Les utilisateurs gratuits reçoivent 3 crédits quotidiens qui se réinitialisent à minuit UTC";
-"paywall.terms" = "Conditions d'Utilisation";
-"paywall.privacy" = "Politique de Confidentialité";
-"paywall.close" = "Fermer";
-"paywall.error" = "Erreur";
-"paywall.ok" = "OK";
-"paywall.best_value" = "MEILLEURE VALEUR";
-"paywall.per_credit_low" = "0,01$ par crédit";
-"paywall.per_credit_high" = "0,02$ par crédit";
 
-/* Account Management */
-"account.delete_account" = "Supprimer le Compte";
-"account.delete_warning.title" = "Supprimer le Compte?";
-"account.delete_warning.message" = "Cela supprimera définitivement votre compte et toutes les données associées. Cette action ne peut pas être annulée.";
-"account.delete_warning.continue" = "Continuer";
-"account.delete_confirm.title" = "Êtes-vous Absolument Sûr?";
-"account.delete_confirm.message" = "Votre compte, tous les crédits et l'historique d'utilisation seront définitivement supprimés. Cela ne peut pas être inversé.";
-"account.delete_confirm.button" = "Supprimer Mon Compte";
 
 /* Common - Cancel */
 "common.cancel" = "Annuler";

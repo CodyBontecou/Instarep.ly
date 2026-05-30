@@ -24,19 +24,11 @@ struct KeyboardView: View {
     @State private var isGenerating = false
     @State private var errorMessage: String?
     @State private var showSuccess = false
-    @State private var userStats: UserUsageStats?
     @State private var profiles: [UserProfile] = []
     @State private var selectedProfile: UserProfile?
     @State private var isLoadingProfiles = false
-    @State private var showInsufficientCreditsError = false
-    @State private var showSignInRequired = false
     @State private var showProfilePicker = false
     @State private var currentSuggestions: [String] = []
-
-    // Cache management for stats
-    @State private var lastStatsFetchTime: Date?
-    private let statsCacheValidityDuration: TimeInterval = 180 // 3 minutes
-    @State private var isFetchingStats = false
 
     // Cache management for profiles
     @State private var lastProfilesFetchTime: Date?
@@ -61,22 +53,10 @@ struct KeyboardView: View {
                 showProfilePicker: $showProfilePicker,
                 currentSuggestions: currentSuggestions,
                 controller: controller,
-                isAuthenticated: FeatureFlags.useBackendServices ? storage.hasAuthToken() : true,
-                onProfileTap: {
-                    // Open app to profile management
-                    if let url = URL(string: "instarep://settings/profiles") {
-                        openURL(url)
-                    }
-                },
                 onGenerateTap: generateReplyFromClipboard,
                 onSuggestionTap: { suggestion in
                     replaceCurrentWord(with: suggestion)
                     currentSuggestions = []
-                },
-                onAuthRequired: {
-                    withAnimation {
-                        showSignInRequired = true
-                    }
                 },
                 onProfileSelected: { profile in
                     selectProfile(profile)
@@ -86,7 +66,7 @@ struct KeyboardView: View {
             .padding(.vertical, 6)
             .background(Color.clear)
 
-            // Native-style QWERTY Keyboard (always shown, even when not authenticated)
+            // Native-style QWERTY keyboard
             QWERTYKeyboardView(
                 controller: controller,
                 currentSuggestions: $currentSuggestions
@@ -143,48 +123,6 @@ struct KeyboardView: View {
                     .animation(.spring(response: 0.3), value: errorMessage != nil)
                 }
 
-                // Insufficient Credits Modal
-                if showInsufficientCreditsError {
-                    ZStack {
-                        Color.black.opacity(0.3)
-                            .ignoresSafeArea()
-                            .onTapGesture {
-                                withAnimation {
-                                    showInsufficientCreditsError = false
-                                }
-                            }
-
-                        InsufficientCreditsModal(
-                            controller: controller,
-                            showModal: $showInsufficientCreditsError
-                        )
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 16)
-                    }
-                    .transition(.opacity)
-                    .animation(.easeInOut(duration: 0.2), value: showInsufficientCreditsError)
-                }
-
-                // Sign In Required Modal
-                if showSignInRequired {
-                    ZStack {
-                        Color.black.opacity(0.3)
-                            .ignoresSafeArea()
-                            .onTapGesture {
-                                withAnimation {
-                                    showSignInRequired = false
-                                }
-                            }
-
-                        SignInRequiredModal(
-                            showModal: $showSignInRequired
-                        )
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 16)
-                    }
-                    .transition(.opacity)
-                    .animation(.easeInOut(duration: 0.2), value: showSignInRequired)
-                }
 
                 // Profile Picker Dropdown
                 if showProfilePicker {
@@ -211,16 +149,11 @@ struct KeyboardView: View {
             }
 
             let task2 = Task(priority: .utility) {
-                await fetchUserStatsAsync()
-            }
-
-            let task3 = Task(priority: .utility) {
                 await loadProfilesAsync()
             }
 
             backgroundTasks.append(task1)
             backgroundTasks.append(task2)
-            backgroundTasks.append(task3)
         }
         .onDisappear {
             logger.info("Cancelling \(self.backgroundTasks.count) background tasks")
@@ -252,16 +185,6 @@ struct KeyboardView: View {
     }
 
     private func generateReplyFromClipboard() {
-        // Backend mode requires auth. Local Apple Intelligence mode does not.
-        if FeatureFlags.useBackendServices {
-            guard storage.hasAuthToken() else {
-                withAnimation {
-                    showSignInRequired = true
-                }
-                return
-            }
-        }
-
         // Check clipboard access
         guard UIPasteboard.general.hasStrings,
               let clipboardText = UIPasteboard.general.string,
@@ -278,7 +201,6 @@ struct KeyboardView: View {
 
         errorMessage = nil
         showSuccess = false
-        showInsufficientCreditsError = false
         isGenerating = true
 
         Task {
@@ -287,17 +209,15 @@ struct KeyboardView: View {
                 let reply = try await llmService.generateReply(for: clipboardText)
 
                 await MainActor.run {
-                    // Insert the reply into the text field
+                    // Replace whatever is currently in the input field so repeated
+                    // generate taps re-roll the reply instead of appending results.
+                    logger.info("Replacing current input text with generated reply")
+                    controller?.clearText()
                     controller?.insertText(reply)
 
                     // Show success
                     showSuccess = true
                     isGenerating = false
-
-                    // Refresh stats
-                    Task {
-                        await fetchUserStatsAsync()
-                    }
 
                     // Hide success message after 1.5 seconds
                     Task { @MainActor in
@@ -307,88 +227,10 @@ struct KeyboardView: View {
                 }
             } catch {
                 await MainActor.run {
-                    // Check if this is an insufficient credits error
-                    if let instaReplyError = error as? InstaReplyError,
-                       case .insufficientCredits = instaReplyError {
-                        showInsufficientCreditsError = true
-                        errorMessage = nil
-                    } else {
-                        errorMessage = error.localizedDescription
-                        showInsufficientCreditsError = false
-                    }
+                    errorMessage = error.localizedDescription
                     isGenerating = false
                 }
             }
-        }
-    }
-
-    private func fetchUserStatsAsync() async {
-        guard FeatureFlags.useBackendServices else {
-            return
-        }
-
-        guard storage.hasAuthToken() else {
-            return
-        }
-
-        // Check cache validity
-        if let lastFetch = lastStatsFetchTime,
-           Date().timeIntervalSince(lastFetch) < statsCacheValidityDuration,
-           userStats != nil {
-            return
-        }
-
-        // Request deduplication
-        guard !isFetchingStats else {
-            return
-        }
-
-        guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
-            await MainActor.run {
-                userStats = nil
-            }
-            return
-        }
-
-        isFetchingStats = true
-
-        do {
-            let token = try await TokenManager.shared.getValidToken()
-            let url = APIConfig.endpoint("/api/user-stats")
-            var request = URLRequest(url: url)
-            request.httpMethod = "GET"
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-
-            let (data, response) = try await APIClient.shared.dataTask(for: request, retries: 3)
-
-            guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-                isFetchingStats = false
-                return
-            }
-
-            struct UserStatsResponse: Codable {
-                let usage: UserUsageStats
-            }
-
-            let statsResponse = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<UserStatsResponse, Error>) in
-                DispatchQueue.global(qos: .utility).async {
-                    do {
-                        let decoded = try JSONDecoder().decode(UserStatsResponse.self, from: data)
-                        continuation.resume(returning: decoded)
-                    } catch {
-                        continuation.resume(throwing: error)
-                    }
-                }
-            }
-
-            await MainActor.run {
-                userStats = statsResponse.usage
-                lastStatsFetchTime = Date()
-                isFetchingStats = false
-            }
-        } catch {
-            logger.error("Failed to fetch user stats: \(error)")
-            isFetchingStats = false
         }
     }
 
@@ -416,12 +258,6 @@ struct KeyboardView: View {
     }
 
     private func loadProfilesAsync() async {
-        if FeatureFlags.useBackendServices {
-            guard storage.hasAuthToken() else {
-                return
-            }
-        }
-
         // Check cache validity
         if let lastFetch = lastProfilesFetchTime,
            Date().timeIntervalSince(lastFetch) < profilesCacheValidityDuration,
@@ -431,12 +267,6 @@ struct KeyboardView: View {
 
         guard !isFetchingProfiles else {
             return
-        }
-
-        if FeatureFlags.useBackendServices {
-            guard KeyboardPermissionsChecker.shared.hasFullAccess() else {
-                return
-            }
         }
 
         isFetchingProfiles = true
@@ -449,7 +279,7 @@ struct KeyboardView: View {
 
         do {
             let fetchedProfiles = try await ProfileService.shared.fetchProfiles()
-            logger.info("Fetched \(fetchedProfiles.count) profiles from backend")
+            logger.info("Loaded \(fetchedProfiles.count) local profiles")
 
             storage.cacheProfiles(fetchedProfiles)
 
@@ -657,11 +487,8 @@ struct CompactToolbarView: View {
     @Binding var showProfilePicker: Bool
     let currentSuggestions: [String]
     weak var controller: KeyboardViewController?
-    let isAuthenticated: Bool
-    let onProfileTap: () -> Void
     let onGenerateTap: () -> Void
     let onSuggestionTap: (String) -> Void
-    let onAuthRequired: () -> Void
     let onProfileSelected: (UserProfile) -> Void
 
     private var currentProfileIndex: Int? {
@@ -712,19 +539,15 @@ struct CompactToolbarView: View {
                         // Left arrow
                         Button(action: {
                             triggerHaptic()
-                            guard isAuthenticated else {
-                                onAuthRequired()
-                                return
-                            }
                             selectPreviousProfile()
                         }) {
                             Image(systemName: "chevron.left")
                                 .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(canGoBack && isAuthenticated ? Color.keyboardKeyText.opacity(0.9) : Color.keyboardKeyText.opacity(0.3))
+                                .foregroundColor(canGoBack ? Color.keyboardKeyText.opacity(0.9) : Color.keyboardKeyText.opacity(0.3))
                                 .frame(width: 32, height: 32)
                                 .contentShape(Rectangle())
                         }
-                        .disabled(!canGoBack || !isAuthenticated)
+                        .disabled(!canGoBack)
 
                         // Profile icon
                         Group {
@@ -743,19 +566,15 @@ struct CompactToolbarView: View {
                         // Right arrow
                         Button(action: {
                             triggerHaptic()
-                            guard isAuthenticated else {
-                                onAuthRequired()
-                                return
-                            }
                             selectNextProfile()
                         }) {
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(canGoForward && isAuthenticated ? Color.keyboardKeyText.opacity(0.9) : Color.keyboardKeyText.opacity(0.3))
+                                .foregroundColor(canGoForward ? Color.keyboardKeyText.opacity(0.9) : Color.keyboardKeyText.opacity(0.3))
                                 .frame(width: 32, height: 32)
                                 .contentShape(Rectangle())
                         }
-                        .disabled(!canGoForward || !isAuthenticated)
+                        .disabled(!canGoForward)
                     }
                     .background(Color.keyboardLetterKey)
                     .cornerRadius(8)
@@ -774,26 +593,24 @@ struct CompactToolbarView: View {
 
             // Generate Button (Right)
             Button(action: onGenerateTap) {
-                HStack(spacing: 6) {
+                Group {
                     if isGenerating {
                         ProgressView()
                             .progressViewStyle(CircularProgressViewStyle(tint: .white))
                             .scaleEffect(0.7)
                     } else {
                         Image(systemName: "sparkles")
-                            .font(.system(size: 14))
+                            .font(.system(size: 16, weight: .semibold))
                     }
-                    Text(isGenerating ? "Generating..." : "Generate")
-                        .font(.system(size: 14, weight: .semibold))
                 }
                 .foregroundColor(.white)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .frame(width: 36, height: 36)
                 .background(
                     isGenerating ? Color.gray : Color.brandPrimary
                 )
-                .cornerRadius(20)
+                .clipShape(Circle())
             }
+            .accessibilityLabel(isGenerating ? "Generating reply" : "Generate reply")
             .disabled(isGenerating)
         }
     }
@@ -2120,122 +1937,6 @@ struct KeyButton: View {
     }
 }
 
-// MARK: - Sign In Required Modal
-
-struct SignInRequiredModal: View {
-    @Binding var showModal: Bool
-    @Environment(\.openURL) private var openURL
-
-    var body: some View {
-        VStack(spacing: 16) {
-            // Icon
-            Image(systemName: "person.circle.fill")
-                .font(.system(size: 40))
-                .foregroundColor(.blue)
-
-            // Message
-            VStack(spacing: 8) {
-                Text("Sign In Required")
-                    .font(.headline)
-                    .foregroundColor(.primary)
-
-                Text("Sign in to the InstaReply app to use AI features and manage your profiles.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-
-            // CTA Button
-            Button(action: {
-                if let url = URL(string: "instarep://") {
-                    openURL(url)
-                }
-            }) {
-                HStack(spacing: 6) {
-                    Image(systemName: "arrow.right.circle.fill")
-                    Text("Open InstaReply")
-                        .fontWeight(.semibold)
-                }
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(Color.brandPrimary)
-                .cornerRadius(10)
-            }
-
-            // Dismiss Button
-            Button(action: {
-                withAnimation {
-                    showModal = false
-                }
-            }) {
-                Text("Maybe Later")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-            }
-        }
-        .padding(24)
-        .background(Color(.systemBackground))
-        .cornerRadius(16)
-        .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 4)
-    }
-}
-
-// MARK: - Insufficient Credits Modal
-
-struct InsufficientCreditsModal: View {
-    weak var controller: KeyboardViewController?
-    @Binding var showModal: Bool
-    @Environment(\.openURL) private var openURL
-
-    var body: some View {
-        VStack(spacing: 16) {
-            // Icon
-            Image(systemName: "creditcard.fill")
-                .font(.system(size: 32))
-                .foregroundColor(.orange)
-
-            // Message
-            VStack(spacing: 8) {
-                Text("Out of Credits")
-                    .font(.headline)
-                    .foregroundColor(.primary)
-
-                Text("You've used all your free credits for today")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-
-                Text("Free credits reset daily at midnight UTC")
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-
-            // CTA Button
-            Button(action: {
-                if let url = URL(string: "instarep://premium") {
-                    openURL(url)
-                }
-            }) {
-                HStack(spacing: 6) {
-                    Image(systemName: "cart.fill")
-                    Text("Buy Credits")
-                        .fontWeight(.semibold)
-                }
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(Color.blue)
-                .cornerRadius(10)
-            }
-        }
-        .padding(24)
-        .background(Color(.systemBackground))
-        .cornerRadius(16)
-        .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 4)
-    }
-}
 
 #Preview {
     KeyboardView(controller: nil)

@@ -115,45 +115,6 @@ struct StatisticsCardSkeleton: View {
     }
 }
 
-// MARK: - Product Card Skeleton
-
-/// Skeleton loader for a paywall product card
-struct ProductCardSkeleton: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                VStack(alignment: .leading, spacing: 8) {
-                    // Product title
-                    Text("Product Name")
-                        .font(.headline)
-                        .frame(width: 100, alignment: .leading)
-
-                    // Price
-                    Text("$9.99")
-                        .font(.title3)
-                        .fontWeight(.bold)
-                        .frame(width: 60, alignment: .leading)
-                }
-
-                Spacer()
-
-                // Selection indicator
-                Circle()
-                    .frame(width: 24, height: 24)
-            }
-
-            // Description or additional info
-            Text("Product description text here")
-                .font(.caption)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding()
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(12)
-        .redacted(reason: .placeholder)
-    }
-}
-
 // MARK: - List Skeleton
 
 /// A skeleton loader for a list of items
@@ -196,12 +157,4 @@ struct SkeletonList<SkeletonRow: View>: View {
 #Preview("Statistics Skeleton") {
     StatisticsCardSkeleton()
         .padding()
-}
-
-#Preview("Product Skeleton") {
-    VStack(spacing: 12) {
-        ProductCardSkeleton()
-        ProductCardSkeleton()
-    }
-    .padding()
 }

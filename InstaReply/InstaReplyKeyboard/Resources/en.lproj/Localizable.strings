@@ -72,16 +72,7 @@
 "about.version" = "Version";
 "about.replies_generated" = "Replies Generated";
 "about.reset_settings" = "Reset Settings";
-"about.log_out" = "Log out";
 
-/* Account Management */
-"account.delete_account" = "Delete Account";
-"account.delete_warning.title" = "Delete Account?";
-"account.delete_warning.message" = "This will permanently delete your account and all associated data. This action cannot be undone.";
-"account.delete_warning.continue" = "Continue";
-"account.delete_confirm.title" = "Are You Absolutely Sure?";
-"account.delete_confirm.message" = "Your account, all credits, and usage history will be permanently deleted. This cannot be reversed.";
-"account.delete_confirm.button" = "Delete My Account";
 
 /* Common */
 "common.error" = "Error";
@@ -110,42 +101,7 @@
 "onboarding.final.privacy_notice" = "We only process comments to generate replies. Read our [Privacy Policy](https://isolated.tech/instareply/privacy) to learn more.";
 "onboarding.final.button" = "Get Started";
 
-/* Auth View */
-"auth.welcome_title" = "Welcome to Instarep.ly";
-"auth.subtitle" = "AI-Powered Reply Keyboard";
-"auth.feature.smart_replies" = "Smart Replies";
-"auth.feature.save_time" = "Save Time";
-"auth.feature.secure" = "Secure";
-"auth.continue_google" = "Continue with Google";
-"auth.continue_email" = "Continue with Email";
 
-/* Email Auth */
-"auth.email.signin_title" = "Sign In";
-"auth.email.signup_title" = "Create Account";
-"auth.email.email_label" = "Email";
-"auth.email.email_placeholder" = "your@email.com";
-"auth.email.password_label" = "Password";
-"auth.email.password_placeholder" = "Password";
-"auth.email.confirm_password_label" = "Confirm Password";
-"auth.email.confirm_password_placeholder" = "Confirm Password";
-"auth.email.password_requirement" = "At least 6 characters";
-"auth.email.passwords_match" = "Passwords match";
-"auth.email.passwords_dont_match" = "Passwords don't match";
-"auth.email.signin_button" = "Sign In";
-"auth.email.signup_button" = "Create Account";
-"auth.email.forgot_password" = "Forgot Password?";
-"auth.email.have_account" = "Already have an account?";
-"auth.email.no_account" = "Don't have an account?";
-"auth.email.signup_link" = "Sign Up";
-"auth.email.signin_link" = "Sign In";
-"auth.email.legal_notice" = "By continuing, you agree to our [Privacy Policy](https://isolated.tech/instareply/privacy) and [Terms of Service](https://isolated.tech/instareply/terms)";
-"auth.email.cancel" = "Cancel";
-"auth.reset.title" = "Reset Password";
-"auth.reset.description" = "Enter your email address and we'll send you a link to reset your password.";
-"auth.reset.email_label" = "Email";
-"auth.reset.send_button" = "Send Reset Link";
-"auth.reset.success" = "Password reset email sent! Check your inbox.";
-"auth.reset.cancel" = "Cancel";
 
 /* Keyboard View */
 "keyboard.comment_label" = "Comment to Reply To:";
@@ -159,8 +115,6 @@
 "keyboard.full_access.feature2" = "AI reply generation";
 "keyboard.full_access.feature3" = "Clipboard access";
 "keyboard.full_access.instructions" = "Go to: Settings > Keyboard > Keyboards > InstaReply";
-"keyboard.not_authenticated.title" = "Sign In Required";
-"keyboard.not_authenticated.message" = "Please open the Instarep.ly app and sign in to use AI replies.";
 
 /* ContentView */
 "content.app_subtitle" = "AI-Powered Reply Keyboard";
@@ -170,48 +124,4 @@
 "content.test_section.generating" = "Generating...";
 "content.test_section.generated_reply_label" = "Generated Reply:";
 "content.test_section.copy_button" = "Copy to Clipboard";
-"content.status.ready" = "Keyboard Ready";
-"content.status.setup_required" = "Setup Required";
-"content.status.sign_in_needed" = "Sign in to start generating replies.";
-"content.status.ready_message" = "Your keyboard is ready to use! Switch to it in any app.";
-"content.stats.title" = "Usage Statistics";
-"content.stats.retry" = "Retry";
-"content.stats.credits_remaining" = "Credits Remaining";
-"content.stats.buy_credits" = "· Buy Credits";
-"content.stats.purchased_label" = "Purchased: %d";
-"content.stats.never_expires" = "Never expires";
-"content.stats.free_today_label" = "Free Today: %d/%d";
-"content.stats.resets_label" = "Resets: %@";
-"content.stats.replies_generated" = "Replies Generated";
-"content.stats.failed_to_load" = "Failed to load usage stats";
 "content.toast.keyboard_ready" = "Keyboard Ready! Switch to it in any app.";
-"content.premium.upgrade_button" = "Upgrade to Premium";
-
-
-/* PaywallView */
-"paywall.title" = "Buy Credits";
-"paywall.subtitle" = "Purchase credits that never expire";
-"paywall.feature1.title" = "Credits Never Expire";
-"paywall.feature1.description" = "Use them whenever you need";
-"paywall.feature2.title" = "Custom Prompt Instructions";
-"paywall.feature2.description" = "Personalize AI behavior to match your voice";
-"paywall.feature3.title" = "Extended Length";
-"paywall.feature3.description" = "Up to 2000 characters per reply";
-"paywall.feature4.title" = "Stack Your Credits";
-"paywall.feature4.description" = "Buy multiple packs and accumulate credits";
-"paywall.loading" = "Loading credit packs...";
-"paywall.unable_to_load" = "Unable to Load Products";
-"paywall.no_products" = "No products available";
-"paywall.retry" = "Retry";
-"paywall.buy_button" = "Buy Credits";
-"paywall.restore" = "Restore Purchases";
-"paywall.free_tier_info" = "Free users get 3 credits daily that reset at midnight UTC";
-"paywall.terms" = "Terms of Service";
-"paywall.privacy" = "Privacy Policy";
-"paywall.close" = "Close";
-"paywall.error" = "Error";
-"paywall.ok" = "OK";
-"paywall.best_value" = "BEST VALUE";
-"paywall.per_credit_low" = "$0.01 per credit";
-"paywall.per_credit_high" = "$0.02 per credit";
-
