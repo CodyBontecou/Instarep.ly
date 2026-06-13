@@ -1,0 +1,23 @@
+{
+  "name": "instareply-onboarding-analytics-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "deploy": "wrangler deploy",
+    "dry-run": "wrangler deploy --dry-run --outdir ../../build/onboarding-analytics-worker",
+    "db:create": "wrangler d1 create instareply-onboarding-analytics",
+    "db:migrate:local": "wrangler d1 migrations apply instareply-onboarding-analytics --local",
+    "db:migrate:remote": "wrangler d1 migrations apply instareply-onboarding-analytics --remote",
+    "query:recent": "wrangler d1 execute instareply-onboarding-analytics --remote --command \"SELECT received_at,event_name,variant_id,platform,onboarding_step,generation_surface,paywall_context,purchase_outcome FROM onboarding_events ORDER BY received_at DESC LIMIT 20;\"",
+    "query:funnel": "wrangler d1 execute instareply-onboarding-analytics --remote --command \"SELECT variant_id, COUNT(DISTINCT CASE WHEN event_name='instareply_onboarding_completed' THEN install_id END) AS onboarded_users, COUNT(DISTINCT CASE WHEN event_name='instareply_generation_succeeded' THEN install_id END) AS activated_users, SUM(CASE WHEN event_name='instareply_paywall_shown' THEN 1 ELSE 0 END) AS paywall_views, SUM(CASE WHEN event_name='instareply_purchase_finished' AND purchase_outcome='succeeded' THEN 1 ELSE 0 END) AS successful_purchases FROM onboarding_events GROUP BY variant_id ORDER BY variant_id;\""
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260516.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.60.0"
+  }
+}

@@ -25,6 +25,7 @@ struct ContentView: View {
     @State private var showKeyboardReadyToast = false
     @State private var showDiscordInviteToast = false
     @State private var showingPaywall = false
+    @State private var paywallContext: OnboardingAnalyticsPaywallContext = .generationQuota
     @State private var isInitialLoading = true
     @FocusState private var isTextEditorFocused: Bool
 
@@ -66,7 +67,7 @@ struct ContentView: View {
                     .presentationDragIndicator(.visible)
                 }
                 .sheet(isPresented: $showingPaywall) {
-                    PaywallView()
+                    PaywallView(context: paywallContext)
                         .environmentObject(purchaseManager)
                 }
                 .toast(isShowing: $showKeyboardReadyToast, message: "content.toast.keyboard_ready".localized, icon: "checkmark.circle.fill", duration: 3.0)
@@ -250,6 +251,7 @@ struct ContentView: View {
 
     private func openPaywallIfNeeded() {
         guard showPaywallFromDeepLink else { return }
+        paywallContext = .deepLink
         showingPaywall = true
         showPaywallFromDeepLink = false
     }
@@ -271,6 +273,7 @@ struct ContentView: View {
                 await MainActor.run {
                     if let instaReplyError = error as? InstaReplyError,
                        case .freeGenerationLimitReached = instaReplyError {
+                        paywallContext = .generationQuota
                         showingPaywall = true
                     }
                     errorMessage = error.localizedDescription

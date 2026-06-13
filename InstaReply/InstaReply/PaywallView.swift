@@ -8,8 +8,15 @@
 import SwiftUI
 
 struct PaywallView: View {
+    let context: OnboardingAnalyticsPaywallContext
+
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var purchaseManager: PurchaseManager
+    @State private var didTrackPaywallShown = false
+
+    init(context: OnboardingAnalyticsPaywallContext = .settings) {
+        self.context = context
+    }
 
     var body: some View {
         NavigationStack {
@@ -37,6 +44,9 @@ struct PaywallView: View {
             }
             .task {
                 await purchaseManager.configure()
+            }
+            .onAppear {
+                trackPaywallShownIfNeeded()
             }
             .onChange(of: purchaseManager.hasUnlockedUnlimited) {
                 if purchaseManager.hasUnlockedUnlimited {
@@ -143,8 +153,12 @@ struct PaywallView: View {
     private var purchaseActions: some View {
         VStack(spacing: 12) {
             Button {
+                OnboardingAnalyticsClient.shared.trackPaywallCTATapped(
+                    context: context,
+                    quotaState: purchaseManager.analyticsQuotaState
+                )
                 Task {
-                    await purchaseManager.purchaseUnlimited()
+                    await purchaseManager.purchaseUnlimited(context: context)
                 }
             } label: {
                 HStack(spacing: 10) {
@@ -168,7 +182,7 @@ struct PaywallView: View {
 
             Button {
                 Task {
-                    await purchaseManager.restorePurchases()
+                    await purchaseManager.restorePurchases(context: context)
                 }
             } label: {
                 HStack(spacing: 8) {
@@ -198,6 +212,15 @@ struct PaywallView: View {
             .multilineTextAlignment(.center)
             .lineSpacing(3)
             .padding(.horizontal, 8)
+    }
+
+    private func trackPaywallShownIfNeeded() {
+        guard !didTrackPaywallShown else { return }
+        didTrackPaywallShown = true
+        OnboardingAnalyticsClient.shared.trackPaywallShown(
+            context: context,
+            quotaState: purchaseManager.analyticsQuotaState
+        )
     }
 
     private var canPurchase: Bool {

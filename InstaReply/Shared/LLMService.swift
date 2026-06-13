@@ -22,42 +22,92 @@ class LLMService {
 
     func generateReply(
         for comment: String,
-        settings: ReplySettings? = nil
+        settings: ReplySettings? = nil,
+        generationSurface: OnboardingAnalyticsGenerationSurface = .mainApp
     ) async throws -> String {
-        try FreemiumAccessManager.shared.validateCanGenerate()
-
-        let replySettings: ReplySettings
-        let profileLanguage: String?
-
-        if let providedSettings = settings {
-            replySettings = providedSettings
-            profileLanguage = nil
-        } else if let activeProfileId = storage.getActiveProfileId(),
-                  activeProfileId != "NONE",
-                  let cachedProfiles = await storage.getCachedProfiles(maxAge: .greatestFiniteMagnitude),
-                  let activeProfile = cachedProfiles.first(where: { $0.id == activeProfileId }) {
-            replySettings = activeProfile.toReplySettings()
-            profileLanguage = activeProfile.language
-            print("✅ Using active profile: \(activeProfile.name) with language: \(profileLanguage ?? "default")")
-        } else {
-            replySettings = storage.getSettings()
-            profileLanguage = nil
-            print("⚠️ No active profile, using stored settings")
-        }
-
-        let reply = try await generateReplyOnDevice(
-            for: comment,
-            settings: replySettings,
-            profileLanguage: profileLanguage
+        let analytics = OnboardingAnalyticsClient.shared
+        analytics.trackGenerationStarted(
+            surface: generationSurface,
+            quotaState: FreemiumAccessManager.shared.snapshot().onboardingAnalyticsQuotaState
         )
 
-        let trimmedReply = reply.trimmingCharacters(in: .whitespacesAndNewlines)
+        do {
+            try FreemiumAccessManager.shared.validateCanGenerate()
+        } catch {
+            trackGenerationFailure(
+                error,
+                surface: generationSurface,
+                analytics: analytics
+            )
+            throw error
+        }
 
-        try FreemiumAccessManager.shared.recordSuccessfulGeneration()
-        storage.saveLastReply(trimmedReply, for: comment)
-        storage.incrementUsageCount()
+        do {
+            let replySettings: ReplySettings
+            let profileLanguage: String?
 
-        return trimmedReply
+            if let providedSettings = settings {
+                replySettings = providedSettings
+                profileLanguage = nil
+            } else if let activeProfileId = storage.getActiveProfileId(),
+                      activeProfileId != "NONE",
+                      let cachedProfiles = await storage.getCachedProfiles(maxAge: .greatestFiniteMagnitude),
+                      let activeProfile = cachedProfiles.first(where: { $0.id == activeProfileId }) {
+                replySettings = activeProfile.toReplySettings()
+                profileLanguage = activeProfile.language
+                print("✅ Using active profile: \(activeProfile.name) with language: \(profileLanguage ?? "default")")
+            } else {
+                replySettings = storage.getSettings()
+                profileLanguage = nil
+                print("⚠️ No active profile, using stored settings")
+            }
+
+            let reply = try await generateReplyOnDevice(
+                for: comment,
+                settings: replySettings,
+                profileLanguage: profileLanguage
+            )
+
+            let trimmedReply = reply.trimmingCharacters(in: .whitespacesAndNewlines)
+
+            let updatedSnapshot = try FreemiumAccessManager.shared.recordSuccessfulGeneration()
+            storage.saveLastReply(trimmedReply, for: comment)
+            storage.incrementUsageCount()
+
+            let quotaState = updatedSnapshot.onboardingAnalyticsQuotaState
+            analytics.trackGenerationSucceeded(surface: generationSurface, quotaState: quotaState)
+            if !updatedSnapshot.hasUnlockedUnlimited {
+                analytics.trackFreeGenerationUsed(surface: generationSurface, quotaState: quotaState)
+            }
+
+            return trimmedReply
+        } catch {
+            trackGenerationFailure(
+                error,
+                surface: generationSurface,
+                analytics: analytics
+            )
+            throw error
+        }
+    }
+
+    private func trackGenerationFailure(
+        _ error: Error,
+        surface: OnboardingAnalyticsGenerationSurface,
+        analytics: OnboardingAnalyticsClient
+    ) {
+        let quotaState = FreemiumAccessManager.shared.snapshot().onboardingAnalyticsQuotaState
+
+        if let instaReplyError = error as? InstaReplyError,
+           case .freeGenerationLimitReached = instaReplyError {
+            analytics.trackGenerationBlockedByQuota(surface: surface, quotaState: quotaState)
+        } else {
+            analytics.trackGenerationFailed(
+                surface: surface,
+                errorCategory: OnboardingAnalyticsErrorCategory(error: error),
+                quotaState: quotaState
+            )
+        }
     }
 
     // MARK: - On-device Apple Intelligence

@@ -143,6 +143,20 @@ struct InstaReplyKeyboardView: View {
         do {
             try FreemiumAccessManager.shared.validateCanGenerate()
         } catch {
+            let quotaState = FreemiumAccessManager.shared.snapshot().onboardingAnalyticsQuotaState
+            if let instaReplyError = error as? InstaReplyError,
+               case .freeGenerationLimitReached = instaReplyError {
+                OnboardingAnalyticsClient.shared.trackGenerationBlockedByQuota(
+                    surface: .keyboardExtension,
+                    quotaState: quotaState
+                )
+            } else {
+                OnboardingAnalyticsClient.shared.trackGenerationFailed(
+                    surface: .keyboardExtension,
+                    errorCategory: OnboardingAnalyticsErrorCategory(error: error),
+                    quotaState: quotaState
+                )
+            }
             showError(error.localizedDescription)
             openUnlockIfNeeded(for: error)
             return
@@ -155,7 +169,10 @@ struct InstaReplyKeyboardView: View {
         Task {
             do {
                 logger.info("Generating reply from clipboard: \(clipboardText.prefix(50))...")
-                let reply = try await llmService.generateReply(for: clipboardText)
+                let reply = try await llmService.generateReply(
+                    for: clipboardText,
+                    generationSurface: .keyboardExtension
+                )
 
                 await MainActor.run {
                     logger.info("Replacing current input text with generated reply")

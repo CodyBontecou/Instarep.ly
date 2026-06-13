@@ -22,6 +22,7 @@ final class PurchaseManager: ObservableObject {
     @Published var errorMessage: String?
 
     private let logger = Logger(subsystem: "com.isotech.InstaReply", category: "Purchases")
+    private let analytics = OnboardingAnalyticsClient.shared
     private var transactionUpdatesTask: Task<Void, Never>?
 
     var hasUnlockedUnlimited: Bool {
@@ -34,6 +35,10 @@ final class PurchaseManager: ObservableObject {
 
     var unlockPriceText: String {
         unlimitedProduct?.displayPrice ?? "$9.99"
+    }
+
+    var analyticsQuotaState: OnboardingAnalyticsQuotaState {
+        accessSnapshot.onboardingAnalyticsQuotaState
     }
 
     private init() {
@@ -80,12 +85,22 @@ final class PurchaseManager: ObservableObject {
         }
     }
 
-    func purchaseUnlimited() async {
+    func purchaseUnlimited(context: OnboardingAnalyticsPaywallContext = .settings) async {
         if unlimitedProduct == nil {
             await loadProductsIfNeeded(force: true)
         }
 
-        guard let product = unlimitedProduct else { return }
+        guard let product = unlimitedProduct else {
+            analytics.trackPurchaseFinished(
+                outcome: .failed,
+                context: context,
+                errorCategory: .storeUnavailable,
+                quotaState: analyticsQuotaState
+            )
+            return
+        }
+
+        analytics.trackPurchaseStarted(context: context, quotaState: analyticsQuotaState)
 
         isPurchasing = true
         errorMessage = nil
@@ -99,19 +114,49 @@ final class PurchaseManager: ObservableObject {
                 let transaction = try checkVerified(verificationResult)
                 logger.info("Purchase verified for product: \(transaction.productID, privacy: .public)")
                 try apply(transaction: transaction)
+                analytics.trackPurchaseFinished(
+                    outcome: .succeeded,
+                    context: context,
+                    quotaState: analyticsQuotaState
+                )
                 await transaction.finish()
-            case .userCancelled, .pending:
-                break
+            case .userCancelled:
+                analytics.trackPurchaseFinished(
+                    outcome: .cancelled,
+                    context: context,
+                    errorCategory: .userCancelled,
+                    quotaState: analyticsQuotaState
+                )
+            case .pending:
+                analytics.trackPurchaseFinished(
+                    outcome: .pending,
+                    context: context,
+                    errorCategory: .pending,
+                    quotaState: analyticsQuotaState
+                )
             @unknown default:
-                break
+                analytics.trackPurchaseFinished(
+                    outcome: .failed,
+                    context: context,
+                    errorCategory: .unknown,
+                    quotaState: analyticsQuotaState
+                )
             }
         } catch {
             logger.error("Purchase failed: \(error.localizedDescription, privacy: .public)")
+            analytics.trackPurchaseFinished(
+                outcome: .failed,
+                context: context,
+                errorCategory: analyticsErrorCategory(for: error),
+                quotaState: analyticsQuotaState
+            )
             errorMessage = "Purchase failed: \(error.localizedDescription)"
         }
     }
 
-    func restorePurchases() async {
+    func restorePurchases(context: OnboardingAnalyticsPaywallContext = .settings) async {
+        analytics.trackRestoreStarted(context: context, quotaState: analyticsQuotaState)
+
         isRestoring = true
         errorMessage = nil
         defer { isRestoring = false }
@@ -121,11 +166,29 @@ final class PurchaseManager: ObservableObject {
             logger.info("App Store purchase sync completed")
             await refreshPurchasedEntitlements()
 
-            if !hasUnlockedUnlimited {
+            if hasUnlockedUnlimited {
+                analytics.trackRestoreFinished(
+                    outcome: .succeeded,
+                    context: context,
+                    quotaState: analyticsQuotaState
+                )
+            } else {
+                analytics.trackRestoreFinished(
+                    outcome: .notFound,
+                    context: context,
+                    errorCategory: .storeUnavailable,
+                    quotaState: analyticsQuotaState
+                )
                 errorMessage = "No previous unlimited unlock was found for this Apple ID."
             }
         } catch {
             logger.error("Restore failed: \(error.localizedDescription, privacy: .public)")
+            analytics.trackRestoreFinished(
+                outcome: .failed,
+                context: context,
+                errorCategory: analyticsErrorCategory(for: error),
+                quotaState: analyticsQuotaState
+            )
             errorMessage = "Restore failed: \(error.localizedDescription)"
         }
     }
@@ -178,5 +241,30 @@ final class PurchaseManager: ObservableObject {
         case .unverified(_, let error):
             throw error
         }
+    }
+
+    private func analyticsErrorCategory(for error: Error) -> OnboardingAnalyticsErrorCategory {
+        let nsError = error as NSError
+        if nsError.domain == NSURLErrorDomain {
+            return .networkUnavailable
+        }
+
+        if nsError.domain == SKError.errorDomain,
+           let code = SKError.Code(rawValue: nsError.code) {
+            switch code {
+            case .paymentCancelled:
+                return .userCancelled
+            case .paymentNotAllowed, .paymentInvalid:
+                return .storeUnavailable
+            case .storeProductNotAvailable:
+                return .configurationUnavailable
+            case .cloudServiceNetworkConnectionFailed:
+                return .networkUnavailable
+            default:
+                return .unknown
+            }
+        }
+
+        return .unknown
     }
 }

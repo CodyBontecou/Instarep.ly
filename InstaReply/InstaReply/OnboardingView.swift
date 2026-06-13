@@ -10,7 +10,12 @@ import SwiftUI
 struct OnboardingView: View {
     @Binding var hasCompletedOnboarding: Bool
     @AppStorage("onboardingCurrentPage") private var currentPage = 0
+    @EnvironmentObject private var purchaseManager: PurchaseManager
 
+    @State private var didTrackOnboardingStart = false
+    @State private var viewedSteps: Set<OnboardingAnalyticsStep> = []
+
+    private let analytics = OnboardingAnalyticsClient.shared
     private let totalPages = 4
 
     var body: some View {
@@ -26,8 +31,10 @@ struct OnboardingView: View {
                     WelcomePage()
                         .tag(0)
 
-                    SetupPage()
-                        .tag(1)
+                    SetupPage(onOpenSettings: {
+                        analytics.trackOnboardingSettingsOpened(step: .keyboardSetup)
+                    })
+                    .tag(1)
 
                     FullAccessPage()
                         .tag(2)
@@ -45,11 +52,16 @@ struct OnboardingView: View {
         }
         .onAppear {
             currentPage = min(max(currentPage, 0), totalPages - 1)
+            trackOnboardingStartIfNeeded()
+            trackStepViewedIfNeeded(page: currentPage)
         }
         .onChange(of: hasCompletedOnboarding) {
             if hasCompletedOnboarding {
                 currentPage = 0
             }
+        }
+        .onChange(of: currentPage) {
+            trackStepViewedIfNeeded(page: currentPage)
         }
     }
 
@@ -103,6 +115,9 @@ struct OnboardingView: View {
                 .buttonStyle(OnboardingPrimaryButtonStyle())
             } else {
                 Button {
+                    analytics.trackOnboardingCompleted(
+                        quotaState: purchaseManager.accessSnapshot.onboardingAnalyticsQuotaState
+                    )
                     hasCompletedOnboarding = true
                 } label: {
                     HStack(spacing: 6) {
@@ -113,6 +128,36 @@ struct OnboardingView: View {
                 }
                 .buttonStyle(OnboardingPrimaryButtonStyle())
             }
+        }
+    }
+
+    private func trackOnboardingStartIfNeeded() {
+        guard !didTrackOnboardingStart else { return }
+        didTrackOnboardingStart = true
+        analytics.trackOnboardingStarted(initialStep: onboardingStep(for: currentPage))
+    }
+
+    private func trackStepViewedIfNeeded(page: Int) {
+        let step = onboardingStep(for: page)
+        guard !viewedSteps.contains(step) else { return }
+        viewedSteps.insert(step)
+        analytics.trackOnboardingStepViewed(
+            step: step,
+            stepIndex: page,
+            stepCount: totalPages
+        )
+    }
+
+    private func onboardingStep(for page: Int) -> OnboardingAnalyticsStep {
+        switch page {
+        case 0:
+            return .welcome
+        case 1:
+            return .keyboardSetup
+        case 2:
+            return .fullAccess
+        default:
+            return .ready
         }
     }
 }
@@ -180,6 +225,8 @@ struct WelcomePage: View {
 
 // MARK: - Setup Page
 struct SetupPage: View {
+    let onOpenSettings: () -> Void
+
     var body: some View {
         OnboardingFeaturePage(
             icon: "gearshape.fill",
@@ -197,6 +244,7 @@ struct SetupPage: View {
             .padding(.horizontal, 24)
 
             Button {
+                onOpenSettings()
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     UIApplication.shared.open(url)
                 }
@@ -574,4 +622,5 @@ private extension View {
 
 #Preview {
     OnboardingView(hasCompletedOnboarding: .constant(false))
+        .environmentObject(PurchaseManager.shared)
 }

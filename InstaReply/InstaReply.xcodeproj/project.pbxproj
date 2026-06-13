@@ -7,6 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5E89BFE6F5DC498CB8A06E3A /* CloudflareOnboardingAnalyticsTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A3A1464A12414083295778 /* CloudflareOnboardingAnalyticsTransport.swift */; };
+		D4BD9C7BEEB746F494B4C8CD /* CloudflareOnboardingAnalyticsTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A3A1464A12414083295778 /* CloudflareOnboardingAnalyticsTransport.swift */; };
+		4991C30E4EDF4C5A81F71A42 /* OnboardingAnalyticsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC87BDA3B7BC4718A7DB5430 /* OnboardingAnalyticsClient.swift */; };
+		E919F709892A4B47A1F879F4 /* OnboardingAnalyticsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC87BDA3B7BC4718A7DB5430 /* OnboardingAnalyticsClient.swift */; };
+		787DC2B214F74F9DA496C59C /* OnboardingAnalyticsEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694FC10A49C247F4BFEE7498 /* OnboardingAnalyticsEvent.swift */; };
+		37E0D1A86C954CD39F1CA74A /* OnboardingAnalyticsEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694FC10A49C247F4BFEE7498 /* OnboardingAnalyticsEvent.swift */; };
+		CFC7757D4D7E455CBAA9AC3E /* OnboardingAnalyticsFunnel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAFB146CF5ED40A58CB5C2A4 /* OnboardingAnalyticsFunnel.swift */; };
+		6E68984D2FE340EFA277642A /* OnboardingAnalyticsFunnel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAFB146CF5ED40A58CB5C2A4 /* OnboardingAnalyticsFunnel.swift */; };
+		6C98DE7BFBA74B87A7DFF641 /* OnboardingAnalyticsTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DCC0F463E244CA28DA5F72F /* OnboardingAnalyticsTransport.swift */; };
+		ED492536790047BD9ECE282B /* OnboardingAnalyticsTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DCC0F463E244CA28DA5F72F /* OnboardingAnalyticsTransport.swift */; };
+		6B6EE559F2FC495F9B75E0F0 /* OnboardingExperimentAssignment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 105733FF4D8B44F8B428F644 /* OnboardingExperimentAssignment.swift */; };
+		CD793274B1EE449D944EADF3 /* OnboardingExperimentAssignment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 105733FF4D8B44F8B428F644 /* OnboardingExperimentAssignment.swift */; };
 		306138636266353436636130343864343934616661663437 /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 636437616262306136376132343463336231356134633165 /* LocalizationManager.swift */; };
 		62055A5B2EB94F9E00D0930B /* InstaReplyKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 62055A542EB94F9E00D0930B /* InstaReplyKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		62055A682EB9509A00D0930B /* AppGroupStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62055A632EB9509A00D0930B /* AppGroupStorage.swift */; };
@@ -57,6 +69,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B3A3A1464A12414083295778 /* CloudflareOnboardingAnalyticsTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudflareOnboardingAnalyticsTransport.swift; sourceTree = "<group>"; };
+		CC87BDA3B7BC4718A7DB5430 /* OnboardingAnalyticsClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingAnalyticsClient.swift; sourceTree = "<group>"; };
+		694FC10A49C247F4BFEE7498 /* OnboardingAnalyticsEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingAnalyticsEvent.swift; sourceTree = "<group>"; };
+		DAFB146CF5ED40A58CB5C2A4 /* OnboardingAnalyticsFunnel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingAnalyticsFunnel.swift; sourceTree = "<group>"; };
+		4DCC0F463E244CA28DA5F72F /* OnboardingAnalyticsTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingAnalyticsTransport.swift; sourceTree = "<group>"; };
+		105733FF4D8B44F8B428F644 /* OnboardingExperimentAssignment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingExperimentAssignment.swift; sourceTree = "<group>"; };
 		62055A422EB94F5700D0930B /* InstaReply.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = InstaReply.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		62055A542EB94F9E00D0930B /* InstaReplyKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = InstaReplyKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		62055A632EB9509A00D0930B /* AppGroupStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroupStorage.swift; sourceTree = "<group>"; };
@@ -150,9 +168,23 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		806F3F8D12784B71845C09FC /* Analytics */ = {
+			isa = PBXGroup;
+			children = (
+				B3A3A1464A12414083295778 /* CloudflareOnboardingAnalyticsTransport.swift */,
+				CC87BDA3B7BC4718A7DB5430 /* OnboardingAnalyticsClient.swift */,
+				694FC10A49C247F4BFEE7498 /* OnboardingAnalyticsEvent.swift */,
+				DAFB146CF5ED40A58CB5C2A4 /* OnboardingAnalyticsFunnel.swift */,
+				4DCC0F463E244CA28DA5F72F /* OnboardingAnalyticsTransport.swift */,
+				105733FF4D8B44F8B428F644 /* OnboardingExperimentAssignment.swift */,
+			);
+			path = Analytics;
+			sourceTree = "<group>";
+		};
 		62055A662EB9509A00D0930B /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				806F3F8D12784B71845C09FC /* Analytics */,
 				62055A632EB9509A00D0930B /* AppGroupStorage.swift */,
 				62055A6E2EB9509A00D0930B /* ColorExtensions.swift */,
 				62055A642EB9509A00D0930B /* Models.swift */,
@@ -304,6 +336,12 @@
 				DF9EDBE76F34DE431F1AAE21 /* KeyboardPermissionsChecker.swift in Sources */,
 				PROFSERVICE1001010101 /* ProfileService.swift in Sources */,
 				LLMSERVICE1001010101 /* LLMService.swift in Sources */,
+				5E89BFE6F5DC498CB8A06E3A /* CloudflareOnboardingAnalyticsTransport.swift in Sources */,
+				4991C30E4EDF4C5A81F71A42 /* OnboardingAnalyticsClient.swift in Sources */,
+				787DC2B214F74F9DA496C59C /* OnboardingAnalyticsEvent.swift in Sources */,
+				CFC7757D4D7E455CBAA9AC3E /* OnboardingAnalyticsFunnel.swift in Sources */,
+				6C98DE7BFBA74B87A7DFF641 /* OnboardingAnalyticsTransport.swift in Sources */,
+				6B6EE559F2FC495F9B75E0F0 /* OnboardingExperimentAssignment.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -320,6 +358,12 @@
 				F944FA9F74A2BABD380443CB /* KeyboardPermissionsChecker.swift in Sources */,
 				PROFSERVICE2002020202 /* ProfileService.swift in Sources */,
 				LLMSERVICE2002020202 /* LLMService.swift in Sources */,
+				D4BD9C7BEEB746F494B4C8CD /* CloudflareOnboardingAnalyticsTransport.swift in Sources */,
+				E919F709892A4B47A1F879F4 /* OnboardingAnalyticsClient.swift in Sources */,
+				37E0D1A86C954CD39F1CA74A /* OnboardingAnalyticsEvent.swift in Sources */,
+				6E68984D2FE340EFA277642A /* OnboardingAnalyticsFunnel.swift in Sources */,
+				ED492536790047BD9ECE282B /* OnboardingAnalyticsTransport.swift in Sources */,
+				CD793274B1EE449D944EADF3 /* OnboardingExperimentAssignment.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -462,7 +506,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = InstaReply/InstaReply.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 15;
 				DEVELOPMENT_TEAM = 67KC823C9A;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -500,7 +544,7 @@
 				CODE_SIGN_ENTITLEMENTS = InstaReply/InstaReply.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 15;
 				DEVELOPMENT_TEAM = 67KC823C9A;
 				
 				ENABLE_PREVIEWS = YES;
@@ -538,7 +582,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = InstaReplyKeyboard/InstaReplyKeyboard.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 15;
 				DEVELOPMENT_TEAM = 67KC823C9A;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = InstaReplyKeyboard/Info.plist;
@@ -569,7 +613,7 @@
 				CODE_SIGN_ENTITLEMENTS = InstaReplyKeyboard/InstaReplyKeyboard.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 15;
 				DEVELOPMENT_TEAM = 67KC823C9A;
 				
 				GENERATE_INFOPLIST_FILE = YES;

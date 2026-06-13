@@ -1,0 +1,21 @@
+name = "instareply-onboarding-analytics"
+main = "src/index.ts"
+compatibility_date = "2026-05-16"
+
+# Created with:
+#   wrangler d1 create instareply-onboarding-analytics
+[[d1_databases]]
+binding = "DB"
+database_name = "instareply-onboarding-analytics"
+database_id = "d40d509a-207d-4363-a682-46602eb25040"
+
+[vars]
+# This worker deliberately does not store IP addresses, user agents, request URLs,
+# clipboard text, generated replies, profile names, prompts, language selections,
+# URLs, file paths, or device names.
+MAX_BATCH_SIZE = "50"
+
+# Optional ingest token. Keep unset if the mobile app should not embed a shared
+# token. If configured later:
+#   wrangler secret put INGEST_TOKEN
+# and set ONBOARDING_ANALYTICS_INGEST_TOKEN in the app build settings/Info.plist.

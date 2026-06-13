@@ -4,6 +4,14 @@
 <dict>
 	<key>IRKeychainAccessGroup</key>
 	<string>$(DEVELOPMENT_TEAM).com.bontecou.InstaReply</string>
+	<key>NSAppleIntelligenceUsageDescription</key>
+	<string>Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide.</string>
+	<key>NSFoundationModelsUsageDescription</key>
+	<string>Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Instarep.ly uses the microphone only when you choose keyboard voice input or dictation.</string>
+	<key>NSSupportsFoundationModels</key>
+	<true/>
 	<key>NSPrivacyPolicyURL</key>
 	<string>https://isolated.tech/instareply/privacy</string>
 	<key>CFBundleLocalizations</key>
