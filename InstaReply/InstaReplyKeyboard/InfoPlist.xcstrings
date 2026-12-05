@@ -1,0 +1,546 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSAppleIntelligenceUsageDescription": {
+      "comment": "Permission purpose string",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses Apple Intelligence to generate replies locally on your device from text you provide."
+          }
+        }
+      }
+    },
+    "NSFoundationModelsUsageDescription": {
+      "comment": "Permission purpose string",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses on-device Foundation Models to generate replies locally from text you provide."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "comment": "Permission purpose string",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Instarep.ly uses the microphone only when you choose keyboard voice input or dictation."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
