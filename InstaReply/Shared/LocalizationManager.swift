@@ -27,16 +27,14 @@ class LocalizationManager: ObservableObject {
         if let savedLanguage = storage.getSelectedLanguage(),
            let language = AppLanguage(rawValue: savedLanguage) {
             self.currentLanguage = language
+            // The user explicitly picked a language: override the bundle language
+            Bundle.setLanguage(language.code)
         } else {
-            // Default to system language if supported, otherwise English
+            // No explicit choice: follow the system language (all catalog languages,
+            // falling back to English) and don't force a bundle language or persist a default.
             let systemLanguageCode = Locale.current.language.languageCode?.identifier ?? "en"
             self.currentLanguage = AppLanguage.fromSystemCode(systemLanguageCode)
-            // Save the default language
-            storage.saveSelectedLanguage(currentLanguage.rawValue)
         }
-
-        // Set the bundle language
-        Bundle.setLanguage(currentLanguage.code)
     }
 
     /// Get localized string for the current language

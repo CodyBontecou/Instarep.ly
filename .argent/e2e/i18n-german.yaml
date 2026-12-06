@@ -1,0 +1,21 @@
+# Checks: with the simulator language set to German, the main app screen shows German
+#   strings from the String Catalog and no raw catalog keys.
+# Prerequisites: InstaReply app installed on an iOS simulator (bundle com.bontecou.InstaReply).
+# Side effects: sets the simulator language/locale to German (de); onboarding is skipped via
+#   the -hasCompletedOnboarding launch argument. No personal data is used.
+# Not covered: the keyboard extension (needs the keyboard enabled in system Settings).
+requires:
+  platform: ios
+steps:
+  - system-settings: { language: de, region: DE }
+  - launch:
+      ios:
+        app: com.bontecou.InstaReply
+        args: ["-hasCompletedOnboarding", "YES"]
+  - await: { visible: { text: "KI-gestützte Antworttastatur" } }
+  - await: { idle: true }
+  - assert: { visible: { text: "KI-gestützte Antworttastatur" } }
+  - assert: { visible: { text: "Antwort generieren" } }
+  - assert: { hidden: { text: "content.app_subtitle" } }
+  - assert: { hidden: { text: "content.test_section" } }
+  - assert: { hidden: { text: "AI-Powered Reply Keyboard" } }

@@ -1,0 +1,20 @@
+# Checks: with the simulator language set to Arabic (right-to-left), the main app screen
+#   renders its header and reply tester, with no raw catalog keys.
+# Prerequisites: InstaReply app installed on an iOS simulator (bundle com.bontecou.InstaReply).
+# Side effects: sets the simulator language/locale to Arabic (ar); onboarding is skipped via
+#   the -hasCompletedOnboarding launch argument. No personal data is used.
+# Not covered: pixel-level clipping (no baselines are committed); only element presence.
+requires:
+  platform: ios
+steps:
+  - system-settings: { language: ar, region: SA }
+  - launch:
+      ios:
+        app: com.bontecou.InstaReply
+        args: ["-hasCompletedOnboarding", "YES"]
+  - await: { visible: { text: "AI-Powered Reply Keyboard" } }
+  - await: { idle: true }
+  - assert: { visible: { text: "AI-Powered Reply Keyboard" } }
+  - assert: { visible: { text: "Generate Reply" } }
+  - assert: { hidden: { text: "content.app_subtitle" } }
+  - assert: { hidden: { text: "content.test_section" } }
