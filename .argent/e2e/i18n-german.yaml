@@ -4,6 +4,7 @@
 # Side effects: sets the simulator language/locale to German (de); onboarding is skipped via
 #   the -hasCompletedOnboarding launch argument. No personal data is used.
 # Not covered: the keyboard extension (needs the keyboard enabled in system Settings).
+# Note: checks use raw await-ui-element (accessibility tree) because SwiftUI Text is not in the runner tree.
 requires:
   platform: ios
 steps:
@@ -12,10 +13,13 @@ steps:
       ios:
         app: com.bontecou.InstaReply
         args: ["-hasCompletedOnboarding", "YES"]
-  - await: { visible: { text: "KI-gestützte Antworttastatur" } }
-  - await: { idle: true }
-  - assert: { visible: { text: "KI-gestützte Antworttastatur" } }
-  - assert: { visible: { text: "Antwort generieren" } }
-  - assert: { hidden: { text: "content.app_subtitle" } }
-  - assert: { hidden: { text: "content.test_section" } }
-  - assert: { hidden: { text: "AI-Powered Reply Keyboard" } }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "KI-gestützte Antworttastatur" }, timeoutMs: 10000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Antwort generieren" }, timeoutMs: 10000 }
+  - tool: await-ui-element
+    args: { condition: hidden, selector: { text: "content.app_subtitle" }, timeoutMs: 3000 }
+  - tool: await-ui-element
+    args: { condition: hidden, selector: { text: "content.test_section" }, timeoutMs: 3000 }
+  - tool: await-ui-element
+    args: { condition: hidden, selector: { text: "AI-Powered Reply Keyboard" }, timeoutMs: 3000 }
