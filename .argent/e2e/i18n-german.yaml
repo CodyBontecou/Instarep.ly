@@ -7,7 +7,7 @@
 requires:
   platform: ios
 steps:
-  - system-settings: { language: de, region: DE }
+  - system-settings: { language: [de], region: DE }
   - launch:
       ios:
         app: com.bontecou.InstaReply
