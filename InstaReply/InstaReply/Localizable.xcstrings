@@ -1562,6 +1562,179 @@
         }
       }
     },
+    "Delete Profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Delete Profile"
+          }
+        }
+      }
+    },
     "Dismiss Discord invite": {
       "extractionState": "manual",
       "localizations": {
@@ -2946,6 +3119,179 @@
         }
       }
     },
+    "Include Emojis": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Include Emojis"
+          }
+        }
+      }
+    },
     "Instarep.ly": {
       "extractionState": "manual",
       "shouldTranslate": false
@@ -3465,6 +3811,179 @@
           "stringUnit": {
             "state": "new",
             "value": "Join the InstaReply Discord community"
+          }
+        }
+      }
+    },
+    "Language": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Language"
           }
         }
       }
@@ -4849,6 +5368,179 @@
           "stringUnit": {
             "state": "new",
             "value": "Powered by Apple Intelligence"
+          }
+        }
+      }
+    },
+    "Preset": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Preset"
           }
         }
       }
@@ -6925,6 +7617,179 @@
           "stringUnit": {
             "state": "new",
             "value": "Set as Default"
+          }
+        }
+      }
+    },
+    "Set as Default Profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Set as Default Profile"
           }
         }
       }
