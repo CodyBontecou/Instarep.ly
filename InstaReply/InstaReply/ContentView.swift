@@ -13,6 +13,7 @@ struct ContentView: View {
     @Binding var showProfilesFromDeepLink: Bool
     @Binding var showPaywallFromDeepLink: Bool
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.layoutDirection) private var layoutDirection
     @EnvironmentObject private var purchaseManager: PurchaseManager
 
     @State private var showingSettings = false
@@ -37,6 +38,13 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
+            #if DEBUG
+            // Debug-only marker so e2e tests can assert the resolved layout direction.
+            Color.clear
+                .frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityIdentifier(layoutDirection == .rightToLeft ? "layout-direction-rtl" : "layout-direction-ltr")
+            #endif
             NavigationStack {
                 ScrollView {
                     VStack(spacing: 24) {

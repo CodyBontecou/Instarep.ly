@@ -1,0 +1,31 @@
+# Checks: with the simulator language set to Arabic (right-to-left), the main app screen
+#   renders its header and reply tester, with no raw catalog keys.
+# Prerequisites: InstaReply app installed on an iOS simulator (bundle com.bontecou.InstaReply).
+# Side effects: sets the simulator language/locale to Arabic (ar); onboarding is skipped via
+#   the -hasCompletedOnboarding launch argument. No personal data is used.
+# Mirroring: a DEBUG-only marker element in ContentView reports the resolved SwiftUI layout
+#   direction (id layout-direction-rtl / layout-direction-ltr); the test requires rtl.
+# Not covered: pixel-level clipping (no baselines are committed); elements must be visible on screen.
+# Note: checks use raw await-ui-element (accessibility tree) because SwiftUI Text is not in the runner tree.
+requires:
+  platform: ios
+steps:
+  - system-settings: { language: [ar], region: SA }
+  - launch:
+      ios:
+        app: com.bontecou.InstaReply
+        args: ["-hasCompletedOnboarding", "YES"]
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "AI-Powered Reply Keyboard" }, timeoutMs: 10000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Generate Reply" }, timeoutMs: 10000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Test Your Keyboard" }, timeoutMs: 10000 }
+  - tool: await-ui-element
+    args: { condition: hidden, selector: { text: "content.app_subtitle" }, timeoutMs: 3000 }
+  - tool: await-ui-element
+    args: { condition: hidden, selector: { text: "content.test_section" }, timeoutMs: 3000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { identifier: "layout-direction-rtl" }, timeoutMs: 5000 }
+  - tool: await-ui-element
+    args: { condition: hidden, selector: { identifier: "layout-direction-ltr" }, timeoutMs: 3000 }
