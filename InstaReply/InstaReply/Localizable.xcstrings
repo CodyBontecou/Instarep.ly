@@ -24,14 +24,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "AI Model"
+            "state": "translated",
+            "value": "KI-Modell"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "AI Model"
+            "state": "translated",
+            "value": "Modelo de IA"
           }
         },
         "fi": {
@@ -42,8 +42,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "AI Model"
+            "state": "translated",
+            "value": "Modèle d'IA"
           }
         },
         "he": {
@@ -72,20 +72,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "AI Model"
+            "state": "translated",
+            "value": "Modello AI"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "AI Model"
+            "state": "translated",
+            "value": "AIモデル"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "AI Model"
+            "state": "translated",
+            "value": "AI 모델"
           }
         },
         "nb": {
@@ -114,8 +114,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "AI Model"
+            "state": "translated",
+            "value": "Модель ИИ"
           }
         },
         "sv": {
@@ -201,14 +201,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "BACK"
+            "state": "translated",
+            "value": "ZURÜCK"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "BACK"
+            "state": "translated",
+            "value": "ATRÁS"
           }
         },
         "fi": {
@@ -219,8 +219,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "BACK"
+            "state": "translated",
+            "value": "RETOUR"
           }
         },
         "he": {
@@ -249,20 +249,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "BACK"
+            "state": "translated",
+            "value": "INDIETRO"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "BACK"
+            "state": "translated",
+            "value": "戻る"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "BACK"
+            "state": "translated",
+            "value": "뒤로"
           }
         },
         "nb": {
@@ -291,8 +291,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "BACK"
+            "state": "translated",
+            "value": "НАЗАД"
           }
         },
         "sv": {
@@ -374,14 +374,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Cancel"
+            "state": "translated",
+            "value": "Abbrechen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Cancel"
+            "state": "translated",
+            "value": "Cancelar"
           }
         },
         "fi": {
@@ -392,8 +392,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Cancel"
+            "state": "translated",
+            "value": "Annuler"
           }
         },
         "he": {
@@ -422,20 +422,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Cancel"
+            "state": "translated",
+            "value": "Annulla"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Cancel"
+            "state": "translated",
+            "value": "キャンセル"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Cancel"
+            "state": "translated",
+            "value": "취소"
           }
         },
         "nb": {
@@ -464,8 +464,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Cancel"
+            "state": "translated",
+            "value": "Отмена"
           }
         },
         "sv": {
@@ -547,14 +547,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create"
+            "state": "translated",
+            "value": "Erstellen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create"
+            "state": "translated",
+            "value": "Crear"
           }
         },
         "fi": {
@@ -565,8 +565,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create"
+            "state": "translated",
+            "value": "Créer"
           }
         },
         "he": {
@@ -595,20 +595,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create"
+            "state": "translated",
+            "value": "Crea"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create"
+            "state": "translated",
+            "value": "作成"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create"
+            "state": "translated",
+            "value": "만들기"
           }
         },
         "nb": {
@@ -637,8 +637,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create"
+            "state": "translated",
+            "value": "Создать"
           }
         },
         "sv": {
@@ -720,14 +720,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create Profile"
+            "state": "translated",
+            "value": "Profil erstellen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create Profile"
+            "state": "translated",
+            "value": "Crear Perfil"
           }
         },
         "fi": {
@@ -738,8 +738,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create Profile"
+            "state": "translated",
+            "value": "Créer un Profil"
           }
         },
         "he": {
@@ -768,20 +768,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create Profile"
+            "state": "translated",
+            "value": "Crea profilo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create Profile"
+            "state": "translated",
+            "value": "プロフィールを作成"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create Profile"
+            "state": "translated",
+            "value": "프로필 만들기"
           }
         },
         "nb": {
@@ -810,8 +810,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create Profile"
+            "state": "translated",
+            "value": "Создать профиль"
           }
         },
         "sv": {
@@ -893,14 +893,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create your first profile to get started"
+            "state": "translated",
+            "value": "Erstellen Sie Ihr erstes Profil, um loszulegen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create your first profile to get started"
+            "state": "translated",
+            "value": "Crea tu primer perfil para comenzar"
           }
         },
         "fi": {
@@ -911,8 +911,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create your first profile to get started"
+            "state": "translated",
+            "value": "Créez votre premier profil pour commencer"
           }
         },
         "he": {
@@ -941,20 +941,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create your first profile to get started"
+            "state": "translated",
+            "value": "Crea il tuo primo profilo per iniziare"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create your first profile to get started"
+            "state": "translated",
+            "value": "最初のプロフィールを作成して始めましょう"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create your first profile to get started"
+            "state": "translated",
+            "value": "첫 프로필을 만들어 시작하세요"
           }
         },
         "nb": {
@@ -983,8 +983,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Create your first profile to get started"
+            "state": "translated",
+            "value": "Создайте свой первый профиль, чтобы начать"
           }
         },
         "sv": {
@@ -1066,14 +1066,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Custom Prompt (Optional)"
+            "state": "translated",
+            "value": "Benutzerdefinierter Prompt (optional)"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Custom Prompt (Optional)"
+            "state": "translated",
+            "value": "Prompt Personalizado (Opcional)"
           }
         },
         "fi": {
@@ -1084,8 +1084,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Custom Prompt (Optional)"
+            "state": "translated",
+            "value": "Prompt Personnalisé (Facultatif)"
           }
         },
         "he": {
@@ -1114,20 +1114,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Custom Prompt (Optional)"
+            "state": "translated",
+            "value": "Prompt personalizzato (facoltativo)"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Custom Prompt (Optional)"
+            "state": "translated",
+            "value": "カスタムプロンプト（任意）"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Custom Prompt (Optional)"
+            "state": "translated",
+            "value": "사용자 지정 프롬프트 (선택사항)"
           }
         },
         "nb": {
@@ -1156,8 +1156,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Custom Prompt (Optional)"
+            "state": "translated",
+            "value": "Пользовательский промпт (необязательно)"
           }
         },
         "sv": {
@@ -1239,14 +1239,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Default"
+            "state": "translated",
+            "value": "Standard"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Default"
+            "state": "translated",
+            "value": "Predeterminado"
           }
         },
         "fi": {
@@ -1257,8 +1257,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Default"
+            "state": "translated",
+            "value": "Par défaut"
           }
         },
         "he": {
@@ -1287,20 +1287,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Default"
+            "state": "translated",
+            "value": "Predefinito"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Default"
+            "state": "translated",
+            "value": "デフォルト"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Default"
+            "state": "translated",
+            "value": "기본"
           }
         },
         "nb": {
@@ -1329,8 +1329,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Default"
+            "state": "translated",
+            "value": "По умолчанию"
           }
         },
         "sv": {
@@ -1412,14 +1412,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Delete"
+            "state": "translated",
+            "value": "Löschen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Delete"
+            "state": "translated",
+            "value": "Eliminar"
           }
         },
         "fi": {
@@ -1430,8 +1430,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Delete"
+            "state": "translated",
+            "value": "Supprimer"
           }
         },
         "he": {
@@ -1460,20 +1460,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Delete"
+            "state": "translated",
+            "value": "Elimina"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Delete"
+            "state": "translated",
+            "value": "削除"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Delete"
+            "state": "translated",
+            "value": "삭제"
           }
         },
         "nb": {
@@ -1502,8 +1502,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Delete"
+            "state": "translated",
+            "value": "Удалить"
           }
         },
         "sv": {
@@ -1585,14 +1585,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Delete Profile"
+            "state": "translated",
+            "value": "Profil löschen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Delete Profile"
+            "state": "translated",
+            "value": "Eliminar Perfil"
           }
         },
         "fi": {
@@ -1603,8 +1603,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Delete Profile"
+            "state": "translated",
+            "value": "Supprimer le Profil"
           }
         },
         "he": {
@@ -1633,20 +1633,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Delete Profile"
+            "state": "translated",
+            "value": "Elimina profilo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Delete Profile"
+            "state": "translated",
+            "value": "プロフィールを削除"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Delete Profile"
+            "state": "translated",
+            "value": "프로필 삭제"
           }
         },
         "nb": {
@@ -1675,8 +1675,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Delete Profile"
+            "state": "translated",
+            "value": "Удалить профиль"
           }
         },
         "sv": {
@@ -1758,14 +1758,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Dismiss Discord invite"
+            "state": "translated",
+            "value": "Discord-Einladung schließen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Dismiss Discord invite"
+            "state": "translated",
+            "value": "Descartar invitación de Discord"
           }
         },
         "fi": {
@@ -1776,8 +1776,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Dismiss Discord invite"
+            "state": "translated",
+            "value": "Ignorer l'invitation Discord"
           }
         },
         "he": {
@@ -1806,20 +1806,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Dismiss Discord invite"
+            "state": "translated",
+            "value": "Ignora invito Discord"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Dismiss Discord invite"
+            "state": "translated",
+            "value": "Discordの招待を閉じる"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Dismiss Discord invite"
+            "state": "translated",
+            "value": "Discord 초대 닫기"
           }
         },
         "nb": {
@@ -1848,8 +1848,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Dismiss Discord invite"
+            "state": "translated",
+            "value": "Скрыть приглашение в Discord"
           }
         },
         "sv": {
@@ -1931,14 +1931,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Done"
+            "state": "translated",
+            "value": "Fertig"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Done"
+            "state": "translated",
+            "value": "Listo"
           }
         },
         "fi": {
@@ -1949,8 +1949,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Done"
+            "state": "translated",
+            "value": "OK"
           }
         },
         "he": {
@@ -1979,20 +1979,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Done"
+            "state": "translated",
+            "value": "Fine"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Done"
+            "state": "translated",
+            "value": "完了"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Done"
+            "state": "translated",
+            "value": "완료"
           }
         },
         "nb": {
@@ -2021,8 +2021,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Done"
+            "state": "translated",
+            "value": "Готово"
           }
         },
         "sv": {
@@ -2104,14 +2104,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Edit"
+            "state": "translated",
+            "value": "Bearbeiten"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Edit"
+            "state": "translated",
+            "value": "Editar"
           }
         },
         "fi": {
@@ -2122,8 +2122,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Edit"
+            "state": "translated",
+            "value": "Modifier"
           }
         },
         "he": {
@@ -2152,20 +2152,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Edit"
+            "state": "translated",
+            "value": "Modifica"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Edit"
+            "state": "translated",
+            "value": "編集"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Edit"
+            "state": "translated",
+            "value": "편집"
           }
         },
         "nb": {
@@ -2194,8 +2194,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Edit"
+            "state": "translated",
+            "value": "Изменить"
           }
         },
         "sv": {
@@ -2277,14 +2277,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Edit Profile"
+            "state": "translated",
+            "value": "Profil bearbeiten"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Edit Profile"
+            "state": "translated",
+            "value": "Editar Perfil"
           }
         },
         "fi": {
@@ -2295,8 +2295,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Edit Profile"
+            "state": "translated",
+            "value": "Modifier le Profil"
           }
         },
         "he": {
@@ -2325,20 +2325,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Edit Profile"
+            "state": "translated",
+            "value": "Modifica profilo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Edit Profile"
+            "state": "translated",
+            "value": "プロフィールを編集"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Edit Profile"
+            "state": "translated",
+            "value": "프로필 편집"
           }
         },
         "nb": {
@@ -2367,8 +2367,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Edit Profile"
+            "state": "translated",
+            "value": "Редактировать профиль"
           }
         },
         "sv": {
@@ -2450,14 +2450,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "FINAL STEP"
+            "state": "translated",
+            "value": "LETZTER SCHRITT"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "FINAL STEP"
+            "state": "translated",
+            "value": "ÚLTIMO PASO"
           }
         },
         "fi": {
@@ -2468,8 +2468,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "FINAL STEP"
+            "state": "translated",
+            "value": "DERNIÈRE ÉTAPE"
           }
         },
         "he": {
@@ -2498,20 +2498,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "FINAL STEP"
+            "state": "translated",
+            "value": "PASSAGGIO FINALE"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "FINAL STEP"
+            "state": "translated",
+            "value": "最後のステップ"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "FINAL STEP"
+            "state": "translated",
+            "value": "마지막 단계"
           }
         },
         "nb": {
@@ -2540,8 +2540,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "FINAL STEP"
+            "state": "translated",
+            "value": "ПОСЛЕДНИЙ ШАГ"
           }
         },
         "sv": {
@@ -2623,14 +2623,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "FREE TO START"
+            "state": "translated",
+            "value": "KOSTENLOS STARTEN"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "FREE TO START"
+            "state": "translated",
+            "value": "GRATIS PARA EMPEZAR"
           }
         },
         "fi": {
@@ -2641,8 +2641,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "FREE TO START"
+            "state": "translated",
+            "value": "GRATUIT POUR COMMENCER"
           }
         },
         "he": {
@@ -2671,20 +2671,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "FREE TO START"
+            "state": "translated",
+            "value": "GRATIS PER INIZIARE"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "FREE TO START"
+            "state": "translated",
+            "value": "無料で始める"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "FREE TO START"
+            "state": "translated",
+            "value": "무료로 시작"
           }
         },
         "nb": {
@@ -2713,8 +2713,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "FREE TO START"
+            "state": "translated",
+            "value": "НАЧНИТЕ БЕСПЛАТНО"
           }
         },
         "sv": {
@@ -2796,14 +2796,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Fix"
+            "state": "translated",
+            "value": "Beheben"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Fix"
+            "state": "translated",
+            "value": "Corregir"
           }
         },
         "fi": {
@@ -2814,8 +2814,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Fix"
+            "state": "translated",
+            "value": "Corriger"
           }
         },
         "he": {
@@ -2844,20 +2844,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Fix"
+            "state": "translated",
+            "value": "Correggi"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Fix"
+            "state": "translated",
+            "value": "修正"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Fix"
+            "state": "translated",
+            "value": "수정"
           }
         },
         "nb": {
@@ -2886,8 +2886,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Fix"
+            "state": "translated",
+            "value": "Исправить"
           }
         },
         "sv": {
@@ -2969,14 +2969,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Hugging Face models are on their way."
+            "state": "translated",
+            "value": "Hugging-Face-Modelle sind in Kürze verfügbar."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Hugging Face models are on their way."
+            "state": "translated",
+            "value": "Los modelos de Hugging Face están en camino."
           }
         },
         "fi": {
@@ -2987,8 +2987,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Hugging Face models are on their way."
+            "state": "translated",
+            "value": "Les modèles Hugging Face arrivent bientôt."
           }
         },
         "he": {
@@ -3017,20 +3017,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Hugging Face models are on their way."
+            "state": "translated",
+            "value": "I modelli Hugging Face stanno arrivando."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Hugging Face models are on their way."
+            "state": "translated",
+            "value": "Hugging Faceのモデルも近日対応予定です。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Hugging Face models are on their way."
+            "state": "translated",
+            "value": "Hugging Face 모델이 곧 제공됩니다."
           }
         },
         "nb": {
@@ -3059,8 +3059,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Hugging Face models are on their way."
+            "state": "translated",
+            "value": "Модели Hugging Face скоро появятся."
           }
         },
         "sv": {
@@ -3142,14 +3142,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Include Emojis"
+            "state": "translated",
+            "value": "Emojis einbeziehen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Include Emojis"
+            "state": "translated",
+            "value": "Incluir Emojis"
           }
         },
         "fi": {
@@ -3160,8 +3160,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Include Emojis"
+            "state": "translated",
+            "value": "Inclure des Emojis"
           }
         },
         "he": {
@@ -3190,20 +3190,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Include Emojis"
+            "state": "translated",
+            "value": "Includi emoji"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Include Emojis"
+            "state": "translated",
+            "value": "絵文字を含める"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Include Emojis"
+            "state": "translated",
+            "value": "이모지 포함"
           }
         },
         "nb": {
@@ -3232,8 +3232,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Include Emojis"
+            "state": "translated",
+            "value": "Добавлять эмодзи"
           }
         },
         "sv": {
@@ -3319,14 +3319,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "JOIN"
+            "state": "translated",
+            "value": "BEITRETEN"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "JOIN"
+            "state": "translated",
+            "value": "UNIRSE"
           }
         },
         "fi": {
@@ -3337,8 +3337,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "JOIN"
+            "state": "translated",
+            "value": "REJOINDRE"
           }
         },
         "he": {
@@ -3367,20 +3367,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "JOIN"
+            "state": "translated",
+            "value": "UNISCITI"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "JOIN"
+            "state": "translated",
+            "value": "参加"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "JOIN"
+            "state": "translated",
+            "value": "참여"
           }
         },
         "nb": {
@@ -3409,8 +3409,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "JOIN"
+            "state": "translated",
+            "value": "ВСТУПИТЬ"
           }
         },
         "sv": {
@@ -3492,14 +3492,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Join instarep.ly on Discord"
+            "state": "translated",
+            "value": "instarep.ly auf Discord beitreten"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Join instarep.ly on Discord"
+            "state": "translated",
+            "value": "Únete a instarep.ly en Discord"
           }
         },
         "fi": {
@@ -3510,8 +3510,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Join instarep.ly on Discord"
+            "state": "translated",
+            "value": "Rejoignez instarep.ly sur Discord"
           }
         },
         "he": {
@@ -3540,20 +3540,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Join instarep.ly on Discord"
+            "state": "translated",
+            "value": "Unisciti a instarep.ly su Discord"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Join instarep.ly on Discord"
+            "state": "translated",
+            "value": "instarep.lyのDiscordに参加"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Join instarep.ly on Discord"
+            "state": "translated",
+            "value": "Discord에서 instarep.ly 참여하기"
           }
         },
         "nb": {
@@ -3582,8 +3582,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Join instarep.ly on Discord"
+            "state": "translated",
+            "value": "Присоединяйтесь к instarep.ly в Discord"
           }
         },
         "sv": {
@@ -3665,14 +3665,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Join the InstaReply Discord community"
+            "state": "translated",
+            "value": "Treten Sie der InstaReply-Discord-Community bei"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Join the InstaReply Discord community"
+            "state": "translated",
+            "value": "Únete a la comunidad de InstaReply en Discord"
           }
         },
         "fi": {
@@ -3683,8 +3683,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Join the InstaReply Discord community"
+            "state": "translated",
+            "value": "Rejoignez la communauté Discord d'InstaReply"
           }
         },
         "he": {
@@ -3713,20 +3713,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Join the InstaReply Discord community"
+            "state": "translated",
+            "value": "Unisciti alla community Discord di InstaReply"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Join the InstaReply Discord community"
+            "state": "translated",
+            "value": "InstaReplyのDiscordコミュニティに参加"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Join the InstaReply Discord community"
+            "state": "translated",
+            "value": "InstaReply Discord 커뮤니티에 참여하세요"
           }
         },
         "nb": {
@@ -3755,8 +3755,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Join the InstaReply Discord community"
+            "state": "translated",
+            "value": "Присоединяйтесь к сообществу InstaReply в Discord"
           }
         },
         "sv": {
@@ -3838,14 +3838,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Language"
+            "state": "translated",
+            "value": "Sprache"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Language"
+            "state": "translated",
+            "value": "Idioma"
           }
         },
         "fi": {
@@ -3856,8 +3856,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Language"
+            "state": "translated",
+            "value": "Langue"
           }
         },
         "he": {
@@ -3886,20 +3886,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Language"
+            "state": "translated",
+            "value": "Lingua"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Language"
+            "state": "translated",
+            "value": "言語"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Language"
+            "state": "translated",
+            "value": "언어"
           }
         },
         "nb": {
@@ -3928,8 +3928,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Language"
+            "state": "translated",
+            "value": "Язык"
           }
         },
         "sv": {
@@ -4011,14 +4011,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Loading..."
+            "state": "translated",
+            "value": "Lädt..."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Loading..."
+            "state": "translated",
+            "value": "Cargando..."
           }
         },
         "fi": {
@@ -4029,8 +4029,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Loading..."
+            "state": "translated",
+            "value": "Chargement..."
           }
         },
         "he": {
@@ -4059,20 +4059,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Loading..."
+            "state": "translated",
+            "value": "Caricamento..."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Loading..."
+            "state": "translated",
+            "value": "読み込み中..."
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Loading..."
+            "state": "translated",
+            "value": "로드 중..."
           }
         },
         "nb": {
@@ -4101,8 +4101,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Loading..."
+            "state": "translated",
+            "value": "Загрузка..."
           }
         },
         "sv": {
@@ -4184,14 +4184,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Local generation. Unlock unlimited with one purchase."
+            "state": "translated",
+            "value": "Lokale Generierung. Schalten Sie mit einem Kauf unbegrenzt frei."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Local generation. Unlock unlimited with one purchase."
+            "state": "translated",
+            "value": "Generación local. Desbloquea el uso ilimitado con una sola compra."
           }
         },
         "fi": {
@@ -4202,8 +4202,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Local generation. Unlock unlimited with one purchase."
+            "state": "translated",
+            "value": "Génération locale. Débloquez l'illimité en un seul achat."
           }
         },
         "he": {
@@ -4232,20 +4232,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Local generation. Unlock unlimited with one purchase."
+            "state": "translated",
+            "value": "Generazione locale. Sblocca l'uso illimitato con un solo acquisto."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Local generation. Unlock unlimited with one purchase."
+            "state": "translated",
+            "value": "ローカルで生成。1回の購入で無制限にロック解除。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Local generation. Unlock unlimited with one purchase."
+            "state": "translated",
+            "value": "기기 내 생성. 한 번의 구매로 무제한 잠금 해제."
           }
         },
         "nb": {
@@ -4274,8 +4274,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Local generation. Unlock unlimited with one purchase."
+            "state": "translated",
+            "value": "Локальная генерация. Откройте безлимит одной покупкой."
           }
         },
         "sv": {
@@ -4357,14 +4357,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "NEXT"
+            "state": "translated",
+            "value": "WEITER"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "NEXT"
+            "state": "translated",
+            "value": "SIGUIENTE"
           }
         },
         "fi": {
@@ -4375,8 +4375,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "NEXT"
+            "state": "translated",
+            "value": "SUIVANT"
           }
         },
         "he": {
@@ -4405,20 +4405,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "NEXT"
+            "state": "translated",
+            "value": "AVANTI"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "NEXT"
+            "state": "translated",
+            "value": "次へ"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "NEXT"
+            "state": "translated",
+            "value": "다음"
           }
         },
         "nb": {
@@ -4447,8 +4447,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "NEXT"
+            "state": "translated",
+            "value": "ДАЛЕЕ"
           }
         },
         "sv": {
@@ -4530,14 +4530,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "No Profiles Yet"
+            "state": "translated",
+            "value": "Noch keine Profile"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "No Profiles Yet"
+            "state": "translated",
+            "value": "Aún No Hay Perfiles"
           }
         },
         "fi": {
@@ -4548,8 +4548,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "No Profiles Yet"
+            "state": "translated",
+            "value": "Aucun Profil pour l'instant"
           }
         },
         "he": {
@@ -4578,20 +4578,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "No Profiles Yet"
+            "state": "translated",
+            "value": "Ancora nessun profilo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "No Profiles Yet"
+            "state": "translated",
+            "value": "プロフィールがありません"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "No Profiles Yet"
+            "state": "translated",
+            "value": "아직 프로필 없음"
           }
         },
         "nb": {
@@ -4620,8 +4620,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "No Profiles Yet"
+            "state": "translated",
+            "value": "Профилей пока нет"
           }
         },
         "sv": {
@@ -4703,14 +4703,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "ONBOARDING"
+            "state": "translated",
+            "value": "EINFÜHRUNG"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "ONBOARDING"
+            "state": "translated",
+            "value": "BIENVENIDA"
           }
         },
         "fi": {
@@ -4721,8 +4721,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "ONBOARDING"
+            "state": "translated",
+            "value": "PRISE EN MAIN"
           }
         },
         "he": {
@@ -4751,20 +4751,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "ONBOARDING"
+            "state": "translated",
+            "value": "INTRODUZIONE"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "ONBOARDING"
+            "state": "translated",
+            "value": "はじめに"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "ONBOARDING"
+            "state": "translated",
+            "value": "시작 안내"
           }
         },
         "nb": {
@@ -4793,8 +4793,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "ONBOARDING"
+            "state": "translated",
+            "value": "ЗНАКОМСТВО"
           }
         },
         "sv": {
@@ -4876,14 +4876,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "On-device AI"
+            "state": "translated",
+            "value": "KI auf dem Gerät"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "On-device AI"
+            "state": "translated",
+            "value": "IA en el dispositivo"
           }
         },
         "fi": {
@@ -4894,8 +4894,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "On-device AI"
+            "state": "translated",
+            "value": "IA sur l'appareil"
           }
         },
         "he": {
@@ -4924,20 +4924,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "On-device AI"
+            "state": "translated",
+            "value": "AI sul dispositivo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "On-device AI"
+            "state": "translated",
+            "value": "オンデバイスAI"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "On-device AI"
+            "state": "translated",
+            "value": "온디바이스 AI"
           }
         },
         "nb": {
@@ -4966,8 +4966,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "On-device AI"
+            "state": "translated",
+            "value": "ИИ на устройстве"
           }
         },
         "sv": {
@@ -5049,14 +5049,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "On-device replies"
+            "state": "translated",
+            "value": "Antworten auf dem Gerät"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "On-device replies"
+            "state": "translated",
+            "value": "Respuestas en el dispositivo"
           }
         },
         "fi": {
@@ -5067,8 +5067,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "On-device replies"
+            "state": "translated",
+            "value": "Réponses sur l'appareil"
           }
         },
         "he": {
@@ -5097,20 +5097,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "On-device replies"
+            "state": "translated",
+            "value": "Risposte sul dispositivo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "On-device replies"
+            "state": "translated",
+            "value": "オンデバイスの返信"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "On-device replies"
+            "state": "translated",
+            "value": "온디바이스 답변"
           }
         },
         "nb": {
@@ -5139,8 +5139,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "On-device replies"
+            "state": "translated",
+            "value": "Ответы на устройстве"
           }
         },
         "sv": {
@@ -5222,14 +5222,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Powered by Apple Intelligence"
+            "state": "translated",
+            "value": "Unterstützt von Apple Intelligence"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Powered by Apple Intelligence"
+            "state": "translated",
+            "value": "Impulsado por Apple Intelligence"
           }
         },
         "fi": {
@@ -5240,8 +5240,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Powered by Apple Intelligence"
+            "state": "translated",
+            "value": "Propulsé par Apple Intelligence"
           }
         },
         "he": {
@@ -5270,20 +5270,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Powered by Apple Intelligence"
+            "state": "translated",
+            "value": "Basato su Apple Intelligence"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Powered by Apple Intelligence"
+            "state": "translated",
+            "value": "Apple Intelligence搭載"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Powered by Apple Intelligence"
+            "state": "translated",
+            "value": "Apple Intelligence 기반"
           }
         },
         "nb": {
@@ -5312,8 +5312,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Powered by Apple Intelligence"
+            "state": "translated",
+            "value": "На базе Apple Intelligence"
           }
         },
         "sv": {
@@ -5395,14 +5395,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Preset"
+            "state": "translated",
+            "value": "Voreinstellung"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Preset"
+            "state": "translated",
+            "value": "Preajuste"
           }
         },
         "fi": {
@@ -5413,8 +5413,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Preset"
+            "state": "translated",
+            "value": "Préréglage"
           }
         },
         "he": {
@@ -5443,20 +5443,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Preset"
+            "state": "translated",
+            "value": "Preimpostazione"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Preset"
+            "state": "translated",
+            "value": "プリセット"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Preset"
+            "state": "translated",
+            "value": "프리셋"
           }
         },
         "nb": {
@@ -5485,8 +5485,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Preset"
+            "state": "translated",
+            "value": "Пресет"
           }
         },
         "sv": {
@@ -5568,14 +5568,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profile Details"
+            "state": "translated",
+            "value": "Profildetails"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profile Details"
+            "state": "translated",
+            "value": "Detalles del Perfil"
           }
         },
         "fi": {
@@ -5586,8 +5586,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profile Details"
+            "state": "translated",
+            "value": "Détails du Profil"
           }
         },
         "he": {
@@ -5616,20 +5616,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profile Details"
+            "state": "translated",
+            "value": "Dettagli del profilo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profile Details"
+            "state": "translated",
+            "value": "プロフィールの詳細"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profile Details"
+            "state": "translated",
+            "value": "프로필 상세 정보"
           }
         },
         "nb": {
@@ -5658,8 +5658,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profile Details"
+            "state": "translated",
+            "value": "Данные профиля"
           }
         },
         "sv": {
@@ -5741,14 +5741,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profile Name"
+            "state": "translated",
+            "value": "Profilname"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profile Name"
+            "state": "translated",
+            "value": "Nombre del Perfil"
           }
         },
         "fi": {
@@ -5759,8 +5759,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profile Name"
+            "state": "translated",
+            "value": "Nom du Profil"
           }
         },
         "he": {
@@ -5789,20 +5789,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profile Name"
+            "state": "translated",
+            "value": "Nome del profilo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profile Name"
+            "state": "translated",
+            "value": "プロフィール名"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profile Name"
+            "state": "translated",
+            "value": "프로필 이름"
           }
         },
         "nb": {
@@ -5831,8 +5831,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profile Name"
+            "state": "translated",
+            "value": "Название профиля"
           }
         },
         "sv": {
@@ -5914,14 +5914,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profiles"
+            "state": "translated",
+            "value": "Profile"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profiles"
+            "state": "translated",
+            "value": "Perfiles"
           }
         },
         "fi": {
@@ -5932,8 +5932,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profiles"
+            "state": "translated",
+            "value": "Profils"
           }
         },
         "he": {
@@ -5962,20 +5962,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profiles"
+            "state": "translated",
+            "value": "Profili"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profiles"
+            "state": "translated",
+            "value": "プロフィール"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profiles"
+            "state": "translated",
+            "value": "프로필"
           }
         },
         "nb": {
@@ -6004,8 +6004,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Profiles"
+            "state": "translated",
+            "value": "Профили"
           }
         },
         "sv": {
@@ -6087,14 +6087,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Replies"
+            "state": "translated",
+            "value": "Antworten"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Replies"
+            "state": "translated",
+            "value": "Respuestas"
           }
         },
         "fi": {
@@ -6105,8 +6105,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Replies"
+            "state": "translated",
+            "value": "Réponses"
           }
         },
         "he": {
@@ -6135,20 +6135,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Replies"
+            "state": "translated",
+            "value": "Risposte"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Replies"
+            "state": "translated",
+            "value": "返信"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Replies"
+            "state": "translated",
+            "value": "답변"
           }
         },
         "nb": {
@@ -6177,8 +6177,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Replies"
+            "state": "translated",
+            "value": "Ответы"
           }
         },
         "sv": {
@@ -6260,14 +6260,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Replies generated locally"
+            "state": "translated",
+            "value": "Lokal generierte Antworten"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Replies generated locally"
+            "state": "translated",
+            "value": "Respuestas generadas localmente"
           }
         },
         "fi": {
@@ -6278,8 +6278,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Replies generated locally"
+            "state": "translated",
+            "value": "Réponses générées localement"
           }
         },
         "he": {
@@ -6308,20 +6308,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Replies generated locally"
+            "state": "translated",
+            "value": "Risposte generate localmente"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Replies generated locally"
+            "state": "translated",
+            "value": "ローカルで生成された返信"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Replies generated locally"
+            "state": "translated",
+            "value": "기기에서 생성된 답변"
           }
         },
         "nb": {
@@ -6350,8 +6350,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Replies generated locally"
+            "state": "translated",
+            "value": "Ответов сгенерировано локально"
           }
         },
         "sv": {
@@ -6433,14 +6433,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Reply Settings"
+            "state": "translated",
+            "value": "Antworteinstellungen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Reply Settings"
+            "state": "translated",
+            "value": "Ajustes de Respuesta"
           }
         },
         "fi": {
@@ -6451,8 +6451,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Reply Settings"
+            "state": "translated",
+            "value": "Réglages des Réponses"
           }
         },
         "he": {
@@ -6481,20 +6481,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Reply Settings"
+            "state": "translated",
+            "value": "Impostazioni risposte"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Reply Settings"
+            "state": "translated",
+            "value": "返信設定"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Reply Settings"
+            "state": "translated",
+            "value": "답변 설정"
           }
         },
         "nb": {
@@ -6523,8 +6523,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Reply Settings"
+            "state": "translated",
+            "value": "Настройки ответов"
           }
         },
         "sv": {
@@ -6606,14 +6606,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Reply tips, bugs, and feature ideas"
+            "state": "translated",
+            "value": "Antworttipps, Fehler und Funktionsideen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Reply tips, bugs, and feature ideas"
+            "state": "translated",
+            "value": "Consejos de respuesta, errores e ideas de funciones"
           }
         },
         "fi": {
@@ -6624,8 +6624,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Reply tips, bugs, and feature ideas"
+            "state": "translated",
+            "value": "Astuces de réponse, bugs et idées de fonctionnalités"
           }
         },
         "he": {
@@ -6654,20 +6654,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Reply tips, bugs, and feature ideas"
+            "state": "translated",
+            "value": "Consigli sulle risposte, bug e idee per nuove funzioni"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Reply tips, bugs, and feature ideas"
+            "state": "translated",
+            "value": "返信のコツ、不具合、機能のアイデア"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Reply tips, bugs, and feature ideas"
+            "state": "translated",
+            "value": "답변 팁, 버그, 기능 아이디어"
           }
         },
         "nb": {
@@ -6696,8 +6696,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Reply tips, bugs, and feature ideas"
+            "state": "translated",
+            "value": "Советы по ответам, ошибки и идеи новых функций"
           }
         },
         "sv": {
@@ -6779,14 +6779,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Requires Apple Intelligence on a compatible device."
+            "state": "translated",
+            "value": "Erfordert Apple Intelligence auf einem kompatiblen Gerät."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Requires Apple Intelligence on a compatible device."
+            "state": "translated",
+            "value": "Requiere Apple Intelligence en un dispositivo compatible."
           }
         },
         "fi": {
@@ -6797,8 +6797,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Requires Apple Intelligence on a compatible device."
+            "state": "translated",
+            "value": "Nécessite Apple Intelligence sur un appareil compatible."
           }
         },
         "he": {
@@ -6827,20 +6827,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Requires Apple Intelligence on a compatible device."
+            "state": "translated",
+            "value": "Richiede Apple Intelligence su un dispositivo compatibile."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Requires Apple Intelligence on a compatible device."
+            "state": "translated",
+            "value": "対応デバイスでApple Intelligenceが必要です。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Requires Apple Intelligence on a compatible device."
+            "state": "translated",
+            "value": "호환되는 기기에서 Apple Intelligence가 필요합니다."
           }
         },
         "nb": {
@@ -6869,8 +6869,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Requires Apple Intelligence on a compatible device."
+            "state": "translated",
+            "value": "Требуется Apple Intelligence на совместимом устройстве."
           }
         },
         "sv": {
@@ -6952,14 +6952,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Requires an Apple Intelligence-capable device"
+            "state": "translated",
+            "value": "Erfordert ein Apple-Intelligence-fähiges Gerät"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Requires an Apple Intelligence-capable device"
+            "state": "translated",
+            "value": "Requiere un dispositivo compatible con Apple Intelligence"
           }
         },
         "fi": {
@@ -6970,8 +6970,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Requires an Apple Intelligence-capable device"
+            "state": "translated",
+            "value": "Nécessite un appareil compatible avec Apple Intelligence"
           }
         },
         "he": {
@@ -7000,20 +7000,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Requires an Apple Intelligence-capable device"
+            "state": "translated",
+            "value": "Richiede un dispositivo compatibile con Apple Intelligence"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Requires an Apple Intelligence-capable device"
+            "state": "translated",
+            "value": "Apple Intelligence対応デバイスが必要です"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Requires an Apple Intelligence-capable device"
+            "state": "translated",
+            "value": "Apple Intelligence를 지원하는 기기가 필요합니다"
           }
         },
         "nb": {
@@ -7042,8 +7042,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Requires an Apple Intelligence-capable device"
+            "state": "translated",
+            "value": "Требуется устройство с поддержкой Apple Intelligence"
           }
         },
         "sv": {
@@ -7125,14 +7125,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Restore Purchase"
+            "state": "translated",
+            "value": "Kauf wiederherstellen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Restore Purchase"
+            "state": "translated",
+            "value": "Restaurar Compra"
           }
         },
         "fi": {
@@ -7143,8 +7143,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Restore Purchase"
+            "state": "translated",
+            "value": "Restaurer l'Achat"
           }
         },
         "he": {
@@ -7173,20 +7173,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Restore Purchase"
+            "state": "translated",
+            "value": "Ripristina acquisto"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Restore Purchase"
+            "state": "translated",
+            "value": "購入を復元"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Restore Purchase"
+            "state": "translated",
+            "value": "구입 복원"
           }
         },
         "nb": {
@@ -7215,8 +7215,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Restore Purchase"
+            "state": "translated",
+            "value": "Восстановить покупку"
           }
         },
         "sv": {
@@ -7298,14 +7298,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Save"
+            "state": "translated",
+            "value": "Sichern"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Save"
+            "state": "translated",
+            "value": "Guardar"
           }
         },
         "fi": {
@@ -7316,8 +7316,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Save"
+            "state": "translated",
+            "value": "Enregistrer"
           }
         },
         "he": {
@@ -7346,20 +7346,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Save"
+            "state": "translated",
+            "value": "Salva"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Save"
+            "state": "translated",
+            "value": "保存"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Save"
+            "state": "translated",
+            "value": "저장"
           }
         },
         "nb": {
@@ -7388,8 +7388,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Save"
+            "state": "translated",
+            "value": "Сохранить"
           }
         },
         "sv": {
@@ -7471,14 +7471,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Set as Default"
+            "state": "translated",
+            "value": "Als Standard festlegen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Set as Default"
+            "state": "translated",
+            "value": "Establecer como Predeterminado"
           }
         },
         "fi": {
@@ -7489,8 +7489,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Set as Default"
+            "state": "translated",
+            "value": "Définir par Défaut"
           }
         },
         "he": {
@@ -7519,20 +7519,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Set as Default"
+            "state": "translated",
+            "value": "Imposta come predefinito"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Set as Default"
+            "state": "translated",
+            "value": "デフォルトに設定"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Set as Default"
+            "state": "translated",
+            "value": "기본으로 설정"
           }
         },
         "nb": {
@@ -7561,8 +7561,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Set as Default"
+            "state": "translated",
+            "value": "Сделать основным"
           }
         },
         "sv": {
@@ -7644,14 +7644,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Set as Default Profile"
+            "state": "translated",
+            "value": "Als Standardprofil festlegen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Set as Default Profile"
+            "state": "translated",
+            "value": "Establecer como Perfil Predeterminado"
           }
         },
         "fi": {
@@ -7662,8 +7662,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Set as Default Profile"
+            "state": "translated",
+            "value": "Définir comme Profil par Défaut"
           }
         },
         "he": {
@@ -7692,20 +7692,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Set as Default Profile"
+            "state": "translated",
+            "value": "Imposta come profilo predefinito"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Set as Default Profile"
+            "state": "translated",
+            "value": "デフォルトのプロフィールに設定"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Set as Default Profile"
+            "state": "translated",
+            "value": "기본 프로필로 설정"
           }
         },
         "nb": {
@@ -7734,8 +7734,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Set as Default Profile"
+            "state": "translated",
+            "value": "Сделать профилем по умолчанию"
           }
         },
         "sv": {
@@ -7817,14 +7817,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Start with 20 free successful generations. When you're ready, unlock every future reply with one purchase — no subscription."
+            "state": "translated",
+            "value": "Starten Sie mit 20 kostenlosen erfolgreichen Generierungen. Wenn Sie bereit sind, schalten Sie mit einem einmaligen Kauf alle künftigen Antworten frei – ohne Abo."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Start with 20 free successful generations. When you're ready, unlock every future reply with one purchase — no subscription."
+            "state": "translated",
+            "value": "Empieza con 20 generaciones exitosas gratis. Cuando estés listo, desbloquea todas las respuestas futuras con una sola compra, sin suscripción."
           }
         },
         "fi": {
@@ -7835,8 +7835,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Start with 20 free successful generations. When you're ready, unlock every future reply with one purchase — no subscription."
+            "state": "translated",
+            "value": "Commencez avec 20 générations réussies gratuites. Quand vous êtes prêt, débloquez toutes les réponses futures en un seul achat — sans abonnement."
           }
         },
         "he": {
@@ -7865,20 +7865,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Start with 20 free successful generations. When you're ready, unlock every future reply with one purchase — no subscription."
+            "state": "translated",
+            "value": "Inizia con 20 generazioni riuscite gratuite. Quando vuoi, sblocca tutte le risposte future con un solo acquisto, senza abbonamento."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Start with 20 free successful generations. When you're ready, unlock every future reply with one purchase — no subscription."
+            "state": "translated",
+            "value": "まずは成功した生成20回分が無料。準備ができたら、1回の購入で今後のすべての返信をロック解除できます。サブスクリプションは不要です。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Start with 20 free successful generations. When you're ready, unlock every future reply with one purchase — no subscription."
+            "state": "translated",
+            "value": "성공적인 답변 생성 20회를 무료로 시작하세요. 준비되면 한 번의 구매로 앞으로의 모든 답변을 잠금 해제하세요. 구독은 필요 없습니다."
           }
         },
         "nb": {
@@ -7907,8 +7907,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Start with 20 free successful generations. When you're ready, unlock every future reply with one purchase — no subscription."
+            "state": "translated",
+            "value": "Начните с 20 бесплатных успешных генераций. Когда будете готовы, откройте все будущие ответы одной покупкой — без подписки."
           }
         },
         "sv": {
@@ -7990,14 +7990,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlimited Replies"
+            "state": "translated",
+            "value": "Unbegrenzte Antworten"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlimited Replies"
+            "state": "translated",
+            "value": "Respuestas Ilimitadas"
           }
         },
         "fi": {
@@ -8008,8 +8008,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlimited Replies"
+            "state": "translated",
+            "value": "Réponses Illimitées"
           }
         },
         "he": {
@@ -8038,20 +8038,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlimited Replies"
+            "state": "translated",
+            "value": "Risposte illimitate"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlimited Replies"
+            "state": "translated",
+            "value": "無制限の返信"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlimited Replies"
+            "state": "translated",
+            "value": "무제한 답변"
           }
         },
         "nb": {
@@ -8080,8 +8080,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlimited Replies"
+            "state": "translated",
+            "value": "Безлимитные ответы"
           }
         },
         "sv": {
@@ -8163,14 +8163,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlimited replies unlocked"
+            "state": "translated",
+            "value": "Unbegrenzte Antworten freigeschaltet"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlimited replies unlocked"
+            "state": "translated",
+            "value": "Respuestas ilimitadas desbloqueadas"
           }
         },
         "fi": {
@@ -8181,8 +8181,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlimited replies unlocked"
+            "state": "translated",
+            "value": "Réponses illimitées débloquées"
           }
         },
         "he": {
@@ -8211,20 +8211,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlimited replies unlocked"
+            "state": "translated",
+            "value": "Risposte illimitate sbloccate"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlimited replies unlocked"
+            "state": "translated",
+            "value": "無制限の返信がロック解除されました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlimited replies unlocked"
+            "state": "translated",
+            "value": "무제한 답변 잠금 해제됨"
           }
         },
         "nb": {
@@ -8253,8 +8253,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlimited replies unlocked"
+            "state": "translated",
+            "value": "Безлимитные ответы разблокированы"
           }
         },
         "sv": {
@@ -8336,14 +8336,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlock unlimited replies forever"
+            "state": "translated",
+            "value": "Unbegrenzte Antworten für immer freischalten"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlock unlimited replies forever"
+            "state": "translated",
+            "value": "Desbloquea respuestas ilimitadas para siempre"
           }
         },
         "fi": {
@@ -8354,8 +8354,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlock unlimited replies forever"
+            "state": "translated",
+            "value": "Débloquez les réponses illimitées à vie"
           }
         },
         "he": {
@@ -8384,20 +8384,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlock unlimited replies forever"
+            "state": "translated",
+            "value": "Sblocca risposte illimitate per sempre"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlock unlimited replies forever"
+            "state": "translated",
+            "value": "無制限の返信を永久にロック解除"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlock unlimited replies forever"
+            "state": "translated",
+            "value": "무제한 답변을 영구적으로 잠금 해제"
           }
         },
         "nb": {
@@ -8426,8 +8426,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlock unlimited replies forever"
+            "state": "translated",
+            "value": "Разблокируйте безлимитные ответы навсегда"
           }
         },
         "sv": {
@@ -8509,14 +8509,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlocked"
+            "state": "translated",
+            "value": "Freigeschaltet"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlocked"
+            "state": "translated",
+            "value": "Desbloqueado"
           }
         },
         "fi": {
@@ -8527,8 +8527,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlocked"
+            "state": "translated",
+            "value": "Débloqué"
           }
         },
         "he": {
@@ -8557,20 +8557,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlocked"
+            "state": "translated",
+            "value": "Sbloccato"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlocked"
+            "state": "translated",
+            "value": "ロック解除済み"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlocked"
+            "state": "translated",
+            "value": "잠금 해제됨"
           }
         },
         "nb": {
@@ -8599,8 +8599,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Unlocked"
+            "state": "translated",
+            "value": "Разблокировано"
           }
         },
         "sv": {
@@ -8682,14 +8682,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "Uses the App Store's secure purchase system. The free reply counter is stored in the device Keychain so reinstalling the app does not reset the 20 free generations."
+            "state": "translated",
+            "value": "Nutzt das sichere Kaufsystem des App Store. Der Zähler für kostenlose Antworten wird im Schlüsselbund des Geräts gespeichert, sodass eine Neuinstallation der App die 20 kostenlosen Generierungen nicht zurücksetzt."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Uses the App Store's secure purchase system. The free reply counter is stored in the device Keychain so reinstalling the app does not reset the 20 free generations."
+            "state": "translated",
+            "value": "Usa el sistema de compra seguro de la App Store. El contador de respuestas gratuitas se guarda en el llavero del dispositivo, así que reinstalar la aplicación no reinicia las 20 generaciones gratis."
           }
         },
         "fi": {
@@ -8700,8 +8700,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "Uses the App Store's secure purchase system. The free reply counter is stored in the device Keychain so reinstalling the app does not reset the 20 free generations."
+            "state": "translated",
+            "value": "Utilise le système d'achat sécurisé de l'App Store. Le compteur de réponses gratuites est stocké dans le Trousseau de l'appareil : réinstaller l'app ne réinitialise pas les 20 générations gratuites."
           }
         },
         "he": {
@@ -8730,20 +8730,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Uses the App Store's secure purchase system. The free reply counter is stored in the device Keychain so reinstalling the app does not reset the 20 free generations."
+            "state": "translated",
+            "value": "Utilizza il sistema di acquisto sicuro dell'App Store. Il contatore delle risposte gratuite è salvato nel Portachiavi del dispositivo, quindi reinstallare l'app non reimposta le 20 generazioni gratuite."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Uses the App Store's secure purchase system. The free reply counter is stored in the device Keychain so reinstalling the app does not reset the 20 free generations."
+            "state": "translated",
+            "value": "App Storeの安全な購入システムを使用します。無料の返信カウンターはデバイスのキーチェーンに保存されるため、アプリを再インストールしても無料の20回はリセットされません。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Uses the App Store's secure purchase system. The free reply counter is stored in the device Keychain so reinstalling the app does not reset the 20 free generations."
+            "state": "translated",
+            "value": "App Store의 안전한 결제 시스템을 사용합니다. 무료 답변 횟수는 기기의 키체인에 저장되므로 앱을 다시 설치해도 무료 20회가 초기화되지 않습니다."
           }
         },
         "nb": {
@@ -8772,8 +8772,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Uses the App Store's secure purchase system. The free reply counter is stored in the device Keychain so reinstalling the app does not reset the 20 free generations."
+            "state": "translated",
+            "value": "Используется безопасная система покупок App Store. Счётчик бесплатных ответов хранится в связке ключей устройства, поэтому переустановка приложения не сбрасывает 20 бесплатных генераций."
           }
         },
         "sv": {
@@ -8855,14 +8855,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Version"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "Version"
+            "state": "translated",
+            "value": "Versión"
           }
         },
         "fi": {
@@ -8873,7 +8873,7 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Version"
           }
         },
@@ -8903,20 +8903,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "Version"
+            "state": "translated",
+            "value": "Versione"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "Version"
+            "state": "translated",
+            "value": "バージョン"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "Version"
+            "state": "translated",
+            "value": "버전"
           }
         },
         "nb": {
@@ -8945,8 +8945,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "Version"
+            "state": "translated",
+            "value": "Версия"
           }
         },
         "sv": {
@@ -9028,14 +9028,14 @@
         },
         "de": {
           "stringUnit": {
-            "state": "new",
-            "value": "You can generate as many replies as you want."
+            "state": "translated",
+            "value": "Sie können beliebig viele Antworten generieren."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "new",
-            "value": "You can generate as many replies as you want."
+            "state": "translated",
+            "value": "Puedes generar tantas respuestas como quieras."
           }
         },
         "fi": {
@@ -9046,8 +9046,8 @@
         },
         "fr": {
           "stringUnit": {
-            "state": "new",
-            "value": "You can generate as many replies as you want."
+            "state": "translated",
+            "value": "Vous pouvez générer autant de réponses que vous le souhaitez."
           }
         },
         "he": {
@@ -9076,20 +9076,20 @@
         },
         "it": {
           "stringUnit": {
-            "state": "new",
-            "value": "You can generate as many replies as you want."
+            "state": "translated",
+            "value": "Puoi generare tutte le risposte che vuoi."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "new",
-            "value": "You can generate as many replies as you want."
+            "state": "translated",
+            "value": "返信を好きなだけ生成できます。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "new",
-            "value": "You can generate as many replies as you want."
+            "state": "translated",
+            "value": "원하는 만큼 답변을 생성할 수 있습니다."
           }
         },
         "nb": {
@@ -9118,8 +9118,8 @@
         },
         "ru": {
           "stringUnit": {
-            "state": "new",
-            "value": "You can generate as many replies as you want."
+            "state": "translated",
+            "value": "Вы можете генерировать сколько угодно ответов."
           }
         },
         "sv": {
