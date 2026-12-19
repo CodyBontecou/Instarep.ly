@@ -36,6 +36,7 @@ struct InstaReplyKeyboardView: View {
     @State private var isFetchingProfiles = false
 
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let storage = AppGroupStorage.shared
     private let llmService = LLMService.shared
@@ -81,7 +82,7 @@ struct InstaReplyKeyboardView: View {
                     message: "Reply inserted!",
                     backgroundColor: .green
                 )
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .motionTransition(.move(edge: .bottom).combined(with: .opacity), reduceMotion: reduceMotion)
             }
 
             if let error = errorMessage {
@@ -90,7 +91,7 @@ struct InstaReplyKeyboardView: View {
                     message: error,
                     backgroundColor: .red
                 )
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .motionTransition(.move(edge: .bottom).combined(with: .opacity), reduceMotion: reduceMotion)
             }
 
             if showProfilePicker {
@@ -109,9 +110,9 @@ struct InstaReplyKeyboardView: View {
                 )
             }
         }
-        .animation(.spring(response: 0.3), value: showSuccess)
-        .animation(.spring(response: 0.3), value: errorMessage)
-        .animation(.easeInOut(duration: 0.2), value: showProfilePicker)
+        .motionAnimation(.spring(response: 0.3), value: showSuccess)
+        .motionAnimation(.spring(response: 0.3), value: errorMessage)
+        .motionAnimation(.easeInOut(duration: 0.2), value: showProfilePicker)
     }
 
     private func keyboardButtonStyle(_ params: Keyboard.ButtonStyleBuilderParams) -> Keyboard.ButtonStyle {
@@ -311,7 +312,7 @@ struct InstaReplyKeyboardView: View {
             logger.info("Cleared profile selection")
         }
 
-        withAnimation(.easeInOut(duration: 0.2)) {
+        withMotionAnimation(.easeInOut(duration: 0.2), reduceMotion: reduceMotion) {
             showProfilePicker = false
         }
     }
@@ -350,6 +351,7 @@ private struct KeyboardToast: View {
 // MARK: - Profile Picker View
 
 struct ProfilePickerView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let profiles: [UserProfile]
     let selectedProfile: UserProfile?
     @Binding var showPicker: Bool
@@ -361,7 +363,7 @@ struct ProfilePickerView: View {
             Color.black.opacity(0.25)
                 .ignoresSafeArea()
                 .onTapGesture {
-                    withAnimation(.easeInOut(duration: 0.2)) {
+                    withMotionAnimation(.easeInOut(duration: 0.2), reduceMotion: reduceMotion) {
                         showPicker = false
                     }
                 }
@@ -410,7 +412,7 @@ struct ProfilePickerView: View {
                         .padding(.top, 4)
 
                     Button(action: {
-                        withAnimation(.easeInOut(duration: 0.2)) {
+                        withMotionAnimation(.easeInOut(duration: 0.2), reduceMotion: reduceMotion) {
                             showPicker = false
                         }
                         onManageProfiles()
@@ -439,7 +441,7 @@ struct ProfilePickerView: View {
                 Spacer()
             }
         }
-        .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .top)))
+        .motionTransition(.opacity.combined(with: .scale(scale: 0.95, anchor: .top)), reduceMotion: reduceMotion)
     }
 }
 
@@ -544,6 +546,7 @@ struct ProfilePickerRowView: View {
 // MARK: - Compact Toolbar
 
 struct CompactToolbarView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let selectedProfile: UserProfile?
     let profiles: [UserProfile]
     let isLoadingProfiles: Bool
@@ -582,7 +585,7 @@ struct CompactToolbarView: View {
                 Button(action: toggleProfilePicker) {
                     Image(systemName: "chevron.down")
                         .font(.system(size: 10, weight: .semibold))
-                        .foregroundColor(Color.keyboardKeyText.opacity(0.55))
+                        .foregroundColor(Color.keyboardKeyText.opacity(0.7))
                         .frame(width: 24, height: 32)
                         .contentShape(Rectangle())
                 }
@@ -605,7 +608,7 @@ struct CompactToolbarView: View {
                 }
                 .foregroundColor(.white)
                 .frame(width: 36, height: 36)
-                .background(isGenerating ? Color.gray : Color.brandPrimary)
+                .background(isGenerating ? Color.brandMedium : Color.brandPrimary)
                 .clipShape(Circle())
             }
             .accessibilityLabel(isGenerating ? "Generating reply" : "Generate reply")
@@ -616,7 +619,7 @@ struct CompactToolbarView: View {
 
     private func toggleProfilePicker() {
         triggerHaptic()
-        withAnimation(.easeInOut(duration: 0.2)) {
+        withMotionAnimation(.easeInOut(duration: 0.2), reduceMotion: reduceMotion) {
             showProfilePicker.toggle()
         }
     }
@@ -631,7 +634,7 @@ struct CompactToolbarView: View {
         } else {
             Image(systemName: "person.crop.rectangle")
                 .font(.system(size: 16))
-                .foregroundColor(Color.keyboardKeyText.opacity(0.6))
+                .foregroundColor(Color.keyboardKeyText.opacity(0.7))
                 .frame(width: 24, height: 32)
         }
     }
