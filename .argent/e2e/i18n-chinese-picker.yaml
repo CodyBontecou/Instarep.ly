@@ -21,8 +21,7 @@ steps:
   - tool: await-ui-element
     args: { condition: visible, selector: { text: "Language" }, timeoutMs: 10000 }
   - tap: { text: "Language" }
-  - tool: await-ui-element
-    args: { condition: visible, selector: { text: "中文" }, timeoutMs: 10000 }
+  - scroll-to: { target: { text: "中文" } }
   - tap: { text: "中文" }
   - tool: await-ui-element
     args: { condition: visible, selector: { text: "AI 驱动的回复键盘" }, timeoutMs: 10000 }
