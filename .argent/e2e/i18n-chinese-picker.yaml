@@ -2,6 +2,7 @@
 #   screen shows Simplified Chinese strings from the zh-Hans catalog instead of falling back
 #   to English (runtime .lproj lookup in LocalizationManager / Bundle.setLanguage).
 # Prerequisites: InstaReply app installed on an iOS simulator (bundle com.bontecou.InstaReply).
+# Starts from no saved language via the DEBUG-only -resetSelectedLanguage launch argument.
 # Side effects: sets the simulator language to English (en-US); the app's saved language ends up
 #   as 中文 (stored in the app group, so later runs of other tests may start in Chinese);
 #   onboarding is skipped via -hasCompletedOnboarding. No personal data is used.
@@ -14,7 +15,7 @@ steps:
   - launch:
       ios:
         app: com.bontecou.InstaReply
-        args: ["-hasCompletedOnboarding", "YES"]
+        args: ["-hasCompletedOnboarding", "YES", "-resetSelectedLanguage"]
   - tool: await-ui-element
     args: { condition: visible, selector: { text: "AI-Powered Reply Keyboard" }, timeoutMs: 10000 }
   - tap: { id: gearshape.fill }

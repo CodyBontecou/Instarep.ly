@@ -23,6 +23,12 @@ class LocalizationManager: ObservableObject {
     @Published var refreshID = UUID()
 
     private init() {
+        #if DEBUG
+        // UI tests: start from "no explicit language choice" on every run.
+        if CommandLine.arguments.contains("-resetSelectedLanguage") {
+            storage.clearSelectedLanguage()
+        }
+        #endif
         // Try to get saved language preference from App Group storage
         if let savedLanguage = storage.getSelectedLanguage(),
            let language = AppLanguage(rawValue: savedLanguage) {
