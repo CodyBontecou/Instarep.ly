@@ -13,7 +13,7 @@ class LocalizationManager: ObservableObject {
             // Save to App Group storage so keyboard extension can access it
             storage.saveSelectedLanguage(currentLanguage.rawValue)
             // Update locale for the app
-            Bundle.setLanguage(currentLanguage.code)
+            Bundle.setLanguage(currentLanguage.lprojCodes)
             // Trigger view refresh by updating the refresh ID
             refreshID = UUID()
         }
@@ -23,12 +23,18 @@ class LocalizationManager: ObservableObject {
     @Published var refreshID = UUID()
 
     private init() {
+        #if DEBUG
+        // UI tests: start from "no explicit language choice" on every run.
+        if CommandLine.arguments.contains("-resetSelectedLanguage") {
+            storage.clearSelectedLanguage()
+        }
+        #endif
         // Try to get saved language preference from App Group storage
         if let savedLanguage = storage.getSelectedLanguage(),
            let language = AppLanguage(rawValue: savedLanguage) {
             self.currentLanguage = language
             // The user explicitly picked a language: override the bundle language
-            Bundle.setLanguage(language.code)
+            Bundle.setLanguage(language.lprojCodes)
         } else {
             // No explicit choice: follow the system language (all catalog languages,
             // falling back to English) and don't force a bundle language or persist a default.
@@ -72,6 +78,14 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         case .japanese: return "ja"
         case .korean: return "ko"
         case .chinese: return "zh"
+        }
+    }
+
+    /// Candidate .lproj names, in preference order. Chinese ships as zh-Hans/zh-Hant, not "zh".
+    var lprojCodes: [String] {
+        switch self {
+        case .chinese: return ["zh-Hans", "zh-Hant", "zh"]
+        default: return [code]
         }
     }
 
@@ -123,11 +137,12 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 private var bundleKey: UInt8 = 0
 
 extension Bundle {
-    static func setLanguage(_ language: String) {
+    static func setLanguage(_ candidates: [String]) {
         defer {
             object_setClass(Bundle.main, AnyLanguageBundle.self)
         }
-        objc_setAssociatedObject(Bundle.main, &bundleKey, Bundle.main.path(forResource: language, ofType: "lproj"), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        let path = candidates.lazy.compactMap { Bundle.main.path(forResource: $0, ofType: "lproj") }.first
+        objc_setAssociatedObject(Bundle.main, &bundleKey, path, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     }
 
     var currentLanguage: String? {

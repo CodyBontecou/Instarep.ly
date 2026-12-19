@@ -181,6 +181,11 @@ class AppGroupStorage {
         print("✅ AppGroupStorage: Saved selected language: \(language)")
     }
 
+    func clearSelectedLanguage() {
+        userDefaults?.removeObject(forKey: "selected_language")
+        userDefaults?.synchronize()
+    }
+
     func getSelectedLanguage() -> String? {
         let language = userDefaults?.string(forKey: "selected_language")
         print("🔍 AppGroupStorage: Retrieved selected language: \(language ?? "nil")")
