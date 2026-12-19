@@ -54,18 +54,18 @@ struct SettingsRow: View {
                     .frame(width: 36, height: 36)
 
                 Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(.callout, weight: .semibold))
                     .foregroundColor(iconColor)
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(.callout, weight: .medium))
                     .foregroundColor(.primary)
 
                 if let subtitle = subtitle {
                     Text(subtitle)
-                        .font(.system(size: 13))
+                        .font(.system(.footnote))
                         .foregroundColor(.secondary)
                         .lineLimit(1)
                 }
@@ -77,7 +77,7 @@ struct SettingsRow: View {
                 trailing
             } else if showsChevron || action != nil {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(.footnote, weight: .semibold))
                     .foregroundColor(Color(.secondaryLabel))
             }
         }
@@ -90,7 +90,7 @@ struct SettingsSectionHeader: View {
 
     var body: some View {
         Text(title.uppercased())
-            .font(.system(size: 12, weight: .semibold))
+            .font(.system(.caption, weight: .semibold))
             .foregroundColor(.secondary)
             .tracking(0.5)
             .padding(.horizontal, 4)
@@ -111,17 +111,17 @@ struct PermissionBanner: View {
                         .frame(width: 44, height: 44)
 
                     Image(systemName: isEnabled ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.system(.title3, weight: .semibold))
                         .foregroundColor(isEnabled ? .green : .orange)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(isEnabled ? "permissions.enabled".localized : "permissions.required".localized)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(.callout, weight: .semibold))
                         .foregroundColor(.primary)
 
                     Text(isEnabled ? "permissions.all_unlocked".localized : "permissions.enable_message".localized)
-                        .font(.system(size: 13))
+                        .font(.system(.footnote))
                         .foregroundColor(.secondary)
                         .lineLimit(2)
                 }
@@ -130,7 +130,7 @@ struct PermissionBanner: View {
 
                 if !isEnabled {
                     Text("Fix")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(.subheadline, weight: .semibold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
@@ -281,7 +281,7 @@ struct SettingsView: View {
     private func monetizationTrailing(for access: FreemiumAccessSnapshot) -> some View {
         if access.hasUnlockedUnlimited {
             Text("Unlocked")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(.caption, weight: .semibold))
                 .foregroundColor(.green)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
@@ -289,7 +289,7 @@ struct SettingsView: View {
                 .clipShape(Capsule())
         } else {
             Text("\(access.remainingFreeGenerations) left")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(.caption, weight: .semibold))
                 .foregroundColor(.brandPrimary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
@@ -379,7 +379,7 @@ struct SettingsView: View {
                             title: "legal.privacy_policy".localized,
                             trailing: AnyView(
                                 Image(systemName: "arrow.up.forward")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.system(.caption, weight: .semibold))
                                     .foregroundColor(Color(.tertiaryLabel))
                             )
                         )
@@ -397,7 +397,7 @@ struct SettingsView: View {
                             title: "legal.terms_of_service".localized,
                             trailing: AnyView(
                                 Image(systemName: "arrow.up.forward")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.system(.caption, weight: .semibold))
                                     .foregroundColor(Color(.tertiaryLabel))
                             )
                         )
@@ -415,10 +415,10 @@ struct SettingsView: View {
             HStack(spacing: 24) {
                 VStack(spacing: 4) {
                     Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
-                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .font(.system(.title3, design: .rounded, weight: .bold))
                         .foregroundColor(.primary)
                     Text("Version")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(.caption2, weight: .medium))
                         .foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity)
@@ -428,10 +428,10 @@ struct SettingsView: View {
 
                 VStack(spacing: 4) {
                     Text("\(storage.getUsageCount())")
-                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .font(.system(.title3, design: .rounded, weight: .bold))
                         .foregroundColor(.brandPrimary)
                     Text("Replies")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(.caption2, weight: .medium))
                         .foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity)
@@ -500,17 +500,17 @@ struct LanguagePickerSheet: View {
                     } label: {
                         HStack(spacing: 14) {
                             Text(language.flag)
-                                .font(.system(size: 28))
+                                .font(.system(.title))
 
                             Text(language.rawValue)
-                                .font(.system(size: 17, weight: .medium))
+                                .font(.system(.body, weight: .medium))
                                 .foregroundColor(.primary)
 
                             Spacer()
 
                             if selectedLanguage == language {
                                 Image(systemName: "checkmark")
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.system(.callout, weight: .semibold))
                                     .foregroundColor(.primary)
                             }
                         }

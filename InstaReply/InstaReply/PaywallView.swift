@@ -70,17 +70,17 @@ struct PaywallView: View {
                     .frame(width: 78, height: 78)
 
                 Image(systemName: "infinity")
-                    .font(.system(size: 34, weight: .bold))
+                    .font(.system(.largeTitle, weight: .bold))
                     .foregroundStyle(.white)
             }
 
             VStack(spacing: 8) {
                 Text("Unlock unlimited replies forever")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .font(.system(.title, design: .rounded, weight: .bold))
                     .multilineTextAlignment(.center)
 
                 Text("Start with 20 free successful generations. When you're ready, unlock every future reply with one purchase — no subscription.")
-                    .font(.system(size: 16))
+                    .font(.system(.callout))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
@@ -98,25 +98,25 @@ struct PaywallView: View {
                     access.hasUnlockedUnlimited ? "Unlimited unlocked" : "Free replies",
                     systemImage: access.hasUnlockedUnlimited ? "checkmark.seal.fill" : "sparkles"
                 )
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(.callout, weight: .semibold))
                 .foregroundStyle(access.hasUnlockedUnlimited ? Color.green : Color.brandPrimary)
 
                 Spacer()
 
                 if access.hasUnlockedUnlimited {
                     Text("∞")
-                        .font(.system(size: 28, weight: .bold, design: .rounded))
+                        .font(.system(.title, design: .rounded, weight: .bold))
                         .foregroundStyle(Color.green)
                 } else {
                     Text("\(access.usedFreeGenerationsForDisplay)/\(access.freeGenerationLimit)")
-                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .font(.system(.title3, design: .rounded, weight: .bold))
                         .foregroundStyle(.primary)
                 }
             }
 
             if access.hasUnlockedUnlimited {
                 Text("You can generate as many replies as you want.")
-                    .font(.system(size: 14))
+                    .font(.system(.subheadline))
                     .foregroundStyle(.secondary)
             } else if access.isPersistentStoreAvailable {
                 ProgressView(
@@ -126,11 +126,11 @@ struct PaywallView: View {
                 .tint(Color.brandPrimary)
 
                 Text("\(access.remainingFreeGenerations) free replies remaining before unlock is required.")
-                    .font(.system(size: 14))
+                    .font(.system(.subheadline))
                     .foregroundStyle(.secondary)
             } else {
                 Text(access.persistentStoreError ?? "Instarep.ly couldn't verify your free reply counter.")
-                    .font(.system(size: 14))
+                    .font(.system(.subheadline))
                     .foregroundStyle(.red)
             }
         }
@@ -191,13 +191,13 @@ struct PaywallView: View {
                     }
                     Text("Restore Purchase")
                 }
-                .font(.system(size: 15, weight: .medium))
+                .font(.system(.subheadline, weight: .medium))
             }
             .disabled(purchaseManager.isRestoring)
 
             if let errorMessage = purchaseManager.errorMessage {
                 Text(errorMessage)
-                    .font(.system(size: 13))
+                    .font(.system(.footnote))
                     .foregroundStyle(.red)
                     .multilineTextAlignment(.center)
                     .padding(.top, 4)
@@ -207,7 +207,7 @@ struct PaywallView: View {
 
     private var finePrint: some View {
         Text("Uses the App Store's secure purchase system. The free reply counter is stored in the device Keychain so reinstalling the app does not reset the 20 free generations.")
-            .font(.system(size: 12))
+            .font(.system(.caption))
             .foregroundStyle(.tertiary)
             .multilineTextAlignment(.center)
             .lineSpacing(3)
@@ -247,7 +247,7 @@ private struct PaywallBenefitRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(.callout, weight: .semibold))
                 .foregroundStyle(Color.brandPrimary)
                 .frame(width: 30, height: 30)
                 .background(Color.brandPrimary.opacity(0.12))
@@ -255,11 +255,11 @@ private struct PaywallBenefitRow: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(.subheadline, weight: .semibold))
                     .foregroundStyle(.primary)
 
                 Text(subtitle)
-                    .font(.system(size: 13))
+                    .font(.system(.footnote))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

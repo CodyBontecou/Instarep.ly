@@ -86,7 +86,7 @@ struct OnboardingView: View {
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(.caption, weight: .semibold))
                         Text("BACK")
                             .font(.onboardingMicro)
                             .tracking(1.4)
@@ -109,7 +109,7 @@ struct OnboardingView: View {
                     HStack(spacing: 6) {
                         Text("NEXT")
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(.caption, weight: .semibold))
                     }
                 }
                 .buttonStyle(OnboardingPrimaryButtonStyle())
@@ -123,7 +123,7 @@ struct OnboardingView: View {
                     HStack(spacing: 6) {
                         Text("onboarding.final.button".localized)
                         Image(systemName: "checkmark")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(.caption, weight: .semibold))
                     }
                 }
                 .buttonStyle(OnboardingPrimaryButtonStyle())
@@ -327,7 +327,7 @@ struct OnboardingFeatureRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(.subheadline, weight: .medium))
                 .foregroundStyle(OnboardingPalette.black)
                 .frame(width: 28, height: 28)
                 .background(OnboardingPalette.accent)
@@ -368,7 +368,7 @@ struct InfoRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(.subheadline, weight: .medium))
                 .foregroundStyle(OnboardingPalette.black)
                 .frame(width: 28, height: 28)
                 .background(OnboardingPalette.accent)
@@ -404,7 +404,7 @@ struct GetStartedPage: View {
                     }
 
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 42, weight: .regular))
+                    .font(.system(.largeTitle, weight: .regular))
                     .foregroundStyle(OnboardingPalette.success)
             }
 
@@ -487,7 +487,7 @@ private struct OnboardingFeaturePage<AccentContent: View>: View {
                     }
 
                 Image(systemName: icon)
-                    .font(.system(size: 34, weight: .light))
+                    .font(.system(.largeTitle, weight: .light))
                     .foregroundStyle(OnboardingPalette.accent)
             }
 

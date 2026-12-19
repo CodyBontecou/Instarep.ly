@@ -351,7 +351,7 @@ struct StatisticsCard: View {
                 Spacer()
 
                 Image(systemName: "apple.intelligence")
-                    .font(.system(size: 40))
+                    .font(.system(.largeTitle))
                     .foregroundColor(.brandLight.opacity(0.7))
             }
         }
@@ -386,18 +386,18 @@ struct DiscordInviteToast: View {
                     .frame(width: 38, height: 38)
 
                 Image(systemName: "bubble.left.and.bubble.right.fill")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(.body, weight: .semibold))
                     .foregroundColor(.primary)
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Join instarep.ly on Discord")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(.subheadline, weight: .semibold))
                     .foregroundColor(.primary)
                     .lineLimit(1)
 
                 Text("Reply tips, bugs, and feature ideas")
-                    .font(.system(size: 12))
+                    .font(.system(.caption))
                     .foregroundColor(.secondary)
                     .lineLimit(1)
             }
@@ -405,7 +405,7 @@ struct DiscordInviteToast: View {
 
             Button(action: onJoin) {
                 Text("JOIN")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .font(.system(.caption, design: .rounded, weight: .bold))
                     .tracking(0.7)
                     .foregroundColor(buttonForeground)
                     .padding(.horizontal, 12)
@@ -418,7 +418,7 @@ struct DiscordInviteToast: View {
 
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.system(.caption2, weight: .bold))
                     .foregroundColor(.secondary)
                     .frame(width: 28, height: 28)
                     .contentShape(Rectangle())
