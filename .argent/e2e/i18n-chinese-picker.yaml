@@ -1,0 +1,36 @@
+# Checks: after choosing 中文 in the in-app language picker (Settings > Language), the main
+#   screen shows Simplified Chinese strings from the zh-Hans catalog instead of falling back
+#   to English (runtime .lproj lookup in LocalizationManager / Bundle.setLanguage).
+# Prerequisites: InstaReply app installed on an iOS simulator (bundle com.bontecou.InstaReply).
+# Side effects: sets the simulator language to English (en-US); the app's saved language ends up
+#   as 中文 (stored in the app group, so later runs of other tests may start in Chinese);
+#   onboarding is skipped via -hasCompletedOnboarding. No personal data is used.
+# Note: checks use raw await-ui-element (accessibility tree) because SwiftUI Text is not in the runner tree.
+requires:
+  platform: ios
+steps:
+  - system-settings: { language: [en], region: US }
+  - launch:
+      ios:
+        app: com.bontecou.InstaReply
+        args: ["-hasCompletedOnboarding", "YES"]
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "AI-Powered Reply Keyboard" }, timeoutMs: 10000 }
+  - tool: open-url
+    args: { url: "instarep://settings" }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Language" }, timeoutMs: 10000 }
+  - tool: tap
+    args: { selector: { text: "Language" } }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "中文" }, timeoutMs: 10000 }
+  - tool: tap
+    args: { selector: { text: "中文" } }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "AI 驱动的回复键盘" }, timeoutMs: 10000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "生成回复" }, timeoutMs: 10000 }
+  - tool: await-ui-element
+    args: { condition: hidden, selector: { text: "AI-Powered Reply Keyboard" }, timeoutMs: 3000 }
+  - tool: await-ui-element
+    args: { condition: hidden, selector: { text: "Generate Reply" }, timeoutMs: 3000 }
