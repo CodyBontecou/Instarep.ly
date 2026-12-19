@@ -6,6 +6,7 @@
 #   as 中文 (stored in the app group, so later runs of other tests may start in Chinese);
 #   onboarding is skipped via -hasCompletedOnboarding. No personal data is used.
 # Note: checks use raw await-ui-element (accessibility tree) because SwiftUI Text is not in the runner tree.
+version: 3
 requires:
   platform: ios
 steps:
