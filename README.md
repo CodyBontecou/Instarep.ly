@@ -183,8 +183,8 @@ No secrets are stored in this repo, the Xcode project, or the schemes. The Xcode
 - Don't `export` secrets in `~/.zshrc`, `~/.zprofile` or similar. Xcode, and anything launched from it, can inherit them. Load them for a single command instead, e.g. `env $(cat .env.local | xargs) ./script`, or use your password manager's CLI.
 - The app needs no secret to build or run. StoreKit receipts are validated on device, so no `APPLE_SHARED_SECRET` is required, and a `VERCEL_OIDC_TOKEN` is not used (there is no Vercel deployment). Delete these from `.env.local` if present.
 - The analytics worker (`worker/onboarding-analytics`) takes its secrets from `wrangler secret put`, or from a git-ignored `.dev.vars` for local dev.
-- CI and release workflows read credentials only from GitHub Actions secrets (`${{ secrets.* }}`); nothing is checked in.
-- If a secret was ever pasted into a chat, log, screenshot, or shared outside your machine, rotate it (App Store Connect shared secret, Vercel token) and note the rotation in the issue or PR.
+- CI and release workflows read credentials only from GitHub Actions secrets (`${{ secrets.* }}`) and the built-in `github.token`; the only other values in them are non-secret IDs and URLs (`vars.*`, app/channel IDs). Nothing is checked in.
+- The 2026-05-09 audit could not tell whether `APPLE_SHARED_SECRET` or `VERCEL_OIDC_TOKEN` were ever shared outside the owner's machine. If they were, the owner should rotate them (App Store Connect shared secret, Vercel token). **No rotation is recorded**; none has been done as part of this change. Note any rotation in the issue or PR.
 
 ## Privacy
 
