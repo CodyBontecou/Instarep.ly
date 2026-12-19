@@ -16,16 +16,13 @@ steps:
         args: ["-hasCompletedOnboarding", "YES"]
   - tool: await-ui-element
     args: { condition: visible, selector: { text: "AI-Powered Reply Keyboard" }, timeoutMs: 10000 }
-  - tool: open-url
-    args: { url: "instarep://settings" }
+  - tap: { id: gearshape.fill }
   - tool: await-ui-element
     args: { condition: visible, selector: { text: "Language" }, timeoutMs: 10000 }
-  - tool: tap
-    args: { selector: { text: "Language" } }
+  - tap: { text: "Language" }
   - tool: await-ui-element
     args: { condition: visible, selector: { text: "中文" }, timeoutMs: 10000 }
-  - tool: tap
-    args: { selector: { text: "中文" } }
+  - tap: { text: "中文" }
   - tool: await-ui-element
     args: { condition: visible, selector: { text: "AI 驱动的回复键盘" }, timeoutMs: 10000 }
   - tool: await-ui-element
