@@ -175,6 +175,17 @@ Instarep.ly relies on a small set of iOS capabilities:
 - **StoreKit** — loads, purchases, verifies, restores, and applies the one-time unlimited unlock.
 - **Apple Intelligence / FoundationModels** — generates replies locally on supported iOS 26+ devices.
 
+## Secrets & Local Environment
+
+No secrets are stored in this repo, the Xcode project, or the schemes. The Xcode project has no Run Script phases or scheme environment variables that read `.env*` files, so nothing from them is embedded in build products.
+
+- Keep any local secrets (for example a `.env.local`, `.dev.vars`, or `.envrc`) out of git. They are covered by `.gitignore`; only `.env.example` files with placeholder values may be committed. Verify with `git check-ignore -v .env.local`.
+- Don't `export` secrets in `~/.zshrc`, `~/.zprofile` or similar. Xcode, and anything launched from it, can inherit them. Load them for a single command instead, e.g. `env $(cat .env.local | xargs) ./script`, or use your password manager's CLI.
+- The app needs no secret to build or run. StoreKit receipts are validated on device, so no `APPLE_SHARED_SECRET` is required, and a `VERCEL_OIDC_TOKEN` is not used (there is no Vercel deployment). Delete these from `.env.local` if present.
+- The analytics worker (`worker/onboarding-analytics`) takes its secrets from `wrangler secret put`, or from a git-ignored `.dev.vars` for local dev.
+- CI and release workflows read credentials only from GitHub Actions secrets (`${{ secrets.* }}`); nothing is checked in.
+- If a secret was ever pasted into a chat, log, screenshot, or shared outside your machine, rotate it (App Store Connect shared secret, Vercel token) and note the rotation in the issue or PR.
+
 ## Privacy
 
 Instarep.ly is designed as a local-only reply assistant:
