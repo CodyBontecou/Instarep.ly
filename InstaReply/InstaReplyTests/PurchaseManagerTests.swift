@@ -69,7 +69,7 @@ final class PurchaseManagerTests: XCTestCase {
 
     private func makeManager() -> PurchaseManager {
         analytics = .testClient(transport: transport)
-        PurchaseManager(
+        return PurchaseManager(
             store: store,
             access: access,
             analytics: analytics,
