@@ -25,16 +25,6 @@ struct InstaReplyApp: App {
         #endif
     }
 
-    init() {
-        #if DEBUG
-        // UI tests: start onboarding from the first page regardless of earlier runs.
-        if CommandLine.arguments.contains("-resetOnboardingProgress") {
-            UserDefaults.standard.removeObject(forKey: "onboardingCurrentPage")
-            UserDefaults.standard.removeObject(forKey: "hasCompletedOnboarding")
-        }
-        #endif
-    }
-
     var body: some Scene {
         WindowGroup {
             Group {
