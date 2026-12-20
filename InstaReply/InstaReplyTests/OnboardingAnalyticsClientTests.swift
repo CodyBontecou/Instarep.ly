@@ -1,34 +1,6 @@
 import XCTest
 @testable import InstaReply
 
-private final class InMemoryDefaults: OnboardingAnalyticsDefaultsStoring, @unchecked Sendable {
-    private let lock = NSLock()
-    private var values: [String: Any] = [:]
-    func data(forKey key: String) -> Data? { lock.withLock { values[key] as? Data } }
-    func string(forKey key: String) -> String? { lock.withLock { values[key] as? String } }
-    func set(_ value: Any?, forKey key: String) { lock.withLock { values[key] = value } }
-    func removeObject(forKey key: String) { lock.withLock { values[key] = nil } }
-}
-
-private final class FakeTransport: OnboardingAnalyticsTransport, @unchecked Sendable {
-    private let lock = NSLock()
-    private var failuresRemaining: Int
-    private var sentPayloads: [OnboardingAnalyticsPayload] = []
-    init(failures: Int = 0) { failuresRemaining = failures }
-
-    var sent: [OnboardingAnalyticsPayload] { lock.withLock { sentPayloads } }
-
-    func send(_ payload: OnboardingAnalyticsPayload) async throws {
-        try lock.withLock {
-            if failuresRemaining > 0 {
-                failuresRemaining -= 1
-                throw URLError(.notConnectedToInternet)
-            }
-            sentPayloads.append(payload)
-        }
-    }
-}
-
 /// Retry / offline behaviour of the analytics queue, using a fake transport (no network).
 @MainActor
 final class OnboardingAnalyticsClientTests: XCTestCase {

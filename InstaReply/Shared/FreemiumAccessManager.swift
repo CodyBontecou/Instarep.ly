@@ -36,7 +36,16 @@ struct FreemiumAccessSnapshot: Equatable {
     }
 }
 
-final class FreemiumAccessManager {
+/// What purchase and generation code needs from the quota store; faked in tests.
+nonisolated protocol FreemiumAccessControlling: AnyObject {
+    func snapshot() -> FreemiumAccessSnapshot
+    func validateCanGenerate() throws
+    @discardableResult func recordSuccessfulGeneration() throws -> FreemiumAccessSnapshot
+    @discardableResult func unlockUnlimited() throws -> FreemiumAccessSnapshot
+    @discardableResult func revokeUnlimitedUnlock() throws -> FreemiumAccessSnapshot
+}
+
+nonisolated final class FreemiumAccessManager: FreemiumAccessControlling {
     static let shared = FreemiumAccessManager()
 
     private let keychainStore = KeychainFreemiumStore()

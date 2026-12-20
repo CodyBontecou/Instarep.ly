@@ -14,9 +14,32 @@ import FoundationModels
 class LLMService {
     static let shared = LLMService()
 
-    private let storage = AppGroupStorage.shared
+    /// Produces the raw reply text for a comment. The default runs Apple Intelligence on device;
+    /// tests inject a fake so the generate flow can be exercised without the model.
+    typealias ReplyGenerator = (_ comment: String, _ settings: ReplySettings, _ profileLanguage: String?) async throws -> String
 
-    private init() {}
+    private let storage: AppGroupStorage
+    private let access: FreemiumAccessControlling
+    private let analytics: OnboardingAnalyticsClient
+    private var generator: ReplyGenerator?
+
+    private init() {
+        storage = .shared
+        access = FreemiumAccessManager.shared
+        analytics = .shared
+    }
+
+    init(
+        access: FreemiumAccessControlling,
+        analytics: OnboardingAnalyticsClient,
+        storage: AppGroupStorage = .shared,
+        generator: @escaping ReplyGenerator
+    ) {
+        self.storage = storage
+        self.access = access
+        self.analytics = analytics
+        self.generator = generator
+    }
 
     // MARK: - Generate Reply
 
@@ -25,19 +48,17 @@ class LLMService {
         settings: ReplySettings? = nil,
         generationSurface: OnboardingAnalyticsGenerationSurface = .mainApp
     ) async throws -> String {
-        let analytics = OnboardingAnalyticsClient.shared
         analytics.trackGenerationStarted(
             surface: generationSurface,
-            quotaState: FreemiumAccessManager.shared.snapshot().onboardingAnalyticsQuotaState
+            quotaState: access.snapshot().onboardingAnalyticsQuotaState
         )
 
         do {
-            try FreemiumAccessManager.shared.validateCanGenerate()
+            try access.validateCanGenerate()
         } catch {
             trackGenerationFailure(
                 error,
-                surface: generationSurface,
-                analytics: analytics
+                surface: generationSurface
             )
             throw error
         }
@@ -62,15 +83,23 @@ class LLMService {
                 print("⚠️ No active profile, using stored settings")
             }
 
-            let reply = try await generateReplyOnDevice(
-                for: comment,
-                settings: replySettings,
-                profileLanguage: profileLanguage
-            )
+            let reply: String
+            if let generator {
+                reply = try await generator(comment, replySettings, profileLanguage)
+            } else {
+                reply = try await generateReplyOnDevice(
+                    for: comment,
+                    settings: replySettings,
+                    profileLanguage: profileLanguage
+                )
+            }
 
             let trimmedReply = reply.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmedReply.isEmpty else {
+                throw InstaReplyError.emptyResponse
+            }
 
-            let updatedSnapshot = try FreemiumAccessManager.shared.recordSuccessfulGeneration()
+            let updatedSnapshot = try access.recordSuccessfulGeneration()
             storage.saveLastReply(trimmedReply, for: comment)
             storage.incrementUsageCount()
 
@@ -84,8 +113,7 @@ class LLMService {
         } catch {
             trackGenerationFailure(
                 error,
-                surface: generationSurface,
-                analytics: analytics
+                surface: generationSurface
             )
             throw error
         }
@@ -93,10 +121,9 @@ class LLMService {
 
     private func trackGenerationFailure(
         _ error: Error,
-        surface: OnboardingAnalyticsGenerationSurface,
-        analytics: OnboardingAnalyticsClient
+        surface: OnboardingAnalyticsGenerationSurface
     ) {
-        let quotaState = FreemiumAccessManager.shared.snapshot().onboardingAnalyticsQuotaState
+        let quotaState = access.snapshot().onboardingAnalyticsQuotaState
 
         if let instaReplyError = error as? InstaReplyError,
            case .freeGenerationLimitReached = instaReplyError {
