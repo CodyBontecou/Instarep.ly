@@ -260,7 +260,7 @@ final class PurchaseManager: ObservableObject {
                     quotaState: analyticsQuotaState
                 )
                 await transaction.finish()
-            case .userCancelled:
+            case .cancelled:
                 analytics.trackPurchaseFinished(
                     outcome: .cancelled,
                     context: context,
