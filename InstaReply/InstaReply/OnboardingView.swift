@@ -52,6 +52,12 @@ struct OnboardingView: View {
             }
         }
         .onAppear {
+            #if DEBUG
+            // UI tests: start from the first page on every run (the page index is persisted).
+            if CommandLine.arguments.contains("-resetOnboardingProgress") {
+                currentPage = 0
+            }
+            #endif
             currentPage = min(max(currentPage, 0), totalPages - 1)
             trackOnboardingStartIfNeeded()
             trackStepViewedIfNeeded(page: currentPage)

@@ -2,7 +2,7 @@
 #   signal bars, and NEXT changes page (reaching the setup page).
 # Prerequisites: InstaReply app (DEBUG build) installed on an iOS simulator (com.bontecou.InstaReply).
 # Side effects: turns Reduce Motion on for the simulator during the run and restores it off in shutdown.
-#   Onboarding is forced to page 0 with -hasCompletedOnboarding NO -onboardingCurrentPage 0, so no earlier
+#   Onboarding is forced to page 0 with -hasCompletedOnboarding NO -resetOnboardingProgress (DEBUG), so no earlier
 #   state is needed. No personal data.
 # Not covered: animation curves are not observable from the accessibility tree; DEBUG-only marker elements
 #   report the state the code resolved (logo pulsing vs static, bars static vs animated).
@@ -14,7 +14,7 @@ steps:
   - launch:
       ios:
         app: com.bontecou.InstaReply
-        args: ["-hasCompletedOnboarding", "NO", "-onboardingCurrentPage", "0"]
+        args: ["-hasCompletedOnboarding", "NO", "-resetOnboardingProgress"]
   - tool: await-ui-element
     args: { condition: visible, selector: { identifier: "reduce-motion-on" }, timeoutMs: 10000 }
   - tool: await-ui-element
