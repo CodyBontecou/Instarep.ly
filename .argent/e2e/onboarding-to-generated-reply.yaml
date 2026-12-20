@@ -2,7 +2,7 @@
 #   finish with "Get Started", then generate a reply for a seeded comment and see it displayed.
 # Prerequisites: InstaReply app (DEBUG build) installed on an iOS simulator (com.bontecou.InstaReply).
 # Side effects: uses one free generation from the simulator's freemium counter. Onboarding is forced to page 0
-#   with -hasCompletedOnboarding NO -resetOnboardingProgress; -uiTestStubReplies makes the DEBUG build return a fixed
+#   with -resetOnboardingProgress (DEBUG: also clears the stored completion flag); -uiTestStubReplies makes the DEBUG build return a fixed
 #   sample reply (the simulator has no Apple Intelligence model) and -uiTestComment seeds the comment field.
 #   No personal data.
 # Not covered: the on-device model itself and the keyboard extension.
@@ -13,7 +13,7 @@ steps:
   - launch:
       ios:
         app: com.bontecou.InstaReply
-        args: ["-hasCompletedOnboarding", "NO", "-resetOnboardingProgress", "-uiTestStubReplies", "-uiTestComment", "Love this photo, where was it taken?"]
+        args: ["-resetOnboardingProgress", "-uiTestStubReplies", "-uiTestComment", "Love this photo, where was it taken?"]
   - tool: await-ui-element
     args: { condition: visible, selector: { text: NEXT }, timeoutMs: 10000 }
   - tap: { text: NEXT }
