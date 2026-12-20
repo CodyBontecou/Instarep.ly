@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var showSettingsFromDeepLink: Bool
     @Binding var showCreateProfileFromDeepLink: Bool
     @Binding var showProfilesFromDeepLink: Bool
@@ -87,10 +88,10 @@ struct ContentView: View {
                         )
                         .padding(.horizontal, 16)
                         .padding(.bottom, 18)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .motionTransition(.move(edge: .bottom).combined(with: .opacity), reduceMotion: reduceMotion)
                     }
                 }
-                .animation(.spring(response: 0.42, dampingFraction: 0.82), value: showDiscordInviteToast)
+                .motionAnimation(.spring(response: 0.42, dampingFraction: 0.82), value: showDiscordInviteToast)
                 .onAppear {
                     openPaywallIfNeeded()
                 }
@@ -157,7 +158,7 @@ struct ContentView: View {
     }
 
     private func dismissDiscordInviteToast() {
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+        withMotionAnimation(.spring(response: 0.35, dampingFraction: 0.85), reduceMotion: reduceMotion) {
             showDiscordInviteToast = false
         }
         discordInviteToastDismissed = true
@@ -465,6 +466,7 @@ struct ToastView: View {
 // MARK: - Toast Modifier
 
 struct ToastModifier: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var isShowing: Bool
     let message: String
     let icon: String
@@ -480,11 +482,11 @@ struct ToastModifier: ViewModifier {
                         .padding(.top, 50)
                     Spacer()
                 }
-                .transition(.move(edge: .top).combined(with: .opacity))
-                .animation(.spring(response: 0.5, dampingFraction: 0.7), value: isShowing)
+                .motionTransition(.move(edge: .top).combined(with: .opacity), reduceMotion: reduceMotion)
+                .motionAnimation(.spring(response: 0.5, dampingFraction: 0.7), value: isShowing)
                 .onAppear {
                     DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
-                        withAnimation {
+                        withMotionAnimation(reduceMotion: reduceMotion) {
                             isShowing = false
                         }
                     }

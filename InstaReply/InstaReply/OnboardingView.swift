@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct OnboardingView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var hasCompletedOnboarding: Bool
     @AppStorage("onboardingCurrentPage") private var currentPage = 0
     @EnvironmentObject private var purchaseManager: PurchaseManager
@@ -43,7 +44,7 @@ struct OnboardingView: View {
                         .tag(3)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
-                .animation(.spring(response: 0.42, dampingFraction: 0.82), value: currentPage)
+                .motionAnimation(.spring(response: 0.42, dampingFraction: 0.82), value: currentPage)
 
                 navigationBar
                     .padding(.horizontal, 24)
@@ -51,6 +52,12 @@ struct OnboardingView: View {
             }
         }
         .onAppear {
+            #if DEBUG
+            // UI tests: start from the first page on every run (the page index is persisted).
+            if CommandLine.arguments.contains("-resetOnboardingProgress") {
+                currentPage = 0
+            }
+            #endif
             currentPage = min(max(currentPage, 0), totalPages - 1)
             trackOnboardingStartIfNeeded()
             trackStepViewedIfNeeded(page: currentPage)
@@ -71,7 +78,7 @@ struct OnboardingView: View {
                 Capsule()
                     .fill(index <= currentPage ? OnboardingPalette.accent : OnboardingPalette.midGrey)
                     .frame(height: 3)
-                    .animation(.spring(response: 0.3), value: currentPage)
+                    .motionAnimation(.spring(response: 0.3), value: currentPage)
             }
         }
     }
@@ -80,7 +87,7 @@ struct OnboardingView: View {
         HStack {
             if currentPage > 0 {
                 Button {
-                    withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+                    withMotionAnimation(.spring(response: 0.42, dampingFraction: 0.82), reduceMotion: reduceMotion) {
                         currentPage -= 1
                     }
                 } label: {
@@ -102,7 +109,7 @@ struct OnboardingView: View {
 
             if currentPage < totalPages - 1 {
                 Button {
-                    withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+                    withMotionAnimation(.spring(response: 0.42, dampingFraction: 0.82), reduceMotion: reduceMotion) {
                         currentPage += 1
                     }
                 } label: {
@@ -164,10 +171,22 @@ struct OnboardingView: View {
 
 // MARK: - Welcome Page
 struct WelcomePage: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isLogoAnimating = false
 
     var body: some View {
         VStack(spacing: 32) {
+            #if DEBUG
+            // Test hooks: report the motion state the code actually resolved.
+            Color.clear
+                .frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityIdentifier(reduceMotion ? "reduce-motion-on" : "reduce-motion-off")
+            Color.clear
+                .frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityIdentifier(isLogoAnimating ? "onboarding-logo-pulsing" : "onboarding-logo-static")
+            #endif
             Spacer()
 
             Image("AppLogo")
@@ -185,6 +204,8 @@ struct WelcomePage: View {
                 )
                 .scaleEffect(isLogoAnimating ? 1.03 : 1)
                 .onAppear {
+                    // No decorative pulsing when Reduce Motion is on.
+                    guard !reduceMotion else { return }
                     withAnimation(.easeInOut(duration: 1.9).repeatForever(autoreverses: true)) {
                         isLogoAnimating = true
                     }
@@ -521,6 +542,7 @@ private struct OnboardingFeaturePage<AccentContent: View>: View {
 }
 
 private struct OnboardingSignalLine: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let delay: Double
     @State private var isAnimating = false
 
@@ -532,7 +554,16 @@ private struct OnboardingSignalLine: View {
                     .frame(width: 4, height: CGFloat(20 - index * 3))
             }
         }
+        #if DEBUG
+        .accessibilityElement()
+        .accessibilityIdentifier(reduceMotion ? "signal-bars-static" : "signal-bars-animated")
+        #endif
         .onAppear {
+            // Static, fully lit signal bars when Reduce Motion is on.
+            guard !reduceMotion else {
+                isAnimating = true
+                return
+            }
             withAnimation(
                 .easeInOut(duration: 1.0)
                 .repeatForever(autoreverses: true)
@@ -576,7 +607,7 @@ private struct OnboardingPrimaryButtonStyle: ButtonStyle {
             .clipShape(RoundedRectangle(cornerRadius: 2))
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .opacity(configuration.isPressed ? 0.8 : 1)
-            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+            .motionAnimation(.easeOut(duration: 0.1), value: configuration.isPressed)
     }
 }
 
