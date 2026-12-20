@@ -179,7 +179,7 @@ class LLMService {
         }
     }
 
-    private func mapFoundationModelsError(_ error: LanguageModelSession.GenerationError) -> InstaReplyError {
+    func mapFoundationModelsError(_ error: LanguageModelSession.GenerationError) -> InstaReplyError {
         switch error {
         case .assetsUnavailable:
             return .appleIntelligenceUnavailable("Apple Intelligence is still preparing its on-device model. Try again after the model finishes downloading.")
@@ -212,7 +212,7 @@ class LLMService {
     }
 #endif
 
-    private func buildOnDeviceSystemPrompt(settings: ReplySettings, profileLanguage: String?) -> String {
+    func buildOnDeviceSystemPrompt(settings: ReplySettings, profileLanguage: String?) -> String {
         let languageName = languageName(for: profileLanguage)
 
         var prompt = """
@@ -251,11 +251,11 @@ class LLMService {
         return "English"
     }
 
-    private func maximumResponseTokens(for maxLength: Int) -> Int {
+    func maximumResponseTokens(for maxLength: Int) -> Int {
         min(max(64, maxLength / 2), 512)
     }
 
-    private func cleanGeneratedReply(_ rawReply: String) -> String {
+    func cleanGeneratedReply(_ rawReply: String) -> String {
         var reply = rawReply.trimmingCharacters(in: .whitespacesAndNewlines)
 
         let quotePairs: [(Character, Character)] = [
