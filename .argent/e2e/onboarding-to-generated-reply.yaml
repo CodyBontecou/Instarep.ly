@@ -4,7 +4,7 @@
 # Side effects: uses one free generation from the simulator's freemium counter. Onboarding is forced to page 0
 #   with -resetOnboardingProgress (DEBUG: also clears the stored completion flag); -uiTestStubReplies makes the DEBUG build return a fixed
 #   sample reply (the simulator has no Apple Intelligence model) and -uiTestComment seeds the comment field.
-#   No personal data.
+#   -discordInviteToastDismissed YES keeps the Discord invite toast from covering the Generate Reply button. No personal data.
 # Not covered: the on-device model itself and the keyboard extension.
 version: 3
 requires:
@@ -13,7 +13,7 @@ steps:
   - launch:
       ios:
         app: com.bontecou.InstaReply
-        args: ["-resetOnboardingProgress", "-uiTestStubReplies", "-uiTestComment", "Love this photo, where was it taken?"]
+        args: ["-resetOnboardingProgress", "-uiTestStubReplies", "-discordInviteToastDismissed", "YES", "-uiTestComment", "Love this photo, where was it taken?"]
   - tool: await-ui-element
     args: { condition: visible, selector: { text: NEXT }, timeoutMs: 10000 }
   - tap: { text: NEXT }
