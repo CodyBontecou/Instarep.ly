@@ -65,6 +65,8 @@ struct ContentView: View {
                         Button(action: { showingSettings = true }) {
                             Image(systemName: "gearshape.fill")
                         }
+                        .accessibilityLabel("Settings")
+                        .accessibilityHint("Opens settings, profiles, and keyboard setup")
                     }
                 }
                 .sheet(isPresented: $showingSettings) {
@@ -170,6 +172,7 @@ struct ContentView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 80, height: 80)
+                .accessibilityHidden(true)
 
             Text("Instarep.ly")
                 .font(.title)
@@ -249,6 +252,7 @@ struct ContentView: View {
                         Label("content.test_section.copy_button".localized, systemImage: "doc.on.doc")
                             .font(.subheadline)
                     }
+                    .accessibilityHint("Copies the generated reply to the clipboard")
                 }
             }
         }

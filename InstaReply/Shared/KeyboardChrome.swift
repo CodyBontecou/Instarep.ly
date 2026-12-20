@@ -30,6 +30,7 @@ struct KeyboardToast: View {
                 Image(systemName: systemImage)
                     .foregroundColor(.white)
                     .font(.caption)
+                    .accessibilityHidden(true)
                 Text(message)
                     .font(.caption)
                     .foregroundColor(.white)
@@ -65,6 +66,7 @@ struct ProfilePickerView: View {
                         showPicker = false
                     }
                 }
+                .accessibilityHidden(true)
 
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
@@ -118,17 +120,20 @@ struct ProfilePickerView: View {
                         HStack {
                             Image(systemName: "gearshape")
                                 .font(.system(.subheadline))
+                                .accessibilityHidden(true)
                             Text("Manage Profiles")
                                 .font(.system(.subheadline, weight: .medium))
                             Spacer()
                             Image(systemName: "arrow.up.forward")
                                 .font(.system(.caption))
                                 .foregroundColor(.secondary)
+                                .accessibilityHidden(true)
                         }
                         .foregroundColor(.primary)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
                     }
+                    .accessibilityHint("Opens InstaReply to manage your profiles")
                 }
                 .background(Color.keyboardLetterKey)
                 .cornerRadius(12)
@@ -179,6 +184,8 @@ struct NoProfilePickerRowView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -238,6 +245,8 @@ struct ProfilePickerRowView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -279,6 +288,9 @@ struct CompactToolbarView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(selectedProfile?.name ?? "No Profile")
+                .accessibilityValue(showProfilePicker ? "Expanded" : "Collapsed")
+                .accessibilityHint("Shows the list of reply profiles")
 
                 Button(action: toggleProfilePicker) {
                     Image(systemName: "chevron.down")
@@ -288,6 +300,8 @@ struct CompactToolbarView: View {
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Choose profile")
+                .accessibilityValue(showProfilePicker ? "Expanded" : "Collapsed")
+                .accessibilityHint("Shows the list of reply profiles")
                 .buttonStyle(.plain)
             }
 
@@ -310,6 +324,7 @@ struct CompactToolbarView: View {
                 .clipShape(Circle())
             }
             .accessibilityLabel(isGenerating ? "Generating reply" : "Generate reply")
+            .accessibilityHint("Generates a reply to the text on your clipboard and inserts it")
             .disabled(isGenerating)
             .buttonStyle(.plain)
         }
@@ -322,8 +337,12 @@ struct CompactToolbarView: View {
         }
     }
 
-    @ViewBuilder
     private var profileIcon: some View {
+        profileIconImage.accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var profileIconImage: some View {
         if let profile = selectedProfile {
             Image(systemName: profile.preset.icon)
                 .font(.system(.callout))
