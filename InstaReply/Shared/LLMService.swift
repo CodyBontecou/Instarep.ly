@@ -25,14 +25,17 @@ class LLMService {
 
     private init() {
         storage = .shared
-        access = FreemiumAccessManager.shared
         analytics = .shared
         #if DEBUG
-        // e2e tests: the simulator has no Apple Intelligence model, so return a fixed sample reply.
+        // e2e tests: the simulator has no Apple Intelligence model, so return a fixed sample reply, and
+        // don't spend (or depend on) the Keychain free-generation counter, which survives reinstalls.
         if CommandLine.arguments.contains("-uiTestStubReplies") {
+            access = UnmeteredAccess()
             generator = { _, _, _ in "Thanks so much, that means a lot!" }
+            return
         }
         #endif
+        access = FreemiumAccessManager.shared
     }
 
     init(
@@ -309,3 +312,24 @@ class LLMService {
         return reply
     }
 }
+
+#if DEBUG
+/// In-memory stand-in used only by `-uiTestStubReplies`: always allows generation and persists nothing.
+nonisolated private final class UnmeteredAccess: FreemiumAccessControlling {
+    private func unlimited() -> FreemiumAccessSnapshot {
+        FreemiumAccessSnapshot(
+            freeGenerationsUsed: 0,
+            freeGenerationLimit: MonetizationConstants.freeGenerationLimit,
+            hasUnlockedUnlimited: true,
+            isPersistentStoreAvailable: true,
+            persistentStoreError: nil
+        )
+    }
+
+    func snapshot() -> FreemiumAccessSnapshot { unlimited() }
+    func validateCanGenerate() throws {}
+    func recordSuccessfulGeneration() throws -> FreemiumAccessSnapshot { unlimited() }
+    func unlockUnlimited() throws -> FreemiumAccessSnapshot { unlimited() }
+    func revokeUnlimitedUnlock() throws -> FreemiumAccessSnapshot { unlimited() }
+}
+#endif

@@ -1,7 +1,7 @@
 # Checks: smoke flow from a fresh onboarding to a generated reply: walk the onboarding pages with NEXT,
 #   finish with "Get Started", then generate a reply for a seeded comment and see it displayed.
 # Prerequisites: InstaReply app (DEBUG build) installed on an iOS simulator (com.bontecou.InstaReply).
-# Side effects: uses one free generation from the simulator's freemium counter. Onboarding is forced to page 0
+# Side effects: spends no free generations (-uiTestStubReplies swaps in an unmetered in-memory quota). Onboarding is forced to page 0
 #   with -resetOnboardingProgress (DEBUG: also clears the stored completion flag); -uiTestStubReplies makes the DEBUG build return a fixed
 #   sample reply (the simulator has no Apple Intelligence model) and -uiTestComment seeds the comment field.
 #   -discordInviteToastDismissed YES keeps the Discord invite toast from covering the Generate Reply button. No personal data.
