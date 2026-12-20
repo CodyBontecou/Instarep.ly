@@ -30,17 +30,21 @@ struct OnboardingView: View {
 
                 TabView(selection: $currentPage) {
                     WelcomePage()
+                        .onboardingScrollable()
                         .tag(0)
 
                     SetupPage(onOpenSettings: {
                         analytics.trackOnboardingSettingsOpened(step: .keyboardSetup)
                     })
+                    .onboardingScrollable()
                     .tag(1)
 
                     FullAccessPage()
+                        .onboardingScrollable()
                         .tag(2)
 
                     GetStartedPage()
+                        .onboardingScrollable()
                         .tag(3)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
@@ -93,7 +97,7 @@ struct OnboardingView: View {
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(.caption, weight: .semibold))
                         Text("BACK")
                             .font(.onboardingMicro)
                             .tracking(1.4)
@@ -116,7 +120,7 @@ struct OnboardingView: View {
                     HStack(spacing: 6) {
                         Text("NEXT")
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(.caption, weight: .semibold))
                     }
                 }
                 .buttonStyle(OnboardingPrimaryButtonStyle())
@@ -130,7 +134,7 @@ struct OnboardingView: View {
                     HStack(spacing: 6) {
                         Text("onboarding.final.button".localized)
                         Image(systemName: "checkmark")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(.caption, weight: .semibold))
                     }
                 }
                 .buttonStyle(OnboardingPrimaryButtonStyle())
@@ -284,6 +288,7 @@ struct SetupPage: View {
 
 // MARK: - Setup Step
 struct SetupStep: View {
+    @ScaledMetric(relativeTo: .subheadline) private var badgeSize: CGFloat = 28
     let number: String
     let text: String
 
@@ -292,7 +297,7 @@ struct SetupStep: View {
             Text(number)
                 .font(.onboardingCaption)
                 .foregroundStyle(OnboardingPalette.black)
-                .frame(width: 28, height: 28)
+                .frame(width: badgeSize, height: badgeSize)
                 .background(OnboardingPalette.accent)
                 .clipShape(Circle())
 
@@ -342,15 +347,16 @@ struct FullAccessPage: View {
 
 // MARK: - Feature Row
 struct OnboardingFeatureRow: View {
+    @ScaledMetric(relativeTo: .subheadline) private var badgeSize: CGFloat = 28
     let icon: String
     let text: String
 
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(.subheadline, weight: .medium))
                 .foregroundStyle(OnboardingPalette.black)
-                .frame(width: 28, height: 28)
+                .frame(width: badgeSize, height: badgeSize)
                 .background(OnboardingPalette.accent)
                 .clipShape(RoundedRectangle(cornerRadius: 2))
 
@@ -382,6 +388,7 @@ private struct PrivacyBullet: View {
 
 // MARK: - Info Row
 struct InfoRow: View {
+    @ScaledMetric(relativeTo: .subheadline) private var badgeSize: CGFloat = 28
     let icon: String
     let title: String
     let description: String
@@ -389,9 +396,9 @@ struct InfoRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(.subheadline, weight: .medium))
                 .foregroundStyle(OnboardingPalette.black)
-                .frame(width: 28, height: 28)
+                .frame(width: badgeSize, height: badgeSize)
                 .background(OnboardingPalette.accent)
                 .clipShape(RoundedRectangle(cornerRadius: 2))
 
@@ -425,7 +432,7 @@ struct GetStartedPage: View {
                     }
 
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 42, weight: .regular))
+                    .font(.system(.largeTitle, weight: .regular))
                     .foregroundStyle(OnboardingPalette.success)
             }
 
@@ -508,7 +515,7 @@ private struct OnboardingFeaturePage<AccentContent: View>: View {
                     }
 
                 Image(systemName: icon)
-                    .font(.system(size: 34, weight: .light))
+                    .font(.system(.largeTitle, weight: .light))
                     .foregroundStyle(OnboardingPalette.accent)
             }
 
@@ -654,4 +661,26 @@ private extension View {
 #Preview {
     OnboardingView(hasCompletedOnboarding: .constant(false))
         .environmentObject(PurchaseManager.shared)
+}
+
+// MARK: - Scrollable pages
+
+private struct OnboardingScrollableModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        // Pages keep their centered layout at default sizes and scroll when larger
+        // Dynamic Type sizes make them taller than the screen.
+        GeometryReader { proxy in
+            ScrollView {
+                content
+                    .frame(minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+}
+
+extension View {
+    fileprivate func onboardingScrollable() -> some View {
+        modifier(OnboardingScrollableModifier())
+    }
 }

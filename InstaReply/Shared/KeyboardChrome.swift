@@ -83,7 +83,7 @@ struct ProfilePickerView: View {
                     if profiles.isEmpty {
                         HStack {
                             Text("No profiles available")
-                                .font(.system(size: 14))
+                                .font(.system(.subheadline))
                                 .foregroundColor(.secondary)
                             Spacer()
                         }
@@ -117,12 +117,12 @@ struct ProfilePickerView: View {
                     }) {
                         HStack {
                             Image(systemName: "gearshape")
-                                .font(.system(size: 14))
+                                .font(.system(.subheadline))
                             Text("Manage Profiles")
-                                .font(.system(size: 14, weight: .medium))
+                                .font(.system(.subheadline, weight: .medium))
                             Spacer()
                             Image(systemName: "arrow.up.forward")
-                                .font(.system(size: 12))
+                                .font(.system(.caption))
                                 .foregroundColor(.secondary)
                         }
                         .foregroundColor(.primary)
@@ -151,7 +151,7 @@ struct NoProfilePickerRowView: View {
         Button(action: onTap) {
             HStack(spacing: 10) {
                 Image(systemName: "person.crop.rectangle")
-                    .font(.system(size: 14))
+                    .font(.system(.subheadline))
                     .foregroundColor(.keyboardKeyText)
                     .frame(width: 28, height: 28)
                     .background(Color(.systemGray5))
@@ -159,10 +159,10 @@ struct NoProfilePickerRowView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("No Profile")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.system(.subheadline, weight: .medium))
                         .foregroundColor(.primary)
                     Text("Use general reply settings")
-                        .font(.system(size: 12))
+                        .font(.system(.caption))
                         .foregroundColor(.secondary)
                 }
 
@@ -170,7 +170,7 @@ struct NoProfilePickerRowView: View {
 
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(.subheadline, weight: .semibold))
                         .foregroundColor(.brandPrimary)
                 }
             }
@@ -191,7 +191,7 @@ struct ProfilePickerRowView: View {
         Button(action: onTap) {
             HStack(spacing: 10) {
                 Image(systemName: profile.preset.icon)
-                    .font(.system(size: 14))
+                    .font(.system(.subheadline))
                     .foregroundColor(.white)
                     .frame(width: 28, height: 28)
                     .background(
@@ -206,12 +206,12 @@ struct ProfilePickerRowView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(profile.name)
-                            .font(.system(size: 14, weight: .medium))
+                            .font(.system(.subheadline, weight: .medium))
                             .foregroundColor(.primary)
 
                         if profile.isDefault {
                             Text("Default")
-                                .font(.system(size: 10, weight: .medium))
+                                .font(.system(.caption2, weight: .medium))
                                 .foregroundColor(.secondary)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
@@ -221,7 +221,7 @@ struct ProfilePickerRowView: View {
                     }
 
                     Text(profile.preset.rawValue.capitalized)
-                        .font(.system(size: 12))
+                        .font(.system(.caption))
                         .foregroundColor(.secondary)
                 }
 
@@ -229,7 +229,7 @@ struct ProfilePickerRowView: View {
 
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(.subheadline, weight: .semibold))
                         .foregroundColor(.brandPrimary)
                 }
             }
@@ -263,12 +263,12 @@ struct CompactToolbarView: View {
                             ProgressView()
                                 .scaleEffect(0.7)
                             Text("Loading")
-                                .font(.system(size: 15, weight: .regular))
+                                .font(.system(.subheadline, weight: .regular))
                                 .foregroundColor(.secondary)
                                 .lineLimit(1)
                         } else {
                             Text(selectedProfile?.name ?? "No Profile")
-                                .font(.system(size: 15, weight: .regular))
+                                .font(.system(.subheadline, weight: .regular))
                                 .foregroundColor(.secondary)
                                 .lineLimit(1)
                                 .truncationMode(.tail)
@@ -282,7 +282,7 @@ struct CompactToolbarView: View {
 
                 Button(action: toggleProfilePicker) {
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.system(.caption2, weight: .semibold))
                         .foregroundColor(Color.keyboardKeyText.opacity(0.7))
                         .frame(width: 24, height: 32)
                         .contentShape(Rectangle())
@@ -301,7 +301,7 @@ struct CompactToolbarView: View {
                             .scaleEffect(0.7)
                     } else {
                         Image(systemName: "sparkles")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.system(.callout, weight: .semibold))
                     }
                 }
                 .foregroundColor(.white)
@@ -326,12 +326,12 @@ struct CompactToolbarView: View {
     private var profileIcon: some View {
         if let profile = selectedProfile {
             Image(systemName: profile.preset.icon)
-                .font(.system(size: 16))
+                .font(.system(.callout))
                 .foregroundColor(.keyboardKeyText)
                 .frame(width: 24, height: 32)
         } else {
             Image(systemName: "person.crop.rectangle")
-                .font(.system(size: 16))
+                .font(.system(.callout))
                 .foregroundColor(Color.keyboardKeyText.opacity(0.7))
                 .frame(width: 24, height: 32)
         }

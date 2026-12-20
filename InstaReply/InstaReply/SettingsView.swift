@@ -25,6 +25,8 @@ struct SettingsCard<Content: View>: View {
 
 // MARK: - Settings Row
 struct SettingsRow: View {
+    @ScaledMetric(relativeTo: .callout) private var badgeSize: CGFloat = 36
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let icon: String
     let iconColor: Color
     let title: String
@@ -47,37 +49,42 @@ struct SettingsRow: View {
     }
 
     private var rowContent: some View {
-        HStack(spacing: 14) {
+        // At accessibility sizes, stack the icon, text and accessory so the text keeps the full width.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 14))
+        return layout {
             ZStack {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(iconColor.opacity(0.15))
-                    .frame(width: 36, height: 36)
+                    .frame(width: badgeSize, height: badgeSize)
 
                 Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(.callout, weight: .semibold))
                     .foregroundColor(iconColor)
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(.callout, weight: .medium))
                     .foregroundColor(.primary)
 
                 if let subtitle = subtitle {
                     Text(subtitle)
-                        .font(.system(size: 13))
+                        .font(.system(.footnote))
                         .foregroundColor(.secondary)
-                        .lineLimit(1)
                 }
             }
 
-            Spacer()
+            if !dynamicTypeSize.isAccessibilitySize {
+                Spacer()
+            }
 
             if let trailing = trailing {
                 trailing
             } else if showsChevron || action != nil {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(.footnote, weight: .semibold))
                     .foregroundColor(Color(.secondaryLabel))
             }
         }
@@ -90,7 +97,7 @@ struct SettingsSectionHeader: View {
 
     var body: some View {
         Text(title.uppercased())
-            .font(.system(size: 12, weight: .semibold))
+            .font(.system(.caption, weight: .semibold))
             .foregroundColor(.secondary)
             .tracking(0.5)
             .padding(.horizontal, 4)
@@ -99,38 +106,44 @@ struct SettingsSectionHeader: View {
 
 // MARK: - Permission Banner
 struct PermissionBanner: View {
+    @ScaledMetric(relativeTo: .title3) private var badgeSize: CGFloat = 44
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let isEnabled: Bool
     let onTap: () -> Void
 
     var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 14) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 14))
+        return Button(action: onTap) {
+            layout {
                 ZStack {
                     Circle()
                         .fill(isEnabled ? Color.green.opacity(0.15) : Color.orange.opacity(0.15))
-                        .frame(width: 44, height: 44)
+                        .frame(width: badgeSize, height: badgeSize)
 
                     Image(systemName: isEnabled ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.system(.title3, weight: .semibold))
                         .foregroundColor(isEnabled ? .green : .orange)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(isEnabled ? "permissions.enabled".localized : "permissions.required".localized)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(.callout, weight: .semibold))
                         .foregroundColor(.primary)
 
                     Text(isEnabled ? "permissions.all_unlocked".localized : "permissions.enable_message".localized)
-                        .font(.system(size: 13))
+                        .font(.system(.footnote))
                         .foregroundColor(.secondary)
-                        .lineLimit(2)
                 }
 
-                Spacer()
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Spacer()
+                }
 
                 if !isEnabled {
                     Text("Fix")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(.subheadline, weight: .semibold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
@@ -138,6 +151,7 @@ struct PermissionBanner: View {
                         .clipShape(Capsule())
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -281,7 +295,7 @@ struct SettingsView: View {
     private func monetizationTrailing(for access: FreemiumAccessSnapshot) -> some View {
         if access.hasUnlockedUnlimited {
             Text("Unlocked")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(.caption, weight: .semibold))
                 .foregroundColor(.green)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
@@ -289,7 +303,7 @@ struct SettingsView: View {
                 .clipShape(Capsule())
         } else {
             Text("\(access.remainingFreeGenerations) left")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(.caption, weight: .semibold))
                 .foregroundColor(.brandPrimary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
@@ -379,7 +393,7 @@ struct SettingsView: View {
                             title: "legal.privacy_policy".localized,
                             trailing: AnyView(
                                 Image(systemName: "arrow.up.forward")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.system(.caption, weight: .semibold))
                                     .foregroundColor(Color(.tertiaryLabel))
                             )
                         )
@@ -397,7 +411,7 @@ struct SettingsView: View {
                             title: "legal.terms_of_service".localized,
                             trailing: AnyView(
                                 Image(systemName: "arrow.up.forward")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.system(.caption, weight: .semibold))
                                     .foregroundColor(Color(.tertiaryLabel))
                             )
                         )
@@ -415,10 +429,10 @@ struct SettingsView: View {
             HStack(spacing: 24) {
                 VStack(spacing: 4) {
                     Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
-                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .font(.system(.title3, design: .rounded, weight: .bold))
                         .foregroundColor(.primary)
                     Text("Version")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(.caption2, weight: .medium))
                         .foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity)
@@ -428,10 +442,10 @@ struct SettingsView: View {
 
                 VStack(spacing: 4) {
                     Text("\(storage.getUsageCount())")
-                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .font(.system(.title3, design: .rounded, weight: .bold))
                         .foregroundColor(.brandPrimary)
                     Text("Replies")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(.caption2, weight: .medium))
                         .foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity)
@@ -500,17 +514,17 @@ struct LanguagePickerSheet: View {
                     } label: {
                         HStack(spacing: 14) {
                             Text(language.flag)
-                                .font(.system(size: 28))
+                                .font(.system(.title))
 
                             Text(language.rawValue)
-                                .font(.system(size: 17, weight: .medium))
+                                .font(.system(.body, weight: .medium))
                                 .foregroundColor(.primary)
 
                             Spacer()
 
                             if selectedLanguage == language {
                                 Image(systemName: "checkmark")
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.system(.callout, weight: .semibold))
                                     .foregroundColor(.primary)
                             }
                         }

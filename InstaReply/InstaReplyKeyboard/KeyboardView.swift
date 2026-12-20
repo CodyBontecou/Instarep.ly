@@ -60,6 +60,8 @@ struct InstaReplyKeyboardView: View {
             .keyboardButtonStyle(builder: keyboardButtonStyle)
         }
         .background(Color.clear)
+        // The keyboard extension has a fixed height, so cap scaling to keep the toolbar and picker usable.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .overlay(keyboardOverlays)
         .task {
             await loadCachedProfiles()
@@ -287,4 +289,3 @@ struct InstaReplyKeyboardView: View {
         }
     }
 }
-

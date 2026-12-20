@@ -352,7 +352,7 @@ struct StatisticsCard: View {
                 Spacer()
 
                 Image(systemName: "apple.intelligence")
-                    .font(.system(size: 40))
+                    .font(.system(.largeTitle))
                     .foregroundColor(.brandLight.opacity(0.7))
             }
         }
@@ -370,6 +370,9 @@ struct DiscordInviteToast: View {
     let onDismiss: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var iconBadgeSize: CGFloat = 38
+    @ScaledMetric(relativeTo: .caption2) private var dismissSize: CGFloat = 28
 
     private var buttonBackground: Color {
         colorScheme == .dark ? .white : .brandPrimary
@@ -380,33 +383,35 @@ struct DiscordInviteToast: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        // At accessibility sizes the text takes the full width and the buttons wrap below it.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
             ZStack {
                 Circle()
                     .fill(Color.primary.opacity(colorScheme == .dark ? 0.14 : 0.08))
-                    .frame(width: 38, height: 38)
+                    .frame(width: iconBadgeSize, height: iconBadgeSize)
 
                 Image(systemName: "bubble.left.and.bubble.right.fill")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(.body, weight: .semibold))
                     .foregroundColor(.primary)
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Join instarep.ly on Discord")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(.subheadline, weight: .semibold))
                     .foregroundColor(.primary)
-                    .lineLimit(1)
 
                 Text("Reply tips, bugs, and feature ideas")
-                    .font(.system(size: 12))
+                    .font(.system(.caption))
                     .foregroundColor(.secondary)
-                    .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
             Button(action: onJoin) {
                 Text("JOIN")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .font(.system(.caption, design: .rounded, weight: .bold))
                     .tracking(0.7)
                     .foregroundColor(buttonForeground)
                     .padding(.horizontal, 12)
@@ -419,9 +424,9 @@ struct DiscordInviteToast: View {
 
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.system(.caption2, weight: .bold))
                     .foregroundColor(.secondary)
-                    .frame(width: 28, height: 28)
+                    .frame(width: dismissSize, height: dismissSize)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

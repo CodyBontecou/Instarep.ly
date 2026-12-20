@@ -90,7 +90,7 @@ struct ProfilesView: View {
     private var emptyStateView: some View {
         VStack(spacing: 20) {
             Image(systemName: "person.crop.rectangle.stack")
-                .font(.system(size: 60))
+                .font(.system(.largeTitle))
                 .foregroundColor(.secondary)
 
             Text("No Profiles Yet")

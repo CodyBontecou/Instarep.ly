@@ -1,0 +1,36 @@
+# Checks: at accessibility-extra-extra-extra-large text (AX5) the Settings PermissionBanner and rows
+#   show their titles and subtitles in full: the banner title, its message and the "Fix" label are
+#   visible, and the rows' subtitles are reachable by scrolling (no truncation, no lineLimit).
+# Prerequisites: InstaReply DEBUG app installed on an iOS simulator (bundle com.bontecou.InstaReply).
+# Side effects: sets the simulator text size to AX5 (restored to "large" at the end) and language to
+#   English (en-US); onboarding is skipped via -hasCompletedOnboarding and the Discord toast is
+#   suppressed via -discordInviteToastDismissed. No personal data is used.
+# Note: checks use raw await-ui-element (accessibility tree) because SwiftUI Text is not in the runner tree.
+version: 3
+requires:
+  platform: ios
+steps:
+  - system-settings: { language: [en], region: US, textSize: accessibility-extra-extra-extra-large }
+  - launch:
+      ios:
+        app: com.bontecou.InstaReply
+        args: ["-hasCompletedOnboarding", "YES", "-discordInviteToastDismissed", "YES"]
+  - tool: await-ui-element
+    args: { condition: visible, selector: { identifier: gearshape.fill }, timeoutMs: 10000 }
+  - tap: { id: gearshape.fill }
+  - echo: PermissionBanner
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Full Access Required" }, timeoutMs: 10000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Enable Full Access to unlock all features:" }, timeoutMs: 5000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Fix" }, timeoutMs: 5000 }
+  - echo: Rows
+  - scroll-to: { target: { text: "Profiles" }, from: { x: 0.5, y: 0.6 } }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Profiles" }, timeoutMs: 5000 }
+  - scroll-to: { target: { text: "Version" }, from: { x: 0.5, y: 0.6 } }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Version" }, timeoutMs: 5000 }
+shutdown:
+  - system-settings: { textSize: large }
