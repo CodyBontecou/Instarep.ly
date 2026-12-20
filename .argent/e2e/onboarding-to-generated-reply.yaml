@@ -27,6 +27,9 @@ steps:
   - tool: await-ui-element
     args: { condition: visible, selector: { text: "Generate Reply" }, timeoutMs: 10000 }
   - tap: { text: "Generate Reply" }
+  - await: { idle: true, stableFor: 300, timeout: 5000 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.62, toX: 0.5, toY: 0.25, durationMs: 400, momentum: false }
   - tool: await-ui-element
     args: { condition: visible, selector: { text: "Generated Reply:" }, timeoutMs: 10000 }
   - tool: await-ui-element
