@@ -17,10 +17,32 @@ struct InstaReplyApp: App {
     @StateObject private var localizationManager = LocalizationManager.shared
     @StateObject private var purchaseManager = PurchaseManager.shared
 
+    private static var showsKeyboardChromePreview: Bool {
+        #if DEBUG
+        return CommandLine.arguments.contains("-keyboardChromePreview")
+        #else
+        return false
+        #endif
+    }
+
+    init() {
+        #if DEBUG
+        // DEBUG-only: lets e2e tests start onboarding from the first page on every run.
+        if CommandLine.arguments.contains("-resetOnboarding") {
+            UserDefaults.standard.removeObject(forKey: "hasCompletedOnboarding")
+            UserDefaults.standard.removeObject(forKey: "onboardingCurrentPage")
+        }
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
-                if hasCompletedOnboarding {
+                if Self.showsKeyboardChromePreview {
+                    #if DEBUG
+                    KeyboardChromePreview()
+                    #endif
+                } else if hasCompletedOnboarding {
                     ContentView(
                         showSettingsFromDeepLink: $showSettingsFromDeepLink,
                         showCreateProfileFromDeepLink: $showCreateProfileFromDeepLink,

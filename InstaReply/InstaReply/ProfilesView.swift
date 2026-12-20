@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ProfilesView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var showCreateProfileOnAppear: Bool
     @Environment(\.dismiss) private var dismiss
     @State private var profiles: [UserProfile] = []
@@ -91,7 +92,7 @@ struct ProfilesView: View {
     private var emptyStateView: some View {
         VStack(spacing: 20) {
             Image(systemName: "person.crop.rectangle.stack")
-                .font(.system(size: 60))
+                .font(.system(.largeTitle))
                 .foregroundColor(.secondary)
 
             Text("No Profiles Yet")
@@ -139,7 +140,7 @@ struct ProfilesView: View {
                         .background(Color.red)
                         .cornerRadius(10)
                         .padding()
-                        .transition(.move(edge: .bottom))
+                        .motionTransition(.move(edge: .bottom), reduceMotion: reduceMotion)
                 }
             }
         }

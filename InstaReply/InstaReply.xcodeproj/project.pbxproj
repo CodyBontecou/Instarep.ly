@@ -42,6 +42,10 @@
 		LLMSERVICE2002020202 /* LLMService.swift in Sources */ = {isa = PBXBuildFile; fileRef = LLMSERVICE0101010101 /* LLMService.swift */; };
 		PROFSERVICE1001010101 /* ProfileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = PROFSERVICE0101010101 /* ProfileService.swift */; };
 		PROFSERVICE2002020202 /* ProfileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = PROFSERVICE0101010101 /* ProfileService.swift */; };
+		AA0000012F0000000000A001 /* ReduceMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000022F0000000000A002 /* ReduceMotion.swift */; };
+		AA0000032F0000000000A003 /* ReduceMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000022F0000000000A002 /* ReduceMotion.swift */; };
+		AA0000042F0000000000A004 /* KeyboardChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000052F0000000000A005 /* KeyboardChrome.swift */; };
+		AA0000062F0000000000A006 /* KeyboardChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000052F0000000000A005 /* KeyboardChrome.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -87,6 +91,8 @@
 		CF2888DAEB64006861B939A7 /* KeyboardPermissionsChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPermissionsChecker.swift; sourceTree = "<group>"; };
 		LLMSERVICE0101010101 /* LLMService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMService.swift; sourceTree = "<group>"; };
 		PROFSERVICE0101010101 /* ProfileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileService.swift; sourceTree = "<group>"; };
+		AA0000022F0000000000A002 /* ReduceMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReduceMotion.swift; sourceTree = "<group>"; };
+		AA0000052F0000000000A005 /* KeyboardChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardChrome.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -187,6 +193,8 @@
 				806F3F8D12784B71845C09FC /* Analytics */,
 				62055A632EB9509A00D0930B /* AppGroupStorage.swift */,
 				62055A6E2EB9509A00D0930B /* ColorExtensions.swift */,
+				AA0000022F0000000000A002 /* ReduceMotion.swift */,
+				AA0000052F0000000000A005 /* KeyboardChrome.swift */,
 				62055A642EB9509A00D0930B /* Models.swift */,
 				FREEMIUMFILE010101 /* FreemiumAccessManager.swift */,
 				636437616262306136376132343463336231356134633165 /* LocalizationManager.swift */,
@@ -354,6 +362,8 @@
 				FREEMIUMAPP01010101 /* FreemiumAccessManager.swift in Sources */,
 				306138636266353436636130343864343934616661663437 /* LocalizationManager.swift in Sources */,
 				62055A6D2EB9509A00D0930B /* ColorExtensions.swift in Sources */,
+				AA0000012F0000000000A001 /* ReduceMotion.swift in Sources */,
+				AA0000042F0000000000A004 /* KeyboardChrome.swift in Sources */,
 				DF9EDBE76F34DE431F1AAE21 /* KeyboardPermissionsChecker.swift in Sources */,
 				PROFSERVICE1001010101 /* ProfileService.swift in Sources */,
 				LLMSERVICE1001010101 /* LLMService.swift in Sources */,
@@ -376,6 +386,8 @@
 				6289A6722EC0B32F00DFE9D5 /* SkeletonView.swift in Sources */,
 				656363333564346163643061346336656133333033636134 /* LocalizationManager.swift in Sources */,
 				62055A6F2EB9509A00D0930B /* ColorExtensions.swift in Sources */,
+				AA0000032F0000000000A003 /* ReduceMotion.swift in Sources */,
+				AA0000062F0000000000A006 /* KeyboardChrome.swift in Sources */,
 				F944FA9F74A2BABD380443CB /* KeyboardPermissionsChecker.swift in Sources */,
 				PROFSERVICE2002020202 /* ProfileService.swift in Sources */,
 				LLMSERVICE2002020202 /* LLMService.swift in Sources */,
@@ -544,7 +556,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.3.0;
+				MARKETING_VERSION = 2.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bontecou.InstaReply;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -583,7 +595,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.3.0;
+				MARKETING_VERSION = 2.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bontecou.InstaReply;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -615,7 +627,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.3.0;
+				MARKETING_VERSION = 2.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bontecou.InstaReply.InstaReplyKeyboard;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -647,7 +659,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.3.0;
+				MARKETING_VERSION = 2.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bontecou.InstaReply.InstaReplyKeyboard;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
