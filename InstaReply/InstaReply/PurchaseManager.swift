@@ -74,12 +74,12 @@ actor StoreKitPurchaseStore: PurchaseStore {
     }
 
     func sync() async throws {
-        try await store.sync()
+        try await AppStore.sync()
     }
 
     func currentEntitlements() async -> [StoreEntitlementResult] {
         var results: [StoreEntitlementResult] = []
-        for result in await store.currentEntitlements() {
+        for await result in Transaction.currentEntitlements {
             results.append(Self.map(result))
         }
         return results
@@ -88,7 +88,7 @@ actor StoreKitPurchaseStore: PurchaseStore {
     nonisolated func updates() -> AsyncStream<StoreEntitlementResult> {
         AsyncStream { continuation in
             let task = Task {
-                for await result in store.updates() {
+                for await result in Transaction.updates {
                     continuation.yield(Self.map(result))
                 }
                 continuation.finish()
@@ -295,7 +295,7 @@ final class PurchaseManager: ObservableObject {
         defer { isRestoring = false }
 
         do {
-            try await AppStore.sync()
+            try await store.sync()
             logger.info("App Store purchase sync completed")
             await refreshPurchasedEntitlements()
 
@@ -327,7 +327,7 @@ final class PurchaseManager: ObservableObject {
     }
 
     func refreshPurchasedEntitlements() async {
-        for await result in Transaction.currentEntitlements {
+        for result in await store.currentEntitlements() {
             do {
                 let transaction = try checkVerified(result)
                 logger.info("Current entitlement verified for product: \(transaction.productID, privacy: .public)")
@@ -342,7 +342,7 @@ final class PurchaseManager: ObservableObject {
 
     private func listenForTransactions() -> Task<Void, Never> {
         Task { [weak self, store] in
-            for await result in Transaction.updates {
+            for await result in store.updates() {
                 guard let self else { return }
 
                 do {
