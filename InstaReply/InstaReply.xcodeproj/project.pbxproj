@@ -56,6 +56,13 @@
 			remoteGlobalIDString = 62055A532EB94F9E00D0930B;
 			remoteInfo = InstaReplyKeyboard;
 		};
+		AB0000072F0000000000B007 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 62055A3A2EB94F5700D0930B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 62055A412EB94F5700D0930B;
+			remoteInfo = InstaReply;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -93,6 +100,7 @@
 		PROFSERVICE0101010101 /* ProfileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileService.swift; sourceTree = "<group>"; };
 		AA0000022F0000000000A002 /* ReduceMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReduceMotion.swift; sourceTree = "<group>"; };
 		AA0000052F0000000000A005 /* KeyboardChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardChrome.swift; sourceTree = "<group>"; };
+		AB0000032F0000000000B003 /* InstaReplyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = InstaReplyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -129,6 +137,11 @@
 			path = InstaReplyKeyboard;
 			sourceTree = "<group>";
 		};
+		AB0000022F0000000000B002 /* InstaReplyTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = InstaReplyTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -150,6 +163,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AB0000052F0000000000B005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -159,6 +179,7 @@
 				6289A6712EC0B32F00DFE9D5 /* SkeletonView.swift */,
 				62055A442EB94F5700D0930B /* InstaReply */,
 				62055A552EB94F9E00D0930B /* InstaReplyKeyboard */,
+				AB0000022F0000000000B002 /* InstaReplyTests */,
 				62055A432EB94F5700D0930B /* Products */,
 				62055A662EB9509A00D0930B /* Shared */,
 				62276D772EBA60E600046A1C /* Frameworks */,
@@ -170,6 +191,7 @@
 			children = (
 				62055A422EB94F5700D0930B /* InstaReply.app */,
 				62055A542EB94F9E00D0930B /* InstaReplyKeyboard.appex */,
+				AB0000032F0000000000B003 /* InstaReplyTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -264,6 +286,29 @@
 			productReference = 62055A542EB94F9E00D0930B /* InstaReplyKeyboard.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		AB0000012F0000000000B001 /* InstaReplyTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AB0000092F0000000000B009 /* Build configuration list for PBXNativeTarget "InstaReplyTests" */;
+			buildPhases = (
+				AB0000042F0000000000B004 /* Sources */,
+				AB0000052F0000000000B005 /* Frameworks */,
+				AB0000062F0000000000B006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AB0000082F0000000000B008 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AB0000022F0000000000B002 /* InstaReplyTests */,
+			);
+			name = InstaReplyTests;
+			packageProductDependencies = (
+			);
+			productName = InstaReplyTests;
+			productReference = AB0000032F0000000000B003 /* InstaReplyTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -279,6 +324,10 @@
 					};
 					62055A532EB94F9E00D0930B = {
 						CreatedOnToolsVersion = 26.0.1;
+					};
+					AB0000012F0000000000B001 = {
+						CreatedOnToolsVersion = 26.0.1;
+						TestTargetID = 62055A412EB94F5700D0930B;
 					};
 				};
 			};
@@ -330,6 +379,7 @@
 			targets = (
 				62055A412EB94F5700D0930B /* InstaReply */,
 				62055A532EB94F9E00D0930B /* InstaReplyKeyboard */,
+				AB0000012F0000000000B001 /* InstaReplyTests */,
 			);
 		};
 /* End PBXProject section */
@@ -343,6 +393,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		62055A522EB94F9E00D0930B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AB0000062F0000000000B006 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -400,6 +457,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AB0000042F0000000000B004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -407,6 +471,11 @@
 			isa = PBXTargetDependency;
 			target = 62055A532EB94F9E00D0930B /* InstaReplyKeyboard */;
 			targetProxy = 62055A592EB94F9E00D0930B /* PBXContainerItemProxy */;
+		};
+		AB0000082F0000000000B008 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 62055A412EB94F5700D0930B /* InstaReply */;
+			targetProxy = AB0000072F0000000000B007 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -674,6 +743,46 @@
 			};
 			name = Release;
 		};
+		AB00000A2F0000000000B00A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 15;
+				DEVELOPMENT_TEAM = 67KC823C9A;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 2.3.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bontecou.InstaReply.InstaReplyTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/InstaReply.app/InstaReply";
+			};
+			name = Debug;
+		};
+		AB00000B2F0000000000B00B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 15;
+				DEVELOPMENT_TEAM = 67KC823C9A;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 2.3.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bontecou.InstaReply.InstaReplyTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/InstaReply.app/InstaReply";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -700,6 +809,15 @@
 			buildConfigurations = (
 				62055A5E2EB94F9E00D0930B /* Debug */,
 				62055A5F2EB94F9E00D0930B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AB0000092F0000000000B009 /* Build configuration list for PBXNativeTarget "InstaReplyTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB00000A2F0000000000B00A /* Debug */,
+				AB00000B2F0000000000B00B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

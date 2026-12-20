@@ -225,7 +225,7 @@ struct PaywallView: View {
 
     private var canPurchase: Bool {
         !purchaseManager.hasUnlockedUnlimited &&
-        purchaseManager.unlimitedProduct != nil &&
+        purchaseManager.unlimitedProductPrice != nil &&
         !purchaseManager.isPurchasing &&
         !purchaseManager.isLoadingProducts
     }
