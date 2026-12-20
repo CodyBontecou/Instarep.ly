@@ -30,17 +30,21 @@ struct OnboardingView: View {
 
                 TabView(selection: $currentPage) {
                     WelcomePage()
+                        .onboardingScrollable()
                         .tag(0)
 
                     SetupPage(onOpenSettings: {
                         analytics.trackOnboardingSettingsOpened(step: .keyboardSetup)
                     })
+                    .onboardingScrollable()
                     .tag(1)
 
                     FullAccessPage()
+                        .onboardingScrollable()
                         .tag(2)
 
                     GetStartedPage()
+                        .onboardingScrollable()
                         .tag(3)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
@@ -654,4 +658,26 @@ private extension View {
 #Preview {
     OnboardingView(hasCompletedOnboarding: .constant(false))
         .environmentObject(PurchaseManager.shared)
+}
+
+// MARK: - Scrollable pages
+
+private struct OnboardingScrollableModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        // Pages keep their centered layout at default sizes and scroll when larger
+        // Dynamic Type sizes make them taller than the screen.
+        GeometryReader { proxy in
+            ScrollView {
+                content
+                    .frame(minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+}
+
+extension View {
+    fileprivate func onboardingScrollable() -> some View {
+        modifier(OnboardingScrollableModifier())
+    }
 }

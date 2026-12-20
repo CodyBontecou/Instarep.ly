@@ -25,6 +25,7 @@ struct SettingsCard<Content: View>: View {
 
 // MARK: - Settings Row
 struct SettingsRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let icon: String
     let iconColor: Color
     let title: String
@@ -47,7 +48,11 @@ struct SettingsRow: View {
     }
 
     private var rowContent: some View {
-        HStack(spacing: 14) {
+        // At accessibility sizes, stack the icon, text and accessory so the text keeps the full width.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 14))
+        return layout {
             ZStack {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(iconColor.opacity(0.15))
@@ -67,11 +72,12 @@ struct SettingsRow: View {
                     Text(subtitle)
                         .font(.system(.footnote))
                         .foregroundColor(.secondary)
-                        .lineLimit(1)
                 }
             }
 
-            Spacer()
+            if !dynamicTypeSize.isAccessibilitySize {
+                Spacer()
+            }
 
             if let trailing = trailing {
                 trailing
@@ -99,12 +105,16 @@ struct SettingsSectionHeader: View {
 
 // MARK: - Permission Banner
 struct PermissionBanner: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let isEnabled: Bool
     let onTap: () -> Void
 
     var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 14) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 14))
+        return Button(action: onTap) {
+            layout {
                 ZStack {
                     Circle()
                         .fill(isEnabled ? Color.green.opacity(0.15) : Color.orange.opacity(0.15))
@@ -123,10 +133,11 @@ struct PermissionBanner: View {
                     Text(isEnabled ? "permissions.all_unlocked".localized : "permissions.enable_message".localized)
                         .font(.system(.footnote))
                         .foregroundColor(.secondary)
-                        .lineLimit(2)
                 }
 
-                Spacer()
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Spacer()
+                }
 
                 if !isEnabled {
                     Text("Fix")
@@ -138,6 +149,7 @@ struct PermissionBanner: View {
                         .clipShape(Capsule())
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
