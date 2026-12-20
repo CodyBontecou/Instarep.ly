@@ -27,6 +27,12 @@ class LLMService {
         storage = .shared
         access = FreemiumAccessManager.shared
         analytics = .shared
+        #if DEBUG
+        // e2e tests: the simulator has no Apple Intelligence model, so return a fixed sample reply.
+        if CommandLine.arguments.contains("-uiTestStubReplies") {
+            generator = { _, _, _ in "Thanks so much, that means a lot!" }
+        }
+        #endif
     }
 
     init(
