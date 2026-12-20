@@ -17,10 +17,22 @@ struct InstaReplyApp: App {
     @StateObject private var localizationManager = LocalizationManager.shared
     @StateObject private var purchaseManager = PurchaseManager.shared
 
+    private static var showsKeyboardChromePreview: Bool {
+        #if DEBUG
+        return CommandLine.arguments.contains("-keyboardChromePreview")
+        #else
+        return false
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
-                if hasCompletedOnboarding {
+                if Self.showsKeyboardChromePreview {
+                    #if DEBUG
+                    KeyboardChromePreview()
+                    #endif
+                } else if hasCompletedOnboarding {
                     ContentView(
                         showSettingsFromDeepLink: $showSettingsFromDeepLink,
                         showCreateProfileFromDeepLink: $showCreateProfileFromDeepLink,
