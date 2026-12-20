@@ -57,7 +57,7 @@ final class KeyboardSharedStateTests: XCTestCase {
         storage.saveActiveProfileId("abc")
         XCTAssertEqual(storage.getActiveProfileId(), "abc")
         storage.clearActiveProfileId()
-        XCTAssertNil(storage.getActiveProfileId())
+        XCTAssertEqual(storage.getActiveProfileId(), "NONE", "clearing stores the NONE sentinel LLMService checks for")
     }
 
     func testFullAccessStatusReachesPermissionsChecker() {
