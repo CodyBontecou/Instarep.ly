@@ -93,6 +93,8 @@ struct OnboardingView: View {
                     }
                     .foregroundStyle(OnboardingPalette.textSecondary)
                 }
+                .accessibilityLabel("Back")
+                .accessibilityHint("Goes to the previous onboarding step")
             } else {
                 Color.clear
                     .frame(width: 80, height: 1)
@@ -113,6 +115,8 @@ struct OnboardingView: View {
                     }
                 }
                 .buttonStyle(OnboardingPrimaryButtonStyle())
+                .accessibilityLabel("Next")
+                .accessibilityHint("Goes to the next onboarding step")
             } else {
                 Button {
                     analytics.trackOnboardingCompleted(
@@ -174,6 +178,7 @@ struct WelcomePage: View {
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 110, height: 110)
+                .accessibilityHidden(true)
                 .clipShape(RoundedRectangle(cornerRadius: 22))
                 .overlay {
                     RoundedRectangle(cornerRadius: 22)
@@ -251,6 +256,7 @@ struct SetupPage: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "gear")
+                        .accessibilityHidden(true)
                     Text("onboarding.setup.open_settings".localized)
                 }
                 .frame(maxWidth: .infinity)

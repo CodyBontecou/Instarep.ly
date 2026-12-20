@@ -47,6 +47,8 @@ struct ProfilesView: View {
                         .font(.title3)
                         .foregroundColor(.primary)
                 }
+                .accessibilityLabel("Create profile")
+                .accessibilityHint("Opens a form to create a new reply profile")
             }
         }
         .sheet(isPresented: $showingCreateProfile) {
@@ -322,6 +324,7 @@ struct ProfileRowView: View {
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .foregroundColor(.secondary)
+                    .accessibilityLabel("More actions for \(profile.name)")
             }
         }
         .padding(.vertical, 4)
@@ -329,6 +332,8 @@ struct ProfileRowView: View {
         .onTapGesture {
             onEdit()
         }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Double tap to edit this profile")
         .alert("Delete Profile", isPresented: $showingDeleteConfirmation) {
             Button("Cancel", role: .cancel) {}
             Button("Delete", role: .destructive) {
