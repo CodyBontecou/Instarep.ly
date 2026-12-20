@@ -1,0 +1,48 @@
+# Checks: with Reduce Motion on, the keyboard toasts and profile picker show and hide (fade only, no
+#   slide/scale), and the disabled generate button (brandMedium, white spinner) renders disabled in light
+#   and dark mode.
+# Prerequisites: InstaReply app (DEBUG build) installed on an iOS simulator (com.bontecou.InstaReply).
+# Side effects: turns Reduce Motion on and switches appearance to dark during the run; both are restored
+#   in shutdown. Keyboard chrome is hosted in-app through the DEBUG-only -keyboardChromePreview launch
+#   argument with sample profiles (no keyboard extension setup, no personal data).
+# Not covered: slide/scale motion and pixel contrast are not observable from the accessibility tree
+#   (white on brandMedium is 7.12:1 by calculation); the checks prove the code resolved Reduce Motion
+#   (marker reduce-motion-on) and that the views and disabled states appear and disappear correctly.
+version: 3
+requires:
+  platform: ios
+steps:
+  - system-settings: { reduceMotion: true, appearance: light }
+  - launch:
+      ios:
+        app: com.bontecou.InstaReply
+        args: ["-keyboardChromePreview"]
+  - tool: await-ui-element
+    args: { condition: visible, selector: { identifier: "reduce-motion-on" }, timeoutMs: 10000 }
+  - tap: { text: { equals: "Show success toast" } }
+  - await: { visible: { text: "Reply inserted!" }, timeout: 3000 }
+  - tap: { text: { equals: "Hide success toast" } }
+  - await: { hidden: { text: "Reply inserted!" }, timeout: 3000 }
+  - tap: { text: { equals: "Show error toast" } }
+  - await: { visible: { text: "Sample error" }, timeout: 3000 }
+  - tap: { text: { equals: "Hide error toast" } }
+  - await: { hidden: { text: "Sample error" }, timeout: 3000 }
+  - tap: { text: { equals: "Choose profile" } }
+  - await: { visible: { text: "Sample Work" }, timeout: 3000 }
+  - tap: { text: "Sample Work" }
+  - await: { hidden: { text: "Sample Friends" }, timeout: 3000 }
+  - assert: { visible: { text: { equals: "Generate reply" }, disabled: false } }
+  - tap: { text: { equals: "Toggle generating" } }
+  - await: { visible: { text: { equals: "Generating reply" }, disabled: true }, timeout: 3000 }
+  - system-settings: { appearance: dark }
+  - launch:
+      ios:
+        app: com.bontecou.InstaReply
+        args: ["-keyboardChromePreview"]
+  - tool: await-ui-element
+    args: { condition: visible, selector: { identifier: "reduce-motion-on" }, timeoutMs: 10000 }
+  - tap: { text: { equals: "Toggle generating" } }
+  - await: { visible: { text: { equals: "Generating reply" }, disabled: true }, timeout: 3000 }
+  - assert: { visible: { text: { equals: "Choose profile" } } }
+shutdown:
+  - system-settings: { reduceMotion: false, appearance: light }

@@ -1,0 +1,34 @@
+# Checks: with Reduce Motion on, the onboarding welcome page does not pulse the logo, shows static
+#   signal bars, and NEXT changes page (reaching the setup page).
+# Prerequisites: InstaReply app (DEBUG build) installed on an iOS simulator (com.bontecou.InstaReply).
+# Side effects: turns Reduce Motion on for the simulator during the run and restores it off in shutdown.
+#   Onboarding is forced to page 0 with -hasCompletedOnboarding NO -onboardingCurrentPage 0, so no earlier
+#   state is needed. No personal data.
+# Not covered: animation curves are not observable from the accessibility tree; DEBUG-only marker elements
+#   report the state the code resolved (logo pulsing vs static, bars static vs animated).
+version: 3
+requires:
+  platform: ios
+steps:
+  - system-settings: { reduceMotion: true }
+  - launch:
+      ios:
+        app: com.bontecou.InstaReply
+        args: ["-hasCompletedOnboarding", "NO", "-onboardingCurrentPage", "0"]
+  - tool: await-ui-element
+    args: { condition: visible, selector: { identifier: "reduce-motion-on" }, timeoutMs: 10000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { identifier: "signal-bars-static" }, timeoutMs: 5000 }
+  - wait: 2500
+  - tool: await-ui-element
+    args: { condition: visible, selector: { identifier: "onboarding-logo-static" }, timeoutMs: 3000 }
+  - tool: await-ui-element
+    args: { condition: hidden, selector: { identifier: "onboarding-logo-pulsing" }, timeoutMs: 3000 }
+  - tool: await-ui-element
+    args: { condition: hidden, selector: { identifier: "signal-bars-animated" }, timeoutMs: 3000 }
+  - tap: { text: NEXT }
+  - await: { visible: { text: "STEP 01" }, timeout: 5000 }
+  - await: { idle: true, stableFor: 300, timeout: 5000 }
+  - assert: { visible: { text: "STEP 01" } }
+shutdown:
+  - system-settings: { reduceMotion: false }

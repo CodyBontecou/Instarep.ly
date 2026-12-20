@@ -170,6 +170,17 @@ struct WelcomePage: View {
 
     var body: some View {
         VStack(spacing: 32) {
+            #if DEBUG
+            // Test hooks: report the motion state the code actually resolved.
+            Color.clear
+                .frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityIdentifier(reduceMotion ? "reduce-motion-on" : "reduce-motion-off")
+            Color.clear
+                .frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityIdentifier(isLogoAnimating ? "onboarding-logo-pulsing" : "onboarding-logo-static")
+            #endif
             Spacer()
 
             Image("AppLogo")
@@ -537,6 +548,10 @@ private struct OnboardingSignalLine: View {
                     .frame(width: 4, height: CGFloat(20 - index * 3))
             }
         }
+        #if DEBUG
+        .accessibilityElement()
+        .accessibilityIdentifier(reduceMotion ? "signal-bars-static" : "signal-bars-animated")
+        #endif
         .onAppear {
             // Static, fully lit signal bars when Reduce Motion is on.
             guard !reduceMotion else {
