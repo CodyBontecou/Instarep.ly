@@ -26,6 +26,11 @@ struct InstaReplyApp: App {
            !CommandLine.arguments.contains("-hasCompletedOnboarding") {
             UserDefaults.standard.set(false, forKey: "hasCompletedOnboarding")
         }
+        // DEBUG-only: lets e2e tests start onboarding from the first page on every run.
+        if CommandLine.arguments.contains("-resetOnboarding") {
+            UserDefaults.standard.removeObject(forKey: "hasCompletedOnboarding")
+            UserDefaults.standard.removeObject(forKey: "onboardingCurrentPage")
+        }
         #endif
     }
 
@@ -34,16 +39,6 @@ struct InstaReplyApp: App {
         return CommandLine.arguments.contains("-keyboardChromePreview")
         #else
         return false
-        #endif
-    }
-
-    init() {
-        #if DEBUG
-        // DEBUG-only: lets e2e tests start onboarding from the first page on every run.
-        if CommandLine.arguments.contains("-resetOnboarding") {
-            UserDefaults.standard.removeObject(forKey: "hasCompletedOnboarding")
-            UserDefaults.standard.removeObject(forKey: "onboardingCurrentPage")
-        }
         #endif
     }
 
