@@ -1,0 +1,50 @@
+# Checks: at accessibility-extra-extra-extra-large text (AX5) the main screen's statistics card and
+#   Discord invite toast (title, subtitle, JOIN and dismiss controls) are fully visible, and the
+#   Paywall's headline and fine print can be reached by scrolling.
+# Prerequisites: InstaReply DEBUG app installed on an iOS simulator (bundle com.bontecou.InstaReply).
+# Side effects: sets the simulator text size to AX5 (restored to "large" at the end) and language to
+#   English (en-US); onboarding is skipped via -hasCompletedOnboarding and the Discord toast is
+#   forced to show via -discordInviteToastDismissed NO. No personal data is used.
+# Note: checks use raw await-ui-element (accessibility tree) because SwiftUI Text is not in the runner tree.
+version: 3
+requires:
+  platform: ios
+steps:
+  - system-settings: { language: [en], region: US, textSize: accessibility-extra-extra-extra-large }
+  - launch:
+      ios:
+        app: com.bontecou.InstaReply
+        args: ["-hasCompletedOnboarding", "YES", "-discordInviteToastDismissed", "NO"]
+  - echo: Statistics card
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "On-device AI" }, timeoutMs: 10000 }
+  - scroll-to: { target: { text: "Replies generated locally" }, from: { x: 0.5, y: 0.5 } }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Replies generated locally" }, timeoutMs: 5000 }
+  - echo: Discord toast
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Join instarep.ly on Discord" }, timeoutMs: 15000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Reply tips, bugs, and feature ideas" }, timeoutMs: 5000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "JOIN" }, timeoutMs: 5000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Dismiss Discord invite" }, timeoutMs: 5000 }
+  - tap: { text: "Dismiss Discord invite" }
+  - tool: await-ui-element
+    args: { condition: hidden, selector: { text: "Join instarep.ly on Discord" }, timeoutMs: 5000 }
+  - echo: Paywall
+  - tap: { id: gearshape.fill }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Full Access Required" }, timeoutMs: 10000 }
+  - scroll-to: { target: { text: "20 Free Replies" }, from: { x: 0.5, y: 0.6 } }
+  - tap: { text: "20 Free Replies" }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Unlock unlimited replies forever" }, timeoutMs: 10000 }
+  - scroll-to: { target: { text: "Uses the App Store's secure purchase system." }, from: { x: 0.5, y: 0.6 } }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Uses the App Store's secure purchase system." }, timeoutMs: 5000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Done" }, timeoutMs: 5000 }
+shutdown:
+  - system-settings: { textSize: large }

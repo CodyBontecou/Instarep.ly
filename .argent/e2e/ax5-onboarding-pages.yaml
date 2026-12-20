@@ -1,0 +1,70 @@
+# Checks: at accessibility-extra-extra-extra-large text (AX5) every onboarding page (Welcome, Setup,
+#   Full Access, Get Started) scrolls so its last text can be reached, and the BACK/NEXT buttons
+#   stay visible; at the default "large" size the Welcome page shows its title, subtitle and NEXT.
+# Prerequisites: InstaReply DEBUG app installed on an iOS simulator (bundle com.bontecou.InstaReply).
+# Side effects: sets the simulator text size (AX5, then "large" again at the end) and language to
+#   English (en-US). Starts onboarding from page 1 every run via the DEBUG-only -resetOnboarding
+#   launch argument. No personal data is used.
+# Note: checks use raw await-ui-element (accessibility tree) because SwiftUI Text is not in the runner tree.
+version: 3
+requires:
+  platform: ios
+steps:
+  - system-settings: { language: [en], region: US, textSize: large }
+  - launch:
+      ios:
+        app: com.bontecou.InstaReply
+        args: ["-resetOnboarding"]
+  - echo: Default size, Welcome page
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Welcome to InstaReply" }, timeoutMs: 10000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Generate AI-powered replies to your social media comments in seconds." }, timeoutMs: 5000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "NEXT" }, timeoutMs: 5000 }
+  - system-settings: { textSize: accessibility-extra-extra-extra-large }
+  - launch:
+      ios:
+        app: com.bontecou.InstaReply
+        args: ["-resetOnboarding"]
+  - echo: AX5 Welcome page
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Welcome to InstaReply" }, timeoutMs: 10000 }
+  - scroll-to: { target: { text: "Generate AI-powered replies to your social media comments in seconds." }, from: { x: 0.5, y: 0.5 } }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Generate AI-powered replies to your social media comments in seconds." }, timeoutMs: 5000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "NEXT" }, timeoutMs: 5000 }
+  - tap: { text: "NEXT" }
+  - echo: AX5 Setup page
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Quick Setup" }, timeoutMs: 10000 }
+  - scroll-to: { target: { text: "Open Settings" }, from: { x: 0.5, y: 0.5 } }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Open Settings" }, timeoutMs: 5000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "BACK" }, timeoutMs: 5000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "NEXT" }, timeoutMs: 5000 }
+  - tap: { text: "NEXT" }
+  - echo: AX5 Full Access page
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Enable Full Access" }, timeoutMs: 10000 }
+  - scroll-to: { target: { text: "Your data is never shared or sold" }, from: { x: 0.5, y: 0.5 } }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Your data is never shared or sold" }, timeoutMs: 5000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "NEXT" }, timeoutMs: 5000 }
+  - tap: { text: "NEXT" }
+  - echo: AX5 Get Started page
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "You're All Set!" }, timeoutMs: 10000 }
+  - scroll-to: { target: { text: "We only process comments to generate replies." }, from: { x: 0.5, y: 0.5 } }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "We only process comments to generate replies." }, timeoutMs: 5000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Get Started" }, timeoutMs: 5000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "BACK" }, timeoutMs: 5000 }
+shutdown:
+  - system-settings: { textSize: large }

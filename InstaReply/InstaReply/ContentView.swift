@@ -370,6 +370,9 @@ struct DiscordInviteToast: View {
     let onDismiss: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var iconBadgeSize: CGFloat = 38
+    @ScaledMetric(relativeTo: .caption2) private var dismissSize: CGFloat = 28
 
     private var buttonBackground: Color {
         colorScheme == .dark ? .white : .brandPrimary
@@ -380,11 +383,15 @@ struct DiscordInviteToast: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        // At accessibility sizes the text takes the full width and the buttons wrap below it.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
             ZStack {
                 Circle()
                     .fill(Color.primary.opacity(colorScheme == .dark ? 0.14 : 0.08))
-                    .frame(width: 38, height: 38)
+                    .frame(width: iconBadgeSize, height: iconBadgeSize)
 
                 Image(systemName: "bubble.left.and.bubble.right.fill")
                     .font(.system(.body, weight: .semibold))
@@ -395,12 +402,10 @@ struct DiscordInviteToast: View {
                 Text("Join instarep.ly on Discord")
                     .font(.system(.subheadline, weight: .semibold))
                     .foregroundColor(.primary)
-                    .lineLimit(1)
 
                 Text("Reply tips, bugs, and feature ideas")
                     .font(.system(.caption))
                     .foregroundColor(.secondary)
-                    .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -421,7 +426,7 @@ struct DiscordInviteToast: View {
                 Image(systemName: "xmark")
                     .font(.system(.caption2, weight: .bold))
                     .foregroundColor(.secondary)
-                    .frame(width: 28, height: 28)
+                    .frame(width: dismissSize, height: dismissSize)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

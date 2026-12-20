@@ -25,6 +25,7 @@ struct SettingsCard<Content: View>: View {
 
 // MARK: - Settings Row
 struct SettingsRow: View {
+    @ScaledMetric(relativeTo: .callout) private var badgeSize: CGFloat = 36
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let icon: String
     let iconColor: Color
@@ -56,7 +57,7 @@ struct SettingsRow: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(iconColor.opacity(0.15))
-                    .frame(width: 36, height: 36)
+                    .frame(width: badgeSize, height: badgeSize)
 
                 Image(systemName: icon)
                     .font(.system(.callout, weight: .semibold))
@@ -105,6 +106,7 @@ struct SettingsSectionHeader: View {
 
 // MARK: - Permission Banner
 struct PermissionBanner: View {
+    @ScaledMetric(relativeTo: .title3) private var badgeSize: CGFloat = 44
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let isEnabled: Bool
     let onTap: () -> Void
@@ -118,7 +120,7 @@ struct PermissionBanner: View {
                 ZStack {
                     Circle()
                         .fill(isEnabled ? Color.green.opacity(0.15) : Color.orange.opacity(0.15))
-                        .frame(width: 44, height: 44)
+                        .frame(width: badgeSize, height: badgeSize)
 
                     Image(systemName: isEnabled ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
                         .font(.system(.title3, weight: .semibold))

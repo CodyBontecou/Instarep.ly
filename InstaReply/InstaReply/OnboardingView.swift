@@ -288,6 +288,7 @@ struct SetupPage: View {
 
 // MARK: - Setup Step
 struct SetupStep: View {
+    @ScaledMetric(relativeTo: .subheadline) private var badgeSize: CGFloat = 28
     let number: String
     let text: String
 
@@ -296,7 +297,7 @@ struct SetupStep: View {
             Text(number)
                 .font(.onboardingCaption)
                 .foregroundStyle(OnboardingPalette.black)
-                .frame(width: 28, height: 28)
+                .frame(width: badgeSize, height: badgeSize)
                 .background(OnboardingPalette.accent)
                 .clipShape(Circle())
 
@@ -346,6 +347,7 @@ struct FullAccessPage: View {
 
 // MARK: - Feature Row
 struct OnboardingFeatureRow: View {
+    @ScaledMetric(relativeTo: .subheadline) private var badgeSize: CGFloat = 28
     let icon: String
     let text: String
 
@@ -354,7 +356,7 @@ struct OnboardingFeatureRow: View {
             Image(systemName: icon)
                 .font(.system(.subheadline, weight: .medium))
                 .foregroundStyle(OnboardingPalette.black)
-                .frame(width: 28, height: 28)
+                .frame(width: badgeSize, height: badgeSize)
                 .background(OnboardingPalette.accent)
                 .clipShape(RoundedRectangle(cornerRadius: 2))
 
@@ -386,6 +388,7 @@ private struct PrivacyBullet: View {
 
 // MARK: - Info Row
 struct InfoRow: View {
+    @ScaledMetric(relativeTo: .subheadline) private var badgeSize: CGFloat = 28
     let icon: String
     let title: String
     let description: String
@@ -395,7 +398,7 @@ struct InfoRow: View {
             Image(systemName: icon)
                 .font(.system(.subheadline, weight: .medium))
                 .foregroundStyle(OnboardingPalette.black)
-                .frame(width: 28, height: 28)
+                .frame(width: badgeSize, height: badgeSize)
                 .background(OnboardingPalette.accent)
                 .clipShape(RoundedRectangle(cornerRadius: 2))
 

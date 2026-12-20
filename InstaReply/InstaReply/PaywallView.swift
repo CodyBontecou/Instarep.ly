@@ -240,6 +240,7 @@ struct PaywallView: View {
 }
 
 private struct PaywallBenefitRow: View {
+    @ScaledMetric(relativeTo: .callout) private var badgeSize: CGFloat = 30
     let icon: String
     let title: String
     let subtitle: String
@@ -249,7 +250,7 @@ private struct PaywallBenefitRow: View {
             Image(systemName: icon)
                 .font(.system(.callout, weight: .semibold))
                 .foregroundStyle(Color.brandPrimary)
-                .frame(width: 30, height: 30)
+                .frame(width: badgeSize, height: badgeSize)
                 .background(Color.brandPrimary.opacity(0.12))
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
 
