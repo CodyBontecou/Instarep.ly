@@ -11,6 +11,15 @@
 .env.production.local
 **/.env
 **/.env.local
+.env.*
+**/.env.*
+!.env.example
+!**/.env.example
+.envrc
+**/.envrc
+.dev.vars
+**/.dev.vars
+*.xcconfig.local
 
 # API Keys and credentials
 **/APIKeys.plist
