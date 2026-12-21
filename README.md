@@ -175,6 +175,17 @@ Instarep.ly relies on a small set of iOS capabilities:
 - **StoreKit** — loads, purchases, verifies, restores, and applies the one-time unlimited unlock.
 - **Apple Intelligence / FoundationModels** — generates replies locally on supported iOS 26+ devices.
 
+## Secrets & Local Environment
+
+No secrets are stored in this repo, the Xcode project, or the schemes. The Xcode project has no Run Script phases or scheme environment variables that read `.env*` files, so nothing from them is embedded in build products.
+
+- Keep any local secrets (for example a `.env.local`, `.dev.vars`, or `.envrc`) out of git. They are covered by `.gitignore`; only `.env.example` files with placeholder values may be committed. Verify with `git check-ignore -v .env.local`.
+- Don't `export` secrets in `~/.zshrc`, `~/.zprofile` or similar. Xcode, and anything launched from it, can inherit them. Load them for a single command instead, e.g. `env $(cat .env.local | xargs) ./script`, or use your password manager's CLI.
+- The app needs no secret to build or run. StoreKit receipts are validated on device, so no `APPLE_SHARED_SECRET` is required, and a `VERCEL_OIDC_TOKEN` is not used (there is no Vercel deployment). Delete these from `.env.local` if present.
+- The analytics worker (`worker/onboarding-analytics`) takes its secrets from `wrangler secret put`, or from a git-ignored `.dev.vars` for local dev.
+- CI and release workflows read credentials only from GitHub Actions secrets (`${{ secrets.* }}`) and the built-in `github.token`; the only other values in them are non-secret IDs and URLs (`vars.*`, app/channel IDs). Nothing is checked in.
+- The 2026-05-09 audit could not tell whether `APPLE_SHARED_SECRET` or `VERCEL_OIDC_TOKEN` were ever shared outside the owner's machine. If they were, the owner should rotate them (App Store Connect shared secret, Vercel token). **No rotation is recorded**; none has been done as part of this change. Note any rotation in the issue or PR.
+
 ## Privacy
 
 Instarep.ly is designed as a local-only reply assistant:
