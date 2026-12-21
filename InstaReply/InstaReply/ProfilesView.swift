@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ProfilesView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var showCreateProfileOnAppear: Bool
     @Environment(\.dismiss) private var dismiss
     @State private var profiles: [UserProfile] = []
@@ -47,6 +48,8 @@ struct ProfilesView: View {
                         .font(.title3)
                         .foregroundColor(.primary)
                 }
+                .accessibilityLabel("Create profile")
+                .accessibilityHint("Opens a form to create a new reply profile")
             }
         }
         .sheet(isPresented: $showingCreateProfile) {
@@ -89,7 +92,7 @@ struct ProfilesView: View {
     private var emptyStateView: some View {
         VStack(spacing: 20) {
             Image(systemName: "person.crop.rectangle.stack")
-                .font(.system(size: 60))
+                .font(.system(.largeTitle))
                 .foregroundColor(.secondary)
 
             Text("No Profiles Yet")
@@ -137,7 +140,7 @@ struct ProfilesView: View {
                         .background(Color.red)
                         .cornerRadius(10)
                         .padding()
-                        .transition(.move(edge: .bottom))
+                        .motionTransition(.move(edge: .bottom), reduceMotion: reduceMotion)
                 }
             }
         }
@@ -322,6 +325,7 @@ struct ProfileRowView: View {
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .foregroundColor(.secondary)
+                    .accessibilityLabel("More actions for \(profile.name)")
             }
         }
         .padding(.vertical, 4)
@@ -329,6 +333,8 @@ struct ProfileRowView: View {
         .onTapGesture {
             onEdit()
         }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Double tap to edit this profile")
         .alert("Delete Profile", isPresented: $showingDeleteConfirmation) {
             Button("Cancel", role: .cancel) {}
             Button("Delete", role: .destructive) {

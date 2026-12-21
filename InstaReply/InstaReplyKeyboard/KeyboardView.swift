@@ -12,12 +12,6 @@ import KeyboardKit
 
 private let logger = Logger(subsystem: "com.isotech.InstaReply.keyboard", category: "Keyboard")
 
-// MARK: - Haptic Feedback Helper
-
-private func triggerHaptic(style: UIImpactFeedbackGenerator.FeedbackStyle = .light) {
-    let generator = UIImpactFeedbackGenerator(style: style)
-    generator.impactOccurred()
-}
 
 struct InstaReplyKeyboardView: View {
     let controller: KeyboardInputViewController
@@ -36,6 +30,7 @@ struct InstaReplyKeyboardView: View {
     @State private var isFetchingProfiles = false
 
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let storage = AppGroupStorage.shared
     private let llmService = LLMService.shared
@@ -65,6 +60,8 @@ struct InstaReplyKeyboardView: View {
             .keyboardButtonStyle(builder: keyboardButtonStyle)
         }
         .background(Color.clear)
+        // The keyboard extension has a fixed height, so cap scaling to keep the toolbar and picker usable.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .overlay(keyboardOverlays)
         .task {
             await loadCachedProfiles()
@@ -72,46 +69,22 @@ struct InstaReplyKeyboardView: View {
         }
     }
 
-    @ViewBuilder
     private var keyboardOverlays: some View {
-        Group {
-            if showSuccess {
-                KeyboardToast(
-                    systemImage: "checkmark.circle.fill",
-                    message: "Reply inserted!",
-                    backgroundColor: .green
-                )
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+        KeyboardOverlays(
+            showSuccess: showSuccess,
+            errorMessage: errorMessage,
+            profiles: profiles,
+            selectedProfile: selectedProfile,
+            showProfilePicker: $showProfilePicker,
+            onProfileSelected: { profile in
+                selectProfile(profile)
+            },
+            onManageProfiles: {
+                if let url = URL(string: "instarep://settings/profiles") {
+                    openURL(url)
+                }
             }
-
-            if let error = errorMessage {
-                KeyboardToast(
-                    systemImage: "exclamationmark.triangle.fill",
-                    message: error,
-                    backgroundColor: .red
-                )
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-
-            if showProfilePicker {
-                ProfilePickerView(
-                    profiles: profiles,
-                    selectedProfile: selectedProfile,
-                    showPicker: $showProfilePicker,
-                    onProfileSelected: { profile in
-                        selectProfile(profile)
-                    },
-                    onManageProfiles: {
-                        if let url = URL(string: "instarep://settings/profiles") {
-                            openURL(url)
-                        }
-                    }
-                )
-            }
-        }
-        .animation(.spring(response: 0.3), value: showSuccess)
-        .animation(.spring(response: 0.3), value: errorMessage)
-        .animation(.easeInOut(duration: 0.2), value: showProfilePicker)
+        )
     }
 
     private func keyboardButtonStyle(_ params: Keyboard.ButtonStyleBuilderParams) -> Keyboard.ButtonStyle {
@@ -311,350 +284,8 @@ struct InstaReplyKeyboardView: View {
             logger.info("Cleared profile selection")
         }
 
-        withAnimation(.easeInOut(duration: 0.2)) {
+        withMotionAnimation(.easeInOut(duration: 0.2), reduceMotion: reduceMotion) {
             showProfilePicker = false
         }
     }
-}
-
-// MARK: - Toast
-
-private struct KeyboardToast: View {
-    let systemImage: String
-    let message: String
-    let backgroundColor: Color
-
-    var body: some View {
-        VStack {
-            Spacer()
-            HStack(alignment: .top, spacing: 8) {
-                Image(systemName: systemImage)
-                    .foregroundColor(.white)
-                    .font(.caption)
-                Text(message)
-                    .font(.caption)
-                    .foregroundColor(.white)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.vertical, 10)
-            .padding(.horizontal, 16)
-            .background(backgroundColor.opacity(0.95))
-            .cornerRadius(20)
-            .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
-            .padding(.bottom, 16)
-            .padding(.horizontal, 16)
-        }
-    }
-}
-
-// MARK: - Profile Picker View
-
-struct ProfilePickerView: View {
-    let profiles: [UserProfile]
-    let selectedProfile: UserProfile?
-    @Binding var showPicker: Bool
-    let onProfileSelected: (UserProfile?) -> Void
-    let onManageProfiles: () -> Void
-
-    var body: some View {
-        ZStack {
-            Color.black.opacity(0.25)
-                .ignoresSafeArea()
-                .onTapGesture {
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        showPicker = false
-                    }
-                }
-
-            VStack(spacing: 0) {
-                VStack(spacing: 0) {
-                    NoProfilePickerRowView(
-                        isSelected: selectedProfile == nil,
-                        onTap: {
-                            onProfileSelected(nil)
-                        }
-                    )
-
-                    if !profiles.isEmpty {
-                        Divider()
-                            .padding(.horizontal, 12)
-                    }
-
-                    if profiles.isEmpty {
-                        HStack {
-                            Text("No profiles available")
-                                .font(.system(size: 14))
-                                .foregroundColor(.secondary)
-                            Spacer()
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
-                    } else {
-                        ForEach(profiles) { profile in
-                            ProfilePickerRowView(
-                                profile: profile,
-                                isSelected: profile.id == selectedProfile?.id,
-                                onTap: {
-                                    onProfileSelected(profile)
-                                }
-                            )
-
-                            if profile.id != profiles.last?.id {
-                                Divider()
-                                    .padding(.horizontal, 12)
-                            }
-                        }
-                    }
-
-                    Divider()
-                        .padding(.top, 4)
-
-                    Button(action: {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            showPicker = false
-                        }
-                        onManageProfiles()
-                    }) {
-                        HStack {
-                            Image(systemName: "gearshape")
-                                .font(.system(size: 14))
-                            Text("Manage Profiles")
-                                .font(.system(size: 14, weight: .medium))
-                            Spacer()
-                            Image(systemName: "arrow.up.forward")
-                                .font(.system(size: 12))
-                                .foregroundColor(.secondary)
-                        }
-                        .foregroundColor(.primary)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
-                    }
-                }
-                .background(Color.keyboardLetterKey)
-                .cornerRadius(12)
-                .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
-                .padding(.horizontal, 12)
-                .padding(.top, 8)
-
-                Spacer()
-            }
-        }
-        .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .top)))
-    }
-}
-
-struct NoProfilePickerRowView: View {
-    let isSelected: Bool
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 10) {
-                Image(systemName: "person.crop.rectangle")
-                    .font(.system(size: 14))
-                    .foregroundColor(.keyboardKeyText)
-                    .frame(width: 28, height: 28)
-                    .background(Color(.systemGray5))
-                    .clipShape(Circle())
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("No Profile")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundColor(.primary)
-                    Text("Use general reply settings")
-                        .font(.system(size: 12))
-                        .foregroundColor(.secondary)
-                }
-
-                Spacer()
-
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.brandPrimary)
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-struct ProfilePickerRowView: View {
-    let profile: UserProfile
-    let isSelected: Bool
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 10) {
-                Image(systemName: profile.preset.icon)
-                    .font(.system(size: 14))
-                    .foregroundColor(.white)
-                    .frame(width: 28, height: 28)
-                    .background(
-                        LinearGradient(
-                            colors: [Color.brandPrimary, Color.brandMedium],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .clipShape(Circle())
-
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(profile.name)
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(.primary)
-
-                        if profile.isDefault {
-                            Text("Default")
-                                .font(.system(size: 10, weight: .medium))
-                                .foregroundColor(.secondary)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(Color(.systemGray5))
-                                .cornerRadius(4)
-                        }
-                    }
-
-                    Text(profile.preset.rawValue.capitalized)
-                        .font(.system(size: 12))
-                        .foregroundColor(.secondary)
-                }
-
-                Spacer()
-
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.brandPrimary)
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-// MARK: - Compact Toolbar
-
-struct CompactToolbarView: View {
-    let selectedProfile: UserProfile?
-    let profiles: [UserProfile]
-    let isLoadingProfiles: Bool
-    @Binding var isGenerating: Bool
-    @Binding var showProfilePicker: Bool
-    let onGenerateTap: () -> Void
-
-    var body: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 2) {
-                Button(action: toggleProfilePicker) {
-                    HStack(spacing: 6) {
-                        profileIcon
-
-                        if isLoadingProfiles && profiles.isEmpty {
-                            ProgressView()
-                                .scaleEffect(0.7)
-                            Text("Loading")
-                                .font(.system(size: 15, weight: .regular))
-                                .foregroundColor(.secondary)
-                                .lineLimit(1)
-                        } else {
-                            Text(selectedProfile?.name ?? "No Profile")
-                                .font(.system(size: 15, weight: .regular))
-                                .foregroundColor(.secondary)
-                                .lineLimit(1)
-                                .truncationMode(.tail)
-                                .frame(maxWidth: 84, alignment: .leading)
-                        }
-                    }
-                    .padding(.leading, 6)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-
-                Button(action: toggleProfilePicker) {
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundColor(Color.keyboardKeyText.opacity(0.55))
-                        .frame(width: 24, height: 32)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Choose profile")
-                .buttonStyle(.plain)
-            }
-
-            Spacer()
-
-            Button(action: onGenerateTap) {
-                Group {
-                    if isGenerating {
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                            .scaleEffect(0.7)
-                    } else {
-                        Image(systemName: "sparkles")
-                            .font(.system(size: 16, weight: .semibold))
-                    }
-                }
-                .foregroundColor(.white)
-                .frame(width: 36, height: 36)
-                .background(isGenerating ? Color.gray : Color.brandPrimary)
-                .clipShape(Circle())
-            }
-            .accessibilityLabel(isGenerating ? "Generating reply" : "Generate reply")
-            .disabled(isGenerating)
-            .buttonStyle(.plain)
-        }
-    }
-
-    private func toggleProfilePicker() {
-        triggerHaptic()
-        withAnimation(.easeInOut(duration: 0.2)) {
-            showProfilePicker.toggle()
-        }
-    }
-
-    @ViewBuilder
-    private var profileIcon: some View {
-        if let profile = selectedProfile {
-            Image(systemName: profile.preset.icon)
-                .font(.system(size: 16))
-                .foregroundColor(.keyboardKeyText)
-                .frame(width: 24, height: 32)
-        } else {
-            Image(systemName: "person.crop.rectangle")
-                .font(.system(size: 16))
-                .foregroundColor(Color.keyboardKeyText.opacity(0.6))
-                .frame(width: 24, height: 32)
-        }
-    }
-
-}
-
-// MARK: - Keyboard Colors
-
-extension Color {
-    // Native iOS keyboard colors - adaptive for light/dark mode.
-    static let keyboardLetterKey = Color(UIColor { traitCollection in
-        if traitCollection.userInterfaceStyle == .dark {
-            return UIColor(red: 0.26, green: 0.26, blue: 0.28, alpha: 1.0)
-        } else {
-            return UIColor.white
-        }
-    })
-
-    static let keyboardKeyText = Color(UIColor { traitCollection in
-        if traitCollection.userInterfaceStyle == .dark {
-            return UIColor.white
-        } else {
-            return UIColor.black
-        }
-    })
 }
