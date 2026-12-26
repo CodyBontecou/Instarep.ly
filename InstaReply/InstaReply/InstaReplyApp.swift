@@ -17,21 +17,28 @@ struct InstaReplyApp: App {
     @StateObject private var localizationManager = LocalizationManager.shared
     @StateObject private var purchaseManager = PurchaseManager.shared
 
-    private static var showsKeyboardChromePreview: Bool {
-        #if DEBUG
-        return CommandLine.arguments.contains("-keyboardChromePreview")
-        #else
-        return false
-        #endif
-    }
-
     init() {
         #if DEBUG
+        // e2e tests: -resetOnboardingProgress without a -hasCompletedOnboarding override starts from the
+        // first onboarding page every run, and lets finishing onboarding persist (a launch-argument
+        // override would mask the stored value).
+        if CommandLine.arguments.contains("-resetOnboardingProgress"),
+           !CommandLine.arguments.contains("-hasCompletedOnboarding") {
+            UserDefaults.standard.set(false, forKey: "hasCompletedOnboarding")
+        }
         // DEBUG-only: lets e2e tests start onboarding from the first page on every run.
         if CommandLine.arguments.contains("-resetOnboarding") {
             UserDefaults.standard.removeObject(forKey: "hasCompletedOnboarding")
             UserDefaults.standard.removeObject(forKey: "onboardingCurrentPage")
         }
+        #endif
+    }
+
+    private static var showsKeyboardChromePreview: Bool {
+        #if DEBUG
+        return CommandLine.arguments.contains("-keyboardChromePreview")
+        #else
+        return false
         #endif
     }
 

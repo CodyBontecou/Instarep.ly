@@ -1,0 +1,39 @@
+# Checks: smoke flow from a fresh onboarding to a generated reply: walk the onboarding pages with NEXT,
+#   finish with "Get Started", then generate a reply for a seeded comment and see it displayed.
+# Prerequisites: InstaReply app (DEBUG build) installed on an iOS simulator (com.bontecou.InstaReply).
+# Side effects: spends no free generations (-uiTestStubReplies swaps in an unmetered in-memory quota). Onboarding is forced to page 0
+#   with -resetOnboardingProgress (DEBUG: also clears the stored completion flag); -uiTestStubReplies makes the DEBUG build return a fixed
+#   sample reply (the simulator has no Apple Intelligence model) and -uiTestComment seeds the comment field.
+#   -discordInviteToastDismissed YES keeps the Discord invite toast from covering the Generate Reply button. No personal data.
+# Not covered: the on-device model itself and the keyboard extension.
+version: 3
+requires:
+  platform: ios
+steps:
+  - launch:
+      ios:
+        app: com.bontecou.InstaReply
+        args: ["-resetOnboardingProgress", "-uiTestStubReplies", "-discordInviteToastDismissed", "YES", "-uiTestComment", "Love this photo, where was it taken?"]
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: NEXT }, timeoutMs: 10000 }
+  - tap: { text: NEXT }
+  - await: { visible: { text: "STEP 01" }, timeout: 5000 }
+  - tap: { text: NEXT }
+  - await: { idle: true, stableFor: 300, timeout: 5000 }
+  - tap: { text: NEXT }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Get Started" }, timeoutMs: 5000 }
+  - tap: { text: "Get Started" }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Generate Reply" }, timeoutMs: 10000 }
+  - tap: { text: "Generate Reply" }
+  - await: { idle: true, stableFor: 300, timeout: 5000 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.45, toX: 0.5, toY: 0.05, durationMs: 400, momentum: false }
+  - await: { idle: true, stableFor: 300, timeout: 5000 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.45, toX: 0.5, toY: 0.05, durationMs: 400, momentum: false }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Generated Reply:" }, timeoutMs: 10000 }
+  - tool: await-ui-element
+    args: { condition: visible, selector: { text: "Thanks so much, that means a lot!" }, timeoutMs: 5000 }

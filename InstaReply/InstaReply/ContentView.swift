@@ -134,6 +134,13 @@ struct ContentView: View {
             }
         }
         .task {
+            #if DEBUG
+            // e2e tests: seed the comment field (-uiTestComment "text") instead of typing.
+            if let index = CommandLine.arguments.firstIndex(of: "-uiTestComment"),
+               CommandLine.arguments.indices.contains(index + 1) {
+                testComment = CommandLine.arguments[index + 1]
+            }
+            #endif
             try? await profileService.ensureDefaultProfileExists()
             isInitialLoading = false
 

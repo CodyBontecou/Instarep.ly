@@ -14,9 +14,41 @@ import FoundationModels
 class LLMService {
     static let shared = LLMService()
 
-    private let storage = AppGroupStorage.shared
+    /// Produces the raw reply text for a comment. The default runs Apple Intelligence on device;
+    /// tests inject a fake so the generate flow can be exercised without the model.
+    typealias ReplyGenerator = (_ comment: String, _ settings: ReplySettings, _ profileLanguage: String?) async throws -> String
 
-    private init() {}
+    private let storage: AppGroupStorage
+    private let access: FreemiumAccessControlling
+    private let analytics: OnboardingAnalyticsClient
+    private var generator: ReplyGenerator?
+
+    private init() {
+        storage = .shared
+        analytics = .shared
+        #if DEBUG
+        // e2e tests: the simulator has no Apple Intelligence model, so return a fixed sample reply, and
+        // don't spend (or depend on) the Keychain free-generation counter, which survives reinstalls.
+        if CommandLine.arguments.contains("-uiTestStubReplies") {
+            access = UnmeteredAccess()
+            generator = { _, _, _ in "Thanks so much, that means a lot!" }
+            return
+        }
+        #endif
+        access = FreemiumAccessManager.shared
+    }
+
+    init(
+        access: FreemiumAccessControlling,
+        analytics: OnboardingAnalyticsClient,
+        storage: AppGroupStorage = .shared,
+        generator: @escaping ReplyGenerator
+    ) {
+        self.storage = storage
+        self.access = access
+        self.analytics = analytics
+        self.generator = generator
+    }
 
     // MARK: - Generate Reply
 
@@ -25,19 +57,17 @@ class LLMService {
         settings: ReplySettings? = nil,
         generationSurface: OnboardingAnalyticsGenerationSurface = .mainApp
     ) async throws -> String {
-        let analytics = OnboardingAnalyticsClient.shared
         analytics.trackGenerationStarted(
             surface: generationSurface,
-            quotaState: FreemiumAccessManager.shared.snapshot().onboardingAnalyticsQuotaState
+            quotaState: access.snapshot().onboardingAnalyticsQuotaState
         )
 
         do {
-            try FreemiumAccessManager.shared.validateCanGenerate()
+            try access.validateCanGenerate()
         } catch {
             trackGenerationFailure(
                 error,
-                surface: generationSurface,
-                analytics: analytics
+                surface: generationSurface
             )
             throw error
         }
@@ -62,15 +92,23 @@ class LLMService {
                 print("⚠️ No active profile, using stored settings")
             }
 
-            let reply = try await generateReplyOnDevice(
-                for: comment,
-                settings: replySettings,
-                profileLanguage: profileLanguage
-            )
+            let reply: String
+            if let generator {
+                reply = try await generator(comment, replySettings, profileLanguage)
+            } else {
+                reply = try await generateReplyOnDevice(
+                    for: comment,
+                    settings: replySettings,
+                    profileLanguage: profileLanguage
+                )
+            }
 
             let trimmedReply = reply.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmedReply.isEmpty else {
+                throw InstaReplyError.emptyResponse
+            }
 
-            let updatedSnapshot = try FreemiumAccessManager.shared.recordSuccessfulGeneration()
+            let updatedSnapshot = try access.recordSuccessfulGeneration()
             storage.saveLastReply(trimmedReply, for: comment)
             storage.incrementUsageCount()
 
@@ -84,8 +122,7 @@ class LLMService {
         } catch {
             trackGenerationFailure(
                 error,
-                surface: generationSurface,
-                analytics: analytics
+                surface: generationSurface
             )
             throw error
         }
@@ -93,10 +130,9 @@ class LLMService {
 
     private func trackGenerationFailure(
         _ error: Error,
-        surface: OnboardingAnalyticsGenerationSurface,
-        analytics: OnboardingAnalyticsClient
+        surface: OnboardingAnalyticsGenerationSurface
     ) {
-        let quotaState = FreemiumAccessManager.shared.snapshot().onboardingAnalyticsQuotaState
+        let quotaState = access.snapshot().onboardingAnalyticsQuotaState
 
         if let instaReplyError = error as? InstaReplyError,
            case .freeGenerationLimitReached = instaReplyError {
@@ -179,7 +215,7 @@ class LLMService {
         }
     }
 
-    private func mapFoundationModelsError(_ error: LanguageModelSession.GenerationError) -> InstaReplyError {
+    func mapFoundationModelsError(_ error: LanguageModelSession.GenerationError) -> InstaReplyError {
         switch error {
         case .assetsUnavailable:
             return .appleIntelligenceUnavailable("Apple Intelligence is still preparing its on-device model. Try again after the model finishes downloading.")
@@ -212,7 +248,7 @@ class LLMService {
     }
 #endif
 
-    private func buildOnDeviceSystemPrompt(settings: ReplySettings, profileLanguage: String?) -> String {
+    func buildOnDeviceSystemPrompt(settings: ReplySettings, profileLanguage: String?) -> String {
         let languageName = languageName(for: profileLanguage)
 
         var prompt = """
@@ -251,11 +287,11 @@ class LLMService {
         return "English"
     }
 
-    private func maximumResponseTokens(for maxLength: Int) -> Int {
+    func maximumResponseTokens(for maxLength: Int) -> Int {
         min(max(64, maxLength / 2), 512)
     }
 
-    private func cleanGeneratedReply(_ rawReply: String) -> String {
+    func cleanGeneratedReply(_ rawReply: String) -> String {
         var reply = rawReply.trimmingCharacters(in: .whitespacesAndNewlines)
 
         let quotePairs: [(Character, Character)] = [
@@ -276,3 +312,24 @@ class LLMService {
         return reply
     }
 }
+
+#if DEBUG
+/// In-memory stand-in used only by `-uiTestStubReplies`: always allows generation and persists nothing.
+nonisolated private final class UnmeteredAccess: FreemiumAccessControlling {
+    private func unlimited() -> FreemiumAccessSnapshot {
+        FreemiumAccessSnapshot(
+            freeGenerationsUsed: 0,
+            freeGenerationLimit: MonetizationConstants.freeGenerationLimit,
+            hasUnlockedUnlimited: true,
+            isPersistentStoreAvailable: true,
+            persistentStoreError: nil
+        )
+    }
+
+    func snapshot() -> FreemiumAccessSnapshot { unlimited() }
+    func validateCanGenerate() throws {}
+    func recordSuccessfulGeneration() throws -> FreemiumAccessSnapshot { unlimited() }
+    func unlockUnlimited() throws -> FreemiumAccessSnapshot { unlimited() }
+    func revokeUnlimitedUnlock() throws -> FreemiumAccessSnapshot { unlimited() }
+}
+#endif
