@@ -71,3 +71,12 @@ Activation funnel query summarizes:
 - activated users (`instareply_generation_succeeded`)
 - paywall views (`instareply_paywall_shown`)
 - successful purchases (`instareply_purchase_finished` with `purchaseOutcome=succeeded`)
+
+## After merge (owner)
+
+Rollout steps; they do not block the merge. **The abuse protection is not live until the worker is deployed**: merging does not deploy it (CI only runs checks and `wrangler deploy --dry-run`).
+
+1. Deploy: `npm run deploy` in `worker/onboarding-analytics`.
+2. In the Cloudflare dashboard confirm the `IP_RATE_LIMITER` and `INSTALL_RATE_LIMITER` bindings and the daily cron trigger appear on the worker, and that namespace IDs 3701/3702 are unused elsewhere in the account.
+3. Send a burst of requests to `/v1/events` to confirm a 429; confirm worker logs show no `rate_limiter_binding_missing` lines.
+4. Set Cloudflare billing/usage notifications for D1 and Workers, and check whether `INGEST_TOKEN` or a dashboard rate-limiting rule already exists.
