@@ -8,6 +8,9 @@ permissions:
   contents: read
 
 env:
+  ASC_CLI_VERSION: 7.23.1
+  # SHA-256 of asc_7.23.1_linux_amd64 from github.com/rorkai/App-Store-Connect-CLI releases.
+  ASC_CLI_SHA256: 03681b951bb50fc094ce1c9d8a53286282e3b578dab50893bef2b1f70093d236
   APP_NAME: Instarep.ly
   APP_SLUG: instarep-ly
   ASC_APP_ID: '6754865693'
@@ -25,10 +28,17 @@ jobs:
       EVENT_TIMESTAMP: ${{ github.event.client_payload.eventTimestamp }}
       PAYLOAD_APP_STORE_ID: ${{ github.event.client_payload.appStoreId }}
     steps:
-      - name: Install asc CLI
+      - name: Install asc CLI (pinned release, SHA-256 verified)
+        env:
+          ASC_VERSION: ${{ env.ASC_CLI_VERSION }}
+          ASC_SHA256: ${{ env.ASC_CLI_SHA256 }}
         run: |
-          export INSTALL_DIR="$HOME/.local/bin"
-          curl -fsSL https://asccli.sh/install | bash
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/asc" \
+            "https://github.com/rorkai/App-Store-Connect-CLI/releases/download/${ASC_VERSION}/asc_${ASC_VERSION}_linux_amd64"
+          echo "${ASC_SHA256}  $RUNNER_TEMP/asc" | sha256sum -c -
+          install -m 0755 "$RUNNER_TEMP/asc" "$HOME/.local/bin/asc"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/asc" version
 

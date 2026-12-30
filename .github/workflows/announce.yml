@@ -12,7 +12,7 @@
 #   - Trigger the llm-wiki launch checklist scaffold, if configured
 #
 # Required secrets:
-#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_API_KEY_P8 (to look up version from appStoreVersionId)
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_API_KEY_P8 (to look up version from appStoreVersionId; used only by the `resolve` job)
 #   DISCORD_BOT_TOKEN, INTERNAL_RELEASE_API_TOKEN
 # Required vars:
 #   INTERNAL_RELEASE_API_URL
@@ -37,9 +37,12 @@ on:
         default: true
 
 permissions:
-  contents: write
+  contents: read
 
 env:
+  ASC_CLI_VERSION: 7.23.1
+  # SHA-256 of asc_7.23.1_linux_amd64 from github.com/rorkai/App-Store-Connect-CLI releases.
+  ASC_CLI_SHA256: 03681b951bb50fc094ce1c9d8a53286282e3b578dab50893bef2b1f70093d236
   APP_NAME: Instarep.ly
   APP_SLUG: instarep-ly
   ASC_APP_ID: '6754865693'
@@ -49,24 +52,34 @@ env:
   DISCORD_GUILD_ID: '1443424100759634003'
 
 jobs:
-  announce:
+  # Holds the App Store Connect key and the pinned asc CLI. Read-only token, no checkout,
+  # no release/Discord/registry/wiki credentials. Outputs only version and notes.
+  resolve:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      platform: ${{ steps.meta.outputs.platform }}
+      tag: ${{ steps.meta.outputs.tag }}
+      skip: ${{ steps.meta.outputs.skip }}
+      dry_run: ${{ steps.meta.outputs.dry_run }}
+      asc_notes_b64: ${{ steps.notes.outputs.asc_notes_b64 }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install CLI dependencies
+      - name: Install asc CLI (pinned release, SHA-256 verified)
+        env:
+          ASC_VERSION: ${{ env.ASC_CLI_VERSION }}
+          ASC_SHA256: ${{ env.ASC_CLI_SHA256 }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y curl jq
-          export INSTALL_DIR="$HOME/.local/bin"
-          curl -fsSL https://asccli.sh/install | bash
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/asc" \
+            "https://github.com/rorkai/App-Store-Connect-CLI/releases/download/${ASC_VERSION}/asc_${ASC_VERSION}_linux_amd64"
+          echo "${ASC_SHA256}  $RUNNER_TEMP/asc" | sha256sum -c -
+          install -m 0755 "$RUNNER_TEMP/asc" "$HOME/.local/bin/asc"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/asc" version
-          gh --version
 
       - name: Configure asc CLI
         env:
@@ -96,10 +109,13 @@ jobs:
 
       - name: Resolve dispatch payload
         id: meta
+        env:
+          ASCV_ID: ${{ github.event.client_payload.appStoreVersionId }}
+          PAYLOAD_VERSION: ${{ github.event.client_payload.version }}
+          STATE: ${{ github.event.client_payload.state }}
+          INPUT_VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
         run: |
-          ASCV_ID='${{ github.event.client_payload.appStoreVersionId }}'
-          PAYLOAD_VERSION='${{ github.event.client_payload.version }}'
-          STATE='${{ github.event.client_payload.state }}'
 
           if [[ -n "$ASCV_ID" ]]; then
             echo "Webhook mode: appStoreVersionId=$ASCV_ID state=$STATE"
@@ -116,7 +132,7 @@ jobs:
             PLATFORM=IOS
             echo "Webhook payload included version=$VERSION"
           else
-            VERSION='${{ inputs.version }}'
+            VERSION="$INPUT_VERSION"
             PLATFORM=IOS
             echo "Manual mode: version=$VERSION"
           fi
@@ -137,37 +153,56 @@ jobs:
             echo "tag=v$VERSION"
             echo "platform_label=iOS"
             echo "skip=false"
-            echo "dry_run=${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}"
+            echo "dry_run=$DRY_RUN"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Fetch release (or fall back to ASC notes)
+      - name: Resolve fallback notes from ASC
         if: steps.meta.outputs.skip != 'true'
+        id: notes
+        env:
+          ASCV_ID: ${{ github.event.client_payload.appStoreVersionId }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          if [[ -z "$ASCV_ID" ]]; then
+            ASCV_ID=$(asc versions list --app "$ASC_APP_ID" --version "$VERSION" --platform IOS --output json \
+              | jq -r '.data[]? | .id' \
+              | head -1)
+          fi
+          NOTES=""
+          if [[ -n "$ASCV_ID" && "$ASCV_ID" != "null" ]]; then
+            NOTES=$(asc localizations list --version "$ASCV_ID" --locale en-US --output json 2>/dev/null \
+              | jq -r '.data[]? | .attributes.whatsNew // .whatsNew // empty' \
+              | head -c 1500 || true)
+          fi
+          echo "asc_notes_b64=$(printf '%s' "$NOTES" | base64 -w0)" >> "$GITHUB_OUTPUT"
+
+  # Holds contents:write and the Discord, registry and wiki tokens. No asc CLI, no ASC key,
+  # no checkout (nothing needs the tree).
+  announce:
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch release (or fall back to ASC notes)
+        if: needs.resolve.outputs.skip != 'true'
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          VERSION: ${{ needs.resolve.outputs.version }}
+          ASC_NOTES_B64: ${{ needs.resolve.outputs.asc_notes_b64 }}
         run: |
-          TAG='${{ steps.meta.outputs.tag }}'
           NOTES_FILE="$RUNNER_TEMP/notes.md"
 
-          if gh release view "$TAG" --json id,isDraft,body > "$RUNNER_TEMP/release.json" 2>/dev/null; then
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json id,isDraft,body > "$RUNNER_TEMP/release.json" 2>/dev/null; then
             jq -r '.body // ""' "$RUNNER_TEMP/release.json" > "$NOTES_FILE"
             IS_DRAFT=$(jq -r .isDraft "$RUNNER_TEMP/release.json")
             HAS_RELEASE=true
           else
             echo "::notice::No GitHub release for $TAG; falling back to ASC What's New"
-            ASCV_ID='${{ github.event.client_payload.appStoreVersionId }}'
-            VERSION='${{ steps.meta.outputs.version }}'
-            if [[ -z "$ASCV_ID" ]]; then
-              ASCV_ID=$(asc versions list --app "$ASC_APP_ID" --version "$VERSION" --platform IOS --output json \
-                | jq -r '.data[]? | .id' \
-                | head -1)
-            fi
-            NOTES=""
-            if [[ -n "$ASCV_ID" && "$ASCV_ID" != "null" ]]; then
-              NOTES=$(asc localizations list --version "$ASCV_ID" --locale en-US --output json 2>/dev/null \
-                | jq -r '.data[]? | .attributes.whatsNew // .whatsNew // empty' \
-                | head -c 1500 || true)
-            fi
+            NOTES=$(printf '%s' "$ASC_NOTES_B64" | base64 -d)
             if [[ -z "$NOTES" ]]; then
               NOTES="${APP_NAME} v${VERSION} is now live on the App Store."
             fi
@@ -182,27 +217,27 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Promote draft GitHub release
-        if: steps.meta.outputs.skip != 'true' && steps.meta.outputs.dry_run != 'true' && steps.release.outputs.is_draft == 'true'
+        if: needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.dry_run != 'true' && steps.release.outputs.is_draft == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release edit '${{ steps.meta.outputs.tag }}' --draft=false
+        run: gh release edit '${{ needs.resolve.outputs.tag }}' --repo "$GITHUB_REPOSITORY" --draft=false
 
       - name: Post Discord update
-        if: steps.meta.outputs.skip != 'true'
+        if: needs.resolve.outputs.skip != 'true'
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
         run: |
           BODY_FILE="$RUNNER_TEMP/discord.md"
           NOTES=$(head -c 1500 "$RUNNER_TEMP/notes.md")
           cat > "$BODY_FILE" <<DISCORD_EOF
-          ${APP_NAME} v${{ steps.meta.outputs.version }} is live on iOS.
+          ${APP_NAME} v${{ needs.resolve.outputs.version }} is live on iOS.
 
           ${NOTES}
 
           App Store: ${APP_STORE_URL}
           DISCORD_EOF
 
-          if [[ "${{ steps.meta.outputs.dry_run }}" == "true" ]]; then
+          if [[ "${{ needs.resolve.outputs.dry_run }}" == "true" ]]; then
             echo "::notice::Dry run: would post to Discord channel ${DISCORD_CHANNEL_ID}"
             {
               echo "### Dry-run Discord post"
@@ -235,7 +270,7 @@ jobs:
           echo "Posted to Discord: https://discord.com/channels/${DISCORD_GUILD_ID}/${DISCORD_CHANNEL_ID}/${MSG_ID}"
 
       - name: Trigger llm-wiki launch checklist scaffold
-        if: steps.meta.outputs.skip != 'true' && steps.meta.outputs.dry_run != 'true'
+        if: needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.dry_run != 'true'
         env:
           GH_TOKEN: ${{ secrets.LLM_WIKI_DISPATCH_TOKEN }}
         run: |
@@ -247,12 +282,12 @@ jobs:
           gh api -X POST repos/CodyBontecou/llm-wiki/dispatches \
             -f "event_type=generate-launch-checklist" \
             -F "client_payload[app]=$APP_SLUG" \
-            -F "client_payload[version]=${{ steps.meta.outputs.version }}" \
+            -F "client_payload[version]=${{ needs.resolve.outputs.version }}" \
             -F "client_payload[asc_id]=$ASC_APP_ID" \
             -F "client_payload[repo]=${{ github.repository }}"
 
       - name: Record release in internal registry
-        if: steps.meta.outputs.skip != 'true' && steps.meta.outputs.dry_run != 'true'
+        if: needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.dry_run != 'true'
         env:
           INTERNAL_RELEASE_API_URL: ${{ vars.INTERNAL_RELEASE_API_URL }}
           INTERNAL_RELEASE_API_TOKEN: ${{ secrets.INTERNAL_RELEASE_API_TOKEN }}
@@ -271,13 +306,13 @@ jobs:
             --arg bundleId "$BUNDLE_ID" \
             --arg repoUrl "https://github.com/${{ github.repository }}" \
             --arg appStoreUrl "$APP_STORE_URL" \
-            --arg version '${{ steps.meta.outputs.version }}' \
-            --arg platform '${{ steps.meta.outputs.platform }}' \
+            --arg version '${{ needs.resolve.outputs.version }}' \
+            --arg platform '${{ needs.resolve.outputs.platform }}' \
             --rawfile releaseNotes "$RUNNER_TEMP/notes.md" \
             --arg publishedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --arg ascVersionId "${ASCV_ID:-}" \
             --arg source "asc-webhook" \
-            --arg sourceUrl "https://github.com/${{ github.repository }}/releases/tag/${{ steps.meta.outputs.tag }}" \
+            --arg sourceUrl "https://github.com/${{ github.repository }}/releases/tag/${{ needs.resolve.outputs.tag }}" \
             '{
               app: {
                 name: $name,
@@ -302,18 +337,18 @@ jobs:
             -H "Content-Type: application/json" \
             --data-binary "@$PAYLOAD_FILE")
           echo "$RESP" | jq -e '.data.release.id and (.error == null)' >/dev/null
-          echo "Recorded $APP_NAME v${{ steps.meta.outputs.version }} (iOS) in internal registry"
+          echo "Recorded $APP_NAME v${{ needs.resolve.outputs.version }} (iOS) in internal registry"
 
       - name: Summary
         if: always()
         run: |
           {
-            echo "## Announce ${{ steps.meta.outputs.tag }} (iOS)"
+            echo "## Announce ${{ needs.resolve.outputs.tag }} (iOS)"
             echo ""
-            if [[ "${{ steps.meta.outputs.skip }}" == "true" ]]; then
+            if [[ "${{ needs.resolve.outputs.skip }}" == "true" ]]; then
               echo "- skipped (non-iOS platform)"
             else
-              if [[ "${{ steps.meta.outputs.dry_run }}" == "true" ]]; then
+              if [[ "${{ needs.resolve.outputs.dry_run }}" == "true" ]]; then
                 echo "- Mode: dry run (no GitHub release promotion, Discord post, or llm-wiki dispatch)"
               fi
               if [[ "${{ steps.release.outputs.has_release }}" == "true" ]]; then
@@ -321,7 +356,7 @@ jobs:
               else
                 echo "- GitHub release: skipped (no draft existed; submitted via asc directly)"
               fi
-              if [[ "${{ steps.meta.outputs.dry_run }}" == "true" ]]; then
+              if [[ "${{ needs.resolve.outputs.dry_run }}" == "true" ]]; then
                 echo "- Discord: rendered only for #instarep-ly-updates"
                 echo "- llm-wiki: skipped"
               else

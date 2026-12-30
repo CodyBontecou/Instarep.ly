@@ -16,6 +16,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  workflow-supply-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Forbid piping remote scripts to a shell
+        run: |
+          if grep -nE 'curl .*\| *(ba)?sh' .github/workflows/*.yml; then
+            echo "::error::Workflows must not pipe a remote script to a shell; download a pinned release and verify its SHA-256"
+            exit 1
+          fi
+
   onboarding-analytics-worker:
     runs-on: ubuntu-latest
     timeout-minutes: 10
