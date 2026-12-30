@@ -13,7 +13,25 @@ database_id = "d40d509a-207d-4363-a682-46602eb25040"
 # This worker deliberately does not store IP addresses, user agents, request URLs,
 # clipboard text, generated replies, profile names, prompts, language selections,
 # URLs, file paths, or device names.
-MAX_BATCH_SIZE = "50"
+# Rate-limit keys (client IP, install ID) are transient and never stored.
+MAX_BATCH_SIZE = "10"
+MAX_DAILY_ROWS = "20000"
+RETENTION_DAYS = "90"
+
+[triggers]
+crons = ["17 3 * * *"]
+
+[[unsafe.bindings]]
+name = "IP_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "3701"
+simple = { limit = 60, period = 60 }
+
+[[unsafe.bindings]]
+name = "INSTALL_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "3702"
+simple = { limit = 30, period = 60 }
 
 # Optional ingest token. Keep unset if the mobile app should not embed a shared
 # token. If configured later:

@@ -121,3 +121,41 @@ test("accepts purchase outcome with source paywall context", async () => {
   assert.equal(payload.eventName, "instareply_purchase_finished");
   assert.equal(payload.properties.paywallContext, "generation_quota");
 });
+
+test("returns 429 without touching D1 when the IP limiter rejects", async () => {
+  const db = new FakeD1Database();
+  let batched = false;
+  db.batch = async () => { batched = true; return []; };
+  const request = new Request("https://x.example/v1/events", {
+    method: "POST",
+    headers: { "cf-connecting-ip": "203.0.113.9" },
+    body: JSON.stringify({ installId, eventId: "00000000-0000-4000-8000-000000000301", eventName: "instareply_onboarding_started", properties: baseProperties() }),
+  });
+  const keys = [];
+  const response = await worker.fetch(request, {
+    DB: db,
+    IP_RATE_LIMITER: { limit: async ({ key }) => { keys.push(key); return { success: false }; } },
+  });
+  assert.equal(response.status, 429);
+  assert.deepEqual(keys, ["203.0.113.9"]);
+  assert.equal(batched, false);
+});
+
+test("rejects batches with mixed install IDs", async () => {
+  const ev = (n, id) => ({ eventId: `00000000-0000-4000-8000-00000000040${n}`, installId: id, eventName: "instareply_onboarding_started", properties: baseProperties() });
+  const { db, response, json } = await postEvents({ events: [ev(1, installId), ev(2, "00000000-0000-4000-8000-000000000002")] });
+  assert.equal(response.status, 400);
+  assert.equal(json.error, "mixed_install_ids");
+  assert.equal(db.statements.length, 0);
+});
+
+test("rejects batches over the reduced size limit", async () => {
+  const events = Array.from({ length: 11 }, (_, i) => ({
+    eventId: `00000000-0000-4000-8000-0000000005${String(i).padStart(2, "0")}`,
+    eventName: "instareply_onboarding_started",
+    properties: baseProperties(),
+  }));
+  const { response, json } = await postEvents({ installId, events });
+  assert.equal(response.status, 400);
+  assert.equal(json.error, "batch_too_large");
+});

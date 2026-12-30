@@ -14,7 +14,9 @@ The worker and Swift client only accept coarse, allowlisted fields:
 - paywall context, StoreKit product ID, purchase outcome
 - keyboard permission status and coarse error category
 
-Do **not** store clipboard text, generated replies, profile names, custom prompts, language selections, URLs, paths, raw request IPs, user agents, or device names.
+Do **not** store clipboard text, generated replies, profile names, custom prompts, language selections, URLs, paths, raw request IPs, user agents, or device names. The client IP is used only as a transient rate-limit key (Workers Rate Limiting binding) and is never stored or logged.
+
+Abuse limits: per-IP and per-install rate limits (429), batches limited to 10 events from a single install ID, a daily row cap (`MAX_DAILY_ROWS`), and a daily cron that deletes rows older than `RETENTION_DAYS`.
 
 ## Local development
 
