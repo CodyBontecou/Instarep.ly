@@ -21,15 +21,13 @@ RETENTION_DAYS = "90"
 [triggers]
 crons = ["17 3 * * *"]
 
-[[unsafe.bindings]]
+[[ratelimits]]
 name = "IP_RATE_LIMITER"
-type = "ratelimit"
 namespace_id = "3701"
 simple = { limit = 60, period = 60 }
 
-[[unsafe.bindings]]
+[[ratelimits]]
 name = "INSTALL_RATE_LIMITER"
-type = "ratelimit"
 namespace_id = "3702"
 simple = { limit = 30, period = 60 }
 

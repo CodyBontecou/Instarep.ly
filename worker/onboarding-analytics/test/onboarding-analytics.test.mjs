@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
 
 import worker from "../src/index.ts";
 
@@ -22,6 +24,16 @@ class FakeD1Database {
   }
 }
 
+async function withQuietConsole(fn, logs = []) {
+  const original = console.error;
+  console.error = (...args) => logs.push(args.join(" "));
+  try {
+    return await fn();
+  } finally {
+    console.error = original;
+  }
+}
+
 async function postEvents(body) {
   const db = new FakeD1Database();
   const request = new Request("https://instareply-onboarding-analytics.example/v1/events", {
@@ -30,7 +42,7 @@ async function postEvents(body) {
     body: JSON.stringify(body),
   });
 
-  const response = await worker.fetch(request, { DB: db });
+  const response = await withQuietConsole(() => worker.fetch(request, { DB: db }));
   const json = await response.json();
   return { db, response, json };
 }
@@ -158,4 +170,145 @@ test("rejects batches over the reduced size limit", async () => {
   const { response, json } = await postEvents({ installId, events });
   assert.equal(response.status, 400);
   assert.equal(json.error, "batch_too_large");
+});
+
+const okLimiter = { limit: async () => ({ success: true }) };
+
+function singleEventRequest(n = 600, headers = {}) {
+  return new Request("https://x.example/v1/events", {
+    method: "POST",
+    headers: { "cf-connecting-ip": "203.0.113.9", ...headers },
+    body: JSON.stringify({
+      installId,
+      eventId: `00000000-0000-4000-8000-000000000${n}`,
+      eventName: "instareply_onboarding_started",
+      properties: baseProperties(),
+    }),
+  });
+}
+
+test("per-install limiter returns 429 with no DB write, keyed on the install ID", async () => {
+  const db = new FakeD1Database();
+  const keys = [];
+  const response = await worker.fetch(singleEventRequest(), {
+    DB: db,
+    IP_RATE_LIMITER: okLimiter,
+    INSTALL_RATE_LIMITER: { limit: async ({ key }) => { keys.push(key); return { success: false }; } },
+  });
+  assert.equal(response.status, 429);
+  assert.deepEqual(keys, [installId]);
+  assert.equal(db.statements.length, 0);
+});
+
+// Daily cap semantics: a request is accepted only if rows already stored today plus
+// the rows in this request stay <= MAX_DAILY_ROWS; otherwise 429 daily_cap_reached
+// and nothing is inserted (the batch is rejected as a whole, never partially stored).
+class CapDb extends FakeD1Database {
+  constructor(count) { super(); this.count = count; this.countSql = ""; }
+  prepare(sql) {
+    if (/COUNT\(\*\)/.test(sql)) {
+      this.countSql = sql;
+      return { bind: () => ({}), first: async () => ({ n: this.count }) };
+    }
+    return super.prepare(sql);
+  }
+}
+
+async function postWithCap(count, cap, eventCount) {
+  const db = new CapDb(count);
+  const events = Array.from({ length: eventCount }, (_, i) => ({
+    eventId: `00000000-0000-4000-8000-0000000007${String(i).padStart(2, "0")}`,
+    eventName: "instareply_onboarding_started",
+    properties: baseProperties(),
+  }));
+  const request = new Request("https://x.example/v1/events", { method: "POST", body: JSON.stringify({ installId, events }) });
+  const response = await withQuietConsole(() => worker.fetch(request, { DB: db, MAX_DAILY_ROWS: String(cap) }));
+  return { db, response, json: await response.json() };
+}
+
+test("daily cap: under the cap inserts", async () => {
+  const { db, response } = await postWithCap(5, 10, 2);
+  assert.equal(response.status, 200);
+  assert.equal(db.statements.length, 2);
+});
+
+test("daily cap: exactly reaching the cap is still accepted", async () => {
+  const { db, response } = await postWithCap(8, 10, 2);
+  assert.equal(response.status, 200);
+  assert.equal(db.statements.length, 2);
+});
+
+test("daily cap: a batch that would cross the cap is refused whole with 429", async () => {
+  const { db, response, json } = await postWithCap(9, 10, 2);
+  assert.equal(response.status, 429);
+  assert.equal(json.error, "daily_cap_reached");
+  assert.equal(db.statements.length, 0);
+});
+
+test("daily cap: at or over the cap is refused with 429 and no insert", async () => {
+  for (const count of [10, 11]) {
+    const { db, response } = await postWithCap(count, 10, 1);
+    assert.equal(response.status, 429);
+    assert.equal(db.statements.length, 0);
+  }
+});
+
+test("missing limiter bindings log a clear error without IP or install ID, and still serve", async () => {
+  const db = new FakeD1Database();
+  const logs = [];
+  const response = await withQuietConsole(() => worker.fetch(singleEventRequest(), { DB: db }), logs);
+  assert.equal(response.status, 200);
+  assert.equal(logs.length, 2);
+  assert.ok(logs.some((l) => l.includes("rate_limiter_binding_missing: IP_RATE_LIMITER")));
+  assert.ok(logs.some((l) => l.includes("rate_limiter_binding_missing: INSTALL_RATE_LIMITER")));
+  for (const l of logs) {
+    assert.ok(!l.includes("203.0.113.9"));
+    assert.ok(!l.includes(installId));
+  }
+});
+
+test("no missing-binding log when both limiters are bound", async () => {
+  const logs = [];
+  const response = await withQuietConsole(() => worker.fetch(singleEventRequest(), {
+    DB: new FakeD1Database(), IP_RATE_LIMITER: okLimiter, INSTALL_RATE_LIMITER: okLimiter,
+  }), logs);
+  assert.equal(response.status, 200);
+  assert.equal(logs.length, 0);
+});
+
+// Scheduled retention against a real SQLite database with the repo migration applied.
+function sqliteD1(sqlite) {
+  return {
+    prepare(sql) {
+      return {
+        bind: (...values) => ({
+          run: async () => { const r = sqlite.prepare(sql).run(...values); return { success: true, meta: { changes: r.changes } }; },
+        }),
+      };
+    },
+  };
+}
+
+test("scheduled handler deletes only rows older than the retention window", async () => {
+  const sqlite = new DatabaseSync(":memory:");
+  const migrationDir = new URL("../migrations/", import.meta.url);
+  for (const file of ["0001_onboarding_events.sql"]) sqlite.exec(readFileSync(new URL(file, migrationDir), "utf8"));
+
+  const insert = sqlite.prepare("INSERT INTO onboarding_events (id, received_at, install_id, event_name, payload_json) VALUES (?, ?, ?, ?, '{}')");
+  const fmt = (daysAgo) => new Date(Date.now() - daysAgo * 86400_000).toISOString();
+  insert.run("old-91", fmt(91), installId, "instareply_onboarding_started");
+  insert.run("old-200", fmt(200), installId, "instareply_onboarding_started");
+  insert.run("new-89", fmt(89), installId, "instareply_onboarding_started");
+  insert.run("new-0", fmt(0), installId, "instareply_onboarding_started");
+
+  await worker.scheduled({}, { DB: sqliteD1(sqlite) });
+  assert.deepEqual(sqlite.prepare("SELECT id FROM onboarding_events ORDER BY id").all().map((r) => r.id), ["new-0", "new-89"]);
+
+  // received_at is stored as strftime('%Y-%m-%dT%H:%M:%fZ'); the cutoff must use the same format.
+  assert.match(sqlite.prepare("SELECT strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-90 days') AS c").get().c, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
+
+  // RETENTION_DAYS overrides the default.
+  await worker.scheduled({}, { DB: sqliteD1(sqlite), RETENTION_DAYS: "30" });
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM onboarding_events WHERE id = 'new-89'").get().n, 0);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM onboarding_events WHERE id = 'new-0'").get().n, 1);
 });

@@ -179,6 +179,12 @@ async function ingestEvents(request: Request, env: Env): Promise<Response> {
   if (authError) return authError;
 
   // The IP is only a transient rate-limit key; it is never stored or logged.
+  // Fail open (so local dev and an unconfigured deploy keep working) but make the
+  // missing protection visible in the worker logs. No IP or install ID is logged.
+  for (const name of ["IP_RATE_LIMITER", "INSTALL_RATE_LIMITER"] as const) {
+    if (!env[name]) console.error(`rate_limiter_binding_missing: ${name} is not configured; requests are not rate limited`);
+  }
+
   if (env.IP_RATE_LIMITER) {
     const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
     const { success } = await env.IP_RATE_LIMITER.limit({ key: ip });
