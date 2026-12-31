@@ -2,6 +2,14 @@ export interface Env {
   DB: D1Database;
   INGEST_TOKEN?: string;
   MAX_BATCH_SIZE?: string;
+  MAX_DAILY_ROWS?: string;
+  RETENTION_DAYS?: string;
+  IP_RATE_LIMITER?: RateLimiter;
+  INSTALL_RATE_LIMITER?: RateLimiter;
+}
+
+interface RateLimiter {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
 }
 
 type AnalyticsValue = string | number;
@@ -15,7 +23,8 @@ type AnalyticsEventRow = {
 };
 
 const MAX_BODY_BYTES = 64 * 1024;
-const DEFAULT_MAX_BATCH_SIZE = 50;
+const DEFAULT_MAX_BATCH_SIZE = 10;
+const DEFAULT_RETENTION_DAYS = 90;
 
 const EVENT_NAMES = new Set([
   "instareply_onboarding_started",
@@ -157,11 +166,30 @@ export default {
 
     return json({ ok: false, error: "not_found" }, 404);
   },
+
+  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+    await env.DB.prepare(
+      "DELETE FROM onboarding_events WHERE received_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)",
+    ).bind(`-${retentionDays(env)} days`).run();
+  },
 };
 
 async function ingestEvents(request: Request, env: Env): Promise<Response> {
   const authError = authorize(request, env);
   if (authError) return authError;
+
+  // The IP is only a transient rate-limit key; it is never stored or logged.
+  // Fail open (so local dev and an unconfigured deploy keep working) but make the
+  // missing protection visible in the worker logs. No IP or install ID is logged.
+  for (const name of ["IP_RATE_LIMITER", "INSTALL_RATE_LIMITER"] as const) {
+    if (!env[name]) console.error(`rate_limiter_binding_missing: ${name} is not configured; requests are not rate limited`);
+  }
+
+  if (env.IP_RATE_LIMITER) {
+    const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+    const { success } = await env.IP_RATE_LIMITER.limit({ key: ip });
+    if (!success) return json({ ok: false, error: "rate_limited" }, 429);
+  }
 
   const contentLength = Number(request.headers.get("content-length") ?? "0");
   if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
@@ -189,6 +217,21 @@ async function ingestEvents(request: Request, env: Env): Promise<Response> {
 
   if (rows.length === 0) {
     return json({ ok: false, error: "empty_batch" }, 400);
+  }
+
+  if (env.INSTALL_RATE_LIMITER) {
+    const { success } = await env.INSTALL_RATE_LIMITER.limit({ key: rows[0].installId });
+    if (!success) return json({ ok: false, error: "rate_limited" }, 429);
+  }
+
+  const dailyCap = Number(env.MAX_DAILY_ROWS ?? "");
+  if (Number.isInteger(dailyCap) && dailyCap > 0) {
+    const result = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM onboarding_events WHERE received_at >= strftime('%Y-%m-%dT00:00:00Z', 'now')",
+    ).first<{ n: number }>();
+    if ((result?.n ?? 0) + rows.length > dailyCap) {
+      return json({ ok: false, error: "daily_cap_reached" }, 429);
+    }
   }
 
   const insert = env.DB.prepare(`
@@ -253,7 +296,9 @@ function normalizeIngestBody(body: unknown, maxBatch: number): AnalyticsEventRow
 
   if (incomingEvents.length > maxBatch) throw new Error("batch_too_large");
 
-  return incomingEvents.map((event) => normalizeEvent(event, batchInstallId));
+  const rows = incomingEvents.map((event) => normalizeEvent(event, batchInstallId));
+  if (new Set(rows.map((row) => row.installId)).size > 1) throw new Error("mixed_install_ids");
+  return rows;
 }
 
 function normalizeEvent(event: unknown, batchInstallId: string | undefined): AnalyticsEventRow {
@@ -389,6 +434,11 @@ function authorize(request: Request, env: Env): Response | undefined {
   if (request.headers.get("authorization") === expected) return undefined;
 
   return json({ ok: false, error: "unauthorized" }, 401);
+}
+
+function retentionDays(env: Env): number {
+  const parsed = Number(env.RETENTION_DAYS ?? DEFAULT_RETENTION_DAYS);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : DEFAULT_RETENTION_DAYS;
 }
 
 function maxBatchSize(env: Env): number {
