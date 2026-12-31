@@ -141,6 +141,11 @@ jobs:
             echo "::error::Could not resolve version"
             exit 1
           fi
+          # Whole-string match (newlines fail too); keep in sync with the announce job check.
+          if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]]; then
+            echo "::error::Resolved version is not a plain dotted number"
+            exit 1
+          fi
           if [[ "$PLATFORM" != "IOS" ]]; then
             echo "::notice::Ignoring non-iOS platform for Instarep.ly: $PLATFORM"
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -184,14 +189,35 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+    # Values from the resolve job are passed as environment variables and only ever
+    # referenced as quoted shell variables, never expanded into script text.
+    env:
+      VERSION: ${{ needs.resolve.outputs.version }}
+      TAG: ${{ needs.resolve.outputs.tag }}
+      PLATFORM: ${{ needs.resolve.outputs.platform }}
+      DRY_RUN: ${{ needs.resolve.outputs.dry_run }}
+      SKIP: ${{ needs.resolve.outputs.skip }}
     steps:
+      - name: Validate release version
+        run: |
+          if [[ "$SKIP" == "true" ]]; then
+            exit 0
+          fi
+          # Re-checked here so this job does not rely on the resolve job having validated.
+          if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]]; then
+            echo "::error::Release version is not a plain dotted number"
+            exit 1
+          fi
+          if [[ "$TAG" != "v$VERSION" ]]; then
+            echo "::error::Release tag does not match version"
+            exit 1
+          fi
+
       - name: Fetch release (or fall back to ASC notes)
-        if: needs.resolve.outputs.skip != 'true'
+        if: env.SKIP != 'true'
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.resolve.outputs.tag }}
-          VERSION: ${{ needs.resolve.outputs.version }}
           ASC_NOTES_B64: ${{ needs.resolve.outputs.asc_notes_b64 }}
         run: |
           NOTES_FILE="$RUNNER_TEMP/notes.md"
@@ -217,27 +243,27 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Promote draft GitHub release
-        if: needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.dry_run != 'true' && steps.release.outputs.is_draft == 'true'
+        if: env.SKIP != 'true' && env.DRY_RUN != 'true' && steps.release.outputs.is_draft == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release edit '${{ needs.resolve.outputs.tag }}' --repo "$GITHUB_REPOSITORY" --draft=false
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
 
       - name: Post Discord update
-        if: needs.resolve.outputs.skip != 'true'
+        if: env.SKIP != 'true'
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
         run: |
           BODY_FILE="$RUNNER_TEMP/discord.md"
           NOTES=$(head -c 1500 "$RUNNER_TEMP/notes.md")
           cat > "$BODY_FILE" <<DISCORD_EOF
-          ${APP_NAME} v${{ needs.resolve.outputs.version }} is live on iOS.
+          ${APP_NAME} v${VERSION} is live on iOS.
 
           ${NOTES}
 
           App Store: ${APP_STORE_URL}
           DISCORD_EOF
 
-          if [[ "${{ needs.resolve.outputs.dry_run }}" == "true" ]]; then
+          if [[ "$DRY_RUN" == "true" ]]; then
             echo "::notice::Dry run: would post to Discord channel ${DISCORD_CHANNEL_ID}"
             {
               echo "### Dry-run Discord post"
@@ -263,14 +289,14 @@ jobs:
           RESP=$(curl -fsS -X POST "https://discord.com/api/v10/channels/${DISCORD_CHANNEL_ID}/messages" \
             -H "Authorization: Bot $DISCORD_BOT_TOKEN" \
             -H "Content-Type: application/json" \
-            -H "User-Agent: DiscordBot (https://github.com/${{ github.repository }}, 1.0)" \
+            -H "User-Agent: DiscordBot (https://github.com/${GITHUB_REPOSITORY}, 1.0)" \
             -d "$PAYLOAD")
 
           MSG_ID=$(echo "$RESP" | jq -r .id)
           echo "Posted to Discord: https://discord.com/channels/${DISCORD_GUILD_ID}/${DISCORD_CHANNEL_ID}/${MSG_ID}"
 
       - name: Trigger llm-wiki launch checklist scaffold
-        if: needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.dry_run != 'true'
+        if: env.SKIP != 'true' && env.DRY_RUN != 'true'
         env:
           GH_TOKEN: ${{ secrets.LLM_WIKI_DISPATCH_TOKEN }}
         run: |
@@ -281,13 +307,13 @@ jobs:
 
           gh api -X POST repos/CodyBontecou/llm-wiki/dispatches \
             -f "event_type=generate-launch-checklist" \
-            -F "client_payload[app]=$APP_SLUG" \
-            -F "client_payload[version]=${{ needs.resolve.outputs.version }}" \
-            -F "client_payload[asc_id]=$ASC_APP_ID" \
-            -F "client_payload[repo]=${{ github.repository }}"
+            -f "client_payload[app]=$APP_SLUG" \
+            -f "client_payload[version]=$VERSION" \
+            -f "client_payload[asc_id]=$ASC_APP_ID" \
+            -f "client_payload[repo]=$GITHUB_REPOSITORY"
 
       - name: Record release in internal registry
-        if: needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.dry_run != 'true'
+        if: env.SKIP != 'true' && env.DRY_RUN != 'true'
         env:
           INTERNAL_RELEASE_API_URL: ${{ vars.INTERNAL_RELEASE_API_URL }}
           INTERNAL_RELEASE_API_TOKEN: ${{ secrets.INTERNAL_RELEASE_API_TOKEN }}
@@ -304,15 +330,15 @@ jobs:
             --arg slug "$APP_SLUG" \
             --arg appStoreId "$ASC_APP_ID" \
             --arg bundleId "$BUNDLE_ID" \
-            --arg repoUrl "https://github.com/${{ github.repository }}" \
+            --arg repoUrl "https://github.com/${GITHUB_REPOSITORY}" \
             --arg appStoreUrl "$APP_STORE_URL" \
-            --arg version '${{ needs.resolve.outputs.version }}' \
-            --arg platform '${{ needs.resolve.outputs.platform }}' \
+            --arg version "$VERSION" \
+            --arg platform "$PLATFORM" \
             --rawfile releaseNotes "$RUNNER_TEMP/notes.md" \
             --arg publishedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --arg ascVersionId "${ASCV_ID:-}" \
             --arg source "asc-webhook" \
-            --arg sourceUrl "https://github.com/${{ github.repository }}/releases/tag/${{ needs.resolve.outputs.tag }}" \
+            --arg sourceUrl "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}" \
             '{
               app: {
                 name: $name,
@@ -337,26 +363,33 @@ jobs:
             -H "Content-Type: application/json" \
             --data-binary "@$PAYLOAD_FILE")
           echo "$RESP" | jq -e '.data.release.id and (.error == null)' >/dev/null
-          echo "Recorded $APP_NAME v${{ needs.resolve.outputs.version }} (iOS) in internal registry"
+          echo "Recorded $APP_NAME v${VERSION} (iOS) in internal registry"
 
       - name: Summary
         if: always()
+        env:
+          HAS_RELEASE: ${{ steps.release.outputs.has_release }}
+          IS_DRAFT: ${{ steps.release.outputs.is_draft }}
         run: |
           {
-            echo "## Announce ${{ needs.resolve.outputs.tag }} (iOS)"
+            echo "## Announce ${TAG} (iOS)"
             echo ""
-            if [[ "${{ needs.resolve.outputs.skip }}" == "true" ]]; then
+            if [[ "$SKIP" == "true" ]]; then
               echo "- skipped (non-iOS platform)"
             else
-              if [[ "${{ needs.resolve.outputs.dry_run }}" == "true" ]]; then
+              if [[ "$DRY_RUN" == "true" ]]; then
                 echo "- Mode: dry run (no GitHub release promotion, Discord post, or llm-wiki dispatch)"
               fi
-              if [[ "${{ steps.release.outputs.has_release }}" == "true" ]]; then
-                echo "- GitHub release: ${{ steps.release.outputs.is_draft == 'true' && 'promoted from draft' || 'already published' }}"
+              if [[ "$HAS_RELEASE" == "true" ]]; then
+                if [[ "$IS_DRAFT" == "true" ]]; then
+                  echo "- GitHub release: promoted from draft"
+                else
+                  echo "- GitHub release: already published"
+                fi
               else
                 echo "- GitHub release: skipped (no draft existed; submitted via asc directly)"
               fi
-              if [[ "${{ needs.resolve.outputs.dry_run }}" == "true" ]]; then
+              if [[ "$DRY_RUN" == "true" ]]; then
                 echo "- Discord: rendered only for #instarep-ly-updates"
                 echo "- llm-wiki: skipped"
               else

@@ -31,6 +31,14 @@ jobs:
             exit 1
           fi
 
+      - name: Forbid untrusted context expansion in run scripts
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 .github/scripts/check-workflow-templates.py
+
+      - name: Test release version validator
+        run: .github/scripts/test-release-version.sh
+
   asc-pin:
     runs-on: ubuntu-latest
     timeout-minutes: 5
